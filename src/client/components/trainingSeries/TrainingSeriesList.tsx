@@ -1,0 +1,62 @@
+import { api } from "@/utils/api";
+import { createReadableIntervalString } from "@/utils/repeats";
+import { format } from "date-fns";
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from "../shadcn/Table";
+
+export const TrainingSeriesList = ({
+  trainingGroupId,
+}: {
+  trainingGroupId: number;
+}) => {
+  const { data: trainingSeries } =
+    api.trainingSeries.allTrainingSeries.useQuery({ trainingGroupId });
+
+  return (
+    <Table>
+      <TableHeader>
+        <TableRow>
+          <TableHead>Name</TableHead>
+          <TableHead>Starts/recurs</TableHead>
+        </TableRow>
+      </TableHeader>
+      <TableBody>
+        {trainingSeries?.map((series) => {
+          return (
+            <TableRow
+              key={`series_${series.id}`}
+              onClick={() => alert("not implemented")}
+              className="cursor-pointer"
+            >
+              <TableCell>
+                <span className="text-blue-500">{series.name}</span>
+                <br />{" "}
+                {
+                  <span className="text-muted-foreground">
+                    {series.location && " in " + series.location}
+                  </span>
+                }
+              </TableCell>
+              <TableCell>
+                {createReadableIntervalString(series)}
+                <br />
+                <span className="text-muted-foreground">
+                  {series.start
+                    ? format(new Date(series.start), "eee, dd.MM.yyyy HH:mm") +
+                      " Uhr"
+                    : ""}
+                </span>
+              </TableCell>
+            </TableRow>
+          );
+        })}
+      </TableBody>
+    </Table>
+  );
+};

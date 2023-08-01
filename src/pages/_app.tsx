@@ -1,0 +1,35 @@
+import { NiceDeleteModal } from "@/client/components/general/modals/DeleteModal";
+import "@/styles/globals.css";
+import { api } from "@/utils/api";
+import NiceModal from "@ebay/nice-modal-react";
+import { type Session } from "next-auth";
+import { SessionProvider } from "next-auth/react";
+import { type AppType } from "next/app";
+import Head from "next/head";
+
+NiceModal.register("delete", NiceDeleteModal);
+
+const MyApp: AppType<{ session: Session | null }> = ({
+  Component,
+  pageProps: { session, ...pageProps },
+}) => {
+  return (
+    <>
+      <Head>
+        <title>Lifesaving Team</title>
+        <meta
+          name="description"
+          content="The software for managers in lifesaving sports"
+        />
+        <link rel="icon" href="/favicon.ico" />
+      </Head>
+      <SessionProvider session={session}>
+        <NiceModal.Provider>
+          <Component {...pageProps} />
+        </NiceModal.Provider>
+      </SessionProvider>
+    </>
+  );
+};
+
+export default api.withTRPC(MyApp);

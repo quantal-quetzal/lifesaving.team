@@ -1,0 +1,110 @@
+import { api } from "@/utils/api";
+import { Archive } from "lucide-react";
+import { ReactNode, useState } from "react";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+} from "../shadcn/DropdownMenu";
+import { NewCertificateDialog } from "./NewCertificateDialog";
+import { NewPerformanceDialog } from "./NewPerformanceDialog";
+
+const makeFilenameFriendly = (filename: string) => {
+  return filename
+    .replace(/[^a-z0-9]/gi, "-") // replace non-alphanumeric characters with a dash
+    .replace(/-+/g, "-") // replace multiple dashes with a single dash
+    .replace(/^-|-$/g, ""); // remove leading or trailing dashes
+};
+
+export const AthleteDropdownMenu = ({
+  children,
+  athleteId,
+}: {
+  athleteId?: number;
+  children: ReactNode;
+}) => {
+  const utils = api.useContext();
+  const { mutateAsync: printStartberechtigungMutation } =
+    api.athlete.printStartberechtigung.useMutation();
+
+  const { data: athlete } = api.athlete.getById.useQuery(
+    { id: athleteId! },
+    { enabled: !!athleteId }
+  );
+  const { mutateAsync: updateAthlete } = api.athlete.update.useMutation({
+    onSettled: () => utils.athlete.invalidate(),
+  });
+
+  const printStartberechtigung = async () => {
+    if (!athlete) return;
+
+    const { downloadUrl } = await printStartberechtigungMutation({
+      athleteId: athlete.id,
+    });
+
+    // Trigger the browser to download the PDF
+    const link = document.createElement("a");
+    link.href = downloadUrl;
+    link.target = "_blank";
+    link.download = `startberechtigung-${makeFilenameFriendly(
+      athlete?.name
+    )}.pdf`;
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
+  };
+
+  const [newCertificateDialogOpen, setNewCertificateDialogOpen] =
+    useState(false);
+  const [newPerformanceDialogOpen, setNewPerformanceDialogOpen] =
+    useState(false);
+
+  if (!athleteId) return null;
+
+  return (
+    <>
+      <NewCertificateDialog
+        open={newCertificateDialogOpen}
+        setOpen={setNewCertificateDialogOpen}
+        athleteId={athleteId}
+      />
+      <NewPerformanceDialog
+        open={newPerformanceDialogOpen}
+        setOpen={setNewPerformanceDialogOpen}
+        athleteId={athleteId}
+      />
+      <DropdownMenu>
+        <DropdownMenuTrigger asChild>{children}</DropdownMenuTrigger>
+        <DropdownMenuContent>
+          <DropdownMenuItem
+            onClick={async () => {
+              await printStartberechtigung();
+            }}
+          >
+            Startberechtigung
+          </DropdownMenuItem>
+          <DropdownMenuItem onClick={() => setNewCertificateDialogOpen(true)}>
+            Register Certificate
+          </DropdownMenuItem>
+          <DropdownMenuItem
+            onClick={async () =>
+              await updateAthlete({
+                id: athleteId,
+                archived: !athlete?.archived,
+              })
+            }
+          >
+            <div className="flex flex-row w-full items-center justify-between">
+              {!!athlete?.archived ? "Unarchive" : "Archive"}
+              <Archive className="w-3" />
+            </div>
+          </DropdownMenuItem>
+          <DropdownMenuItem onClick={() => setNewPerformanceDialogOpen(true)}>
+            Record Performance
+          </DropdownMenuItem>
+        </DropdownMenuContent>
+      </DropdownMenu>
+    </>
+  );
+};
