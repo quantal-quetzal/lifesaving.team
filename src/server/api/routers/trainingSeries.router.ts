@@ -1,0 +1,61 @@
+import { prisma } from "@/server/db";
+import { Weekday, weekdayArrayToNumber } from "@/utils/weekdays";
+import { MonthlyRecurring, RecursEvery } from "@prisma/client";
+import { z } from "zod";
+import { createTRPCRouter, organizationProcedure } from "../trpc";
+
+export const trainingSeriesRouter = createTRPCRouter({
+  allTrainingSeries: organizationProcedure
+    .input(z.object({ trainingGroupId: z.number() }))
+    .query(async ({ input, ctx: { organizationId } }) => {
+      return prisma.trainingSeries.findMany({
+        where: {
+          trainingGroupId: input.trainingGroupId,
+        },
+        select: {
+          id: true,
+          name: true,
+          location: true,
+          durationMinutes: true,
+          start: true,
+          end: true,
+          recurring: true,
+        },
+      });
+    }),
+  create: organizationProcedure
+    .input(
+      z.object({
+        trainingGroupId: z.number(),
+        name: z.string(),
+        location: z.string().optional(),
+        durationMinutes: z.number(),
+        start: z.date(),
+        end: z.date().optional(),
+        everyNumber: z.number(),
+        every: z.nativeEnum(RecursEvery),
+        daysOfWeek: z.array(z.nativeEnum(Weekday)),
+        monthlyRecurring: z.nativeEnum(MonthlyRecurring).optional(),
+      })
+    )
+    .mutation(({ input, ctx: { organizationId } }) => {
+      return prisma.trainingSeries.create({
+        data: {
+          trainingGroup: { connect: { id: input.trainingGroupId } },
+          name: input.name,
+          location: input.location,
+          durationMinutes: input.durationMinutes,
+          start: input.start,
+          end: input.end,
+          recurring: {
+            create: {
+              everyNumber: input.everyNumber,
+              every: input.every,
+              daysOfWeek: weekdayArrayToNumber(input.daysOfWeek),
+              monthlyRecurring: input.monthlyRecurring,
+            },
+          },
+        },
+      });
+    }),
+});

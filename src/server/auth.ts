@@ -1,0 +1,114 @@
+import { env } from "@/env.mjs";
+import { prisma } from "@/server/db";
+import { PrismaAdapter } from "@next-auth/prisma-adapter";
+import { MembershipRole } from "@prisma/client";
+import { type GetServerSidePropsContext } from "next";
+import {
+  getServerSession,
+  type DefaultSession,
+  type NextAuthOptions,
+} from "next-auth";
+import GithubProvider from "next-auth/providers/github";
+
+/**
+ * Module augmentation for `next-auth` types. Allows us to add custom properties to the `session`
+ * object and keep type safety.
+ *
+ * @see https://next-auth.js.org/getting-started/typescript#module-augmentation
+ */
+declare module "next-auth" {
+  interface Session extends DefaultSession {
+    user: {
+      id: string;
+      membership?: {
+        role: MembershipRole;
+        organizationId: number;
+      };
+    } & DefaultSession["user"];
+  }
+}
+
+/**
+ * Options for NextAuth.js used to configure adapters, providers, callbacks, etc.
+ *
+ * @see https://next-auth.js.org/configuration/options
+ */
+export const authOptions: NextAuthOptions = {
+  callbacks: {
+    session: async ({ session, user }) => {
+      const activeMembership = await prisma.membership.findFirst({
+        where: {
+          user: { id: user.id },
+          organization: { activeUsers: { some: { id: user.id } } },
+        },
+      });
+
+      return {
+        ...session,
+        user: {
+          ...session.user,
+          id: user.id,
+          membership: activeMembership,
+        },
+      };
+    },
+  },
+  events: {
+    createUser: async ({ user }) => {
+      const org = await prisma.organization.findFirst({
+        where: { members: { some: { userId: user.id } } },
+      });
+      if (!org) {
+        await prisma.organization.create({
+          data: {
+            name: user.name ?? user.email ?? "Personal Organization",
+            isPersonal: true,
+            activeUsers: { connect: { id: user.id } },
+            members: {
+              create: {
+                userId: user.id,
+                role: MembershipRole.OWNER,
+              },
+            },
+            dlrgGliederung: {
+              create: {
+                landesverband: "",
+                bezirk: "",
+                name: "",
+              },
+            },
+          },
+        });
+      }
+    },
+  },
+  adapter: PrismaAdapter(prisma),
+  providers: [
+    // FIXME: GitHub returns a field on Account called refresh_token_expires_in which is a number. See their docs. Remember to add this field to your database schema, in case if you are using an Adapter.
+    GithubProvider({
+      clientId: env.GITHUB_CLIENT_ID,
+      clientSecret: env.GITHUB_CLIENT_SECRET,
+    }),
+    /**
+     * ...add more providers here.
+     *
+     * Most other providers require a bit more work than the Discord provider. For example, the
+     * GitHub provider requires you to add the `refresh_token_expires_in` field to the Account
+     * model. Refer to the NextAuth.js docs for the provider you want to use. Example:
+     *
+     * @see https://next-auth.js.org/providers/github
+     */
+  ],
+};
+
+/**
+ * Wrapper for `getServerSession` so that you don't need to import the `authOptions` in every file.
+ *
+ * @see https://next-auth.js.org/configuration/nextjs
+ */
+export const getServerAuthSession = (ctx: {
+  req: GetServerSidePropsContext["req"];
+  res: GetServerSidePropsContext["res"];
+}) => {
+  return getServerSession(ctx.req, ctx.res, authOptions);
+};

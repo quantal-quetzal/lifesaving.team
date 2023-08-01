@@ -1,0 +1,369 @@
+generator client {
+    provider      = "prisma-client-js"
+    binaryTargets = ["native", "rhel-openssl-1.0.x"]
+}
+
+datasource db {
+    provider     = "mysql"
+    url          = env("DATABASE_URL")
+    relationMode = "prisma"
+}
+
+model Organization {
+    id         Int      @id @default(autoincrement())
+    createdAt  DateTime @default(now())
+    name       String   @db.VarChar(255)
+    isPersonal Boolean  @default(true)
+
+    athletes    Athlete[]
+    members     Membership[]
+    groups      TrainingGroup[]
+    activeUsers User[]
+    invitations Invitation[]
+
+    dlrgGliederung      DLRGGliederung        @relation(fields: [dLRGGliederungId], references: [id])
+    dLRGGliederungId    Int
+    CertificateExaminer CertificateExaminer[]
+    Discipline          Discipline[]
+
+    @@index([dLRGGliederungId])
+}
+
+model DLRGGliederung {
+    id            Int    @id @default(autoincrement())
+    landesverband String
+    bezirk        String
+    name          String
+
+    Organization Organization[]
+}
+
+model Athlete {
+    id               Int          @id @default(autoincrement())
+    organization     Organization @relation(fields: [organizationId], references: [id])
+    organizationId   Int
+    name             String       @db.VarChar(255)
+    dateOfBirth      DateTime?    @db.Date
+    gender           Gender       @default(UNKNOWN)
+    passportPhotoKey String?      @db.VarChar(1024)
+
+    archived Boolean @default(false)
+
+    attendance      Attendance[]
+    trainingGroup   TrainingGroup? @relation(fields: [trainingGroupId], references: [id])
+    trainingGroupId Int?
+    certificates    Certificate[]
+
+    address     Address?      @relation(fields: [addressId], references: [id])
+    addressId   Int?
+    performance Performance[]
+
+    @@index([organizationId])
+    @@index([trainingGroupId])
+    @@index([addressId])
+}
+
+model Performance {
+    id            Int        @id @default(autoincrement())
+    measuredValue Int
+    discipline    Discipline @relation(fields: [disciplineId], references: [id])
+    disciplineId  Int
+    dateTime      DateTime
+    location      String
+    info          String
+
+    athlete   Athlete @relation(fields: [athleteId], references: [id])
+    athleteId Int
+
+    @@index([athleteId])
+    @@index([disciplineId])
+}
+
+model Discipline {
+    id            Int     @id @default(autoincrement())
+    /// e.g. 50
+    value         Int
+    /// e.g. meters
+    unit          String
+    /// e.g. milliseconds
+    measuredUnit  String
+    lowerIsBetter Boolean @default(true)
+    /// Obstacle
+    what          String
+
+    laneLengthMeters Int
+
+    global   Boolean
+    archived Boolean @default(false)
+
+    performances Performance[]
+
+    organization   Organization @relation(fields: [organizationId], references: [id])
+    organizationId Int
+
+    @@index([organizationId])
+}
+
+model Address {
+    id           Int    @id @default(autoincrement())
+    addressLine1 String @db.VarChar(255)
+    addressLine2 String @db.VarChar(255)
+    zipCode      String @db.VarChar(255)
+    city         String @db.VarChar(255)
+    country      String @db.VarChar(255)
+
+    Athlete Athlete[]
+}
+
+enum Gender {
+    MALE
+    FEMALE
+    OTHER
+    UNKNOWN
+}
+
+model TrainingGroup {
+    id               Int               @id @default(autoincrement())
+    organization     Organization      @relation(fields: [organizationId], references: [id])
+    organizationId   Int
+    name             String
+    description      String
+    athletes         Athlete[]
+    trainingSeries   TrainingSeries[]
+    trainingSessions TrainingSession[]
+
+    @@index([organizationId])
+}
+
+enum MembershipRole {
+    OWNER
+    ADMIN
+    COACH
+}
+
+model Membership {
+    id        Int            @id @default(autoincrement())
+    createdAt DateTime       @default(now())
+    role      MembershipRole
+
+    organizationId Int
+    organization   Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+    userId         String
+    user           User         @relation(fields: [userId], references: [id])
+
+    @@unique([organizationId, userId])
+    @@index([organizationId])
+    @@index([userId])
+}
+
+model Attendance {
+    id                Int             @id @default(autoincrement())
+    athlete           Athlete         @relation(fields: [athleteId], references: [id])
+    trainingSession   TrainingSession @relation(fields: [trainingSessionId], references: [id])
+    athleteId         Int
+    trainingSessionId Int
+
+    @@index([athleteId])
+    @@index([trainingSessionId])
+}
+
+model Certificate {
+    id           Int                  @id @default(autoincrement())
+    type         String
+    date         DateTime
+    examLocation String?              @db.VarChar(255)
+    examiner     CertificateExaminer? @relation(fields: [examinerId], references: [id])
+    examinerId   Int?
+
+    Athlete   Athlete? @relation(fields: [athleteId], references: [id])
+    athleteId Int?
+
+    @@index([athleteId])
+    @@index([examinerId])
+}
+
+model CertificateExaminer {
+    id Int @id @default(autoincrement())
+
+    organization   Organization @relation(fields: [organizationId], references: [id])
+    organizationId Int
+
+    examinerName          String        @db.VarChar(255)
+    examinerLicenseNumber String        @db.VarChar(255)
+    Certificate           Certificate[]
+
+    @@index([organizationId])
+}
+
+model TrainingSession {
+    id              Int          @id @default(autoincrement())
+    name            String?
+    location        String?
+    originalStart   DateTime     @db.Timestamp(0)
+    start           DateTime     @db.Timestamp(0)
+    durationMinutes Int
+    attendance      Attendance[]
+
+    series           TrainingSeries? @relation(fields: [trainingSeriesId], references: [id], onDelete: SetNull)
+    trainingSeriesId Int?
+    trainingGroup    TrainingGroup?  @relation(fields: [trainingGroupId], references: [id])
+    trainingGroupId  Int?
+
+    plan   Plan? @relation(fields: [planId], references: [id])
+    planId Int?
+
+    @@index([trainingSeriesId])
+    @@index([trainingGroupId])
+    @@index([planId])
+}
+
+model Plan {
+    id                  Int     @id @default(autoincrement())
+    plan                String? @db.Text
+    planMarkdown        String? @db.Text
+    totalDistanceMeters Int?
+
+    TrainingSession TrainingSession[]
+}
+
+model TrainingSeries {
+    id              Int               @id @default(autoincrement())
+    location        String?
+    name            String?
+    start           DateTime          @db.Timestamp(0)
+    end             DateTime?
+    durationMinutes Int
+    recurring       Recurring         @relation(fields: [recurringId], references: [id])
+    recurringId     Int
+    trainingSession TrainingSession[]
+    trainingGroup   TrainingGroup?    @relation(fields: [trainingGroupId], references: [id])
+    trainingGroupId Int?
+
+    @@index([recurringId])
+    @@index([trainingGroupId])
+}
+
+model Recurring {
+    id               Int               @id @default(autoincrement())
+    everyNumber      Int               @default(1)
+    every            RecursEvery
+    daysOfWeek       Int
+    monthlyRecurring MonthlyRecurring?
+
+    series TrainingSeries[]
+}
+
+enum RecursEvery {
+    DAY
+    WEEK
+    MONTH
+}
+
+enum MonthlyRecurring {
+    DAY
+    WEEKDAY
+}
+
+model RssChannel {
+    id            Int       @id @default(autoincrement())
+    title         String
+    link          String    @unique
+    description   String?
+    lastBuildDate DateTime?
+    language      String?
+    imageUrl      String?
+    imageTitle    String?
+    imageLink     String?
+    imageWidth    Int?
+    imageHeight   Int?
+    items         RssItem[]
+    createdAt     DateTime  @default(now())
+    updatedAt     DateTime  @updatedAt
+}
+
+model RssItem {
+    id          Int        @id @default(autoincrement())
+    guid        String     @unique
+    channelId   Int
+    title       String
+    link        String
+    creator     String?
+    pubDate     DateTime?
+    description String?
+    content     String     @db.Text // Store HTML content
+    eventDate   DateTime?  @db.Timestamp(0)
+    createdAt   DateTime   @default(now())
+    updatedAt   DateTime   @updatedAt
+    channel     RssChannel @relation(fields: [channelId], references: [id])
+
+    @@index([channelId])
+}
+
+model Invitation {
+    id             Int          @id @default(autoincrement())
+    token          String       @unique
+    createdAt      DateTime     @default(now())
+    expiredAt      DateTime
+    organization   Organization @relation(fields: [organizationId], references: [id])
+    organizationId Int
+    createdBy      User         @relation(fields: [userId], references: [id])
+    userId         String
+
+    @@index([organizationId])
+    @@index([userId])
+}
+
+// Necessary for Next auth
+model Account {
+    id                String  @id @default(cuid())
+    userId            String
+    type              String
+    provider          String
+    providerAccountId String
+    refresh_token     String? // @db.Text
+    access_token      String? // @db.Text
+    expires_at        Int?
+    token_type        String?
+    scope             String?
+    id_token          String? // @db.Text
+    session_state     String?
+    user              User    @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+    @@unique([provider, providerAccountId])
+    @@index([userId])
+}
+
+model Session {
+    id           String   @id @default(cuid())
+    sessionToken String   @unique
+    userId       String
+    expires      DateTime
+    user         User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+    @@index([userId])
+}
+
+model User {
+    id            String    @id @default(cuid())
+    name          String?
+    email         String?   @unique
+    emailVerified DateTime?
+    image         String?
+    accounts      Account[]
+    sessions      Session[]
+
+    membership           Membership[]
+    activeOrganization   Organization? @relation(fields: [activeOrganizationId], references: [id])
+    activeOrganizationId Int?
+    invitationsCreated   Invitation[]
+
+    @@index([activeOrganizationId])
+}
+
+model VerificationToken {
+    identifier String
+    token      String   @unique
+    expires    DateTime
+
+    @@unique([identifier, token])
+}

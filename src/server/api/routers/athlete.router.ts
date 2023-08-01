@@ -1,0 +1,375 @@
+import { fillPdf } from "@/server/athletes/pdf";
+import { prisma } from "@/server/db";
+import {
+  deleteObject,
+  getPresignedGetUrl,
+  getPresignedPutUrl,
+} from "@/server/s3/s3";
+import { certificateForStartberechtigung } from "@/utils/athletes";
+import { ContentType } from "@/utils/contentTypes";
+import { Landesverband } from "@/utils/landesverband";
+import { Gender } from "@prisma/client";
+import { format } from "date-fns";
+import { z } from "zod";
+import {
+  createTRPCRouter,
+  organizationAdminProcedure,
+  organizationProcedure,
+} from "../trpc";
+
+export const athleteRouter = createTRPCRouter({
+  allAthletes: organizationProcedure
+    .input(
+      z.object({ includeArchived: z.boolean().default(false) }).default({})
+    )
+    .query(async ({ input, ctx }) => {
+      const athletes = await prisma.athlete.findMany({
+        where: {
+          organization: { id: ctx.organizationId },
+          archived: input.includeArchived ? undefined : false,
+        },
+        select: {
+          id: true,
+          name: true,
+          archived: true,
+          dateOfBirth: true,
+          gender: true,
+          passportPhotoKey: true,
+        },
+      });
+
+      const result: (Omit<(typeof athletes)[number], "dateOfBirth"> & {
+        dateOfBirth: string | undefined;
+        passportPhotoGetUrl: string | null;
+      })[] = [];
+      for (const athlete of athletes) {
+        result.push({
+          ...athlete,
+          dateOfBirth: athlete.dateOfBirth?.toISOString().split("T")[0],
+          passportPhotoGetUrl: athlete.passportPhotoKey
+            ? await getPresignedGetUrl({
+                key: athlete.passportPhotoKey,
+              })
+            : null,
+        });
+      }
+
+      return result;
+    }),
+  getById: organizationProcedure
+    .input(z.object({ id: z.number() }))
+    .query(async ({ input, ctx }) => {
+      const athlete = await prisma.athlete.findUnique({
+        select: {
+          id: true,
+          name: true,
+          archived: true,
+          dateOfBirth: true,
+          gender: true,
+          passportPhotoKey: true,
+          address: {
+            select: {
+              id: true,
+              addressLine1: true,
+              addressLine2: true,
+              zipCode: true,
+              city: true,
+              country: true,
+            },
+          },
+        },
+        where: { id: input.id, organization: { id: ctx.organizationId } },
+      });
+      if (!athlete) return null;
+      return {
+        ...athlete,
+        dateOfBirth: athlete.dateOfBirth?.toISOString().split("T")[0],
+        passportPhotoGetUrl: athlete.passportPhotoKey
+          ? await getPresignedGetUrl({
+              key: athlete.passportPhotoKey,
+            })
+          : null,
+      };
+    }),
+  printStartberechtigung: organizationProcedure
+    .input(
+      z.object({ athleteId: z.number(), wettkampfjahr: z.string().optional() })
+    )
+    .mutation(async ({ input, ctx }) => {
+      const athlete = await prisma.athlete.findUniqueOrThrow({
+        where: {
+          id: input.athleteId,
+          organization: { id: ctx.organizationId },
+        },
+        include: {
+          address: true,
+          certificates: true,
+        },
+      });
+
+      const organization = await prisma.organization.findUniqueOrThrow({
+        where: { id: ctx.organizationId },
+        include: {
+          dlrgGliederung: true,
+        },
+      });
+
+      const abzeichen = certificateForStartberechtigung({ athlete });
+
+      const pdfBytes: Uint8Array = await fillPdf({
+        fieldValues: {
+          Landesverband: organization.dlrgGliederung
+            .landesverband as Landesverband,
+          Bezirk: organization.dlrgGliederung.bezirk,
+          Gliederung: organization.dlrgGliederung.name,
+          Wettkampfjahr: input.wettkampfjahr ?? format(new Date(), "yyyy"),
+          Name: athlete.name,
+          Vorname: "",
+          "geb. am_af_date": athlete.dateOfBirth
+            ? format(athlete.dateOfBirth, "dd.MM.yyyy")
+            : "",
+          Straße: [athlete.address?.addressLine1, athlete.address?.addressLine2]
+            .filter(Boolean)
+            .join(", "),
+          PLZ: athlete.address?.zipCode ?? "",
+          Ort: [athlete.address?.city, athlete.address?.country]
+            .filter(Boolean)
+            .join(", "),
+          Eintritt_af_date: format(new Date(), "dd.MM.yyyy"),
+          Abzeichen: abzeichen?.main.type,
+          "abgelegt am_af_date": abzeichen?.main.date
+            ? format(abzeichen.main.date, "dd.MM.yyyy")
+            : undefined,
+          "Kombinierte Übung am_af_date": abzeichen?.kombi?.date
+            ? format(abzeichen.kombi.date, "dd.MM.yyyy")
+            : undefined,
+          "Datum der Untersuchung / Erklärung_af_date": "",
+          Tauglich: "ja",
+          Foto_af_image: athlete.passportPhotoKey
+            ? await getPresignedGetUrl({
+                key: athlete.passportPhotoKey,
+              })
+            : "",
+        },
+      });
+
+      const { key, url: uploadUrl } = await getPresignedPutUrl({
+        organizationId: ctx.organizationId,
+        folder: `athletes/${input.athleteId}`,
+        mime: ContentType.PDF,
+      });
+      const downloadUrl = await getPresignedGetUrl({ key });
+
+      const response = await fetch(uploadUrl, {
+        method: "PUT",
+        body: pdfBytes,
+        headers: {
+          "Content-Type": "application/pdf",
+        },
+      });
+
+      if (!response.ok) {
+        console.error("Failed to upload PDF", response);
+        throw new Error("Failed to upload PDF");
+      }
+
+      return { downloadUrl };
+    }),
+  getPassportPhotoGetUrl: organizationProcedure
+    .input(z.object({ athleteId: z.number() }))
+    .query(async ({ input, ctx }) => {
+      const athlete = await prisma.athlete.findUnique({
+        select: {
+          id: true,
+          passportPhotoKey: true,
+        },
+        where: {
+          id: input.athleteId,
+          organization: { id: ctx.organizationId },
+        },
+      });
+      if (!athlete) return null;
+      return athlete.passportPhotoKey
+        ? await getPresignedGetUrl({
+            key: athlete.passportPhotoKey,
+          })
+        : null;
+    }),
+  getPassportPhotoPutUrl: organizationProcedure
+    .input(z.object({ athleteId: z.number(), contentType: z.string() }))
+    .mutation(async ({ input, ctx }) => {
+      const athlete = await prisma.athlete.findUniqueOrThrow({
+        select: { id: true, passportPhotoKey: true },
+        where: {
+          id: input.athleteId,
+          organization: { id: ctx.organizationId },
+        },
+      });
+
+      if (athlete.passportPhotoKey) {
+        await deleteObject({ key: athlete.passportPhotoKey });
+      }
+
+      const { key, url } = await getPresignedPutUrl({
+        organizationId: ctx.organizationId,
+        folder: `athletes/${input.athleteId}`,
+        mime: input.contentType as ContentType,
+      });
+      await prisma.athlete.update({
+        where: {
+          id: input.athleteId,
+          organization: { id: ctx.organizationId },
+        },
+        data: { passportPhotoKey: key },
+      });
+
+      return url;
+    }),
+  delete: organizationAdminProcedure
+    .input(z.object({ id: z.number() }))
+    .mutation(async ({ input }) => {
+      await prisma.athlete.delete({
+        where: { id: input.id },
+      });
+    }),
+  create: organizationProcedure
+    .input(
+      z.object({
+        name: z.string(),
+        dateOfBirth: z
+          .string()
+          .refine(
+            (value) => {
+              const regExp = /^(\d{4})-(\d{2})-(\d{2})$/;
+              return regExp.test(value);
+            },
+            {
+              message:
+                "Invalid date format. Date must be in ISO 8601 format (YYYY-MM-DD).",
+            }
+          )
+          .optional(),
+        gender: z.nativeEnum(Gender),
+      })
+    )
+    .mutation(async ({ input, ctx }) => {
+      await prisma.athlete.create({
+        data: {
+          name: input.name,
+          dateOfBirth: input.dateOfBirth
+            ? new Date(input.dateOfBirth)
+            : undefined,
+          organization: {
+            connect: { id: ctx.organizationId },
+          },
+          gender: input.gender,
+        },
+      });
+    }),
+  update: organizationProcedure
+    .input(
+      z.object({
+        id: z.number(),
+        name: z.string().optional(),
+        archived: z.boolean().optional(),
+        dateOfBirth: z
+          .string()
+          .refine(
+            (value) => {
+              const regExp = /^(\d{4})-(\d{2})-(\d{2})$/;
+              return regExp.test(value);
+            },
+            {
+              message:
+                "Invalid date format. Date must be in ISO 8601 format (YYYY-MM-DD).",
+            }
+          )
+          .optional(),
+        gender: z.nativeEnum(Gender).optional(),
+        address: z
+          .object({
+            addressLine1: z.string().optional(),
+            addressLine2: z.string().optional(),
+            zipCode: z.string().optional(),
+            city: z.string().optional(),
+            country: z.string().optional(),
+          })
+          .optional(),
+      })
+    )
+    .mutation(async ({ input, ctx }) => {
+      await prisma.athlete.update({
+        where: { id: input.id, organization: { id: ctx.organizationId } },
+        data: {
+          name: input.name,
+          archived: input.archived,
+          dateOfBirth: input.dateOfBirth
+            ? new Date(input.dateOfBirth)
+            : undefined,
+          gender: input.gender,
+          address: {
+            upsert: input.address
+              ? {
+                  create: {
+                    addressLine1: input.address.addressLine1 ?? "",
+                    addressLine2: input.address.addressLine2 ?? "",
+                    zipCode: input.address.zipCode ?? "",
+                    city: input.address.city ?? "",
+                    country: input.address.country ?? "Deutschland",
+                  },
+                  update: {
+                    addressLine1: input.address.addressLine1,
+                    addressLine2: input.address.addressLine2,
+                    zipCode: input.address.zipCode,
+                    city: input.address.city,
+                  },
+                }
+              : undefined,
+          },
+        },
+      });
+    }),
+  createPerformance: organizationProcedure
+    .input(
+      z.object({
+        athleteId: z.number(),
+        dateTime: z.date(),
+        disciplineId: z.number(),
+        measuredValue: z.number().int().gt(0),
+        location: z.string(),
+        info: z.string(),
+      })
+    )
+    .mutation(async ({ input, ctx }) => {
+      await prisma.athlete.findFirstOrThrow({
+        where: { id: input.athleteId, organizationId: ctx.organizationId },
+      });
+      await prisma.discipline.findFirstOrThrow({
+        where: {
+          id: input.disciplineId,
+          OR: [{ organizationId: ctx.organizationId }, { global: true }],
+        },
+      });
+      await prisma.performance.create({
+        data: {
+          athleteId: input.athleteId,
+          dateTime: input.dateTime,
+          disciplineId: input.disciplineId,
+          measuredValue: input.measuredValue,
+          location: input.location,
+          info: input.info,
+        },
+      });
+    }),
+  deletePerformance: organizationProcedure
+    .input(z.object({ id: z.number() }))
+    .mutation(async ({ input, ctx }) => {
+      await prisma.performance.findFirstOrThrow({
+        where: {
+          id: input.id,
+          athlete: { organizationId: ctx.organizationId },
+        },
+      });
+      await prisma.performance.delete({ where: { id: input.id } });
+    }),
+});
