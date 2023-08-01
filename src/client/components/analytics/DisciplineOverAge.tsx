@@ -55,7 +55,9 @@ export const DisciplineOverAge: FC<{
   const chartDataAge = useMemo(() => {
     if (!data) return null;
 
-    const youngest = data?.performances.reduce((prev, curr) => {
+    const youngest = data?.performances.reduce<
+      (typeof data)["performances"][number] | null
+    >((prev, curr) => {
       if (!prev) return curr;
 
       const prevDateOfBirth = athletes.get(prev.athleteId)!.dateOfBirth;
@@ -67,9 +69,11 @@ export const DisciplineOverAge: FC<{
         ? getAgeInDays(currDateOfBirth, curr.dateTime)
         : null;
       return !currAge || (!!prevAge && prevAge < currAge) ? prev : curr;
-    });
+    }, null);
 
-    const oldest = data?.performances.reduce((prev, curr) => {
+    const oldest = data?.performances.reduce<
+      (typeof data)["performances"][number] | null
+    >((prev, curr) => {
       if (!prev) return curr;
 
       const prevDateOfBirth = athletes.get(prev.athleteId)!.dateOfBirth;
@@ -81,7 +85,9 @@ export const DisciplineOverAge: FC<{
         ? getAgeInDays(currDateOfBirth, curr.dateTime)
         : null;
       return !currAge || (!!prevAge && prevAge > currAge) ? prev : curr;
-    });
+    }, null);
+
+    if (!youngest || !oldest) return null;
 
     const youngestDateOfBirth = athletes.get(youngest.athleteId)!.dateOfBirth;
     const youngestAge = youngestDateOfBirth

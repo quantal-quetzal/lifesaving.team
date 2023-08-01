@@ -39,7 +39,7 @@ export const disciplineSubtitleString = ({
 };
 
 export const DisciplineList = ({}) => {
-  const { data: disciplines } = api.discipline.all.useQuery();
+  const { data: disciplines } = api.discipline.all.useQuery({ own: true });
 
   return (
     <Table>

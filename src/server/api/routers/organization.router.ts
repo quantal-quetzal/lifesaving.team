@@ -145,6 +145,10 @@ export const organizationRouter = createTRPCRouter({
   createInvitation: organizationProcedure
     .input(z.object({ expiresAt: z.date().optional() }))
     .mutation(async ({ input, ctx }) => {
+      await prisma.organization.findFirstOrThrow({
+        where: { id: ctx.organizationId, isPersonal: false },
+      });
+
       const defaultExpiresAt = new Date();
       defaultExpiresAt.setDate(defaultExpiresAt.getDate() + 7); // Add 7 days.
 
