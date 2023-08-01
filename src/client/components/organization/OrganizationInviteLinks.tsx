@@ -1,4 +1,5 @@
 import { useRole } from "@/client/hooks/useRole";
+import { env } from "@/env.mjs";
 import { api } from "@/utils/api";
 import { format } from "date-fns";
 import { Copy, Trash } from "lucide-react";
@@ -35,7 +36,7 @@ export const OrganizationInviteLinks = ({}) => {
       </TableHeader>
       <TableBody>
         {invitations?.map((invite) => {
-          const link = `${process.env.NEXT_PUBLIC_URL}/invite/${invite.token}`;
+          const link = `${env.NEXT_PUBLIC_VERCEL_URL}/invite/${invite.token}`;
           return (
             <TableRow key={`member_${invite.id}`}>
               <TableCell className="hidden md:table-cell">{link}</TableCell>
