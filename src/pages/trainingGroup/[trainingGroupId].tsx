@@ -35,7 +35,7 @@ const Page: NextPage = () => {
   );
 
   return (
-    <Layout>
+    <Layout title={trainingGroup?.name ?? "Group"}>
       <StandardContentLayout title="Training Group">
         <ActionTitleBar title={trainingGroup?.name} />
         <Tabs defaultValue="sessions">

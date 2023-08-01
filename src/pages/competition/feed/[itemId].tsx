@@ -16,7 +16,7 @@ const Home: NextPage = () => {
     );
 
   return (
-    <Layout>
+    <Layout title={competition?.title ?? "Competition"}>
       <StandardContentLayout title="Competition">
         <ActionTitleBar title={competition?.title}></ActionTitleBar>
         <FeedDetails itemId={itemId} />

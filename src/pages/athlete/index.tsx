@@ -17,7 +17,7 @@ const Home: NextPage = () => {
   const filter = useStringQueryParam("filter");
 
   return (
-    <Layout>
+    <Layout title="Athletes">
       <StandardContentLayout
         title="Athletes"
         actions={[

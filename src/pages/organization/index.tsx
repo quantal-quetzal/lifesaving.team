@@ -22,7 +22,7 @@ const Home: NextPage = () => {
     });
 
   return (
-    <Layout>
+    <Layout title="Organization">
       <StandardContentLayout title="Organization">
         <DLRG_Gliederung
           organizationId={session?.user.membership?.organizationId}

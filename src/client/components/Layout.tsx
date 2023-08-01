@@ -16,6 +16,7 @@ import {
   XIcon,
 } from "lucide-react";
 import { signOut, useSession } from "next-auth/react";
+import Head from "next/head";
 import Link from "next/link";
 import { useRouter } from "next/router";
 import React, { ReactElement, ReactNode, useState } from "react";
@@ -50,10 +51,12 @@ import {
   FormMessage,
 } from "./shadcn/Form";
 import { Input } from "./shadcn/Input";
+import { Tooltip, TooltipContent, TooltipTrigger } from "./shadcn/Tooltip";
 import { H2 } from "./typography/Typography";
 
 interface LayoutProps {
   children: ReactNode;
+  title: string;
 }
 
 const Navigation = () => {
@@ -131,6 +134,9 @@ const Navigation = () => {
   );
 };
 
+const personalOrgTooltip =
+  "This is your personal organization. Use it to play around with the app.";
+
 const AvatarUserSettings = () => {
   const { data: session } = useSession({ required: true });
   const { data: organization } = api.organization.getById.useQuery(
@@ -161,11 +167,18 @@ const AvatarUserSettings = () => {
           </span>
           {organization?.isPersonal ? (
             <span
-              title={"Personal Organization"}
+              title={personalOrgTooltip}
               className="ml-4 text-xs text-[#381c67]/60 truncate"
             >
-              Personal Organization{" "}
-              <InfoIcon className="inline text-foreground w-3 -mt-1" />
+              <Tooltip>
+                <TooltipTrigger asChild>
+                  <div>
+                    Personal Organization{" "}
+                    <InfoIcon className="inline text-foreground w-3 -mt-1" />
+                  </div>
+                </TooltipTrigger>
+                <TooltipContent>{personalOrgTooltip}</TooltipContent>
+              </Tooltip>
             </span>
           ) : (
             <span
@@ -339,11 +352,14 @@ const CreateNewOrganizationDialog = ({
   );
 };
 
-const Layout: React.FC<LayoutProps> = ({ children }) => {
+const Layout: React.FC<LayoutProps> = ({ children, title }) => {
   const [isMenuOpen, setIsMenuOpen] = useState(false);
 
   return (
     <div>
+      <Head>
+        <title>Lifesaving Team - {title}</title>
+      </Head>
       <div className="grid grid-cols-only-content lg:grid-cols-sidebar-content 2xl:grid-cols-sidebar-content-sidebar">
         <div className="sticky top-0 hidden h-screen lg:block">
           <Navigation />
