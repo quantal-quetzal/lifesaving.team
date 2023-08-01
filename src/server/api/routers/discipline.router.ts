@@ -11,11 +11,21 @@ export const MeasuredUnit = {
 };
 
 export const disciplineRouter = createTRPCRouter({
-  all: organizationProcedure.query(({ ctx }) => {
-    return prisma.discipline.findMany({
-      where: { OR: [{ organizationId: ctx.organizationId }, { global: true }] },
-    });
-  }),
+  all: organizationProcedure
+    .input(z.object({ own: z.boolean() }).optional())
+    .query(({ input, ctx }) => {
+      if (input?.own) {
+        return prisma.discipline.findMany({
+          where: { organizationId: ctx.organizationId },
+        });
+      } else {
+        return prisma.discipline.findMany({
+          where: {
+            OR: [{ organizationId: ctx.organizationId }, { global: true }],
+          },
+        });
+      }
+    }),
   create: organizationProcedure
     .input(
       z.object({

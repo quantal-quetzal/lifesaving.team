@@ -9,6 +9,7 @@ import {
   type NextAuthOptions,
 } from "next-auth";
 import GithubProvider from "next-auth/providers/github";
+import GoogleProvider from "next-auth/providers/google";
 
 /**
  * Module augmentation for `next-auth` types. Allows us to add custom properties to the `session`
@@ -23,6 +24,7 @@ declare module "next-auth" {
       membership?: {
         role: MembershipRole;
         organizationId: number;
+        organization: { id: number; isPersonal: boolean };
       };
     } & DefaultSession["user"];
   }
@@ -40,6 +42,9 @@ export const authOptions: NextAuthOptions = {
         where: {
           user: { id: user.id },
           organization: { activeUsers: { some: { id: user.id } } },
+        },
+        include: {
+          organization: { select: { id: true, isPersonal: true } },
         },
       });
 
@@ -88,6 +93,10 @@ export const authOptions: NextAuthOptions = {
     GithubProvider({
       clientId: env.GITHUB_CLIENT_ID,
       clientSecret: env.GITHUB_CLIENT_SECRET,
+    }),
+    GoogleProvider({
+      clientId: env.GOOGLE_CLIENT_ID, // Replace these with your actual Google Client ID and Secret
+      clientSecret: env.GOOGLE_CLIENT_SECRET,
     }),
     /**
      * ...add more providers here.

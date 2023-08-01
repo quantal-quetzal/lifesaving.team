@@ -31,24 +31,25 @@ const Home: NextPage = () => {
         <OrganizationMembersList
           organizationId={session?.user.membership?.organizationId}
         />
-        {role.isAdmin && (
-          <>
-            <ActionTitleBar title="Invitation links">
-              <IconButton
-                icon={Plus}
-                onClick={async () => {
-                  const expiresAt = new Date();
-                  expiresAt.setDate(expiresAt.getDate() + 7);
-                  await createInvitation({ expiresAt });
-                }}
-                title="Add"
-              >
-                Create
-              </IconButton>
-            </ActionTitleBar>
-            <OrganizationInviteLinks />
-          </>
-        )}
+        {role.isAdmin &&
+          session?.user.membership?.organization.isPersonal === false && (
+            <>
+              <ActionTitleBar title="Invitation links">
+                <IconButton
+                  icon={Plus}
+                  onClick={async () => {
+                    const expiresAt = new Date();
+                    expiresAt.setDate(expiresAt.getDate() + 7);
+                    await createInvitation({ expiresAt });
+                  }}
+                  title="Add"
+                >
+                  Create
+                </IconButton>
+              </ActionTitleBar>
+              <OrganizationInviteLinks />
+            </>
+          )}
         <ActionTitleBar title={"Disciplines"}></ActionTitleBar>
         <DisciplineList />
       </StandardContentLayout>
