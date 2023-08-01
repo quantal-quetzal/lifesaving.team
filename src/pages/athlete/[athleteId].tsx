@@ -37,7 +37,7 @@ const Home: NextPage = () => {
   );
 
   return (
-    <Layout>
+    <Layout title={athlete?.name ?? "Athlete"}>
       <StandardContentLayout
         title={athlete?.name}
         actions={[

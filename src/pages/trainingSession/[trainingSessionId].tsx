@@ -33,7 +33,7 @@ const Home: NextPage = () => {
   );
 
   return (
-    <Layout>
+    <Layout title={trainingSession?.name ?? "Session"}>
       <StandardContentLayout title="Training Session">
         <ActionTitleBar title={trainingSession?.name ?? ""} />
         <Tabs defaultValue="plan">

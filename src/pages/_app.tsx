@@ -2,6 +2,7 @@ import { NiceDeleteModal } from "@/client/components/general/modals/DeleteModal"
 import "@/styles/globals.css";
 import { api } from "@/utils/api";
 import NiceModal from "@ebay/nice-modal-react";
+import { TooltipProvider } from "@radix-ui/react-tooltip";
 import { type Session } from "next-auth";
 import { SessionProvider } from "next-auth/react";
 import { type AppType } from "next/app";
@@ -24,9 +25,11 @@ const MyApp: AppType<{ session: Session | null }> = ({
         <link rel="icon" href="/favicon.ico" />
       </Head>
       <SessionProvider session={session}>
-        <NiceModal.Provider>
-          <Component {...pageProps} />
-        </NiceModal.Provider>
+        <TooltipProvider>
+          <NiceModal.Provider>
+            <Component {...pageProps} />
+          </NiceModal.Provider>
+        </TooltipProvider>
       </SessionProvider>
     </>
   );

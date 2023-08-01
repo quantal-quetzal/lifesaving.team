@@ -3,7 +3,7 @@ import { type NextPage } from "next";
 
 const Home: NextPage = () => {
   return (
-    <Layout>
+    <Layout title="Dashboard">
       <StandardContentLayout title="Dashboard">
         {/* <ActionTitleBar title="Your list of Athletes">
           <NewAthleteDialog>

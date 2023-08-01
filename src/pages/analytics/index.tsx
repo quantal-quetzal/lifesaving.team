@@ -9,7 +9,7 @@ const Page: NextPage = () => {
   const t = useAppTranslations();
 
   return (
-    <Layout>
+    <Layout title={t.AnalyticsPage.Title}>
       <StandardContentLayout title={t.AnalyticsPage.Title}>
         <div className="grid md:grid-cols-2 gap-5">
           <DiagramContainer title="25m Freistil (über Zeit)">
