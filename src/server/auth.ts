@@ -108,7 +108,7 @@ export const authOptions: NextAuthOptions = {
           pass: env.EMAIL_SERVER_PASSWORD,
         },
       },
-      from: "Lifesaving.team App <app@lifesaving.team>",
+      from: '"Livesaving.team App" <app@lifesaving.team>',
     }),
     /**
      * ...add more providers here.
