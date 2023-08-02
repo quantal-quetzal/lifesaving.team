@@ -298,7 +298,7 @@ const Layout: React.FC<LayoutProps> = ({ children, title }) => {
         </div>
         <div className="flex justify-center">
           <div className="w-full max-w-7xl">
-            <main className="w-full p-2 pt-8 lg:p-6">{children}</main>
+            <main className="w-full p-2 pt-14 lg:p-6">{children}</main>
           </div>
         </div>
       </div>
