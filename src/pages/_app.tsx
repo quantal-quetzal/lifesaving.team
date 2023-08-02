@@ -1,3 +1,4 @@
+import { NiceCreateNewOrganizationModal } from "@/client/components/general/modals/CreateNewOrganizationModal";
 import { NiceDeleteModal } from "@/client/components/general/modals/DeleteModal";
 import "@/styles/globals.css";
 import { api } from "@/utils/api";
@@ -9,6 +10,7 @@ import { type AppType } from "next/app";
 import Head from "next/head";
 
 NiceModal.register("delete", NiceDeleteModal);
+NiceModal.register("createNewOrganization", NiceCreateNewOrganizationModal);
 
 const MyApp: AppType<{ session: Session | null }> = ({
   Component,

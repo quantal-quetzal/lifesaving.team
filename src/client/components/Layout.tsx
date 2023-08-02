@@ -1,11 +1,13 @@
 import { useAppTranslations } from "@/i18n/app.translations";
 import { api } from "@/utils/api";
+import NiceModal from "@ebay/nice-modal-react";
 import {
+  ArrowLeftRight,
   Cog,
   Contact,
   GraduationCap,
   Home,
-  InfoIcon,
+  Info,
   LineChart,
   LogOut,
   LucideIcon,
@@ -20,38 +22,20 @@ import Head from "next/head";
 import Link from "next/link";
 import { useRouter } from "next/router";
 import React, { ReactElement, ReactNode, useState } from "react";
-import { useForm } from "react-hook-form";
-import { z } from "zod";
-import {
-  AlertDialog,
-  AlertDialogAction,
-  AlertDialogCancel,
-  AlertDialogContent,
-  AlertDialogDescription,
-  AlertDialogFooter,
-  AlertDialogHeader,
-  AlertDialogTitle,
-} from "./shadcn/AlertDialog";
 import { Avatar, AvatarFallback, AvatarImage } from "./shadcn/Avatar";
-import { Button, IconButton } from "./shadcn/Button";
+import { IconButton } from "./shadcn/Button";
 import {
   DropdownMenu,
   DropdownMenuContent,
   DropdownMenuItem,
   DropdownMenuLabel,
   DropdownMenuSeparator,
+  DropdownMenuSub,
+  DropdownMenuSubContent,
+  DropdownMenuSubTrigger,
   DropdownMenuTrigger,
 } from "./shadcn/DropdownMenu";
-import {
-  Form,
-  FormControl,
-  FormField,
-  FormItem,
-  FormLabel,
-  FormMessage,
-} from "./shadcn/Form";
-import { Input } from "./shadcn/Input";
-import { Tooltip, TooltipContent, TooltipTrigger } from "./shadcn/Tooltip";
+import { Popover, PopoverContent, PopoverTrigger } from "./shadcn/Popover";
 import { H2 } from "./typography/Typography";
 
 interface LayoutProps {
@@ -97,8 +81,9 @@ const Navigation = () => {
   ];
 
   return (
-    <div className="relative flex h-screen flex-col justify-between bg-gradient-to-br from-[#1689cd] to-[#9a2ecc] p-5 pt-16">
+    <div className="relative flex h-screen flex-col gap-2 bg-gradient-to-br from-[#1689cd] to-[#9a2ecc] p-5">
       <div className="absolute left-0 top-0 w-full h-full bg-muted opacity-[85%]" />
+      <AvatarUserSettings />
       <nav className={`text-[#381c67] top-0 z-10`}>
         <ul className="flex flex-col">
           {entries.map((entry, index) => {
@@ -106,7 +91,7 @@ const Navigation = () => {
             return (
               <React.Fragment key={`naventry_${index}`}>
                 <Link href={entry.href} className="">
-                  <li className="flex flex-row gap-5 rounded-lg p-4 hover:bg-primary/10">
+                  <li className="flex flex-row gap-6 rounded-lg py-2 px-4 hover:bg-primary/10">
                     <IconComp />
                     {entry.label}
                   </li>
@@ -129,13 +114,37 @@ const Navigation = () => {
           })}
         </ul>
       </nav>
-      <AvatarUserSettings />
     </div>
   );
 };
 
-const personalOrgTooltip =
-  "This is your personal organization. Use it to play around with the app.";
+const PersonalOrgTooltipContent = () => {
+  const { data: session } = useSession({
+    required: true,
+  });
+  const { data: organizations } = api.organization.allOrganizations.useQuery(
+    undefined,
+    { enabled: !!session?.user }
+  );
+  return (
+    <>
+      Dies ist deine persönliche Organisation. Benutze sie um die App
+      auszuprobieren.{" "}
+      {organizations?.length === 1 && (
+        <span>
+          <a
+            className="underline"
+            href="#createNewOrganization"
+            onClick={() => NiceModal.show("createNewOrganization")}
+          >
+            Erstelle eine neue Organisation
+          </a>{" "}
+          um damit zu arbeiten und andere dazu einzuladen.
+        </span>
+      )}
+    </>
+  );
+};
 
 const AvatarUserSettings = () => {
   const { data: session } = useSession({ required: true });
@@ -165,29 +174,11 @@ const AvatarUserSettings = () => {
           <span title={username} className="text-[#381c67] ml-4 truncate">
             {username}
           </span>
-          {organization?.isPersonal ? (
-            <span
-              title={personalOrgTooltip}
-              className="ml-4 text-xs text-[#381c67]/60 truncate"
-            >
-              <Tooltip>
-                <TooltipTrigger asChild>
-                  <div>
-                    Personal Organization{" "}
-                    <InfoIcon className="inline text-foreground w-3 -mt-1" />
-                  </div>
-                </TooltipTrigger>
-                <TooltipContent>{personalOrgTooltip}</TooltipContent>
-              </Tooltip>
-            </span>
-          ) : (
-            <span
-              title={organization?.name}
-              className="ml-4 text-xs text-[#381c67]/60 truncate"
-            >
-              {organization?.name}
-            </span>
-          )}
+          <span className="ml-4 text-xs text-[#381c67]/60 truncate">
+            {organization?.isPersonal
+              ? "Personal Organization"
+              : organization?.name}
+          </span>
         </div>
       </button>
     </UserSettingsPopover>
@@ -207,67 +198,69 @@ const UserSettingsPopover = ({ children }: { children: ReactNode }) => {
     { enabled: !!session?.user }
   );
 
-  const [createOrganizationFormOpen, setCreateOrganizationFormOpen] =
-    useState(false);
-
   return (
     <>
-      <CreateNewOrganizationDialog
-        open={createOrganizationFormOpen}
-        onOpenChange={setCreateOrganizationFormOpen}
-      />
       <DropdownMenu>
         <DropdownMenuTrigger asChild>{children}</DropdownMenuTrigger>
         <DropdownMenuContent>
           <DropdownMenuLabel>Organizations</DropdownMenuLabel>
-          {organizations?.map((org) => {
-            if (org.id === session?.user.membership?.organizationId) {
-              return (
-                <Link key={`changeorg_${org.id}`} href={"/organization"}>
-                  <DropdownMenuItem asChild>
-                    <div className="flex flex-row gap-1 justify-between">
-                      <span>
-                        {org.isPersonal ? "Personal Organization" : org.name}
-                      </span>
-                      <Cog className="w-3" />
-                    </div>
-                  </DropdownMenuItem>
-                </Link>
-              );
-            } else {
-              return (
-                <DropdownMenuItem
-                  key={`changeorg_${org.id}`}
-                  onClick={async () => {
-                    await setActiveOrganization({ organizationId: org.id });
-                    await updateSession();
-                    await utils.invalidate();
-                    // TODO: Find a good strategy to navigate the user when he/she changes the org.
-                  }}
-                >
-                  {org.isPersonal ? "Personal Organization" : org.name}
-                </DropdownMenuItem>
-              );
-            }
-          })}
+          <DropdownMenuSeparator />
+          <Link href={"/organization"}>
+            <DropdownMenuItem>
+              <Cog className="mr-2 h-4 w-4" />
+              Settings
+            </DropdownMenuItem>
+          </Link>
+          <DropdownMenuSub>
+            <DropdownMenuSubTrigger>
+              <ArrowLeftRight className="mr-2 h-4 w-4" />
+              Switch
+            </DropdownMenuSubTrigger>
+            <DropdownMenuSubContent>
+              {organizations?.map((org) => {
+                if (org.id === session?.user.membership?.organizationId) {
+                  return (
+                    <DropdownMenuItem asChild>
+                      <div className="flex flex-row gap-1 justify-between">
+                        <span>
+                          {org.isPersonal ? "Personal Organization" : org.name}
+                        </span>
+                        <Cog className="w-3" />
+                      </div>
+                    </DropdownMenuItem>
+                  );
+                } else {
+                  return (
+                    <DropdownMenuItem
+                      key={`changeorg_${org.id}`}
+                      onClick={async () => {
+                        await setActiveOrganization({ organizationId: org.id });
+                        await updateSession();
+                        await utils.invalidate();
+                        // TODO: Find a good strategy to navigate the user when he/she changes the org.
+                      }}
+                    >
+                      {org.isPersonal ? "Personal Organization" : org.name}
+                    </DropdownMenuItem>
+                  );
+                }
+              })}
+            </DropdownMenuSubContent>
+          </DropdownMenuSub>
           <DropdownMenuItem
-            onClick={() => setCreateOrganizationFormOpen(true)}
-            asChild
+            onClick={() => NiceModal.show("createNewOrganization")}
           >
-            <div className="flex flex-row gap-1 justify-between">
+            <>
+              <Plus className="mr-2 h-4 w-4" />
               <span>Create new</span>
-              <Plus className="w-3" />
-            </div>
+            </>
           </DropdownMenuItem>
           <DropdownMenuSeparator />
           <DropdownMenuItem
             onClick={() => signOut({ callbackUrl: "/", redirect: false })}
-            asChild
           >
-            <div className="flex flex-row gap-1 justify-between">
-              <span>Log out</span>
-              <LogOut className="w-3" />
-            </div>
+            <LogOut className="mr-2 h-4 w-4" />
+            <span>Log out</span>
           </DropdownMenuItem>
         </DropdownMenuContent>
       </DropdownMenu>
@@ -275,84 +268,8 @@ const UserSettingsPopover = ({ children }: { children: ReactNode }) => {
   );
 };
 
-const CreateNewOrganizationDialog = ({
-  open,
-  onOpenChange,
-}: {
-  open: boolean;
-  onOpenChange: (open: boolean) => void;
-}) => {
-  const utils = api.useContext();
-  const { update: updateSession } = useSession();
-  const { mutateAsync: setActiveOrganization } =
-    api.organization.setActive.useMutation();
-  const { mutateAsync: createOrganization, isLoading } =
-    api.organization.create.useMutation();
-  const schema = z.object({
-    name: z.string().min(1),
-  });
-  const form = useForm<z.infer<typeof schema>>({
-    defaultValues: { name: "" },
-  });
-  const onSubmit = async (values: z.infer<typeof schema>) => {
-    const org = await createOrganization({
-      name: values.name,
-    });
-    await setActiveOrganization({ organizationId: org.id });
-    await updateSession();
-    await utils.invalidate();
-    form.reset();
-    onOpenChange(false);
-  };
-
-  return (
-    <AlertDialog open={open} onOpenChange={onOpenChange}>
-      <AlertDialogContent>
-        <AlertDialogHeader>
-          <AlertDialogTitle>Create a new organization</AlertDialogTitle>
-          <AlertDialogDescription asChild>
-            <div className="flex flex-col gap-2">
-              What's the name of your new organization? You can change it later,
-              if you wish to.
-              <Form {...form}>
-                <form
-                  onSubmit={form.handleSubmit(onSubmit)}
-                  name="CreateNewOrganizationDialogForm"
-                >
-                  <FormField
-                    control={form.control}
-                    name="name"
-                    render={({ field }) => (
-                      <FormItem>
-                        <FormLabel>Name</FormLabel>
-                        <FormControl>
-                          <Input
-                            autoFocus={true}
-                            {...field}
-                            disabled={isLoading}
-                          />
-                        </FormControl>
-                        <FormMessage />
-                      </FormItem>
-                    )}
-                  />
-                </form>
-              </Form>
-            </div>
-          </AlertDialogDescription>
-        </AlertDialogHeader>
-        <AlertDialogFooter>
-          <AlertDialogCancel>Cancel</AlertDialogCancel>
-          <AlertDialogAction onClick={form.handleSubmit(onSubmit)}>
-            Create
-          </AlertDialogAction>
-        </AlertDialogFooter>
-      </AlertDialogContent>
-    </AlertDialog>
-  );
-};
-
 const Layout: React.FC<LayoutProps> = ({ children, title }) => {
+  const { data: session } = useSession();
   const [isMenuOpen, setIsMenuOpen] = useState(false);
 
   return (
@@ -360,13 +277,28 @@ const Layout: React.FC<LayoutProps> = ({ children, title }) => {
       <Head>
         <title>Lifesaving Team - {title}</title>
       </Head>
+      <div className="flex flex-row items-center justify-center bg-orange-200">
+        {session?.user.membership?.organization.isPersonal && (
+          <Popover>
+            <PopoverTrigger>
+              <div className="flex flex-row gap-2 w-full text-xs text-[#381c67] p-0.5 items-center justify-center">
+                <Info className="w-4" />
+                Personal Organization
+              </div>
+            </PopoverTrigger>
+            <PopoverContent>
+              <PersonalOrgTooltipContent />
+            </PopoverContent>
+          </Popover>
+        )}
+      </div>
       <div className="grid grid-cols-only-content lg:grid-cols-sidebar-content 2xl:grid-cols-sidebar-content-sidebar">
         <div className="sticky top-0 hidden h-screen lg:block">
           <Navigation />
         </div>
         <div className="flex justify-center">
           <div className="w-full max-w-7xl">
-            <main className="w-full p-2 pt-16 lg:p-6">{children}</main>
+            <main className="w-full p-2 pt-8 lg:p-6">{children}</main>
           </div>
         </div>
       </div>
@@ -377,17 +309,16 @@ const Layout: React.FC<LayoutProps> = ({ children, title }) => {
               <Navigation />
             </div>
           )}
-          <Button
-            variant="outline"
-            className="fixed right-4 top-4 bg-white p-0.5 px-2"
+          <button
+            className="fixed right-4 top-4 bg-white rounded-md p-1 border"
             onClick={() => setIsMenuOpen(!isMenuOpen)}
           >
             {isMenuOpen ? (
-              <XIcon className="h-7 w-7" />
+              <XIcon className="h-5" />
             ) : (
-              <MenuIcon className="h-7 w-7" />
+              <MenuIcon className="h-5" />
             )}
-          </Button>
+          </button>
         </div>
       </div>
     </div>
