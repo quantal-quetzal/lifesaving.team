@@ -25,6 +25,7 @@ model Organization {
     dLRGGliederungId    Int
     CertificateExaminer CertificateExaminer[]
     Discipline          Discipline[]
+    Charts              Charts[]
 
     @@index([dLRGGliederungId])
 }
@@ -313,6 +314,21 @@ model Invitation {
     @@index([userId])
 }
 
+model Charts {
+    id     Int    @id @default(autoincrement())
+    model  String @db.VarChar(255)
+    config Json
+    rank   Int
+
+    user           User         @relation(fields: [userId], references: [id])
+    userId         String
+    organization   Organization @relation(fields: [organizationId], references: [id])
+    organizationId Int
+
+    @@index([userId])
+    @@index([organizationId])
+}
+
 // Necessary for Next auth
 model Account {
     id                String  @id @default(cuid())
@@ -356,6 +372,7 @@ model User {
     activeOrganization   Organization? @relation(fields: [activeOrganizationId], references: [id])
     activeOrganizationId Int?
     invitationsCreated   Invitation[]
+    Charts               Charts[]
 
     @@index([activeOrganizationId])
 }

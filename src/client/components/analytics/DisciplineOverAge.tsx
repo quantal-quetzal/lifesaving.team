@@ -1,7 +1,8 @@
 import { api } from "@/utils/api";
 import { differenceInCalendarDays, format } from "date-fns";
-import { FC, useMemo } from "react";
+import { FC, useEffect, useMemo, useState } from "react";
 import {
+  Brush,
   CartesianGrid,
   Legend,
   Line,
@@ -113,7 +114,7 @@ export const DisciplineOverAge: FC<{
       dateTime.setDate(dateTime.getDate() + i);
 
       const e: Record<string, any> = {
-        dateTime,
+        dateTime: dateTime.getTime(),
       };
       performancesOnThatDay.forEach((p) => {
         e[p.athleteId] = p.measuredValue;
@@ -121,31 +122,8 @@ export const DisciplineOverAge: FC<{
 
       if (Object.keys(e).length > 1) result.push(e);
     }
+    console.log({ result });
     return result;
-  }, [data]);
-
-  const chartData = useMemo(() => {
-    if (!data) return null;
-    const performanceDatesSet = new Set<number>();
-    data.performances.forEach((p) =>
-      performanceDatesSet.add(p.dateTime.getTime())
-    );
-
-    const performanceDatesArray = Array.from(performanceDatesSet);
-    performanceDatesArray.sort((a, b) => a - b);
-
-    return performanceDatesArray.map((date) => {
-      const result: Record<string, string | number | undefined> = {
-        dateTime: date,
-      };
-      data.athletes.forEach((a) => {
-        const performance = data.performances.find(
-          (p) => p.athleteId === a.id && p.dateTime.getTime() === date
-        );
-        result[a.id] = performance?.measuredValue;
-      });
-      return result;
-    });
   }, [data]);
 
   const yAxisFormatter =
@@ -159,21 +137,45 @@ export const DisciplineOverAge: FC<{
     else return dateTime + "";
   };
 
-  if (!data || !chartData || !chartDataAge) return null;
+  const [domain, setDomain] = useState([0, new Date().getTime()]);
+
+  useEffect(() => {
+    if (chartDataAge) {
+      setDomain([
+        Math.min(...chartDataAge.map((item) => item.dateTime)),
+        Math.max(...chartDataAge.map((item) => item.dateTime)),
+      ]);
+    }
+  }, [chartDataAge]);
+
+  if (!data || !chartDataAge) return null;
+
+  const handleBrushChange = (indices: {
+    startIndex?: number;
+    endIndex?: number;
+  }) => {
+    if (
+      indices &&
+      indices.startIndex !== undefined &&
+      indices.endIndex !== undefined
+    ) {
+      const newMin = chartDataAge[indices.startIndex]?.dateTime;
+      const newMax = chartDataAge[indices.endIndex]?.dateTime;
+      setDomain([newMin, newMax]);
+    }
+  };
 
   return (
     <ResponsiveContainer width="100%" aspect={1.5}>
-      <LineChart data={chartDataAge} margin={{ left: 0 }}>
+      <LineChart data={chartDataAge}>
         <CartesianGrid strokeDasharray="3 3" />
         <XAxis
           tickFormatter={xAxisFormatter}
           dataKey="dateTime"
-          scale={"time"}
+          scale="time"
+          type="number"
+          domain={domain}
           fontSize={11}
-          // domain={[
-          //   new Date("2022-01-01").getTime(),
-          //   new Date("2023-12-31").getTime(),
-          // ]}
         />
         <YAxis tickFormatter={yAxisFormatter} fontSize={11} />
         <Tooltip formatter={yAxisFormatter} labelFormatter={xAxisFormatter} />
@@ -189,6 +191,12 @@ export const DisciplineOverAge: FC<{
             connectNulls={true}
           />
         ))}
+        <Brush
+          dataKey="dateTime"
+          height={30}
+          stroke="#381c67"
+          onChange={handleBrushChange}
+        />
       </LineChart>
     </ResponsiveContainer>
   );
