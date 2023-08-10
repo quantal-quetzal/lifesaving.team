@@ -84,7 +84,7 @@ const Navigation = () => {
     <div className="relative flex h-screen flex-col gap-2 bg-gradient-to-br from-[#1689cd] to-[#9a2ecc] p-5">
       <div className="absolute left-0 top-0 w-full h-full bg-muted opacity-[85%]" />
       <AvatarUserSettings />
-      <nav className={`text-[#381c67] top-0 z-10`}>
+      <nav className={`text-[#381c67] dark:text-white top-0 z-10`}>
         <ul className="flex flex-col">
           {entries.map((entry, index) => {
             const IconComp = entry.icon;
@@ -170,14 +170,17 @@ const AvatarUserSettings = () => {
               .map((part) => part.trim()[0])}
           </AvatarFallback>
         </Avatar>
-        <div className="flex flex-col items-start overflow-hidden">
-          <span title={username} className="text-[#381c67] ml-4 truncate">
-            {username}
-          </span>
-          <span className="ml-4 text-xs text-[#381c67]/60 truncate">
+        <div className="flex flex-col items-start">
+          <span className="text-[#381c67] dark:text-white font-semibold ml-4 max-w-[210px] truncate">
             {organization?.isPersonal
               ? "Personal Organization"
               : organization?.name}
+          </span>
+          <span
+            title={username}
+            className="ml-4 text-xs text-[#381c67]/60 dark:text-white/60 max-w-[220px] truncate"
+          >
+            {username}
           </span>
         </div>
       </button>

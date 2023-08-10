@@ -144,7 +144,7 @@ Technik, Beinarbeit und Koordination
     .input(z.object({ texts: z.array(z.string()) }))
     .mutation(async ({ input }) => {
       const response = await openAiFetch({
-        model: "gpt-3.5-turbo-0613",
+        model: "gpt-3.5-turbo",
         messages: [
           {
             role: "system",

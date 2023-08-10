@@ -1,7 +1,6 @@
 import { prisma } from "@/server/db";
 import { z } from "zod";
 import { createTRPCRouter, organizationProcedure } from "../trpc";
-
 export const analyticsRouter = createTRPCRouter({
   performances: organizationProcedure
     .input(
@@ -58,4 +57,38 @@ export const analyticsRouter = createTRPCRouter({
         discipline,
       };
     }),
+  charts: organizationProcedure.query(async ({ ctx }) => {
+    const chartConfigSchema = z
+      .object({
+        model: z.literal("DisciplineOverAge"),
+        athleteIds: z.array(z.number()),
+        disciplineId: z.number(),
+      })
+      .or(
+        z.object({
+          model: z.literal("DisciplineOverTime"),
+          athleteIds: z.array(z.number()),
+          disciplineId: z.number(),
+        })
+      );
+
+    const charts = await prisma.charts.findMany({
+      where: {
+        userId: ctx.session.user.id,
+        organizationId: ctx.organizationId,
+      },
+      select: {
+        id: true,
+        model: true,
+        rank: true,
+        config: true,
+      },
+      orderBy: { rank: "asc" },
+    });
+
+    return charts.map((chart) => ({
+      ...chart,
+      config: chartConfigSchema.parse(chart.config),
+    }));
+  }),
 });
