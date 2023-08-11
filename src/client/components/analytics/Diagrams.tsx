@@ -27,7 +27,10 @@ export const Diagrams = () => {
           chart.config.model === "DisciplineOverTime"
         ) {
           return (
-            <DiagramContainer title="25m Freistil (über Zeit)">
+            <DiagramContainer
+              chartId={chart.id}
+              title="25m Freistil (über Zeit)"
+            >
               <DisciplineOverTime
                 athleteIds={chart.config.athleteIds}
                 disciplineId={chart.config.disciplineId}
@@ -39,7 +42,10 @@ export const Diagrams = () => {
           chart.config.model === "DisciplineOverAge"
         ) {
           return (
-            <DiagramContainer title="25m Freistil (über Alter)">
+            <DiagramContainer
+              chartId={chart.id}
+              title="25m Freistil (über Alter)"
+            >
               <DisciplineOverAge
                 athleteIds={chart.config.athleteIds}
                 disciplineId={chart.config.disciplineId}
@@ -67,7 +73,9 @@ export const Diagrams = () => {
           </div>
           <SheetFooter>
             <SheetClose asChild>
-              <Button type="submit">Save changes</Button>
+              <Button type="submit" form="NewDiagramForm">
+                Create chart
+              </Button>
             </SheetClose>
           </SheetFooter>
         </SheetContent>
