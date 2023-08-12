@@ -120,6 +120,11 @@ export const authOptions: NextAuthOptions = {
      * @see https://next-auth.js.org/providers/github
      */
   ],
+  pages: {
+    signIn: "/auth/signIn",
+    signOut: "/auth/signIn?logout=1",
+    verifyRequest: "/auth/verifyRequest",
+  },
 };
 
 /**

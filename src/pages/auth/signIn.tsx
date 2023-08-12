@@ -1,0 +1,130 @@
+import { Button } from "@/client/components/shadcn/Button";
+import { Input } from "@/client/components/shadcn/Input";
+import { useToast } from "@/client/components/shadcn/useToast";
+import { H3 } from "@/client/components/typography/Typography";
+import { signIn } from "next-auth/react";
+import Image from "next/image";
+import { useRouter } from "next/router";
+import { useEffect, useState } from "react";
+
+const SignIn = () => {
+  const router = useRouter();
+  const { logout, callbackUrl: passedCallbackUrl } = router.query;
+  const { toast } = useToast();
+  const [email, setEmail] = useState("");
+
+  const callbackUrl =
+    !!passedCallbackUrl && typeof passedCallbackUrl === "string"
+      ? passedCallbackUrl
+      : "/dashboard";
+
+  useEffect(() => {
+    if (logout) {
+      toast({
+        title: "Erfolgreich ausgeloggt.",
+        description: "Bis zum nächsten Mal. 👋",
+      });
+      const newQuery = { ...router.query };
+      delete newQuery.logout;
+      router.replace({
+        pathname: router.pathname,
+        query: newQuery,
+      });
+    }
+  }, [logout, toast]);
+
+  return (
+    <div className="bg-muted  w-full h-screen flex items-center justify-center">
+      <div className="flex flex-row w-full h-full max-w-[1024px] max-h-[800px] md:rounded-2xl overflow-hidden shadow-lg">
+        <div
+          id="left"
+          className="flex-1 w-full h-full hidden md:block bg-gradient-to-br from-[#1689cd] to-[#9a2ecc] p-5" //bg-[#381c67]"
+        >
+          <div className="flex flex-row items-center gap-3 text-white font-bold">
+            <Image
+              src="/logo_plain.svg"
+              alt="Logo Lifesaving Team"
+              height="35"
+              width="35"
+            />
+            Lifesaving Team
+          </div>
+        </div>
+        <div
+          id="right"
+          className="flex-1 flex items-center justify-center bg-white"
+        >
+          <div className="w-full h-full flex flex-col gap-4 items-center justify-center p-5 text-center max-w-[400px]">
+            <H3>Lifesaving Team - Log In</H3>
+            <p className="text-muted-foreground text-sm">
+              Schön dass Du hier bist!
+            </p>
+            <form
+              className="w-full flex flex-col gap-2"
+              onSubmit={(e) => {
+                e.preventDefault();
+                e.stopPropagation();
+                signIn("email", { email, callbackUrl });
+              }}
+            >
+              <Input
+                type="email"
+                value={email}
+                onChange={(e) => setEmail(e.target.value)}
+                placeholder="name@beispiel.de"
+              />
+              <Button
+                type="submit"
+                className="flex flex-row gap-2 items-center justify-center w-full font-semibold"
+              >
+                Log in per E-Mail
+              </Button>
+            </form>
+            <div className="relative w-full">
+              <div className="absolute inset-0 flex items-center">
+                <span className="w-full border border-t"></span>
+              </div>
+              <div className="relative flex justify-center text-xs uppercase">
+                <span className="bg-background px-2 text-muted-foreground">
+                  Oder melde Dich so an
+                </span>
+              </div>
+            </div>
+            <Button
+              onClick={() => signIn("github", { callbackUrl })}
+              variant={"outline"}
+              className="flex flex-row gap-2 items-center justify-center w-full font-semibold"
+            >
+              <Image
+                src="https://authjs.dev/img/providers/github.svg"
+                alt="Github Logo"
+                width="15"
+                height="15"
+              />
+              Github
+            </Button>
+            <Button
+              onClick={() => signIn("google")}
+              variant={"outline"}
+              className="flex flex-row gap-2 items-center justify-center w-full font-semibold"
+            >
+              <Image
+                src="https://authjs.dev/img/providers/google.svg"
+                alt="Google Logo"
+                width="15"
+                height="15"
+              />
+              Google
+            </Button>
+            <p className="text-muted-foreground text-sm">
+              Mit der Anmeldung stimmst Du unseren Nutzungsbedingungen und
+              Datenschutzrichtlinien zu.
+            </p>
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+};
+
+export default SignIn;

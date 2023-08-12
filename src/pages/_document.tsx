@@ -10,11 +10,6 @@ class MyDocument extends Document {
           <div id="portal"></div>
           <NextScript />
         </body>
-        <script
-          defer
-          src="http://localhost:3000/widgetScript.js"
-          data-launchpad-slug="accentro-ai"
-        />
       </Html>
     );
   }
