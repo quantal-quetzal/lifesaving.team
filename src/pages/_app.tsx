@@ -1,5 +1,6 @@
 import { NiceCreateNewOrganizationModal } from "@/client/components/general/modals/CreateNewOrganizationModal";
 import { NiceDeleteModal } from "@/client/components/general/modals/DeleteModal";
+import { Toaster } from "@/client/components/shadcn/Toaster";
 import "@/styles/globals.css";
 import { api } from "@/utils/api";
 import NiceModal from "@ebay/nice-modal-react";
@@ -30,6 +31,7 @@ const MyApp: AppType<{ session: Session | null }> = ({
         <TooltipProvider>
           <NiceModal.Provider>
             <Component {...pageProps} />
+            <Toaster />
           </NiceModal.Provider>
         </TooltipProvider>
       </SessionProvider>
