@@ -11,6 +11,8 @@ import {
 import EmailProvider from "next-auth/providers/email";
 import GithubProvider from "next-auth/providers/github";
 import GoogleProvider from "next-auth/providers/google";
+import nodemailer from "nodemailer";
+import { signInHtml } from "./mail/templates/signIn";
 
 /**
  * Module augmentation for `next-auth` types. Allows us to add custom properties to the `session`
@@ -102,13 +104,24 @@ export const authOptions: NextAuthOptions = {
     EmailProvider({
       server: {
         host: env.EMAIL_SERVER_HOST,
-        port: env.EMAIL_SERVER_PORT,
+        port: Number(env.EMAIL_SERVER_PORT),
+        secure: true,
         auth: {
           user: env.EMAIL_SERVER_USER,
           pass: env.EMAIL_SERVER_PASSWORD,
         },
       },
-      from: '"Livesaving.team App" <app@lifesaving.team>',
+      from: '"Livesaving Team App" <app@lifesaving.team>',
+      sendVerificationRequest: async ({ identifier, url, provider }) => {
+        const transporter = nodemailer.createTransport(provider.server);
+        const html = signInHtml({ link: url });
+        await transporter.sendMail({
+          to: identifier,
+          from: provider.from,
+          subject: "Sign in to Lifesaving Team",
+          html,
+        });
+      },
     }),
     /**
      * ...add more providers here.
@@ -124,6 +137,7 @@ export const authOptions: NextAuthOptions = {
     signIn: "/auth/signIn",
     signOut: "/auth/signIn?logout=1",
     verifyRequest: "/auth/verifyRequest",
+    error: "/auth/error",
   },
 };
 
