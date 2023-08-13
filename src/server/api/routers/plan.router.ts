@@ -120,21 +120,22 @@ Technik, Beinarbeit und Koordination
         ],
       });
 
-      const distanceResponse = await openAiFetch({
-        model: "gpt-3.5-turbo-0613",
-        messages: [
-          {
-            role: "system",
-            content:
-              "What's the total swim distance of this training session plan?" +
-              "Answer with only the number of meters and absolutely nothing else.",
-          },
-          {
-            role: "user",
-            content: JSON.stringify({ plan: markdownResponse.message.content }),
-          },
-        ],
-      });
+      const distanceResponse = { message: { content: "0" } };
+      //  await openAiFetch({
+      //   model: "gpt-3.5-turbo-0613",
+      // // messages: [
+      //   // {
+      //   // role: "system",
+      // // content:
+      //   // "What's the total swim distance of this training session plan?" +
+      //     // "Answer with only the number of meters and absolutely nothing else.",
+      // // },
+      // // {
+      //   // role: "user",
+      //   // content: JSON.stringify({ plan: markdownResponse.message.content }),
+      //   // },
+      //   // ],
+      // });
 
       const totalDistanceMeters = Number(distanceResponse.message.content);
       const planMarkdown = markdownResponse.message.content;
@@ -143,8 +144,10 @@ Technik, Beinarbeit und Koordination
   autoSuggestion: organizationProcedure
     .input(z.object({ texts: z.array(z.string()) }))
     .mutation(async ({ input }) => {
+      if (1 === 1) return "";
+
       const response = await openAiFetch({
-        model: "gpt-3.5-turbo",
+        model: "gpt-4",
         messages: [
           {
             role: "system",

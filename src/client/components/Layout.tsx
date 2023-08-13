@@ -77,7 +77,7 @@ const Navigation = () => {
       href: "/competition/feed",
       icon: Medal,
     },
-    { label: t.Navigation.Courses, href: "/course", icon: GraduationCap },
+    { label: t.Navigation.Courses, href: "#", icon: GraduationCap },
   ];
 
   return (
