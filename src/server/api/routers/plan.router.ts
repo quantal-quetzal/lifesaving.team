@@ -144,9 +144,10 @@ Technik, Beinarbeit und Koordination
   autoSuggestion: organizationProcedure
     .input(z.object({ texts: z.array(z.string()) }))
     .mutation(async ({ input }) => {
-      if (1 === 1) return "";
+      // if (1 === 1) return "";
 
       const response = await openAiFetch({
+        stop: "\n",
         model: "gpt-4",
         messages: [
           {
