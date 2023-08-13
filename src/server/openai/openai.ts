@@ -38,13 +38,16 @@ export const openAiFetch = async ({
   messages,
   model = "gpt-3.5-turbo",
   signal,
+  stop,
 }: {
   messages: OpenAIMessage[];
   model?: OpenAIModel;
   signal?: AbortSignal;
+  stop?: string;
 }) => {
   const { data, status, statusText } = await openAIClient.createChatCompletion(
     {
+      stop,
       model,
       messages: messages
         .filter((message) => openAIRoles.includes(message.role))
