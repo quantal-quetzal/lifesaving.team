@@ -9,7 +9,7 @@ import { useEffect, useState } from "react";
 
 const SignIn = () => {
   const router = useRouter();
-  const { logout, callbackUrl: passedCallbackUrl } = router.query;
+  const { logout, error, callbackUrl: passedCallbackUrl } = router.query;
   const { toast } = useToast();
   const [email, setEmail] = useState("");
 
@@ -32,6 +32,64 @@ const SignIn = () => {
       });
     }
   }, [logout, toast]);
+
+  useEffect(() => {
+    if (error) {
+      let title = "Hoppla, etwas ist schiefgelaufen! 🤷";
+      let description = undefined;
+
+      switch (error) {
+        case "OAuthSignin":
+        case "OAuthCallback":
+          title = "Anmeldeprobleme! 🚫";
+          description =
+            "Es gab Schwierigkeiten bei der Anmeldung. Bitte versuchen Sie es später noch einmal.";
+          break;
+        case "OAuthCreateAccount":
+        case "EmailCreateAccount":
+          title = "Konto konnte nicht erstellt werden! 🚫";
+          description =
+            "Leider konnten wir Ihr Konto nicht erstellen. Bitte versuchen Sie es erneut.";
+          break;
+        case "Callback":
+        case "OAuthAccountNotLinked":
+          title = "Verknüpfungsproblem! 🚫";
+          description =
+            "Es gab ein Problem beim Verknüpfen Ihres Kontos. Bitte wenden Sie sich an den Support.";
+          break;
+        case "EmailSignin":
+          title = "E-Mail-Problem! 📧";
+          description =
+            "Wir konnten die Bestätigungs-E-Mail nicht senden. Bitte überprüfen Sie Ihre E-Mail-Adresse.";
+          break;
+        case "CredentialsSignin":
+          title = "Anmeldeproblem! 🚫";
+          description =
+            "Ihr Benutzername oder Passwort ist nicht korrekt. Bitte überprüfen Sie diese und versuchen Sie es erneut.";
+          break;
+        case "SessionRequired":
+          title = "Anmeldung erforderlich! 🔒";
+          description =
+            "Sie müssen angemeldet sein, um diese Seite zu sehen. Bitte melden Sie sich an.";
+          break;
+        default:
+          description =
+            "Ein unerwartetes Problem ist aufgetreten. Bitte versuchen Sie es später noch einmal oder wenden Sie sich an den Support.";
+      }
+
+      toast({
+        title,
+        description,
+      });
+
+      const newQuery = { ...router.query };
+      delete newQuery.error;
+      router.replace({
+        pathname: router.pathname,
+        query: newQuery,
+      });
+    }
+  }, [error, toast]);
 
   return (
     <div className="bg-muted  w-full h-screen flex items-center justify-center">
@@ -96,7 +154,7 @@ const SignIn = () => {
               className="flex flex-row gap-2 items-center justify-center w-full font-semibold"
             >
               <Image
-                src="https://authjs.dev/img/providers/github.svg"
+                src="/providers/github.svg"
                 alt="Github Logo"
                 width="15"
                 height="15"
@@ -109,7 +167,7 @@ const SignIn = () => {
               className="flex flex-row gap-2 items-center justify-center w-full font-semibold"
             >
               <Image
-                src="https://authjs.dev/img/providers/google.svg"
+                src="/providers/google.svg"
                 alt="Google Logo"
                 width="15"
                 height="15"

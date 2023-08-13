@@ -23,10 +23,6 @@ export const Lightbox: FC<LightboxProps> = ({ src, alt, open, onClose }) => {
     };
   }, [onClose]);
 
-  useEffect(() => {
-    console.log({ open, portal: !!document.getElementById("portal") });
-  }, [open]);
-
   const content = (
     <div
       className="fixed inset-0 bg-black bg-opacity-80 flex items-center justify-center"

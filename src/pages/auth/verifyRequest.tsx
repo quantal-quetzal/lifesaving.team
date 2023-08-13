@@ -1,35 +1,7 @@
-import { useToast } from "@/client/components/shadcn/useToast";
 import { H3 } from "@/client/components/typography/Typography";
 import Image from "next/image";
-import { useRouter } from "next/router";
-import { useEffect, useState } from "react";
 
 const VerifyRequest = () => {
-  const router = useRouter();
-  const { logout, callbackUrl: passedCallbackUrl } = router.query;
-  const { toast } = useToast();
-  const [email, setEmail] = useState("");
-
-  const callbackUrl =
-    !!passedCallbackUrl && typeof passedCallbackUrl === "string"
-      ? passedCallbackUrl
-      : "/dashboard";
-
-  useEffect(() => {
-    if (logout) {
-      toast({
-        title: "Erfolgreich ausgeloggt.",
-        description: "Bis zum nächsten Mal. 👋",
-      });
-      const newQuery = { ...router.query };
-      delete newQuery.logout;
-      router.replace({
-        pathname: router.pathname,
-        query: newQuery,
-      });
-    }
-  }, [logout, toast]);
-
   return (
     <div className="bg-muted  w-full h-screen flex items-center justify-center">
       <div className="flex flex-row w-full h-full max-w-[1024px] max-h-[800px] md:rounded-2xl overflow-hidden shadow-lg">
