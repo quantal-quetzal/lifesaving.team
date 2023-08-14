@@ -1,11 +1,11 @@
 "use client";
 
 import { api } from "@/utils/api";
-import { Weekday, getWeekday } from "@/utils/weekdays";
+import { Weekday } from "@/utils/weekdays";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { MonthlyRecurring, RecursEvery } from "@prisma/client";
 import { useForm } from "react-hook-form";
 import { z } from "zod";
+import { DatePickerPopover } from "../general/DatePickerPopover";
 import { StyledForm } from "../general/StyledForm";
 import {
   Form,
@@ -17,17 +17,25 @@ import {
   FormMessage,
 } from "../shadcn/Form";
 import { Input } from "../shadcn/Input";
+import { RadioGroup, RadioGroupItem } from "../shadcn/RadioGroup";
+import {
+  Select,
+  SelectContent,
+  SelectGroup,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "../shadcn/Select";
 
 const formSchema = z.object({
   name: z.string(),
   location: z.string().optional(),
   durationMinutes: z.number(),
-  start: z.date(),
-  end: z.date().optional(),
-  everyNumber: z.number(),
-  every: z.nativeEnum(RecursEvery),
-  daysOfWeek: z.array(z.nativeEnum(Weekday)),
-  monthlyRecurring: z.nativeEnum(MonthlyRecurring).optional(),
+  startDate: z.date(),
+  startTime: z.date(),
+  repeat: z.enum(["daily", "weekly", "everyTwoWeeks", "monthly"]),
+  ends: z.enum(["never", "lastSessionAt"]),
+  lastSessionAt: z.date(),
 });
 
 export const NewTrainingSeriesForm = ({
@@ -50,26 +58,84 @@ export const NewTrainingSeriesForm = ({
   const defaultStartValue = new Date();
   defaultStartValue.setHours(19, 0, 0, 0);
 
+  const defaultLastSessionAt = new Date();
+  defaultLastSessionAt.setDate(defaultLastSessionAt.getDate() + 7);
+
   const form = useForm<z.infer<typeof formSchema>>({
     resolver: zodResolver(formSchema),
     defaultValues: {
       name: "",
       location: undefined,
       durationMinutes: 45,
-      start: defaultStartValue,
-      end: undefined,
-      everyNumber: 1,
-      every: "WEEK",
-      daysOfWeek: [getWeekday(defaultStartValue)],
-      monthlyRecurring: undefined,
+      startDate: defaultStartValue,
+      repeat: "weekly",
+      ends: "never",
+      lastSessionAt: defaultLastSessionAt,
     },
   });
+
+  type RecursMonthlyResult = {
+    weekday: Weekday;
+    recursOn: "first" | "second" | "third" | "fourth" | "last";
+  };
+
+  const recursMonthly = (inputDate: Date): RecursMonthlyResult => {
+    // Convert JavaScript's getDay() to the corresponding Weekday enum value
+    const weekday = 1 << inputDate.getDay();
+
+    const year = inputDate.getFullYear();
+    const month = inputDate.getMonth();
+    const weekdayOccurrence = Array.from({ length: 31 })
+      .map((_, day) => new Date(year, month, day + 1))
+      .filter(
+        (date) => date.getMonth() === month && 1 << date.getDay() === weekday
+      ).length;
+
+    const date = inputDate.getDate();
+    let recursOn: RecursMonthlyResult["recursOn"];
+    if (date <= 7) recursOn = "first";
+    else if (date <= 14) recursOn = "second";
+    else if (date <= 21) recursOn = "third";
+    else if (date <= 28) recursOn = "fourth";
+    else recursOn = "last";
+
+    if (recursOn === "last" && weekdayOccurrence === 4) recursOn = "fourth";
+
+    return { weekday, recursOn };
+  };
+
+  function toGermanString(result: RecursMonthlyResult): string {
+    const germanWeekdays: { [key in Weekday]: string } = {
+      [Weekday.Monday]: "Montag",
+      [Weekday.Tuesday]: "Dienstag",
+      [Weekday.Wednesday]: "Mittwoch",
+      [Weekday.Thursday]: "Donnerstag",
+      [Weekday.Friday]: "Freitag",
+      [Weekday.Saturday]: "Samstag",
+      [Weekday.Sunday]: "Sonntag",
+    };
+
+    const germanOccurrences: {
+      [key in RecursMonthlyResult["recursOn"]]: string;
+    } = {
+      first: "ersten",
+      second: "zweiten",
+      third: "dritten",
+      fourth: "vierten",
+      last: "letzten",
+    };
+
+    const weekday = germanWeekdays[result.weekday];
+    const occurrence = germanOccurrences[result.recursOn];
+
+    return `Monatlich am ${occurrence} ${weekday}`;
+  }
 
   const onSubmit = async (values: z.infer<typeof formSchema>) => {
     try {
       if (beforeSubmit) beforeSubmit();
 
-      await createTrainingSeries({ ...values, trainingGroupId });
+      // await createTrainingSeries({ ...values, trainingGroupId });
 
       if (afterSuccessfulSubmit) afterSuccessfulSubmit();
     } finally {
@@ -92,7 +158,9 @@ export const NewTrainingSeriesForm = ({
               <FormControl>
                 <Input {...field} />
               </FormControl>
-              <FormDescription>Give the series a short name</FormDescription>
+              <FormDescription>
+                Gib der Serie einen kurzen Namen
+              </FormDescription>
               <FormMessage />
             </FormItem>
           )}
@@ -102,16 +170,104 @@ export const NewTrainingSeriesForm = ({
           name="location"
           render={({ field }) => (
             <FormItem>
-              <FormLabel>Location</FormLabel>
+              <FormLabel>Ort</FormLabel>
               <FormControl>
                 <Input {...field} />
               </FormControl>
-              <FormDescription>
-                Where is the training taking place?
-              </FormDescription>
+              <FormDescription>Wo findet das Training statt?</FormDescription>
               <FormMessage />
             </FormItem>
           )}
+        />
+        <FormField
+          control={form.control}
+          name="startDate"
+          render={({ field }) => {
+            return (
+              <FormItem>
+                <FormLabel>Erster Termin am</FormLabel>
+                <FormControl>
+                  <DatePickerPopover field={field} />
+                </FormControl>
+                <FormMessage />
+              </FormItem>
+            );
+          }}
+        />
+        <FormField
+          control={form.control}
+          name="repeat"
+          render={({ field }) => {
+            return (
+              <FormItem>
+                <FormLabel>Wiederholen</FormLabel>
+                <Select
+                  onValueChange={(v) => field.onChange(v as any)}
+                  defaultValue={field.value}
+                >
+                  <SelectTrigger>
+                    <SelectValue />
+                  </SelectTrigger>
+                  <SelectContent>
+                    <SelectGroup>
+                      <SelectItem value="daily">Täglich</SelectItem>
+                      <SelectItem value="weekly">Wöchentlich</SelectItem>
+                      <SelectItem value="everyTwoWeeks">
+                        Jede zweite Woche
+                      </SelectItem>
+                      <SelectItem value="monthly">
+                        {toGermanString(recursMonthly(form.watch("startDate")))}
+                      </SelectItem>
+                    </SelectGroup>
+                  </SelectContent>
+                </Select>
+                <FormMessage />
+              </FormItem>
+            );
+          }}
+        />
+        <FormField
+          control={form.control}
+          name="ends"
+          render={({ field }) => {
+            return (
+              <FormItem>
+                <FormLabel>Ende</FormLabel>
+                <RadioGroup
+                  onValueChange={(v) => field.onChange(v as any)}
+                  defaultValue={field.value}
+                  className="flex flex-col gap-2"
+                >
+                  <FormItem className="flex items-center space-x-3 space-y-0 border border-input p-2 rounded">
+                    <FormControl>
+                      <RadioGroupItem value="never" />
+                    </FormControl>
+                    <FormLabel className="font-normal">Nie</FormLabel>
+                  </FormItem>
+                  <FormItem className="flex items-center space-x-3 space-y-0 border border-input p-2 rounded">
+                    <FormControl>
+                      <RadioGroupItem value="lastSessionAt" />
+                    </FormControl>
+                    <FormLabel className="font-normal">
+                      Letzter Termin am
+                    </FormLabel>
+                    <FormField
+                      control={form.control}
+                      name="lastSessionAt"
+                      render={({ field }) => {
+                        return (
+                          <DatePickerPopover
+                            disabled={form.watch("ends") !== "lastSessionAt"}
+                            field={field}
+                          />
+                        );
+                      }}
+                    />
+                  </FormItem>
+                </RadioGroup>
+              </FormItem>
+            );
+          }}
         />
       </StyledForm>
     </Form>

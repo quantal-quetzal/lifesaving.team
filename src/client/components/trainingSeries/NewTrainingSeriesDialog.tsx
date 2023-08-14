@@ -26,7 +26,7 @@ export const NewTrainingSeriesDialog = ({
       <DialogTrigger asChild>{children}</DialogTrigger>
       <DialogContent>
         <DialogHeader>
-          <DialogTitle>Create a new training series</DialogTitle>
+          <DialogTitle>Erstelle eine neue Trainingsserie</DialogTitle>
           <DialogDescription />
         </DialogHeader>
         <NewTrainingSeriesForm

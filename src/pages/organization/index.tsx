@@ -24,13 +24,14 @@ const Home: NextPage = () => {
   return (
     <Layout title="Organization">
       <StandardContentLayout title="Organization">
-        <DLRG_Gliederung
-          organizationId={session?.user.membership?.organizationId}
-        />
-        <ActionTitleBar title="Members"></ActionTitleBar>
-        <OrganizationMembersList
-          organizationId={session?.user.membership?.organizationId}
-        />
+        <div className="grid grid-cols-2 gap-5">
+          <DLRG_Gliederung
+            organizationId={session?.user.membership?.organizationId}
+          />
+          <OrganizationMembersList
+            organizationId={session?.user.membership?.organizationId}
+          />
+        </div>
         {role.isAdmin &&
           session?.user.membership?.organization.isPersonal === false && (
             <>
