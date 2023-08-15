@@ -28,8 +28,6 @@ export const HundredthInput = ({
   const handleInputChange = (e: ChangeEvent<HTMLInputElement>) => {
     const timeString = e.target.value;
 
-    console.log({ timeString });
-
     try {
       const parsedDate = parse(timeString, "mm:ss,SS", new Date());
       const hundredths =

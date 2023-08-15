@@ -38,15 +38,17 @@ const LogInButton = () => {
 const Home: NextPage = () => {
   return (
     <LandingFrame title="Impressum">
-      <H1 className="text-white">Impressum</H1>
-      <div className="mt-2 text-white">
-        <p className="mb-1">Verantwortlich für diese Platform:</p>
-        <p>Felix Gehring IT</p>
-        <p>Schweringhook 18</p>
-        <p>48607 Ochtrup</p>
-        <a className="underline" href="mailto:felix@lifesaving.team">
-          felix@lifesaving.team
-        </a>
+      <div className="p-5">
+        <H1 className="text-white">Impressum</H1>
+        <div className="mt-2 text-white">
+          <p className="mb-1">Verantwortlich für diese Platform:</p>
+          <p>Felix Gehring IT</p>
+          <p>Schweringhook 18</p>
+          <p>48607 Ochtrup</p>
+          <a className="underline" href="mailto:felix@lifesaving.team">
+            felix@lifesaving.team
+          </a>
+        </div>
       </div>
     </LandingFrame>
   );

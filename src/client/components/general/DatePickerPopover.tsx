@@ -20,7 +20,7 @@ export const DatePickerPopover = ({
           type="button"
           variant={"outline"}
           className={cn(
-            "flex w-[200px] pl-3 text-left font-normal",
+            "flex w-[180px] pl-3 text-left font-normal",
             !field.value && "text-muted-foreground"
           )}
         >
