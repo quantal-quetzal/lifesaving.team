@@ -76,7 +76,7 @@ export const LandingFrame = ({
           className="absolute self-center translate-x-[-65%] translate-y-[35%]  bg-gradient-to-b from-[#FF51EB] to-[#EDE342] rotate-[20deg] w-[200rem] h-[120rem]"
         />
         <Link
-          className="absolute bottom-0 right-0 text-white text-sm p-5"
+          className="absolute bottom-0 right-0 text-white text-sm p-5 z-30"
           href="/impressum"
         >
           Impressum

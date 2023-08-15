@@ -1,7 +1,7 @@
 "use client";
 
 import { api } from "@/utils/api";
-import { Weekday } from "@/utils/weekdays";
+import { Weekday, getWeekday } from "@/utils/weekdays";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useForm } from "react-hook-form";
 import { z } from "zod";
@@ -16,7 +16,7 @@ import {
   FormLabel,
   FormMessage,
 } from "../shadcn/Form";
-import { Input } from "../shadcn/Input";
+import { Input, numberFieldProps } from "../shadcn/Input";
 import { RadioGroup, RadioGroupItem } from "../shadcn/RadioGroup";
 import {
   Select,
@@ -32,7 +32,13 @@ const formSchema = z.object({
   location: z.string().optional(),
   durationMinutes: z.number(),
   startDate: z.date(),
-  startTime: z.date(),
+  startTime: z.string().refine(
+    (value) => {
+      const regex = /^([01]?[0-9]|2[0-3]):[0-5][0-9]$/;
+      return regex.test(value);
+    },
+    { message: "Bitte eine gültige Zeit eingeben." }
+  ),
   repeat: z.enum(["daily", "weekly", "everyTwoWeeks", "monthly"]),
   ends: z.enum(["never", "lastSessionAt"]),
   lastSessionAt: z.date(),
@@ -56,7 +62,7 @@ export const NewTrainingSeriesForm = ({
     });
 
   const defaultStartValue = new Date();
-  defaultStartValue.setHours(19, 0, 0, 0);
+  defaultStartValue.setHours(12, 0, 0, 0);
 
   const defaultLastSessionAt = new Date();
   defaultLastSessionAt.setDate(defaultLastSessionAt.getDate() + 7);
@@ -68,6 +74,7 @@ export const NewTrainingSeriesForm = ({
       location: undefined,
       durationMinutes: 45,
       startDate: defaultStartValue,
+      startTime: "18:00",
       repeat: "weekly",
       ends: "never",
       lastSessionAt: defaultLastSessionAt,
@@ -81,14 +88,14 @@ export const NewTrainingSeriesForm = ({
 
   const recursMonthly = (inputDate: Date): RecursMonthlyResult => {
     // Convert JavaScript's getDay() to the corresponding Weekday enum value
-    const weekday = 1 << inputDate.getDay();
+    const weekday = getWeekday(inputDate);
 
     const year = inputDate.getFullYear();
     const month = inputDate.getMonth();
     const weekdayOccurrence = Array.from({ length: 31 })
       .map((_, day) => new Date(year, month, day + 1))
       .filter(
-        (date) => date.getMonth() === month && 1 << date.getDay() === weekday
+        (date) => date.getMonth() === month && getWeekday(date) === weekday
       ).length;
 
     const date = inputDate.getDate();
@@ -135,7 +142,33 @@ export const NewTrainingSeriesForm = ({
     try {
       if (beforeSubmit) beforeSubmit();
 
-      // await createTrainingSeries({ ...values, trainingGroupId });
+      const [hours, minutes] = values.startTime.split(":").map(Number);
+      if (hours === undefined || minutes === undefined) {
+        console.log(`Not submitting, invalid time: ${values.startTime}`);
+        return;
+      }
+      const start = new Date(values.startDate.getTime());
+      start.setHours(hours, minutes);
+
+      await createTrainingSeries({
+        trainingGroupId,
+        name: values.name,
+        start,
+        location: values.location,
+        durationMinutes: values.durationMinutes,
+        daysOfWeek: [getWeekday(start)],
+        everyNumber: values.repeat === "everyTwoWeeks" ? 2 : 1,
+        every:
+          values.repeat === "daily"
+            ? "DAY"
+            : values.repeat === "weekly"
+            ? "WEEK"
+            : values.repeat === "everyTwoWeeks"
+            ? "WEEK"
+            : "MONTH",
+        monthlyRecurring: values.repeat === "monthly" ? "WEEKDAY" : undefined,
+        end: values.ends === "lastSessionAt" ? values.lastSessionAt : undefined,
+      });
 
       if (afterSuccessfulSubmit) afterSuccessfulSubmit();
     } finally {
@@ -181,19 +214,50 @@ export const NewTrainingSeriesForm = ({
         />
         <FormField
           control={form.control}
-          name="startDate"
-          render={({ field }) => {
-            return (
-              <FormItem>
-                <FormLabel>Erster Termin am</FormLabel>
-                <FormControl>
-                  <DatePickerPopover field={field} />
-                </FormControl>
-                <FormMessage />
-              </FormItem>
-            );
-          }}
+          name="durationMinutes"
+          render={({ field }) => (
+            <FormItem>
+              <FormLabel>Dauer in Minuten</FormLabel>
+              <FormControl>
+                <Input {...field} {...numberFieldProps(field)} />
+              </FormControl>
+              <FormDescription>Wie lange dauert eine Einheit?</FormDescription>
+              <FormMessage />
+            </FormItem>
+          )}
         />
+        <div className="flex flex-row gap-2">
+          <FormField
+            control={form.control}
+            name="startDate"
+            render={({ field }) => {
+              return (
+                <FormItem>
+                  <FormLabel>Erster Termin am</FormLabel>
+                  <FormControl>
+                    <DatePickerPopover field={field} />
+                  </FormControl>
+                  <FormMessage />
+                </FormItem>
+              );
+            }}
+          />
+          <FormField
+            control={form.control}
+            name="startTime"
+            render={({ field }) => {
+              return (
+                <FormItem>
+                  <FormLabel>um</FormLabel>
+                  <FormControl>
+                    <Input {...field} type="time" />
+                  </FormControl>
+                  <FormMessage />
+                </FormItem>
+              );
+            }}
+          />
+        </div>
         <FormField
           control={form.control}
           name="repeat"
