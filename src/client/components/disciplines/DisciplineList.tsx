@@ -1,5 +1,5 @@
-import { MeasuredUnit, Unit } from "@/server/api/routers/discipline.router";
 import { RouterOutputs, api } from "@/utils/api";
+import { MeasuredUnit, Unit } from "@/utils/disciplines";
 import { Globe } from "lucide-react";
 import {
   Table,

@@ -6,7 +6,6 @@ import {
   Cog,
   Contact,
   GraduationCap,
-  Home,
   Info,
   LineChart,
   LogOut,
@@ -22,6 +21,7 @@ import Head from "next/head";
 import Link from "next/link";
 import { useRouter } from "next/router";
 import React, { ReactElement, ReactNode, useState } from "react";
+import { NiceCreateNewOrganizationModal } from "./general/modals/CreateNewOrganizationModal";
 import { Avatar, AvatarFallback, AvatarImage } from "./shadcn/Avatar";
 import { IconButton } from "./shadcn/Button";
 import {
@@ -59,7 +59,7 @@ const Navigation = () => {
     icon: LucideIcon;
     subEntries?: { label: string; href: string }[];
   }[] = [
-    { label: t.Navigation.Dashboard, href: "/dashboard", icon: Home },
+    // { label: t.Navigation.Dashboard, href: "/dashboard", icon: Home },
     { label: t.Navigation.Athletes, href: "/athlete", icon: Contact },
     {
       label: t.Navigation.TrainingGroups,
@@ -84,7 +84,9 @@ const Navigation = () => {
     <div className="relative flex h-screen flex-col gap-2 bg-gradient-to-br from-[#1689cd] to-[#9a2ecc] p-5">
       <div className="absolute left-0 top-0 w-full h-full bg-muted opacity-[85%]" />
       <AvatarUserSettings />
-      <nav className={`text-[#381c67] dark:text-white top-0 z-10`}>
+      <nav
+        className={`text-[#381c67] dark:text-white top-0 z-10 overflow-y-auto`}
+      >
         <ul className="flex flex-col">
           {entries.map((entry, index) => {
             const IconComp = entry.icon;
@@ -135,7 +137,7 @@ const PersonalOrgTooltipContent = () => {
           <a
             className="underline"
             href="#createNewOrganization"
-            onClick={() => NiceModal.show("createNewOrganization")}
+            onClick={() => NiceModal.show(NiceCreateNewOrganizationModal)}
           >
             Erstelle eine neue Organisation
           </a>{" "}
@@ -251,7 +253,7 @@ const UserSettingsPopover = ({ children }: { children: ReactNode }) => {
             </DropdownMenuSubContent>
           </DropdownMenuSub>
           <DropdownMenuItem
-            onClick={() => NiceModal.show("createNewOrganization")}
+            onClick={() => NiceModal.show(NiceCreateNewOrganizationModal)}
           >
             <>
               <Plus className="mr-2 h-4 w-4" />

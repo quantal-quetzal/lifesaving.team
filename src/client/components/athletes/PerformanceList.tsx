@@ -4,7 +4,7 @@ import { format } from "date-fns";
 import { MoreVertical } from "lucide-react";
 import { disciplineTitleString } from "../disciplines/DisciplineList";
 import { DropdownMenuDeleteItem } from "../general/MenuItem";
-import { DeleteModalProps } from "../general/modals/DeleteModal";
+import { NiceDeleteModal } from "../general/modals/DeleteModal";
 import { IconButton } from "../shadcn/Button";
 import {
   DropdownMenu,
@@ -104,13 +104,13 @@ export const PerformanceList = ({
                       <DropdownMenuContent>
                         <DropdownMenuDeleteItem
                           onClick={() =>
-                            NiceModal.show("delete", {
+                            NiceModal.show(NiceDeleteModal, {
                               title: "Delete Performance",
                               description:
                                 "Are you sure you want to permanently delete this record?",
                               onConfirm: () =>
                                 deletePerformance({ id: performance.id }),
-                            } satisfies DeleteModalProps)
+                            })
                           }
                         />
                       </DropdownMenuContent>

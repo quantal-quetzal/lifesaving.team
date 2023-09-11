@@ -1,5 +1,6 @@
 import Layout, { StandardContentLayout } from "@/client/components/Layout";
 import { DisciplineList } from "@/client/components/disciplines/DisciplineList";
+import { NewDisciplineModal } from "@/client/components/disciplines/NewDisciplineModal";
 import { ActionTitleBar } from "@/client/components/general/ActionTitleBar";
 import { DLRG_Gliederung } from "@/client/components/organization/DLRG_Gliederung";
 import { OrganizationInviteLinks } from "@/client/components/organization/OrganizationInviteLinks";
@@ -7,6 +8,7 @@ import { OrganizationMembersList } from "@/client/components/organization/Organi
 import { IconButton } from "@/client/components/shadcn/Button";
 import { useRole } from "@/client/hooks/useRole";
 import { api } from "@/utils/api";
+import NiceModal from "@ebay/nice-modal-react";
 import { Plus } from "lucide-react";
 import { type NextPage } from "next";
 import { useSession } from "next-auth/react";
@@ -43,7 +45,7 @@ const Home: NextPage = () => {
                     expiresAt.setDate(expiresAt.getDate() + 7);
                     await createInvitation({ expiresAt });
                   }}
-                  title="Add"
+                  title="Create"
                 >
                   Create
                 </IconButton>
@@ -51,7 +53,15 @@ const Home: NextPage = () => {
               <OrganizationInviteLinks />
             </>
           )}
-        <ActionTitleBar title={"Disciplines"}></ActionTitleBar>
+        <ActionTitleBar title={"Disciplines"}>
+          <IconButton
+            icon={Plus}
+            title="Create"
+            onClick={() => NiceModal.show(NewDisciplineModal)}
+          >
+            Create
+          </IconButton>
+        </ActionTitleBar>
         <DisciplineList />
       </StandardContentLayout>
     </Layout>

@@ -1,6 +1,8 @@
 import { api } from "@/utils/api";
 import { createReadableIntervalString } from "@/utils/repeats";
 import { format } from "date-fns";
+import { MoreVertical } from "lucide-react";
+import { IconButton } from "../shadcn/Button";
 import {
   Table,
   TableBody,
@@ -9,6 +11,7 @@ import {
   TableHeader,
   TableRow,
 } from "../shadcn/Table";
+import { TrainingSeriesDropdownMenu } from "./TrainingSeriesDropdownMenu";
 
 export const TrainingSeriesList = ({
   trainingGroupId,
@@ -24,19 +27,16 @@ export const TrainingSeriesList = ({
         <TableRow>
           <TableHead>Name</TableHead>
           <TableHead>Starts/recurs</TableHead>
+          <TableHead></TableHead>
         </TableRow>
       </TableHeader>
       <TableBody>
         {trainingSeries?.map((series) => {
           return (
-            <TableRow
-              key={`series_${series.id}`}
-              onClick={() => alert("not implemented")}
-              className="cursor-pointer"
-            >
+            <TableRow key={`series_${series.id}`} className="cursor-pointer">
               <TableCell>
-                <span className="text-blue-500">{series.name}</span>
-                <br />{" "}
+                <span>{series.name}</span>
+                <br />
                 {
                   <span className="text-muted-foreground">
                     {series.location && " in " + series.location}
@@ -47,11 +47,22 @@ export const TrainingSeriesList = ({
                 {createReadableIntervalString(series)}
                 <br />
                 <span className="text-muted-foreground">
+                  startet{" "}
                   {series.start
                     ? format(new Date(series.start), "eee, dd.MM.yyyy HH:mm") +
                       " Uhr"
                     : ""}
                 </span>
+              </TableCell>
+              <TableCell>
+                <TrainingSeriesDropdownMenu trainingSeriesId={series.id}>
+                  <IconButton
+                    variant="outline"
+                    size="xs"
+                    icon={MoreVertical}
+                    title="Trainingsserien Optionen"
+                  />
+                </TrainingSeriesDropdownMenu>
               </TableCell>
             </TableRow>
           );

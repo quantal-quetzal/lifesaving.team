@@ -92,7 +92,7 @@ model Discipline {
     /// Obstacle
     what          String
 
-    laneLengthMeters Int
+    laneLengthMeters Int?
 
     global   Boolean
     archived Boolean @default(false)

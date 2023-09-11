@@ -3,6 +3,7 @@ import NiceModal from "@ebay/nice-modal-react";
 import { Cog, Maximize, MoreHorizontal, Trash } from "lucide-react";
 import { JSXElementConstructor, ReactElement, useState } from "react";
 import { ComponentLightbox } from "../general/ComponentLightbox";
+import { NiceDeleteModal } from "../general/modals/DeleteModal";
 import { Button, IconButton } from "../shadcn/Button";
 import {
   DropdownMenu,
@@ -103,7 +104,7 @@ export const DiagramContainer = ({
                 </DropdownMenuItem>
                 <DropdownMenuItem
                   onClick={() => {
-                    NiceModal.show("delete", {
+                    NiceModal.show(NiceDeleteModal, {
                       title: "Delete",
                       description: "Do you really want to delete the chart?",
                       onConfirm: async () => {

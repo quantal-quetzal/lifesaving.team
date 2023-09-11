@@ -58,4 +58,22 @@ export const trainingSeriesRouter = createTRPCRouter({
         },
       });
     }),
+  delete: organizationProcedure
+    .input(
+      z.object({
+        trainingSeriesId: z.number(),
+      })
+    )
+    .mutation(async ({ input, ctx }) => {
+      const trainingSeries = await prisma.trainingSeries.findUniqueOrThrow({
+        where: {
+          id: input.trainingSeriesId,
+          trainingGroup: { organizationId: ctx.organizationId },
+        },
+        select: { id: true },
+      });
+      await prisma.trainingSeries.delete({
+        where: { id: trainingSeries.id },
+      });
+    }),
 });
