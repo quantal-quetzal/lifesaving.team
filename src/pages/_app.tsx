@@ -1,5 +1,3 @@
-import { NiceCreateNewOrganizationModal } from "@/client/components/general/modals/CreateNewOrganizationModal";
-import { NiceDeleteModal } from "@/client/components/general/modals/DeleteModal";
 import { Toaster } from "@/client/components/shadcn/Toaster";
 import "@/styles/globals.css";
 import { api } from "@/utils/api";
@@ -9,9 +7,6 @@ import { type Session } from "next-auth";
 import { SessionProvider } from "next-auth/react";
 import { type AppType } from "next/app";
 import Head from "next/head";
-
-NiceModal.register("delete", NiceDeleteModal);
-NiceModal.register("createNewOrganization", NiceCreateNewOrganizationModal);
 
 const MyApp: AppType<{ session: Session | null }> = ({
   Component,

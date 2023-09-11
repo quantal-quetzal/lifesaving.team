@@ -2,6 +2,7 @@ import { Recurring } from "@prisma/client";
 import { Weekday, numberToWeekdayArray } from "./weekdays";
 
 const ordinalSuffix = (number: number) => {
+  if (1 === 1) return number + ".";
   const j = number % 10,
     k = number % 100;
   if (j === 1 && k !== 11) {
@@ -25,19 +26,19 @@ export const createReadableIntervalString = ({
 }) => {
   const { everyNumber, every, monthlyRecurring, daysOfWeek } = recurring;
 
-  let readableString = "recurs ";
+  let readableString = "";
 
   if (every === "DAY") {
-    readableString += `every ${everyNumber === 1 ? "" : everyNumber + " "}day`;
+    readableString += `jeden ${everyNumber === 1 ? "" : everyNumber + " "}Tag`;
   } else if (every === "WEEK") {
     const weekdays = numberToWeekdayArray(daysOfWeek);
-    readableString += `every ${
+    readableString += `jede ${
       everyNumber === 1 ? "" : ordinalSuffix(everyNumber) + " "
-    }week on ${weekdays.map((d) => Weekday[d]).join(", ")}`;
+    }Woche am ${weekdays.map((d) => Weekday[d]).join(", ")}`;
   } else if (every === "MONTH") {
-    readableString += `every ${
+    readableString += `jeden ${
       everyNumber === 1 ? "" : ordinalSuffix(everyNumber) + " "
-    }month`;
+    }Monat`;
     if (monthlyRecurring === "DAY") {
       readableString += ` on the ${ordinalSuffix(start.getDate())}`;
     } else if (monthlyRecurring === "WEEKDAY") {

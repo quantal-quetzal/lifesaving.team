@@ -1,14 +1,7 @@
 import { prisma } from "@/server/db";
+import { MeasuredUnit, Unit } from "@/utils/disciplines";
 import { z } from "zod";
 import { createTRPCRouter, organizationProcedure } from "../trpc";
-
-export const Unit = {
-  METERS: "METERS",
-};
-
-export const MeasuredUnit = {
-  HUNDREDTH_OF_A_SECOND: "HUNDREDTH_OF_A_SECOND",
-};
 
 export const disciplineRouter = createTRPCRouter({
   all: organizationProcedure

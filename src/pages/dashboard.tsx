@@ -1,5 +1,5 @@
 import Layout, { StandardContentLayout } from "@/client/components/Layout";
-import { type NextPage } from "next";
+import { GetServerSideProps, type NextPage } from "next";
 
 const Home: NextPage = () => {
   return (
@@ -14,6 +14,15 @@ const Home: NextPage = () => {
       </StandardContentLayout>
     </Layout>
   );
+};
+
+export const getServerSideProps: GetServerSideProps = async (context) => {
+  return {
+    redirect: {
+      destination: "/athlete",
+      permanent: false, // if you want to make the redirect permanent (HTTP 301), change this to true
+    },
+  };
 };
 
 export default Home;
