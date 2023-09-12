@@ -8,6 +8,7 @@ import { useEffect, useState } from "react";
 import { useForm } from "react-hook-form";
 import { z } from "zod";
 import { StyledForm } from "../general/StyledForm";
+import { Checkbox } from "../shadcn/Checkbox";
 import {
   Form,
   FormControl,
@@ -38,6 +39,7 @@ const formSchema = z.object({
     )
     .optional(),
   gender: z.nativeEnum(Gender),
+  addToTrainingGroup: z.boolean().nullable(),
 });
 
 export const parseDateInput = (dateOfBirth: string) => {
@@ -107,10 +109,12 @@ export const calculateAge = (dateOfBirth: Date) => {
 };
 
 export const NewAthleteForm = ({
+  trainingGroupId,
   beforeSubmit,
   afterSubmit,
   afterSuccessfulSubmit,
 }: {
+  trainingGroupId?: number;
   beforeSubmit?: () => void;
   afterSubmit?: () => void;
   afterSuccessfulSubmit?: () => void;
@@ -128,6 +132,7 @@ export const NewAthleteForm = ({
       name: "",
       dateOfBirth: undefined,
       gender: Gender.UNKNOWN,
+      addToTrainingGroup: !!trainingGroupId,
     },
   });
 
@@ -136,7 +141,12 @@ export const NewAthleteForm = ({
       if (beforeSubmit) beforeSubmit();
 
       // Pass the ISO formatted date to createAthlete
-      await createAthlete({ ...values });
+      await createAthlete({
+        ...values,
+        trainingGroupId: values.addToTrainingGroup
+          ? trainingGroupId
+          : undefined,
+      });
 
       if (afterSuccessfulSubmit) afterSuccessfulSubmit();
     } finally {
@@ -250,6 +260,28 @@ export const NewAthleteForm = ({
                   </RadioGroup>
                 </FormControl>
                 <FormMessage />
+              </FormItem>
+            );
+          }}
+        />
+        <FormField
+          control={form.control}
+          name="addToTrainingGroup"
+          render={({ field }) => {
+            const anrede =
+              form.watch("gender") === "FEMALE" ? "Die Athletin" : "Der Athlet";
+            return (
+              <FormItem className="flex flex-row items-start space-x-3 space-y-0 rounded-md border p-4 shadow">
+                <FormControl>
+                  <Checkbox
+                    checked={!!field.value}
+                    onCheckedChange={(checked) => field.onChange(!!checked)}
+                  />
+                </FormControl>
+                <div className="space-y-1 leading-none">
+                  <FormLabel>Zur Trainingsgruppe hinzufügen</FormLabel>
+                  <FormDescription>{`${anrede} wird direkt als Mitglied dieser Trainingsgruppe hinzugefügt.`}</FormDescription>
+                </div>
               </FormItem>
             );
           }}

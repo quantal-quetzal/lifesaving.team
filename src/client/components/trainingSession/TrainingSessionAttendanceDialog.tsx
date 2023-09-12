@@ -1,5 +1,8 @@
-import { CheckCircle2 } from "lucide-react";
+import { api } from "@/utils/api";
+import NiceModal from "@ebay/nice-modal-react";
+import { CheckCircle2, Plus } from "lucide-react";
 import { useState } from "react";
+import { NiceNewAthleteDialog } from "../athletes/NewAthleteDialog";
 import { IconButton } from "../shadcn/Button";
 import {
   Dialog,
@@ -22,6 +25,10 @@ export const TrainingSessionAttendanceDialog = ({
   const [open, setOpen] = useState(false);
   const [disabled, setDisabled] = useState(false);
 
+  const { data: trainingSession } = api.trainingSession.getById.useQuery({
+    id: trainingSessionId,
+  });
+
   return (
     <Dialog open={open} onOpenChange={(open) => setOpen(open)}>
       <DialogTrigger asChild>{children}</DialogTrigger>
@@ -39,16 +46,32 @@ export const TrainingSessionAttendanceDialog = ({
           />
         </div>
         <DialogFooter>
-          <IconButton
-            icon={CheckCircle2}
-            disabled={disabled}
-            loading={disabled}
-            form="TrainingSessionAttendanceForm"
-            type="submit"
-            title="Submit"
-          >
-            Save
-          </IconButton>
+          <div className="w-full flex justify-between">
+            <IconButton
+              variant="outline"
+              key="athlete_create"
+              icon={Plus}
+              title="Create new athlete"
+              onClick={() =>
+                NiceModal.show(NiceNewAthleteDialog, {
+                  trainingGroupId:
+                    trainingSession?.trainingGroupId ?? undefined,
+                })
+              }
+            >
+              Create new athlete
+            </IconButton>
+            <IconButton
+              icon={CheckCircle2}
+              disabled={disabled}
+              loading={disabled}
+              form="TrainingSessionAttendanceForm"
+              type="submit"
+              title="Submit"
+            >
+              Save
+            </IconButton>
+          </div>
         </DialogFooter>
       </DialogContent>
     </Dialog>

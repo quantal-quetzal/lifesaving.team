@@ -1,6 +1,6 @@
 import Layout, { StandardContentLayout } from "@/client/components/Layout";
 import { AthletesList } from "@/client/components/athletes/AthletesList";
-import { NewAthleteDialog } from "@/client/components/athletes/NewAthleteDialog";
+import { NiceNewAthleteDialog } from "@/client/components/athletes/NewAthleteDialog";
 import { IconButton } from "@/client/components/shadcn/Button";
 import { Input } from "@/client/components/shadcn/Input";
 import { Label } from "@/client/components/shadcn/Label";
@@ -9,6 +9,7 @@ import {
   useBooleanQueryParam,
   useStringQueryParam,
 } from "@/client/hooks/useRouterQueryParam";
+import NiceModal from "@ebay/nice-modal-react";
 import { Plus } from "lucide-react";
 import { type NextPage } from "next";
 
@@ -29,11 +30,14 @@ const Home: NextPage = () => {
               onCheckedChange={(v) => showArchived.setValue(v)}
             />
           </div>,
-          <NewAthleteDialog key="athlete_create">
-            <IconButton icon={Plus} title="Add">
-              Add
-            </IconButton>
-          </NewAthleteDialog>,
+          <IconButton
+            key="athlete_create"
+            icon={Plus}
+            title="Add"
+            onClick={() => NiceModal.show(NiceNewAthleteDialog)}
+          >
+            Add
+          </IconButton>,
         ]}
       >
         <div className="flex flex-col gap-5">

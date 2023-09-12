@@ -250,10 +250,11 @@ export const athleteRouter = createTRPCRouter({
           )
           .optional(),
         gender: z.nativeEnum(Gender),
+        trainingGroupId: z.number().optional(),
       })
     )
     .mutation(async ({ input, ctx }) => {
-      await prisma.athlete.create({
+      const athlete = await prisma.athlete.create({
         data: {
           name: input.name,
           dateOfBirth: input.dateOfBirth
@@ -265,6 +266,20 @@ export const athleteRouter = createTRPCRouter({
           gender: input.gender,
         },
       });
+
+      if (input.trainingGroupId) {
+        const group = await prisma.trainingGroup.findUniqueOrThrow({
+          where: {
+            id: input.trainingGroupId,
+            organization: { id: ctx.organizationId },
+          },
+        });
+
+        await prisma.athlete.update({
+          where: { id: athlete.id },
+          data: { trainingGroupId: group.id },
+        });
+      }
     }),
   update: organizationProcedure
     .input(
