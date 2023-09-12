@@ -1,3 +1,4 @@
+import NiceModal, { useModal } from "@ebay/nice-modal-react";
 import { Plus } from "lucide-react";
 import { useState } from "react";
 import { IconButton } from "../shadcn/Button";
@@ -8,28 +9,33 @@ import {
   DialogFooter,
   DialogHeader,
   DialogTitle,
-  DialogTrigger,
 } from "../shadcn/Dialog";
 import { NewAthleteForm } from "./NewAthleteForm";
 
-export const NewAthleteDialog = ({
-  children,
+const NewAthleteDialog = ({
+  trainingGroupId,
 }: {
-  children: React.ReactNode;
+  trainingGroupId?: number;
 }) => {
-  const [open, setOpen] = useState(false);
+  const modal = useModal();
+
   const [disabled, setDisabled] = useState(false);
   return (
-    <Dialog open={open} onOpenChange={(open) => setOpen(open)}>
-      <DialogTrigger asChild>{children}</DialogTrigger>
+    <Dialog
+      open={modal.visible}
+      onOpenChange={(open) => {
+        if (!open) modal.remove();
+      }}
+    >
       <DialogContent>
         <DialogHeader>
           <DialogTitle>Add a new athlete</DialogTitle>
           <DialogDescription />
         </DialogHeader>
         <NewAthleteForm
+          trainingGroupId={trainingGroupId}
           beforeSubmit={() => setDisabled(true)}
-          afterSuccessfulSubmit={() => setOpen(false)}
+          afterSuccessfulSubmit={() => modal.remove()}
           afterSubmit={() => setDisabled(false)}
         />
         <DialogFooter>
@@ -48,3 +54,5 @@ export const NewAthleteDialog = ({
     </Dialog>
   );
 };
+
+export const NiceNewAthleteDialog = NiceModal.create(NewAthleteDialog);
