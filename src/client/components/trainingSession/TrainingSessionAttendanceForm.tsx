@@ -1,6 +1,8 @@
 import { api } from "@/utils/api";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { format } from "date-fns";
+import { StarIcon } from "lucide-react";
+import { useEffect, useMemo, useState } from "react";
 import { useForm } from "react-hook-form";
 import { z } from "zod";
 import { genderString } from "../athletes/AthletesList";
@@ -47,7 +49,39 @@ export const TrainingSessionAttendanceForm = ({
     { id: trainingSession?.trainingGroupId! },
     { enabled: !!trainingSession?.trainingGroupId, staleTime: Infinity }
   );
+
+  const athleteIdsInGroup = useMemo(
+    () => trainingGroup?.athletes.map((athlete) => athlete.id) || [],
+    [trainingGroup]
+  );
+
   const { data: allAthletes } = api.athlete.allAthletes.useQuery();
+  const [allAthletesSorted, setAllAthletesSorted] =
+    useState<typeof allAthletes>();
+  useEffect(() => {
+    if (allAthletes) {
+      // First sort all the athletes alphabetically.
+      const sortedAthletes = [...allAthletes].sort((a, b) =>
+        a.name.localeCompare(b.name)
+      );
+
+      // Next, partition the sorted list into two lists: athletes in the training group, and others.
+      const athletesInGroupSorted = sortedAthletes.filter((athlete) =>
+        athleteIdsInGroup.includes(athlete.id)
+      );
+      const otherAthletesSorted = sortedAthletes.filter(
+        (athlete) => !athleteIdsInGroup.includes(athlete.id)
+      );
+
+      // Now concatenate the two lists.
+      const finalSortedAthletes = [
+        ...athletesInGroupSorted,
+        ...otherAthletesSorted,
+      ];
+
+      setAllAthletesSorted(finalSortedAthletes);
+    }
+  }, [allAthletes]);
 
   const form = useForm<z.infer<typeof formSchema>>({
     resolver: zodResolver(formSchema),
@@ -110,7 +144,7 @@ export const TrainingSessionAttendanceForm = ({
                       </TableCell>
                     </TableRow>
                   )}
-                  {allAthletes?.map((athlete) => {
+                  {allAthletesSorted?.map((athlete) => {
                     if (!selectedAthleteIds.includes(athlete.id)) return null;
                     return (
                       <TableRow key={`active_athlete_${athlete.id}`}>
@@ -149,7 +183,7 @@ export const TrainingSessionAttendanceForm = ({
                         : "All athletes"}
                     </TableCell>
                   </TableRow>
-                  {allAthletes?.map((athlete) => {
+                  {allAthletesSorted?.map((athlete) => {
                     if (selectedAthleteIds.includes(athlete.id)) return null;
                     return (
                       <TableRow key={`other_athlete_${athlete.id}`}>
@@ -163,7 +197,16 @@ export const TrainingSessionAttendanceForm = ({
                             }
                           />
                         </TableCell>
-                        <TableCell>{athlete.name}</TableCell>
+                        <TableCell>
+                          {athleteIdsInGroup.includes(athlete.id) ? (
+                            <div className="flex gap-1 items-start justify-start">
+                              <span>{athlete.name}</span>
+                              <StarIcon className="w-3 h-3 text-[#381c67]" />
+                            </div>
+                          ) : (
+                            <span className="">{athlete.name}</span>
+                          )}
+                        </TableCell>
                         <TableCell>
                           {genderString(athlete.gender)}{" "}
                           {athlete.dateOfBirth

@@ -1,5 +1,7 @@
-import { CheckCircle2 } from "lucide-react";
+import NiceModal from "@ebay/nice-modal-react";
+import { CheckCircle2, Plus } from "lucide-react";
 import { useState } from "react";
+import { NiceNewAthleteDialog } from "../athletes/NewAthleteDialog";
 import { IconButton } from "../shadcn/Button";
 import {
   Dialog,
@@ -39,16 +41,29 @@ export const GroupMembersDialog = ({
           />
         </div>
         <DialogFooter>
-          <IconButton
-            icon={CheckCircle2}
-            disabled={disabled}
-            loading={disabled}
-            form="GroupMembersDialogForm"
-            type="submit"
-            title="Submit"
-          >
-            Save
-          </IconButton>
+          <div className="w-full flex justify-between">
+            <IconButton
+              variant="outline"
+              key="athlete_create"
+              icon={Plus}
+              title="Create new athlete"
+              onClick={() =>
+                NiceModal.show(NiceNewAthleteDialog, { trainingGroupId })
+              }
+            >
+              Create new athlete
+            </IconButton>
+            <IconButton
+              icon={CheckCircle2}
+              disabled={disabled}
+              loading={disabled}
+              form="GroupMembersDialogForm"
+              type="submit"
+              title="Submit"
+            >
+              Save
+            </IconButton>
+          </div>
         </DialogFooter>
       </DialogContent>
     </Dialog>
