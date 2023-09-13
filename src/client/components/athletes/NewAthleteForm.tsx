@@ -121,7 +121,10 @@ export const NewAthleteForm = ({
 }) => {
   const utils = api.useContext();
   const { mutateAsync: createAthlete } = api.athlete.create.useMutation({
-    onSuccess: () => utils.athlete.allAthletes.invalidate(),
+    onSuccess: () => {
+      utils.athlete.allAthletes.invalidate();
+      utils.trainingGroup.invalidate();
+    },
   });
 
   const [age, setAge] = useState<number | null>(null);
