@@ -84,12 +84,12 @@ const InlineAutoSuggest = ({
         onScroll={handleScroll}
         disabled={disabled}
       />
-      <Textarea
+      {/* <Textarea
         ref={suggestionRef}
         className="w-full h-full z-0 text-gray-500 col-start-1 row-start-1"
         value={input + suggestion}
         disabled
-      />
+      /> */}
     </div>
   );
 };
