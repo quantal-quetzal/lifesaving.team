@@ -213,6 +213,7 @@ export const trainingSessionRouter = createTRPCRouter({
             },
           },
           where: {
+            trainingGroupId: input.trainingGroupId,
             originalStart: { lte: lastGeneratedTrainingSessionStart },
           },
         });
