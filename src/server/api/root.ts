@@ -7,6 +7,7 @@ import { disciplineRouter } from "./routers/discipline.router";
 import { organizationRouter } from "./routers/organization.router";
 import { performanceRouter } from "./routers/performance.router";
 import { planRouter } from "./routers/plan.router";
+import { shopRouter } from "./routers/shop.router";
 import { trainingGroupRouter } from "./routers/trainingGroup.router";
 import { trainingSeriesRouter } from "./routers/trainingSeries.router";
 import { trainingSessionRouter } from "./routers/trainingSession.router";
@@ -28,6 +29,7 @@ export const appRouter = createTRPCRouter({
   analytics: analyticsRouter,
   discipline: disciplineRouter,
   performance: performanceRouter,
+  shop: shopRouter,
 });
 
 // export type definition of API

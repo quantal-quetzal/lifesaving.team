@@ -26,6 +26,7 @@ model Organization {
     CertificateExaminer CertificateExaminer[]
     Discipline          Discipline[]
     Charts              Charts[]
+    Shop                Shop[]
 
     @@index([dLRGGliederungId])
 }
@@ -327,6 +328,73 @@ model Charts {
 
     @@index([userId])
     @@index([organizationId])
+}
+
+model Shop {
+    id             Int          @id @default(autoincrement())
+    organization   Organization @relation(fields: [organizationId], references: [id])
+    organizationId Int
+    slug           String       @unique
+
+    items Item[]
+
+    @@index([organizationId])
+}
+
+model ItemImage {
+    id                Int              @id @default(autoincrement())
+    src               String
+    alt               String?
+    width             Int
+    height            Int
+    Item              Item?            @relation(fields: [itemId], references: [id])
+    itemId            Int?
+    ItemCombination   ItemCombination? @relation(fields: [itemCombinationId], references: [id])
+    itemCombinationId Int?
+
+    @@index([itemId])
+    @@index([itemCombinationId])
+}
+
+model Item {
+    id           Int               @id @default(autoincrement())
+    name         String
+    description  String
+    combinations ItemCombination[]
+    Shop         Shop?             @relation(fields: [shopId], references: [id])
+    shopId       Int?
+    images       ItemImage[]
+
+    @@index([shopId])
+}
+
+model ItemSize {
+    id           Int               @id @default(autoincrement())
+    label        String
+    combinations ItemCombination[]
+}
+
+model ItemVariant {
+    id           Int               @id @default(autoincrement())
+    label        String
+    combinations ItemCombination[]
+}
+
+model ItemCombination {
+    id        Int         @id @default(autoincrement())
+    sizeId    Int
+    variantId Int
+    price     Float
+    stock     Int? // Null represents unlimited stock
+    size      ItemSize    @relation(fields: [sizeId], references: [id])
+    variant   ItemVariant @relation(fields: [variantId], references: [id])
+    item      Item        @relation(fields: [itemId], references: [id])
+    itemId    Int
+    images    ItemImage[]
+
+    @@unique([sizeId, variantId, itemId])
+    @@index([variantId])
+    @@index([itemId])
 }
 
 // Necessary for Next auth
