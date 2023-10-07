@@ -19,6 +19,7 @@ export const shopRouter = createTRPCRouter({
           images: true,
           combinations: {
             select: {
+              itemId: true,
               id: true,
               price: true,
               stock: true,

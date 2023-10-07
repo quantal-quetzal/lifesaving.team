@@ -21,6 +21,7 @@ const Page: NextPage = () => {
             </span>
           )}
           {isLoading &&
+            !items &&
             [...Array(3).keys()].map((item, index) => {
               return (
                 <Item key={`item_skeleton_${index}`} id={0} loading={true} />

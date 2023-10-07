@@ -1,14 +1,17 @@
 import { CartItem, useCart } from "@/client/hooks/useCart";
+import { api } from "@/utils/api";
 import { Trash2 } from "lucide-react";
 import { Button } from "../shadcn/Button";
 import { Label } from "../shadcn/Label";
-import {
-  Select,
-  SelectContent,
-  SelectGroup,
-  SelectItem,
-  SelectTrigger,
-} from "../shadcn/Select";
+import { Select, SelectTrigger } from "../shadcn/Select";
+import { Skeleton } from "../shadcn/Skeleton";
+
+const priceFormatter = new Intl.NumberFormat("de-DE", {
+  style: "currency",
+  currency: "EUR",
+  minimumFractionDigits: 2,
+  maximumFractionDigits: 2,
+});
 
 export const CartList = () => {
   const cart = useCart();
@@ -21,50 +24,50 @@ export const CartList = () => {
         </span>
       )}
       {cart?.items?.map((item) => {
-        return <CartListItem item={item} />;
+        return <CartListItem cartItem={item} />;
       })}
     </div>
   );
 };
 
-export const CartListItem = ({ item }: { item: CartItem }) => {
+export const CartListItem = ({ cartItem }: { cartItem: CartItem }) => {
   const cart = useCart();
+
+  const { data: item, isLoading: itemIsLoading } =
+    api.shop.getItemById.useQuery({ itemId: cartItem.itemId });
+
   return (
     <div className="rounded-md border w-full grid grid-cols-12">
       <div className="col-span-12 md:col-span-4">
-        <img
-          className="object-cover h-48 w-96"
-          src="https://images.unsplash.com/photo-1545127398-14699f92334b?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=600&q=80"
-          alt="Headphones"
-        />
+        {itemIsLoading ? (
+          <Skeleton className="w-full h-full" />
+        ) : item?.images.length ? (
+          <img
+            className=""
+            src={item.images[0]?.src}
+            alt={item.images[0]?.alt ?? undefined}
+          />
+        ) : (
+          <div className="w-full h-full bg-slate-50 flex items-center justify-center text-muted-foreground">
+            Kein Bild verfügbar.
+          </div>
+        )}
       </div>
       <div className="col-span-12 md:col-span-8 w-full flex flex-row">
         <div className="flex flex-col p-3 px-5 gap-2 flex-1 h-full">
-          <h3 className="font-semibold">Kopfhörer "Rose"</h3>
-          <p>€30,00</p>
+          <h3 className="font-semibold">{item?.name}</h3>
+          <p>{priceFormatter.format(cartItem?.price)}</p>
           <div className="flex flex-row gap-5 pt-5">
             <div>
               <Label className="text-muted-foreground">Variante</Label>
-              <Select value={item.variant ?? ""} disabled>
-                <SelectTrigger>{item.variant ?? ""}</SelectTrigger>
-                <SelectContent>
-                  <SelectGroup>
-                    <SelectItem value={item.variant ?? ""}>
-                      {item.variant}
-                    </SelectItem>
-                  </SelectGroup>
-                </SelectContent>
+              <Select disabled>
+                <SelectTrigger>{cartItem.variant.label}</SelectTrigger>
               </Select>
             </div>
             <div>
               <Label className="text-muted-foreground">Größe</Label>
-              <Select value={item.size ?? ""} disabled>
-                <SelectTrigger>{item.size ?? ""}</SelectTrigger>
-                <SelectContent>
-                  <SelectGroup>
-                    <SelectItem value={item.size ?? ""}>{item.size}</SelectItem>
-                  </SelectGroup>
-                </SelectContent>
+              <Select disabled>
+                <SelectTrigger>{cartItem.size.label}</SelectTrigger>
               </Select>
             </div>
           </div>
@@ -72,12 +75,14 @@ export const CartListItem = ({ item }: { item: CartItem }) => {
         <div className="col-span-8 flex flex-col p-3 px-5 gap-2">
           <Button
             onClick={() => {
-              cart?.removeItem(item);
+              cart?.removeItem(cartItem.id);
             }}
+            size={"sm"}
             variant={"outline"}
             title="Artikel aus Warenkorb löschen"
+            className="flex flex-row gap-1"
           >
-            <Trash2 className="w-6" />
+            <Trash2 className="w-4" />
           </Button>
         </div>
       </div>
