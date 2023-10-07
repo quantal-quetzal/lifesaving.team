@@ -15,11 +15,9 @@ const Page: NextPage = () => {
           <div className="col-span-12 md:col-span-7">
             <CartList />
           </div>
-          {!!cart?.items?.length && (
-            <div className="col-span-12 md:col-span-5">
-              <Payment />
-            </div>
-          )}
+          <div className="col-span-12 md:col-span-5">
+            <Payment />
+          </div>
         </div>
       </Section>
     </ShopLayout>

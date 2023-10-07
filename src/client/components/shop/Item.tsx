@@ -12,8 +12,8 @@ export const Item = ({ id, loading }: { id: number; loading?: boolean }) => {
 
   const [isLoading, setIsLoading] = useState(true);
   useEffect(() => {
-    setIsLoading(itemIsLoading || !!loading);
-  }, [itemIsLoading, loading]);
+    setIsLoading((itemIsLoading && !item) || !!loading);
+  }, [itemIsLoading, item, loading]);
 
   return (
     <a
