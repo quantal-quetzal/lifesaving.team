@@ -1,6 +1,7 @@
 import { api } from "@/utils/api";
 import { certificateTypeArray } from "@/utils/athletes";
 import { zodResolver } from "@hookform/resolvers/zod";
+import Link from "next/link";
 import { useForm } from "react-hook-form";
 import { z } from "zod";
 import { DatePickerPopover } from "../general/DatePickerPopover";
@@ -209,9 +210,9 @@ export const NewCertificateForm = ({
                     )}
                     <span>
                       Examiner not in list? Add him or her{" "}
-                      <a className="text-blue-500" href="/organization">
+                      <Link className="text-blue-500" href="/organization">
                         here
-                      </a>
+                      </Link>
                       .
                     </span>
                   </div>

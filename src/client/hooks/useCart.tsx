@@ -6,6 +6,7 @@ import { useRouter } from "next/router";
 import { useMemo } from "react";
 
 export type CartItem = Pick<ItemCombination, "id" | "price" | "itemId"> & {
+  name: string;
   size: ItemSize;
   variant: ItemVariant;
 };

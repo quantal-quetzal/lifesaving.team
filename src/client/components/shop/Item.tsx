@@ -4,6 +4,13 @@ import { useEffect, useState } from "react";
 import { useShopPathname } from "../../../client/hooks/useShopPathname";
 import { Skeleton } from "../shadcn/Skeleton";
 
+const priceFormatter = new Intl.NumberFormat("de-DE", {
+  style: "currency",
+  currency: "EUR",
+  minimumFractionDigits: 2,
+  maximumFractionDigits: 2,
+});
+
 export const Item = ({ id, loading }: { id: number; loading?: boolean }) => {
   const pathname = useShopPathname();
 
@@ -14,6 +21,27 @@ export const Item = ({ id, loading }: { id: number; loading?: boolean }) => {
   useEffect(() => {
     setIsLoading((itemIsLoading && !item) || !!loading);
   }, [itemIsLoading, item, loading]);
+
+  const [price, setPrice] = useState<null | number>(null);
+  const [differentPrices, setDifferentPrices] = useState(false);
+  useEffect(() => {
+    if (item) {
+      const lowestPrice = item.combinations
+        .map((c) => c.price)
+        .reduce((prev, curr) => {
+          if (curr === null) return prev;
+          if (prev === null && curr !== null) return curr;
+          return prev < curr ? prev : curr;
+        });
+      setPrice(lowestPrice);
+      setDifferentPrices(
+        item.combinations.some((c) => c.price !== lowestPrice)
+      );
+    } else {
+      setPrice(null);
+      setDifferentPrices(false);
+    }
+  }, [item]);
 
   return (
     <a
@@ -52,7 +80,14 @@ export const Item = ({ id, loading }: { id: number; loading?: boolean }) => {
               {item?.description}
             </p>
           )}
-          {isLoading ? <Skeleton className="w-[70px] h-8" /> : <p>€30,00</p>}
+          {isLoading ? (
+            <Skeleton className="w-[70px] h-8" />
+          ) : (
+            <p>
+              {differentPrices ? "ab " : ""}
+              {price ? priceFormatter.format(price) : "-,-- €"}
+            </p>
+          )}
         </div>
       </div>
     </a>

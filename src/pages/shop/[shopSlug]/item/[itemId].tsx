@@ -13,9 +13,11 @@ import { Section } from "@/client/components/shop/Section";
 import { ShopLayout } from "@/client/components/shop/ShopLayout";
 import { useShopPathname } from "@/client/hooks/useShopPathname";
 import { api } from "@/utils/api";
+import { ChevronLeft } from "lucide-react";
 import { NextPage } from "next";
+import Link from "next/link";
 import { useRouter } from "next/router";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useCart } from "../../../../client/hooks/useCart";
 
 const priceFormatter = new Intl.NumberFormat("de-DE", {
@@ -29,7 +31,7 @@ const Page: NextPage = () => {
   const toaster = useToast();
   const router = useRouter();
   const {
-    query: { itemId },
+    query: { itemId, variantId, sizeId },
   } = router;
 
   const { data: item, isLoading: itemIsLoading } =
@@ -62,8 +64,35 @@ const Page: NextPage = () => {
       (combination) => combination.id === combinationId
     ) ?? item?.combinations[0];
 
+  useEffect(() => {
+    if (
+      typeof variantId === "string" &&
+      !isNaN(parseInt(variantId)) &&
+      typeof sizeId === "string" &&
+      !isNaN(parseInt(sizeId))
+    ) {
+      const selectedFromQueryParams = item?.combinations
+        .filter((c) => c.variant.id === parseInt(variantId))
+        .find((c) => c.size.id === parseInt(sizeId))?.id;
+      if (selectedFromQueryParams) {
+        setCombinationId(selectedFromQueryParams);
+      }
+    }
+  }, [item, variantId, sizeId]);
+
   return (
-    <ShopLayout title="Artikel">
+    <ShopLayout
+      title={
+        <div className="flex flex-row gap-1 items-center">
+          <Link href={pathname}>
+            <Button variant={"ghost"} size={"sm"}>
+              <ChevronLeft className="w-6" />
+            </Button>
+          </Link>
+          {item?.name ?? "Artikel"}
+        </div>
+      }
+    >
       <Section>
         <div className="rounded border">
           <div className="grid md:grid-cols-2">
@@ -191,22 +220,25 @@ const Page: NextPage = () => {
                   <Button
                     onClick={() => {
                       if (cart && selectedCombination) {
-                        cart.addItem(selectedCombination);
+                        cart.addItem({
+                          ...selectedCombination,
+                          name: item?.name ?? "",
+                        });
                         toaster.toast({
                           title: "✅ Artikel zum Warenkorb hinzugefügt",
                           description: (
                             <span>
                               Möchtest du jetzt{" "}
-                              <a
+                              <Link
                                 className="underline"
                                 href={`${pathname}/cart`}
                               >
                                 zum Warenkorb
-                              </a>{" "}
+                              </Link>{" "}
                               gehen oder{" "}
-                              <a className="underline" href={`${pathname}/`}>
+                              <Link className="underline" href={`${pathname}/`}>
                                 andere Artikel
-                              </a>{" "}
+                              </Link>{" "}
                               durchstöbern?
                             </span>
                           ),

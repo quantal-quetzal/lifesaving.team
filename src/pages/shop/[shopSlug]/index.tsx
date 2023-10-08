@@ -12,7 +12,7 @@ const Page: NextPage = () => {
   });
 
   return (
-    <ShopLayout title="Artikelliste">
+    <ShopLayout title="Katalog">
       <Section>
         <div className="grid md:grid-cols-3 gap-8">
           {!isLoading && !items?.length && (

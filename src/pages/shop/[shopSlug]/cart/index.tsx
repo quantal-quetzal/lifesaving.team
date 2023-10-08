@@ -3,6 +3,8 @@ import { Payment } from "@/client/components/shop/Payment";
 import { Section } from "@/client/components/shop/Section";
 import { ShopLayout } from "@/client/components/shop/ShopLayout";
 import { useCart } from "@/client/hooks/useCart";
+import { env } from "@/env.mjs";
+import { PayPalScriptProvider } from "@paypal/react-paypal-js";
 import { NextPage } from "next";
 
 const Page: NextPage = () => {
@@ -16,7 +18,14 @@ const Page: NextPage = () => {
             <CartList />
           </div>
           <div className="col-span-12 md:col-span-5">
-            <Payment />
+            <PayPalScriptProvider
+              options={{
+                currency: "EUR",
+                clientId: env.NEXT_PUBLIC_PAYPAL_CLIENT_ID,
+              }}
+            >
+              {!!cart?.items?.length && <Payment />}
+            </PayPalScriptProvider>
           </div>
         </div>
       </Section>
