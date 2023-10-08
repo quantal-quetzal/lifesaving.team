@@ -7,7 +7,7 @@ export const ShopLayout = ({
   title,
 }: {
   children: ReactNode;
-  title: string;
+  title: string | ReactNode;
 }) => {
   return (
     <div className="w-full flex flex-col items-center">

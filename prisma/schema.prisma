@@ -356,6 +356,52 @@ model ItemImage {
     @@index([itemCombinationId])
 }
 
+model ShopCustomer {
+    id           Int     @id @default(autoincrement())
+    externalId   String?
+    firstName    String
+    lastName     String
+    addressLine1 String
+    addressLine2 String?
+    postalCode   String
+    city         String
+    phone        String?
+    email        String
+
+    order ShopOrder[]
+}
+
+model ShopOrder {
+    id           Int           @id @default(autoincrement())
+    customer     ShopCustomer  @relation(fields: [customerId], references: [id])
+    customerId   Int
+    orderedItems OrderedItem[]
+
+    @@index([customerId])
+}
+
+model OrderedItem {
+    id Int @id @default(autoincrement())
+
+    item   Item @relation(fields: [itemId], references: [id])
+    itemId Int
+
+    price          Float
+    shippingMethod ShippingMethod
+
+    variant       ItemVariant @relation(fields: [itemVariantId], references: [id])
+    size          ItemSize    @relation(fields: [itemSizeId], references: [id])
+    itemVariantId Int
+    itemSizeId    Int
+    order         ShopOrder?  @relation(fields: [orderId], references: [id])
+    orderId       Int?
+
+    @@index([itemId])
+    @@index([itemVariantId])
+    @@index([itemSizeId])
+    @@index([orderId])
+}
+
 enum ShippingMethod {
     DELIVERY
     PICKUP
@@ -371,6 +417,8 @@ model Item {
     images         ItemImage[]
     shippingMethod ShippingMethod    @default(PICKUP)
 
+    orderedItem OrderedItem[]
+
     @@index([shopId])
 }
 
@@ -378,12 +426,16 @@ model ItemSize {
     id           Int               @id @default(autoincrement())
     label        String
     combinations ItemCombination[]
+
+    orderedItem OrderedItem[]
 }
 
 model ItemVariant {
     id           Int               @id @default(autoincrement())
     label        String
     combinations ItemCombination[]
+
+    orderedItem OrderedItem[]
 }
 
 model ItemCombination {
