@@ -1,5 +1,6 @@
-import { CartItem, useCart } from "@/client/hooks/useCart";
+import { useCart } from "@/client/hooks/useCart";
 import { api } from "@/utils/api";
+import { CartItem } from "@/utils/cart/types";
 import { PayPalButtons } from "@paypal/react-paypal-js";
 import { Separator } from "../shadcn/Separator";
 
@@ -30,7 +31,10 @@ export const Payment = () => {
         <ul className="flex flex-col w-full text-sm">
           {cart?.items?.map((item) => {
             return (
-              <ZusammenfassungListItem cartItem={item} price={item.price} />
+              <ZusammenfassungListItem
+                cartItem={item}
+                price={item.originalSelection.price}
+              />
             );
           })}
           <Separator className="my-2 bg-black" />
@@ -38,7 +42,10 @@ export const Payment = () => {
             <span>Summe</span>
             <span>
               {priceFormatter.format(
-                cart?.items?.reduce((prev, curr) => prev + curr.price, 0) ?? 0
+                cart?.items?.reduce(
+                  (prev, curr) => prev + curr.originalSelection.price,
+                  0
+                ) ?? 0
               )}
             </span>
           </li>
@@ -55,14 +62,9 @@ export const Payment = () => {
           }}
           createOrder={(data, actions) =>
             paypal_createOrder({
-              data,
-              actions,
               cart: {
                 items:
-                  cart?.items?.map((i) => ({
-                    name: i.name,
-                    price: i.price,
-                  })) ?? [],
+                  cart?.items) ?? [],
               },
             })
           }
@@ -84,7 +86,7 @@ const ZusammenfassungListItem = ({
 }) => {
   return (
     <li className="flex flex-row w-full justify-between">
-      <span>{`${cartItem.name}, Gr. ${cartItem.size.label}, ${cartItem.variant.label}`}</span>
+      <span>{`${cartItem.originalSelection.name}, Gr. ${cartItem.originalSelection.size.label}, ${cartItem.originalSelection.variant.label}`}</span>
       <span className="font-bold">{priceFormatter.format(price)}</span>
     </li>
   );

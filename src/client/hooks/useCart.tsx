@@ -1,35 +1,9 @@
-import { ItemCombination, ItemSize, ItemVariant } from "@prisma/client";
+import { CartItem, Customer } from "@/utils/cart/types";
 import { useAtom } from "jotai";
 import { focusAtom } from "jotai-optics";
 import { atomWithStorage } from "jotai/utils";
 import { useRouter } from "next/router";
 import { useMemo } from "react";
-
-export type CartItem = Pick<ItemCombination, "id" | "price" | "itemId"> & {
-  name: string;
-  size: ItemSize;
-  variant: ItemVariant;
-};
-
-export type Cart = {
-  shopSlug: string;
-  items: Array<CartItem>;
-};
-
-export type ShippingInfo = {
-  fullName: string;
-  addressLine1: string;
-  addressLine2?: string;
-  postalCode: string;
-  city: string;
-  phone: string;
-  email: string;
-};
-
-export type Customer = {
-  shippingInfo: ShippingInfo;
-  carts: Array<Cart>;
-};
 
 const customerAtom = atomWithStorage<Customer>("customer", {
   shippingInfo: {
@@ -73,8 +47,8 @@ export const useCart = () => {
 
   const addItem = (item: CartItem) => setItems([...(items ?? []), item]);
 
-  const removeItem = (id: number) => {
-    const index = items?.findIndex((i) => i.id === id);
+  const removeItem = (uid: string) => {
+    const index = items?.findIndex((i) => i.uid === uid);
     if (index !== undefined && index !== -1) {
       const newItems = [...(items ?? [])];
       newItems.splice(index, 1);

@@ -13,6 +13,7 @@ import { Section } from "@/client/components/shop/Section";
 import { ShopLayout } from "@/client/components/shop/ShopLayout";
 import { useShopPathname } from "@/client/hooks/useShopPathname";
 import { api } from "@/utils/api";
+import { createId as cuid } from "@paralleldrive/cuid2";
 import { ChevronLeft } from "lucide-react";
 import { NextPage } from "next";
 import Link from "next/link";
@@ -219,10 +220,22 @@ const Page: NextPage = () => {
                 <div className="flex pt-5">
                   <Button
                     onClick={() => {
-                      if (cart && selectedCombination) {
+                      if (item && cart && selectedCombination) {
                         cart.addItem({
-                          ...selectedCombination,
-                          name: item?.name ?? "",
+                          uid: cuid(),
+                          itemId: item.id,
+                          itemCombinationId: selectedCombination.id,
+                          originalSelection: {
+                            name: item.name,
+                            description: item.description,
+                            price: selectedCombination.price,
+                            size: selectedCombination.size,
+                            variant: selectedCombination.variant,
+                            images: item.images.map((img) => ({
+                              src: img.src,
+                              alt: img.alt,
+                            })),
+                          },
                         });
                         toaster.toast({
                           title: "✅ Artikel zum Warenkorb hinzugefügt",
