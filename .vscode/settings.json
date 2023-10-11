@@ -12,5 +12,14 @@
     "zw='([^']*)", // <div zw='...'' />
     "zw={\"([^\"}]*)" // <div zw={"..."} />
   ],
-  "typescript.tsserver.experimental.enableProjectDiagnostics": true
+  "typescript.tsserver.experimental.enableProjectDiagnostics": true,
+  "workbench.colorCustomizations": {
+    "activityBar.activeBackground": "#678cd7",
+    "activityBar.background": "#678cd7",
+    "activityBar.foreground": "#fff",
+    "activityBarBadge.background": "#fff",
+    "activityBarBadge.foreground": "#678cd7",
+    "button.background": "#678cd7",
+    "badge.background": "#678cd7"
+  }
 }
