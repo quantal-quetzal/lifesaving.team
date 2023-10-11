@@ -1,6 +1,7 @@
-import { CartItem, useCart } from "@/client/hooks/useCart";
+import { useCart } from "@/client/hooks/useCart";
 import { useShopPathname } from "@/client/hooks/useShopPathname";
 import { api } from "@/utils/api";
+import { CartItem } from "@/utils/cart/types";
 import { Trash2 } from "lucide-react";
 import Link from "next/link";
 import {
@@ -56,8 +57,8 @@ export const CartListItem = ({ cartItem }: { cartItem: CartItem }) => {
     api.shop.getItemById.useQuery({ itemId: cartItem.itemId });
 
   const queryParams = new URLSearchParams({
-    variantId: cartItem.variant.id + "",
-    sizeId: cartItem.size.id + "",
+    variantId: cartItem.originalSelection.variant.id + "",
+    sizeId: cartItem.originalSelection.size.id + "",
   }).toString();
 
   return (
@@ -85,18 +86,22 @@ export const CartListItem = ({ cartItem }: { cartItem: CartItem }) => {
           >
             <h3 className="font-semibold">{item?.name}</h3>
           </a>
-          <p>{priceFormatter.format(cartItem?.price)}</p>
+          <p>{priceFormatter.format(cartItem?.originalSelection.price)}</p>
           <div className="flex flex-row gap-5 pt-5">
             <div>
               <Label className="text-muted-foreground">Variante</Label>
               <Select disabled>
-                <SelectTrigger>{cartItem.variant.label}</SelectTrigger>
+                <SelectTrigger>
+                  {cartItem.originalSelection.variant.label}
+                </SelectTrigger>
               </Select>
             </div>
             <div>
               <Label className="text-muted-foreground">Größe</Label>
               <Select disabled>
-                <SelectTrigger>{cartItem.size.label}</SelectTrigger>
+                <SelectTrigger>
+                  {cartItem.originalSelection.size.label}
+                </SelectTrigger>
               </Select>
             </div>
           </div>
@@ -123,7 +128,7 @@ export const CartListItem = ({ cartItem }: { cartItem: CartItem }) => {
               <AlertDialogFooter className="gap-y-2">
                 <AlertDialogAction
                   onClick={() => {
-                    cart?.removeItem(cartItem.id);
+                    cart?.removeItem(cartItem.uid);
                   }}
                 >
                   Ja, entfernen
