@@ -60,5 +60,6 @@ export const useCart = () => {
     items,
     addItem,
     removeItem,
+    clear: () => setItems([]),
   };
 };
