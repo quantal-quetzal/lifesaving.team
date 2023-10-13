@@ -1,4 +1,15 @@
 import { env } from "@/env.mjs";
+import {
+  COMBINATION_CURRENTLY_UNAVAILABLE,
+  COMBINATION_NOT_FOUND,
+  COMBINATION_OUT_OF_STOCK,
+  PRICE_CHANGED,
+  SIZE_CHANGED,
+  VARIANT_CHANGED,
+} from "@/utils/cart/shopErrors";
+import { CartItem } from "@/utils/cart/types";
+import { z } from "zod";
+import { prisma } from "../db";
 
 /**
  * Generate an OAuth 2.0 access token for authenticating with PayPal REST APIs.
@@ -32,17 +43,43 @@ const generateAccessToken = async () => {
  * Create an order to start the transaction.
  * @see https://developer.paypal.com/docs/api/orders/v2/#orders_create
  */
-export const createOrder = async (cart: PurchaseUnit) => {
-  // use the cart information passed from the front-end to calculate the purchase unit details
-  console.log(
-    "shopping cart information passed from the frontend createOrder() callback:",
-    cart
+export const createOrder = async ({
+  purchaseItems,
+}: {
+  purchaseItems: PurchaseItem[];
+}) => {
+  const CURRENCY_EUR = "EUR";
+  const itemValueTotal = purchaseItems.reduce(
+    (prev, curr) => prev + curr.price,
+    0
   );
+  const purchase_unit: PurchaseUnit = {
+    amount: {
+      currency_code: CURRENCY_EUR,
+      value: itemValueTotal + "",
+      breakdown: {
+        item_total: {
+          currency_code: CURRENCY_EUR,
+          value: itemValueTotal + "",
+        },
+      },
+    },
+    items: purchaseItems.map((i) => ({
+      name: i.name,
+      description: i.description,
+      quantity: i.quantity + "",
+      unit_amount: {
+        currency_code: CURRENCY_EUR,
+        value: i.price + "",
+      },
+    })),
+  };
+
   const accessToken = await generateAccessToken();
   const url = `${env.PAYPAL_URL}/v2/checkout/orders`;
   const payload = {
     intent: "CAPTURE",
-    purchase_units: [cart],
+    purchase_units: [purchase_unit],
   };
 
   const response = await fetch(url, {
@@ -59,6 +96,76 @@ export const createOrder = async (cart: PurchaseUnit) => {
     body: JSON.stringify(payload),
   });
   return handleResponse(response);
+};
+
+export const enrichAndCheckCartWithDbInformation = async ({
+  items,
+}: {
+  items: CartItem[];
+}) => {
+  const combinationsFromDb = await prisma.itemCombination.findMany({
+    where: { id: { in: items.map((i) => i.itemCombinationId) } },
+    include: { size: true, variant: true, item: true },
+  });
+
+  const enrichedItems = items.map((item) => ({
+    ...item,
+    combinationFromDb: combinationsFromDb.find(
+      (c) => c.id === item.itemCombinationId
+    ),
+  }));
+
+  for (const enrichedItem of enrichedItems) {
+    const { originalSelection, combinationFromDb } = enrichedItem;
+    if (!combinationFromDb) {
+      throw new Error(COMBINATION_NOT_FOUND);
+    }
+
+    if (!combinationCurrentSold({ combinationId: combinationFromDb.id })) {
+      throw new Error(COMBINATION_CURRENTLY_UNAVAILABLE);
+    }
+
+    if (
+      combinationFromDb.stock !== null &&
+      combinationFromDb.stock <
+        items.filter((i) => i.itemCombinationId === combinationFromDb.id).length
+    ) {
+      throw new Error(COMBINATION_OUT_OF_STOCK);
+    }
+
+    if (originalSelection.price !== combinationFromDb.price) {
+      throw new Error(PRICE_CHANGED);
+    }
+
+    if (
+      originalSelection.variant.id !== combinationFromDb.variant.id ||
+      originalSelection.variant.label !== combinationFromDb.variant.label
+    ) {
+      throw new Error(VARIANT_CHANGED);
+    }
+
+    if (
+      originalSelection.size.id !== combinationFromDb.size.id ||
+      originalSelection.size.label !== combinationFromDb.size.label
+    ) {
+      throw new Error(SIZE_CHANGED);
+    }
+  }
+
+  return enrichedItems.map((e) => ({
+    ...e,
+    combinationFromDb: e.combinationFromDb!,
+  }));
+};
+
+const combinationCurrentSold = ({
+  combinationId,
+}: {
+  combinationId: number;
+}) => {
+  // TODO: Implement
+  // Sammelbestellung aktiv oder permanent im Verkauf?
+  return true;
 };
 
 /**
@@ -80,7 +187,21 @@ export const captureOrder = async (orderID: string) => {
       // "PayPal-Mock-Response": '{"mock_application_codes": "INTERNAL_SERVER_ERROR"}'
     },
   });
-  return handleResponse(response);
+
+  const { jsonResponse, httpStatusCode } = await handleResponse(response);
+  const parsed = captureOrderResponseSchema.safeParse(jsonResponse);
+
+  if (parsed.success) {
+    return parsed.data;
+  } else if (httpStatusCode >= 200 && httpStatusCode < 300) {
+    console.error(
+      "order payment captured but response could not be parsed",
+      jsonResponse
+    );
+    return "response_did_not_match_schema";
+  } else {
+    throw new Error("order payment could not be captured", jsonResponse);
+  }
 };
 
 async function handleResponse(response: Response) {
@@ -97,6 +218,15 @@ async function handleResponse(response: Response) {
     throw new Error(errorMessage);
   }
 }
+
+export type PurchaseItem = {
+  name: string;
+  description: string;
+  sku?: string | undefined;
+  price: number;
+  quantity: number;
+  category?: "DIGITAL_GOODS" | "PHYSICAL_GOODS";
+};
 
 export type PurchaseUnit = {
   reference_id?: string;
@@ -169,3 +299,94 @@ export type PurchaseUnit = {
   };
   // ... other fields based on specific use-case
 };
+
+const amountSchema = z.object({
+  currency_code: z.string().optional(),
+  value: z.string().transform<number>(parseFloat).optional(),
+});
+
+const captureSchema = z.object({
+  id: z.string().optional(),
+  status: z.literal("COMPLETED").or(z.string()),
+  amount: amountSchema.optional(),
+  final_capture: z.boolean().optional(),
+  seller_protection: z
+    .object({
+      status: z.string().optional(),
+      dispute_categories: z.array(z.string()).optional(),
+    })
+    .optional(),
+  seller_receivable_breakdown: z
+    .object({
+      gross_amount: amountSchema.optional(),
+      paypal_fee: amountSchema.optional(),
+      net_amount: amountSchema.optional(),
+    })
+    .optional(),
+  create_time: z.string().optional(),
+  update_time: z.string().optional(),
+});
+
+const addressSchema = z.object({
+  country_code: z.string().optional(),
+  address_line_1: z.string().optional(),
+  address_line_2: z.string().optional(),
+  admin_area_2: z.string().optional(),
+  postal_code: z.string().optional(),
+});
+
+const purchaseUnitSchema = z.object({
+  reference_id: z.string().optional(),
+  shipping: z
+    .object({
+      name: z
+        .object({
+          full_name: z.string().optional(),
+        })
+        .optional(),
+      address: addressSchema.optional(),
+    })
+    .optional(),
+  payments: z
+    .object({
+      captures: z.array(captureSchema).optional(),
+    })
+    .optional(),
+});
+
+const paymentSourceSchema = z.object({
+  paypal: z
+    .object({
+      email_address: z.string().optional(),
+      account_id: z.string().optional(),
+      account_status: z.string().optional(),
+      name: z
+        .object({
+          given_name: z.string().optional(),
+          surname: z.string().optional(),
+        })
+        .optional(),
+      address: addressSchema.optional(),
+    })
+    .optional(),
+});
+
+const captureOrderResponseSchema = z.object({
+  id: z.string(),
+  status: z.literal("COMPLETED").or(z.string()),
+  payment_source: paymentSourceSchema.optional(),
+  purchase_units: z.array(purchaseUnitSchema).optional(),
+  payer: z
+    .object({
+      name: z
+        .object({
+          given_name: z.string().optional(),
+          surname: z.string().optional(),
+        })
+        .optional(),
+      email_address: z.string().optional(),
+      payer_id: z.string().optional(),
+      address: addressSchema.optional(),
+    })
+    .optional(),
+});

@@ -1,8 +1,20 @@
 import { useCart } from "@/client/hooks/useCart";
+import { useShopPathname } from "@/client/hooks/useShopPathname";
 import { api } from "@/utils/api";
+import {
+  COMBINATION_CURRENTLY_UNAVAILABLE,
+  COMBINATION_NOT_FOUND,
+  COMBINATION_OUT_OF_STOCK,
+  PRICE_CHANGED,
+  SIZE_CHANGED,
+  VARIANT_CHANGED,
+} from "@/utils/cart/shopErrors";
 import { CartItem } from "@/utils/cart/types";
 import { PayPalButtons } from "@paypal/react-paypal-js";
+import { TRPCError } from "@trpc/server";
+import { useRouter } from "next/router";
 import { Separator } from "../shadcn/Separator";
+import { useToast } from "../shadcn/useToast";
 
 const priceFormatter = new Intl.NumberFormat("de-DE", {
   style: "currency",
@@ -17,7 +29,10 @@ export const Payment = () => {
   const { mutateAsync: paypal_onApprove } =
     api.shop.paypal_onApprove.useMutation();
 
+  const shopPathname = useShopPathname();
+  const router = useRouter();
   const cart = useCart();
+  const toaster = useToast();
 
   return (
     <div className="flex flex-col w-full bg-neutral-100 rounded-md p-5">
@@ -60,17 +75,58 @@ export const Payment = () => {
           style={{
             color: "white",
           }}
-          createOrder={(data, actions) =>
-            paypal_createOrder({
-              cart: {
-                items:
-                  cart?.items) ?? [],
-              },
-            })
-          }
-          onApprove={(data, actions) =>
-            paypal_onApprove({ orderID: data.orderID })
-          }
+          createOrder={async (data, actions) => {
+            try {
+              return await paypal_createOrder({
+                cart: { items: cart?.items ?? [] },
+              });
+            } catch (e) {
+              let errorMessage;
+              switch ((e as TRPCError).message) {
+                case COMBINATION_OUT_OF_STOCK:
+                  errorMessage =
+                    "Leider ist die ausgewählte Kombination nicht vorrätig.";
+                  break;
+                case COMBINATION_NOT_FOUND:
+                  errorMessage =
+                    "Die ausgewählte Kombination wurde nicht gefunden.";
+                  break;
+                case COMBINATION_CURRENTLY_UNAVAILABLE:
+                  errorMessage =
+                    "Die ausgewählte Kombination ist derzeit nicht verfügbar.";
+                  break;
+                case PRICE_CHANGED:
+                  errorMessage =
+                    "Der Preis des Artikels hat sich geändert. Bitte überprüfen Sie Ihren Warenkorb.";
+                  break;
+                case VARIANT_CHANGED:
+                  errorMessage =
+                    "Die Variante des Artikels hat sich geändert. Bitte überprüfen Sie Ihren Warenkorb.";
+                  break;
+                case SIZE_CHANGED:
+                  errorMessage =
+                    "Die Größe des Artikels hat sich geändert. Bitte überprüfen Sie Ihren Warenkorb.";
+                  break;
+                default:
+                  errorMessage =
+                    "Ein unerwarteter Fehler ist aufgetreten. Bitte versuchen Sie es erneut.";
+              }
+              toaster.toast({
+                title: "❌ Es ist ein Fehler aufgetreten.",
+                description: errorMessage,
+              });
+              return Promise.reject(new Error(errorMessage));
+            }
+          }}
+          onApprove={async (data, actions) => {
+            const successfulCapture = await paypal_onApprove({
+              orderID: data.orderID,
+            });
+            if (successfulCapture) {
+              cart?.clear();
+              router.push(`${shopPathname}/successful-payment`);
+            }
+          }}
         />
       </div>
     </div>

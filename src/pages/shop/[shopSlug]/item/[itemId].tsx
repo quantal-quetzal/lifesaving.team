@@ -217,6 +217,30 @@ const Page: NextPage = () => {
                     </Select>
                   </div>
                 </div>
+                <div>
+                  {!!selectedCombination &&
+                    (selectedCombination.stock === null ||
+                      selectedCombination.stock > 5) && (
+                      <span className="text-xs italic text-green-700">
+                        verfügbar
+                      </span>
+                    )}
+                  {!!selectedCombination &&
+                    selectedCombination.stock !== null &&
+                    selectedCombination.stock > 0 &&
+                    selectedCombination.stock <= 5 && (
+                      <span className="text-xs italic text-yellow-700">
+                        begrenzt verfügbar
+                      </span>
+                    )}
+                  {!!selectedCombination &&
+                    selectedCombination.stock !== null &&
+                    selectedCombination.stock <= 0 && (
+                      <span className="text-xs italic text-red-700">
+                        aktuell nicht verfügbar
+                      </span>
+                    )}
+                </div>
                 <div className="flex pt-5">
                   <Button
                     onClick={() => {

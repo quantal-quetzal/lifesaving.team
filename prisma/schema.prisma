@@ -335,6 +335,7 @@ model Shop {
     organization   Organization @relation(fields: [organizationId], references: [id])
     organizationId Int
     slug           String       @unique
+    name           String
 
     items Item[]
 
@@ -356,42 +357,75 @@ model ItemImage {
     @@index([itemCombinationId])
 }
 
-model ShopCustomer {
-    id           Int     @id @default(autoincrement())
-    externalId   String?
-    firstName    String
-    lastName     String
+model CustomerAddress {
+    id Int @id @default(autoincrement())
+
+    fullName     String
     addressLine1 String
     addressLine2 String?
     postalCode   String
     city         String
-    phone        String?
-    email        String
+    country      String
+
+    invoiceCustomer  ShopCustomer[] @relation(name: "InvoiceAddressRelation")
+    shippingCustomer ShopCustomer[] @relation(name: "ShippingAddressRelation")
+}
+
+model ShopCustomer {
+    id         Int     @id @default(autoincrement())
+    externalId String?
+    firstName  String
+    lastName   String
+    phone      String?
+    email      String
 
     order ShopOrder[]
+
+    invoiceAddress  CustomerAddress @relation(name: "InvoiceAddressRelation", fields: [invoiceAddressId], references: [id])
+    shippingAddress CustomerAddress @relation(name: "ShippingAddressRelation", fields: [shippingAddressId], references: [id])
+
+    invoiceAddressId  Int
+    shippingAddressId Int
+
+    @@index([invoiceAddressId])
+    @@index([shippingAddressId])
+}
+
+enum ShopOrderStatus {
+    CREATED
+    COMPLETED
 }
 
 model ShopOrder {
-    id           Int           @id @default(autoincrement())
-    customer     ShopCustomer  @relation(fields: [customerId], references: [id])
-    customerId   Int
+    id Int @id @default(autoincrement())
+
+    externalId String?         @unique
+    status     ShopOrderStatus
+
+    customer   ShopCustomer? @relation(fields: [customerId], references: [id])
+    customerId Int?
+
     orderedItems OrderedItem[]
+
+    meta Json?
 
     @@index([customerId])
 }
 
 model OrderedItem {
-    id Int @id @default(autoincrement())
+    id             Int            @id @default(autoincrement())
+    price          Float
+    shippingMethod ShippingMethod
 
     item   Item @relation(fields: [itemId], references: [id])
     itemId Int
 
-    price          Float
-    shippingMethod ShippingMethod
+    itemCombination   ItemCombination @relation(fields: [itemCombinationId], references: [id])
+    itemCombinationId Int
 
     variant       ItemVariant @relation(fields: [itemVariantId], references: [id])
-    size          ItemSize    @relation(fields: [itemSizeId], references: [id])
     itemVariantId Int
+    size          ItemSize    @relation(fields: [itemSizeId], references: [id])
     itemSizeId    Int
     order         ShopOrder?  @relation(fields: [orderId], references: [id])
     orderId       Int?
@@ -400,6 +434,7 @@ model OrderedItem {
     @@index([itemVariantId])
     @@index([itemSizeId])
     @@index([orderId])
+    @@index([itemCombinationId])
 }
 
 enum ShippingMethod {
@@ -439,16 +474,17 @@ model ItemVariant {
 }
 
 model ItemCombination {
-    id        Int         @id @default(autoincrement())
-    sizeId    Int
-    variantId Int
-    price     Float
-    stock     Int? // Null represents unlimited stock
-    size      ItemSize    @relation(fields: [sizeId], references: [id])
-    variant   ItemVariant @relation(fields: [variantId], references: [id])
-    item      Item        @relation(fields: [itemId], references: [id])
-    itemId    Int
-    images    ItemImage[]
+    id          Int           @id @default(autoincrement())
+    sizeId      Int
+    variantId   Int
+    price       Float
+    stock       Int? // Null represents unlimited stock
+    size        ItemSize      @relation(fields: [sizeId], references: [id])
+    variant     ItemVariant   @relation(fields: [variantId], references: [id])
+    item        Item          @relation(fields: [itemId], references: [id])
+    itemId      Int
+    images      ItemImage[]
+    OrderedItem OrderedItem[]
 
     @@unique([sizeId, variantId, itemId])
     @@index([variantId])
