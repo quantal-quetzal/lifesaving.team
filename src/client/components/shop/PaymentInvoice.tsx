@@ -60,7 +60,7 @@ export const Payment = () => {
       addressLine2: "",
       postalCode: "",
       city: "",
-      country: "",
+      country: "Deutschland",
       email: "",
       phone: "",
       termsAccepted: false,
@@ -76,7 +76,11 @@ export const Payment = () => {
 
   const [submitting, setSubmitting] = useState(false);
 
+  console.log({ errors: form.formState.errors });
+
   const onSubmit = async (values: z.infer<typeof formSchema>) => {
+    console.log("submitting");
+
     try {
       setSubmitting(true);
       if (cart?.items) {
@@ -153,7 +157,7 @@ export const Payment = () => {
                   <FormItem>
                     <FormLabel className="text-primary">Vorname</FormLabel>
                     <FormControl>
-                      <Input {...field} />
+                      <Input autoCapitalize="on" {...field} />
                     </FormControl>
                     <FormMessage />
                   </FormItem>
@@ -166,7 +170,7 @@ export const Payment = () => {
                   <FormItem>
                     <FormLabel className="text-primary">Nachname</FormLabel>
                     <FormControl>
-                      <Input {...field} />
+                      <Input autoCapitalize="on" {...field} />
                     </FormControl>
                     <FormMessage />
                   </FormItem>
@@ -182,7 +186,7 @@ export const Payment = () => {
                     Straße und Hausnummer
                   </FormLabel>
                   <FormControl>
-                    <Input {...field} />
+                    <Input autoCapitalize="on" {...field} />
                   </FormControl>
                   <FormMessage />
                 </FormItem>
@@ -196,7 +200,7 @@ export const Payment = () => {
                   <FormItem>
                     <FormLabel className="text-primary">Postleitzahl</FormLabel>
                     <FormControl>
-                      <Input className="w-[120px]" {...field} />
+                      <Input type="number" className="w-[120px]" {...field} />
                     </FormControl>
                     <FormMessage />
                   </FormItem>
@@ -209,7 +213,7 @@ export const Payment = () => {
                   <FormItem>
                     <FormLabel className="text-primary">Stadt</FormLabel>
                     <FormControl>
-                      <Input {...field} />
+                      <Input autoCapitalize="on" {...field} />
                     </FormControl>
                     <FormMessage />
                   </FormItem>

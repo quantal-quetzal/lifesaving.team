@@ -79,4 +79,23 @@ export const shopSettingsRouter = createTRPCRouter({
 
       return orders;
     }),
+  getItems: organizationOwnerProcedure
+    .input(
+      z.object({
+        shopId: z.number(),
+        filter: z.object({}).optional(),
+      })
+    )
+    .query(async ({ input, ctx }) => {
+      return await prisma.item.findMany({
+        where: {
+          Shop: { id: input.shopId, organizationId: ctx.organizationId },
+        },
+        include: {
+          combinations: {
+            include: { variant: true, size: true },
+          },
+        },
+      });
+    }),
 });
