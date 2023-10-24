@@ -290,15 +290,18 @@ export const shopRouter = createTRPCRouter({
       z.object({
         shopSlug: z.string(),
         customer: z.object({
-          firstName: z.string(),
-          lastName: z.string(),
-          addressLine1: z.string(),
-          addressLine2: z.string().optional(),
-          postalCode: z.string(),
-          city: z.string(),
-          country: z.string(),
-          email: z.string(),
-          phone: z.string(),
+          firstName: z.string().transform((str) => str.trim()),
+          lastName: z.string().transform((str) => str.trim()),
+          addressLine1: z.string().transform((str) => str.trim()),
+          addressLine2: z
+            .string()
+            .optional()
+            .transform((str) => str?.trim()),
+          postalCode: z.string().transform((str) => str.trim()),
+          city: z.string().transform((str) => str.trim()),
+          country: z.string().transform((str) => str.trim()),
+          email: z.string().transform((str) => str.trim()),
+          phone: z.string().transform((str) => str.trim()),
           termsAccepted: z
             .boolean()
             .refine(
@@ -325,6 +328,8 @@ export const shopRouter = createTRPCRouter({
           code: "PRECONDITION_FAILED",
         });
       }
+
+      console.log("creating order");
 
       const { id: shopId } = await prisma.shop.findUniqueOrThrow({
         where: { slug: input.shopSlug },
