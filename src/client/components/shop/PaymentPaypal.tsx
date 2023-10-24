@@ -10,18 +10,12 @@ import {
   VARIANT_CHANGED,
 } from "@/utils/cart/shopErrors";
 import { CartItem } from "@/utils/cart/types";
+import { priceFormatter } from "@/utils/price";
 import { PayPalButtons } from "@paypal/react-paypal-js";
 import { TRPCError } from "@trpc/server";
 import { useRouter } from "next/router";
 import { Separator } from "../shadcn/Separator";
 import { useToast } from "../shadcn/useToast";
-
-const priceFormatter = new Intl.NumberFormat("de-DE", {
-  style: "currency",
-  currency: "EUR",
-  minimumFractionDigits: 2,
-  maximumFractionDigits: 2,
-});
 
 export const Payment = () => {
   const { mutateAsync: paypal_createOrder } =
@@ -76,9 +70,14 @@ export const Payment = () => {
             color: "white",
           }}
           createOrder={async (data, actions) => {
+            if (!cart) {
+              throw new Error("No shop selected");
+            }
             try {
+              console.log({ itemsInCart: JSON.stringify(cart.items) });
               return await paypal_createOrder({
-                cart: { items: cart?.items ?? [] },
+                shopSlug: cart.shopSlug,
+                cart: { items: cart.items ?? [] },
               });
             } catch (e) {
               let errorMessage;

@@ -3,6 +3,7 @@ import {
   COMBINATION_CURRENTLY_UNAVAILABLE,
   COMBINATION_NOT_FOUND,
   COMBINATION_OUT_OF_STOCK,
+  ITEM_OF_WRONG_SHOP,
   PRICE_CHANGED,
   SIZE_CHANGED,
   VARIANT_CHANGED,
@@ -10,6 +11,7 @@ import {
 import { CartItem } from "@/utils/cart/types";
 import { z } from "zod";
 import { prisma } from "../db";
+import { isItemAvailable } from "../shop/availability";
 
 /**
  * Generate an OAuth 2.0 access token for authenticating with PayPal REST APIs.
@@ -54,6 +56,9 @@ export const createOrder = async ({
     0
   );
   const purchase_unit: PurchaseUnit = {
+    shipping: {
+      method: "pickup",
+    },
     amount: {
       currency_code: CURRENCY_EUR,
       value: itemValueTotal + "",
@@ -66,6 +71,7 @@ export const createOrder = async ({
     },
     items: purchaseItems.map((i) => ({
       name: i.name,
+      sku: i.sku + "",
       description: i.description,
       quantity: i.quantity + "",
       unit_amount: {
@@ -99,8 +105,10 @@ export const createOrder = async ({
 };
 
 export const enrichAndCheckCartWithDbInformation = async ({
+  shopId,
   items,
 }: {
+  shopId: number;
   items: CartItem[];
 }) => {
   const combinationsFromDb = await prisma.itemCombination.findMany({
@@ -115,13 +123,19 @@ export const enrichAndCheckCartWithDbInformation = async ({
     ),
   }));
 
+  if (
+    enrichedItems.some((item) => item.combinationFromDb?.item.shopId !== shopId)
+  ) {
+    throw new Error(ITEM_OF_WRONG_SHOP);
+  }
+
   for (const enrichedItem of enrichedItems) {
     const { originalSelection, combinationFromDb } = enrichedItem;
     if (!combinationFromDb) {
       throw new Error(COMBINATION_NOT_FOUND);
     }
 
-    if (!combinationCurrentSold({ combinationId: combinationFromDb.id })) {
+    if (!isItemAvailable({ itemId: combinationFromDb.itemId })) {
       throw new Error(COMBINATION_CURRENTLY_UNAVAILABLE);
     }
 
@@ -130,6 +144,14 @@ export const enrichAndCheckCartWithDbInformation = async ({
       combinationFromDb.stock <
         items.filter((i) => i.itemCombinationId === combinationFromDb.id).length
     ) {
+      console.log({
+        id: combinationFromDb.id,
+        db_stock: combinationFromDb.stock,
+        in_cart: items.filter(
+          (i) => i.itemCombinationId === combinationFromDb.id
+        ).length,
+      });
+
       throw new Error(COMBINATION_OUT_OF_STOCK);
     }
 
@@ -156,16 +178,6 @@ export const enrichAndCheckCartWithDbInformation = async ({
     ...e,
     combinationFromDb: e.combinationFromDb!,
   }));
-};
-
-const combinationCurrentSold = ({
-  combinationId,
-}: {
-  combinationId: number;
-}) => {
-  // TODO: Implement
-  // Sammelbestellung aktiv oder permanent im Verkauf?
-  return true;
 };
 
 /**
@@ -222,7 +234,7 @@ async function handleResponse(response: Response) {
 export type PurchaseItem = {
   name: string;
   description: string;
-  sku?: string | undefined;
+  sku?: string | number;
   price: number;
   quantity: number;
   category?: "DIGITAL_GOODS" | "PHYSICAL_GOODS";
@@ -285,10 +297,10 @@ export type PurchaseUnit = {
   }>;
   shipping?: {
     method?: string;
-    name: {
+    name?: {
       full_name: string;
     };
-    address: {
+    address?: {
       address_line_1: string;
       address_line_2?: string;
       admin_area_1?: string; // State/Province/Region

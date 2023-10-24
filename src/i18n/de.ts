@@ -11,6 +11,12 @@ export const tDeApp = {
     Analytics: "Analyse",
     Competitions: "Wettkämpfe",
     Courses: "Fortbildungen",
+    Shop: {
+      title: "Shop",
+      items: "Artikel",
+      orders: "Bestellungen",
+      customers: "Kunden",
+    },
   },
   AnalyticsPage: {
     Title: "Analyse",
@@ -30,5 +36,10 @@ export const tDeApp = {
   },
   CompetitionFeedItemIdPage: {
     Title: "Wettkampf",
+  },
+  ShopPage: {
+    Title: "Shop",
+    OrdersTitle: "Bestellungen",
+    ItemsTitle: "Artikel",
   },
 } satisfies typeof tEnApp;

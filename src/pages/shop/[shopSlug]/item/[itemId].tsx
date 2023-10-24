@@ -13,6 +13,7 @@ import { Section } from "@/client/components/shop/Section";
 import { ShopLayout } from "@/client/components/shop/ShopLayout";
 import { useShopPathname } from "@/client/hooks/useShopPathname";
 import { api } from "@/utils/api";
+import { priceFormatter } from "@/utils/price";
 import { createId as cuid } from "@paralleldrive/cuid2";
 import { ChevronLeft } from "lucide-react";
 import { NextPage } from "next";
@@ -20,13 +21,6 @@ import Link from "next/link";
 import { useRouter } from "next/router";
 import { useEffect, useState } from "react";
 import { useCart } from "../../../../client/hooks/useCart";
-
-const priceFormatter = new Intl.NumberFormat("de-DE", {
-  style: "currency",
-  currency: "EUR",
-  minimumFractionDigits: 2,
-  maximumFractionDigits: 2,
-});
 
 const Page: NextPage = () => {
   const toaster = useToast();
@@ -107,7 +101,7 @@ const Page: NextPage = () => {
                   alt={item.images[0]?.alt ?? undefined}
                 />
               ) : (
-                <div className="w-full h-full bg-slate-50 flex items-center justify-center text-muted-foreground">
+                <div className="w-full h-full bg-neutral-50 flex items-center justify-center text-muted-foreground">
                   Kein Bild verfügbar.
                 </div>
               )}
@@ -162,8 +156,11 @@ const Page: NextPage = () => {
                       </SelectTrigger>
                       <SelectContent>
                         <SelectGroup>
-                          {availableVariants.map((variant) => (
-                            <SelectItem value={variant.id + ""}>
+                          {availableVariants.map((variant, index) => (
+                            <SelectItem
+                              key={`variant_${index}`}
+                              value={variant.id + ""}
+                            >
                               {variant.label}
                             </SelectItem>
                           ))}
@@ -207,8 +204,11 @@ const Page: NextPage = () => {
                       </SelectTrigger>
                       <SelectContent>
                         <SelectGroup>
-                          {availableSizes.map((size) => (
-                            <SelectItem value={size.id + ""}>
+                          {availableSizes.map((size, index) => (
+                            <SelectItem
+                              key={`size_${index}`}
+                              value={size.id + ""}
+                            >
                               {size.label}
                             </SelectItem>
                           ))}

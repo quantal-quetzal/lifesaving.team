@@ -1,26 +1,32 @@
 import { cn } from "@/client/utils";
-import { api } from "@/utils/api";
+import { priceFormatter } from "@/utils/price";
+import { BoxIcon } from "lucide-react";
+import Link from "next/link";
 import { useEffect, useState } from "react";
 import { useShopPathname } from "../../../client/hooks/useShopPathname";
 import { Skeleton } from "../shadcn/Skeleton";
 
-const priceFormatter = new Intl.NumberFormat("de-DE", {
-  style: "currency",
-  currency: "EUR",
-  minimumFractionDigits: 2,
-  maximumFractionDigits: 2,
-});
-
-export const Item = ({ id, loading }: { id: number; loading?: boolean }) => {
+export const Item = ({
+  item,
+  loading,
+  bulkSaleName,
+}: {
+  item?: {
+    id: number;
+    name: string;
+    description: string;
+    combinations: Array<{
+      price: number;
+    }>;
+    images: Array<{
+      src: string;
+      alt?: string | null;
+    }>;
+  };
+  loading?: boolean;
+  bulkSaleName?: string | null;
+}) => {
   const pathname = useShopPathname();
-
-  const { data: item, isLoading: itemIsLoading } =
-    api.shop.getItemById.useQuery({ itemId: id });
-
-  const [isLoading, setIsLoading] = useState(true);
-  useEffect(() => {
-    setIsLoading((itemIsLoading && !item) || !!loading);
-  }, [itemIsLoading, item, loading]);
 
   const [price, setPrice] = useState<null | number>(null);
   const [differentPrices, setDifferentPrices] = useState(false);
@@ -44,13 +50,19 @@ export const Item = ({ id, loading }: { id: number; loading?: boolean }) => {
   }, [item]);
 
   return (
-    <a
-      href={isLoading ? "#" : `${pathname}/item/${id}`}
-      className={cn(isLoading && "pointer-events-none")}
+    <Link
+      href={loading || !item ? "#" : `${pathname}/item/${item.id}`}
+      className={cn(loading && "pointer-events-none")}
     >
-      <div className="rounded-md border hover:ring-4 ring-muted transition-all overflow-hidden aspect-square">
+      <div className="relative rounded-md border hover:ring-4 ring-muted transition-all overflow-hidden aspect-square">
+        {bulkSaleName && (
+          <div className="flex flex-1 gap-2 absolute top-0 left-0 bg-neutral-300/80 px-2 py-1 z-10 rounded">
+            <BoxIcon className="w-4" />
+            <span>{bulkSaleName}</span>
+          </div>
+        )}
         <div className="h-3/5 overflow-hidden object-fill">
-          {isLoading ? (
+          {loading ? (
             <Skeleton className="w-full h-full" />
           ) : item?.images.length ? (
             <img
@@ -59,18 +71,18 @@ export const Item = ({ id, loading }: { id: number; loading?: boolean }) => {
               alt={item.images[0]?.alt ?? undefined}
             />
           ) : (
-            <div className="w-full h-full bg-slate-50 flex items-center justify-center text-muted-foreground">
+            <div className="w-full h-full bg-neutral-50 flex items-center justify-center text-muted-foreground">
               Kein Bild verfügbar.
             </div>
           )}
         </div>
         <div className="flex flex-col h-2/5 p-3 px-5 gap-2">
-          {isLoading ? (
+          {loading ? (
             <Skeleton className="w-[110px] h-8" />
           ) : (
             <h3 className="font-semibold">{item?.name}</h3>
           )}
-          {isLoading ? (
+          {loading ? (
             <div className="flex flex-col gap-1">
               <Skeleton className="w-full h-4" />
               <Skeleton className="w-full h-4" />
@@ -80,7 +92,7 @@ export const Item = ({ id, loading }: { id: number; loading?: boolean }) => {
               {item?.description}
             </p>
           )}
-          {isLoading ? (
+          {loading ? (
             <Skeleton className="w-[70px] h-8" />
           ) : (
             <p>
@@ -90,6 +102,6 @@ export const Item = ({ id, loading }: { id: number; loading?: boolean }) => {
           )}
         </div>
       </div>
-    </a>
+    </Link>
   );
 };
