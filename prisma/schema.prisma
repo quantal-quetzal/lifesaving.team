@@ -337,9 +337,39 @@ model Shop {
     slug           String       @unique
     name           String
 
-    items Item[]
+    items     Item[]
+    BulkSale  BulkSale[]
+    ShopOrder ShopOrder[]
 
     @@index([organizationId])
+}
+
+model BulkSale {
+    id          Int      @id @default(autoincrement())
+    name        String
+    description String?
+    start       DateTime
+    end         DateTime
+
+    shop   Shop @relation(fields: [shopId], references: [id])
+    shopId Int
+
+    items ItemBulkSale[]
+
+    @@index([start, end])
+    @@index([shopId])
+}
+
+model ItemBulkSale {
+    itemId     Int
+    bulkSaleId Int
+
+    item     Item     @relation(fields: [itemId], references: [id])
+    bulkSale BulkSale @relation(fields: [bulkSaleId], references: [id])
+
+    @@id([itemId, bulkSaleId])
+    @@index([itemId])
+    @@index([bulkSaleId])
 }
 
 model ItemImage {
@@ -401,15 +431,19 @@ model ShopOrder {
 
     externalId String?         @unique
     status     ShopOrderStatus
+    date       DateTime
 
     customer   ShopCustomer? @relation(fields: [customerId], references: [id])
     customerId Int?
+    shop       Shop          @relation(fields: [shopId], references: [id])
+    shopId     Int
 
     orderedItems OrderedItem[]
 
     meta Json?
 
     @@index([customerId])
+    @@index([shopId])
 }
 
 model OrderedItem {
@@ -452,9 +486,15 @@ model Item {
     images         ItemImage[]
     shippingMethod ShippingMethod    @default(PICKUP)
 
+    /// If 'null' the item can still be available in bulk sales
+    generalAvailabilityStart DateTime?
+    generalAvailabilityEnd   DateTime?
+
     orderedItem OrderedItem[]
+    bulkSales   ItemBulkSale[]
 
     @@index([shopId])
+    @@index([generalAvailabilityStart, generalAvailabilityEnd])
 }
 
 model ItemSize {

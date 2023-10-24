@@ -57,6 +57,7 @@ export const useCart = () => {
   };
 
   return {
+    shopSlug,
     items,
     addItem,
     removeItem,

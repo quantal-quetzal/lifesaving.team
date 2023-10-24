@@ -2,6 +2,7 @@ import { useCart } from "@/client/hooks/useCart";
 import { useShopPathname } from "@/client/hooks/useShopPathname";
 import { api } from "@/utils/api";
 import { CartItem } from "@/utils/cart/types";
+import { priceFormatter } from "@/utils/price";
 import { Trash2 } from "lucide-react";
 import Link from "next/link";
 import {
@@ -19,13 +20,6 @@ import { Button } from "../shadcn/Button";
 import { Label } from "../shadcn/Label";
 import { Select, SelectTrigger } from "../shadcn/Select";
 import { Skeleton } from "../shadcn/Skeleton";
-
-const priceFormatter = new Intl.NumberFormat("de-DE", {
-  style: "currency",
-  currency: "EUR",
-  minimumFractionDigits: 2,
-  maximumFractionDigits: 2,
-});
 
 export const CartList = () => {
   const cart = useCart();
@@ -63,7 +57,7 @@ export const CartListItem = ({ cartItem }: { cartItem: CartItem }) => {
 
   return (
     <div className="rounded-md border w-full grid grid-cols-12">
-      <div className="col-span-12 md:col-span-4">
+      <div className="col-span-4">
         {itemIsLoading ? (
           <Skeleton className="w-full h-full" />
         ) : item?.images.length ? (
@@ -73,19 +67,24 @@ export const CartListItem = ({ cartItem }: { cartItem: CartItem }) => {
             alt={item.images[0]?.alt ?? undefined}
           />
         ) : (
-          <div className="w-full h-full bg-slate-50 flex items-center justify-center text-muted-foreground">
+          <div className="w-full h-full bg-neutral-50 flex items-center justify-center text-muted-foreground">
             Kein Bild verfügbar.
           </div>
         )}
       </div>
-      <div className="col-span-12 md:col-span-8 w-full flex flex-row">
+      <div className="col-span-8 w-full flex flex-col md:flex-row items-start">
         <div className="flex flex-col p-3 px-5 gap-2 flex-1 h-full">
-          <a
-            className="underline"
-            href={`${pathname}/item/${cartItem.itemId}?${queryParams}`}
-          >
-            <h3 className="font-semibold">{item?.name}</h3>
-          </a>
+          <div className="flex flex-row gap-5">
+            <Link
+              className="underline"
+              href={`${pathname}/item/${cartItem.itemId}?${queryParams}`}
+            >
+              <h3 className="font-semibold">{item?.name}</h3>
+            </Link>
+            <div className="md:hidden">
+              <RemoveItemButton cartItem={cartItem} />
+            </div>
+          </div>
           <p>{priceFormatter.format(cartItem?.originalSelection.price)}</p>
           <div className="flex flex-row gap-5 pt-5">
             <div>
@@ -106,39 +105,46 @@ export const CartListItem = ({ cartItem }: { cartItem: CartItem }) => {
             </div>
           </div>
         </div>
-        <div className="col-span-8 flex flex-col p-3 px-5 gap-2">
-          <AlertDialog>
-            <AlertDialogTrigger asChild>
-              <Button
-                size={"sm"}
-                variant={"outline"}
-                title="Artikel aus Warenkorb entfernen"
-                className="flex flex-row gap-1"
-              >
-                <Trash2 className="w-4" />
-              </Button>
-            </AlertDialogTrigger>
-            <AlertDialogContent>
-              <AlertDialogHeader>
-                <AlertDialogTitle>Artikel entfernen?</AlertDialogTitle>
-              </AlertDialogHeader>
-              <AlertDialogDescription>
-                Du kannst den Artikel später jederzeit wieder hinzufügen.
-              </AlertDialogDescription>
-              <AlertDialogFooter className="gap-y-2">
-                <AlertDialogAction
-                  onClick={() => {
-                    cart?.removeItem(cartItem.uid);
-                  }}
-                >
-                  Ja, entfernen
-                </AlertDialogAction>
-                <AlertDialogCancel>Nein, doch nicht</AlertDialogCancel>
-              </AlertDialogFooter>
-            </AlertDialogContent>
-          </AlertDialog>
+        <div className="p-3 px-5 hidden md:block">
+          <RemoveItemButton cartItem={cartItem} />
         </div>
       </div>
     </div>
+  );
+};
+
+const RemoveItemButton = ({ cartItem }: { cartItem: CartItem }) => {
+  const cart = useCart();
+  return (
+    <AlertDialog>
+      <AlertDialogTrigger asChild>
+        <Button
+          size={"sm"}
+          variant={"outline"}
+          title="Artikel aus Warenkorb entfernen"
+          className="flex flex-row gap-1"
+        >
+          <Trash2 className="w-4" />
+        </Button>
+      </AlertDialogTrigger>
+      <AlertDialogContent>
+        <AlertDialogHeader>
+          <AlertDialogTitle>Artikel entfernen?</AlertDialogTitle>
+        </AlertDialogHeader>
+        <AlertDialogDescription>
+          Du kannst den Artikel später jederzeit wieder hinzufügen.
+        </AlertDialogDescription>
+        <AlertDialogFooter className="gap-y-2">
+          <AlertDialogAction
+            onClick={() => {
+              cart?.removeItem(cartItem.uid);
+            }}
+          >
+            Ja, entfernen
+          </AlertDialogAction>
+          <AlertDialogCancel>Nein, doch nicht</AlertDialogCancel>
+        </AlertDialogFooter>
+      </AlertDialogContent>
+    </AlertDialog>
   );
 };

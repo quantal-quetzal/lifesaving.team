@@ -1,5 +1,5 @@
 import { CartList } from "@/client/components/shop/CartList";
-import { Payment } from "@/client/components/shop/Payment";
+import { Payment } from "@/client/components/shop/PaymentInvoice";
 import { Section } from "@/client/components/shop/Section";
 import { ShopLayout } from "@/client/components/shop/ShopLayout";
 import { useCart } from "@/client/hooks/useCart";

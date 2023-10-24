@@ -13,6 +13,7 @@ import {
   Medal,
   MenuIcon,
   Plus,
+  ShoppingCart,
   Users,
   XIcon,
 } from "lucide-react";
@@ -21,6 +22,7 @@ import Head from "next/head";
 import Link from "next/link";
 import { useRouter } from "next/router";
 import React, { ReactElement, ReactNode, useState } from "react";
+import { useRole } from "../hooks/useRole";
 import { NiceCreateNewOrganizationModal } from "./general/modals/CreateNewOrganizationModal";
 import { Avatar, AvatarFallback, AvatarImage } from "./shadcn/Avatar";
 import { IconButton } from "./shadcn/Button";
@@ -45,6 +47,7 @@ interface LayoutProps {
 
 const Navigation = () => {
   const t = useAppTranslations();
+  const role = useRole();
   const { data: trainingGroups } = api.trainingGroup.allTrainingGroups.useQuery(
     undefined,
     {
@@ -52,6 +55,8 @@ const Navigation = () => {
       cacheTime: Infinity,
     }
   );
+
+  const { data: shop } = api.shopSettings.getFirstShop.useQuery();
 
   const entries: {
     label: string;
@@ -78,7 +83,24 @@ const Navigation = () => {
       icon: Medal,
     },
     { label: t.Navigation.Courses, href: "#", icon: GraduationCap },
-  ];
+    role.isOwner && !!shop
+      ? {
+          label: t.Navigation.Shop.title,
+          href: `/shop-settings/${shop.id}`,
+          icon: ShoppingCart,
+          subEntries: [
+            {
+              label: t.Navigation.Shop.items,
+              href: `/shop-settings/${shop.id}/items`,
+            },
+            {
+              label: t.Navigation.Shop.orders,
+              href: `/shop-settings/${shop.id}/orders`,
+            },
+          ],
+        }
+      : undefined,
+  ].flatMap((e) => (e ? [e] : []));
 
   return (
     <div className="relative flex h-screen flex-col gap-2 bg-gradient-to-br from-[#1689cd] to-[#9a2ecc] p-5">

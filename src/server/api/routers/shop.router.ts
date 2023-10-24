@@ -1,9 +1,12 @@
 import { prisma } from "@/server/db";
+import { createTransport } from "@/server/mail/mail";
+import { orderCompleteHtml } from "@/server/mail/templates/orderComplete";
 import {
   captureOrder,
   createOrder,
   enrichAndCheckCartWithDbInformation,
 } from "@/server/paypal/paypal";
+import { getAvailableItems } from "@/server/shop/availability";
 import { cartItemSchema } from "@/utils/cart/types";
 import { Prisma } from "@prisma/client";
 import { TRPCError } from "@trpc/server";
@@ -11,6 +14,19 @@ import { z } from "zod";
 import { createTRPCRouter, publicProcedure } from "../trpc";
 
 export const shopRouter = createTRPCRouter({
+  getShopBySlug: publicProcedure
+    .input(z.object({ shopSlug: z.string() }))
+    .query(async ({ input }) => {
+      return await prisma.shop.findUniqueOrThrow({
+        where: { slug: input.shopSlug },
+        select: {
+          id: true,
+          organizationId: true,
+          name: true,
+          slug: true,
+        },
+      });
+    }),
   getItemById: publicProcedure
     .input(
       z.object({
@@ -52,51 +68,28 @@ export const shopRouter = createTRPCRouter({
       return item;
     }),
   getAvailableItems: publicProcedure
-    .input(
-      z.object({
-        shopSlug: z.string(),
-      })
-    )
+    .input(z.object({ shopSlug: z.string() }))
     .query(async ({ input }) => {
-      const shop = await prisma.shop.findUniqueOrThrow({
-        where: { slug: input.shopSlug },
+      return await getAvailableItems({ shopSlug: input.shopSlug });
+    }),
+  getBulkSale: publicProcedure
+    .input(z.object({ shopSlug: z.string() }))
+    .query(async ({ input }) => {
+      return await prisma.bulkSale.findFirst({
+        where: { shop: { slug: input.shopSlug } },
         select: {
           id: true,
-          slug: true,
-          items: {
-            select: {
-              id: true,
-              name: true,
-              description: true,
-              combinations: {
-                select: {
-                  id: true,
-                  price: true,
-                  stock: true,
-                  variant: {
-                    select: {
-                      id: true,
-                      label: true,
-                    },
-                  },
-                  size: {
-                    select: {
-                      id: true,
-                      label: true,
-                    },
-                  },
-                },
-              },
-            },
-          },
+          start: true,
+          end: true,
+          name: true,
+          description: true,
         },
       });
-
-      return shop.items;
     }),
   paypal_createOrder: publicProcedure
     .input(
       z.object({
+        shopSlug: z.string(),
         cart: z.object({
           items: z.array(cartItemSchema),
         }),
@@ -104,14 +97,21 @@ export const shopRouter = createTRPCRouter({
     )
     .mutation(async ({ input }) => {
       try {
+        const { id: shopId } = await prisma.shop.findUniqueOrThrow({
+          where: { slug: input.shopSlug },
+          select: { id: true },
+        });
+
         const enrichedAndCheckedItems =
           await enrichAndCheckCartWithDbInformation({
+            shopId,
             items: input.cart.items,
           });
 
         const res = await createOrder({
           purchaseItems: enrichedAndCheckedItems.map((item) => ({
             name: item.combinationFromDb.item.name,
+            sku: item.combinationFromDb.id,
             description: item.combinationFromDb.item.description,
             quantity: 1,
             price: item.combinationFromDb.price,
@@ -121,7 +121,9 @@ export const shopRouter = createTRPCRouter({
         await prisma.shopOrder.create({
           data: {
             status: "CREATED",
+            date: new Date(),
             externalId: "paypal_" + res.jsonResponse.id,
+            shop: { connect: { slug: input.shopSlug } },
             orderedItems: {
               createMany: {
                 data: enrichedAndCheckedItems.map((item) => ({
@@ -160,7 +162,16 @@ export const shopRouter = createTRPCRouter({
         const { id: internalOrderId, orderedItems } =
           await prisma.shopOrder.findUniqueOrThrow({
             where: { externalId: `paypal_${input.orderID}` },
-            include: { orderedItems: { include: { itemCombination: true } } },
+            include: {
+              orderedItems: {
+                include: {
+                  itemCombination: {
+                    include: { variant: true, size: true },
+                  },
+                  item: true,
+                },
+              },
+            },
           });
 
         const captureResult = await captureOrder(input.orderID);
@@ -243,10 +254,178 @@ export const shopRouter = createTRPCRouter({
             },
           });
 
+          const transport = createTransport();
+          const html = orderCompleteHtml({
+            supportEmail: "support@neuenkirchen.dlrg.de",
+            thanksText:
+              "Vielen Dank für deine Bestellung im Online Shop der DLRG Neuenkirchen/Wettringen. Hier noch einmal die Übersicht der bestellten Artikel.",
+            items: orderedItems.map((item) => ({
+              artNumber: item.itemCombinationId + "",
+              description: `${item.item.name}, Gr. ${item.itemCombination.size.label}, ${item.itemCombination.variant.label}`,
+              price: item.price,
+            })),
+            totalAmount: orderedItems.reduce(
+              (prev, curr) => prev + curr.price,
+              0
+            ),
+          });
+          await transport.sendMail({
+            to: customer.email,
+            from: '"Livesaving Team App" <app@lifesaving.team>',
+            subject: "Deine Bestellung",
+            html,
+          });
+          console.log(
+            `Order complete mail for order "paypal_${input.orderID}" successfully sent to ${customer.email}.`
+          );
+
           return true;
         }
       } catch (e) {
         throw new TRPCError({ code: "INTERNAL_SERVER_ERROR", cause: e });
       }
+    }),
+  invoice_createOrder: publicProcedure
+    .input(
+      z.object({
+        shopSlug: z.string(),
+        customer: z.object({
+          firstName: z.string(),
+          lastName: z.string(),
+          addressLine1: z.string(),
+          addressLine2: z.string().optional(),
+          postalCode: z.string(),
+          city: z.string(),
+          country: z.string(),
+          email: z.string(),
+          phone: z.string(),
+          termsAccepted: z
+            .boolean()
+            .refine(
+              (value) => value === true,
+              "Die AGBs müssen akzeptiert werden."
+            ),
+          privacyAccepted: z
+            .boolean()
+            .refine(
+              (value) => value === true,
+              "Die Datenschutzbestimmungen müssen akzeptiert werden."
+            ),
+        }),
+        cart: z.object({
+          items: z.array(cartItemSchema),
+        }),
+      })
+    )
+    .mutation(async ({ input }) => {
+      if (!input.customer.termsAccepted || !input.customer.privacyAccepted) {
+        throw new TRPCError({
+          message:
+            "The customer needs to accept the terms and conditions as well as the privacy policy.",
+          code: "PRECONDITION_FAILED",
+        });
+      }
+
+      const { id: shopId } = await prisma.shop.findUniqueOrThrow({
+        where: { slug: input.shopSlug },
+        select: { id: true },
+      });
+
+      const enrichedAndCheckedItems = await enrichAndCheckCartWithDbInformation(
+        {
+          shopId,
+          items: input.cart.items,
+        }
+      );
+
+      const order = await prisma.shopOrder.create({
+        data: {
+          status: "CREATED",
+          date: new Date(),
+          shop: { connect: { slug: input.shopSlug } },
+          orderedItems: {
+            createMany: {
+              data: enrichedAndCheckedItems.map((item) => ({
+                itemId: item.itemId,
+                itemCombinationId: item.itemCombinationId,
+                price: item.combinationFromDb.price,
+                shippingMethod: item.combinationFromDb.item.shippingMethod,
+                itemSizeId: item.combinationFromDb.sizeId,
+                itemVariantId: item.combinationFromDb.variantId,
+              })),
+            },
+          },
+        },
+      });
+
+      for (const item of enrichedAndCheckedItems) {
+        await prisma.itemCombination.update({
+          where: { id: item.itemCombinationId, stock: { not: null } },
+          data: { stock: { decrement: 1 } },
+        });
+      }
+
+      const email = input.customer.email;
+      const firstName = input.customer.firstName;
+      const lastName = input.customer.lastName;
+      const phone = input.customer.phone;
+
+      const shippingAddress: Prisma.CustomerAddressCreateWithoutInvoiceCustomerInput =
+        {
+          fullName: [input.customer.firstName, input.customer.lastName]
+            .filter(Boolean)
+            .join(" "),
+          addressLine1: input.customer.addressLine1,
+          addressLine2: input.customer.addressLine2,
+          postalCode: input.customer.postalCode,
+          city: input.customer.city,
+          country: input.customer.country,
+        };
+
+      const customer: Prisma.ShopCustomerCreateWithoutOrderInput = {
+        email,
+        firstName,
+        lastName,
+        phone,
+        invoiceAddress: { create: shippingAddress },
+        shippingAddress: { create: shippingAddress },
+      };
+
+      await prisma.shopOrder.update({
+        where: { id: order.id },
+        data: {
+          status: "COMPLETED",
+          customer: {
+            upsert: {
+              create: customer,
+              update: customer,
+            },
+          },
+        },
+      });
+
+      const transport = createTransport();
+      const html = orderCompleteHtml({
+        supportEmail: "support@neuenkirchen.dlrg.de",
+        thanksText:
+          "Vielen Dank für deine Bestellung im Online Shop der DLRG Neuenkirchen/Wettringen. Hier noch einmal die Übersicht der bestellten Artikel.",
+        items: enrichedAndCheckedItems.map((item) => ({
+          artNumber: item.itemCombinationId + "",
+          description: `${item.combinationFromDb.item.name}, Gr. ${item.combinationFromDb.size.label}, ${item.combinationFromDb.variant.label}`,
+          price: item.combinationFromDb.price,
+        })),
+        totalAmount: enrichedAndCheckedItems.reduce(
+          (prev, curr) => prev + curr.combinationFromDb.price,
+          0
+        ),
+      });
+      await transport.sendMail({
+        to: customer.email,
+        from: '"Livesaving Team App" <app@lifesaving.team>',
+        subject: "Deine Bestellung",
+        html,
+      });
+
+      return true;
     }),
 });

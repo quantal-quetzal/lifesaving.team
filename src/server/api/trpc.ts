@@ -159,3 +159,23 @@ const organizationAdminMiddleware = organizationMiddleware.unstable_pipe(
 export const organizationAdminProcedure = t.procedure.use(
   organizationAdminMiddleware
 );
+
+/** Reusable middleware that enforces users are logged in before running the procedure. */
+const organizationOwnerMiddleware = organizationMiddleware.unstable_pipe(
+  ({ ctx, next }) => {
+    if (ctx.session?.user?.membership?.role !== MembershipRole.OWNER) {
+      throw new TRPCError({ code: "UNAUTHORIZED" });
+    }
+    return next({
+      ctx: {
+        // infers the `session` as non-nullable
+        session: { ...ctx.session, user: ctx.session.user },
+        organizationId: ctx.session.user.membership.organizationId,
+      },
+    });
+  }
+);
+
+export const organizationOwnerProcedure = t.procedure.use(
+  organizationOwnerMiddleware
+);
