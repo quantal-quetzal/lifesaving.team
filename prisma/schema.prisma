@@ -337,9 +337,11 @@ model Shop {
     slug           String       @unique
     name           String
 
-    items     Item[]
-    BulkSale  BulkSale[]
-    ShopOrder ShopOrder[]
+    items       Item[]
+    BulkSale    BulkSale[]
+    ShopOrder   ShopOrder[]
+    ItemSize    ItemSize[]
+    ItemVariant ItemVariant[]
 
     @@index([organizationId])
 }
@@ -376,8 +378,8 @@ model ItemImage {
     id                Int              @id @default(autoincrement())
     src               String
     alt               String?
-    width             Int
-    height            Int
+    width             Int?
+    height            Int?
     Item              Item?            @relation(fields: [itemId], references: [id])
     itemId            Int?
     ItemCombination   ItemCombination? @relation(fields: [itemCombinationId], references: [id])
@@ -502,7 +504,12 @@ model ItemSize {
     label        String
     combinations ItemCombination[]
 
+    shop   Shop @relation(fields: [shopId], references: [id])
+    shopId Int
+
     orderedItem OrderedItem[]
+
+    @@index([shopId])
 }
 
 model ItemVariant {
@@ -510,7 +517,12 @@ model ItemVariant {
     label        String
     combinations ItemCombination[]
 
+    shop   Shop @relation(fields: [shopId], references: [id])
+    shopId Int
+
     orderedItem OrderedItem[]
+
+    @@index([shopId])
 }
 
 model ItemCombination {

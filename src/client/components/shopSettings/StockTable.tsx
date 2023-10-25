@@ -15,6 +15,7 @@ import {
 import { api } from "@/utils/api";
 import { priceFormatter } from "@/utils/price";
 import { ChevronDown, MoreVertical } from "lucide-react";
+import { ItemDropdownMenu } from "./ItemDropdownMenu";
 
 const StockTable = ({ shopId }: { shopId: number }) => {
   const { data: items } = api.shopSettings.getItems.useQuery({ shopId });
@@ -46,12 +47,14 @@ const StockTable = ({ shopId }: { shopId: number }) => {
                     <ChevronDown className="w-4" />
                   </TableCell>
                   <TableCell className="md:py-2">
-                    <IconButton
-                      icon={MoreVertical}
-                      title="Item Options"
-                      variant={"outline"}
-                      size={"xs"}
-                    />
+                    <ItemDropdownMenu itemId={item.id}>
+                      <IconButton
+                        icon={MoreVertical}
+                        title="Item Options"
+                        variant={"outline"}
+                        size={"xs"}
+                      />
+                    </ItemDropdownMenu>
                   </TableCell>
                 </TableRow>
               </CollapsibleTrigger>
