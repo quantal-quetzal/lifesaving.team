@@ -23,7 +23,7 @@ const Home: NextPage = () => {
             key="item_create"
             icon={Plus}
             title="Add"
-            onClick={() => NiceModal.show(NiceNewItemDialog)}
+            onClick={() => NiceModal.show(NiceNewItemDialog, { shopId })}
           >
             Add
           </IconButton>,

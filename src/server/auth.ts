@@ -126,7 +126,7 @@ export const authOptions: NextAuthOptions = {
       server: {
         host: env.EMAIL_SERVER_HOST,
         port: Number(env.EMAIL_SERVER_PORT),
-        secure: true,
+        secure: false,
         auth: {
           user: env.EMAIL_SERVER_USER,
           pass: env.EMAIL_SERVER_PASSWORD,

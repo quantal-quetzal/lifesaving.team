@@ -24,6 +24,8 @@ export const shopRouter = createTRPCRouter({
           organizationId: true,
           name: true,
           slug: true,
+          privacyPolicyLink: true,
+          termsAndConditionsLink: true,
         },
       });
     }),
@@ -177,7 +179,7 @@ export const shopRouter = createTRPCRouter({
         const captureResult = await captureOrder(input.orderID);
 
         for (const item of orderedItems) {
-          await prisma.itemCombination.update({
+          await prisma.itemCombination.updateMany({
             where: { id: item.itemCombinationId, stock: { not: null } },
             data: { stock: { decrement: 1 } },
           });
@@ -364,7 +366,7 @@ export const shopRouter = createTRPCRouter({
       });
 
       for (const item of enrichedAndCheckedItems) {
-        await prisma.itemCombination.update({
+        await prisma.itemCombination.updateMany({
           where: { id: item.itemCombinationId, stock: { not: null } },
           data: { stock: { decrement: 1 } },
         });

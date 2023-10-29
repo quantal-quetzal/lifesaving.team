@@ -337,6 +337,9 @@ model Shop {
     slug           String       @unique
     name           String
 
+    termsAndConditionsLink String
+    privacyPolicyLink      String
+
     items       Item[]
     BulkSale    BulkSale[]
     ShopOrder   ShopOrder[]
@@ -419,6 +422,9 @@ model ShopCustomer {
     invoiceAddressId  Int
     shippingAddressId Int
 
+    termsAndConditionsAccepted DateTime?
+    privacyPolicyAccepted      DateTime?
+
     @@index([invoiceAddressId])
     @@index([shippingAddressId])
 }
@@ -426,6 +432,7 @@ model ShopCustomer {
 enum ShopOrderStatus {
     CREATED
     COMPLETED
+    MARKED_AS_TEST
 }
 
 model ShopOrder {
@@ -481,7 +488,7 @@ enum ShippingMethod {
 model Item {
     id             Int               @id @default(autoincrement())
     name           String
-    description    String
+    description    String            @db.Text
     combinations   ItemCombination[]
     Shop           Shop?             @relation(fields: [shopId], references: [id])
     shopId         Int?
