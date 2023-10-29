@@ -47,6 +47,12 @@ const formSchema = z.object({
       (value) => value === true,
       "Du musst die Datenschutzbestimmungen akzeptieren."
     ),
+  emailConfirmationAccepted: z
+    .boolean()
+    .refine(
+      (value) => value === true,
+      "Hast du verstanden, dass wir dir im Anschluss eine E-Mail senden, in der du die Bestellung noch einmal bestätigen musst?"
+    ),
 });
 
 export const Payment = () => {
@@ -104,7 +110,7 @@ export const Payment = () => {
           description: "Ihre Bestellung wurde erfolgreich aufgegeben.",
         });
         cart?.clear();
-        router.push(`${shopPathname}/successful-payment`);
+        router.push(`${shopPathname}/successful-order-please-confirm`);
       }
     } catch (err) {
       toaster.toast({
@@ -317,6 +323,32 @@ export const Payment = () => {
                 </FormItem>
               )}
             />
+            <FormField
+              control={form.control}
+              name="emailConfirmationAccepted"
+              render={({ field }) => (
+                <FormItem>
+                  <FormControl>
+                    <div className="flex items-center space-x-2">
+                      <Checkbox
+                        id="cb_emailConfirmationAccepted"
+                        checked={field.value}
+                        onCheckedChange={(checked) => field.onChange(!!checked)}
+                      />
+                      <label
+                        htmlFor="cb_emailConfirmationAccepted"
+                        className="text-sm font-light leading-none peer-disabled:cursor-not-allowed peer-disabled:opacity-70"
+                      >
+                        Ich hab verstanden dass mir im Anschluss eine E-Mail
+                        zugeschickt wird, in welcher ich die Bestellung noch
+                        einmal bestätigen musst.
+                      </label>
+                    </div>
+                  </FormControl>
+                  <FormMessage />
+                </FormItem>
+              )}
+            />
             <IconButton
               title="Jetzt bestellen"
               icon={ScanBarcode}
@@ -325,7 +357,9 @@ export const Payment = () => {
               loading={submitting}
               disabled={submitting}
             >
-              Jetzt bestellen
+              <div className="flex flex-col">
+                <span>Jetzt bestellen</span>
+              </div>
             </IconButton>
           </StyledForm>
         </Form>
