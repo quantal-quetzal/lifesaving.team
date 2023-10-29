@@ -38,6 +38,12 @@ const Page: NextPage = () => {
   const cart = useCart();
   const pathname = useShopPathname();
 
+  const [combinationId, setCombinationId] = useState<number | null>(null);
+  const selectedCombination =
+    item?.combinations.find(
+      (combination) => combination.id === combinationId
+    ) ?? item?.combinations[0];
+
   const availableVariants =
     item?.combinations
       .map((combination) => combination.variant)
@@ -47,17 +53,15 @@ const Page: NextPage = () => {
       .sort((a, b) => a.id - b.id) ?? [];
   const availableSizes =
     item?.combinations
+      .filter(
+        (combination) =>
+          combination.variant.id === selectedCombination?.variant.id
+      )
       .map((combination) => combination.size)
       .filter(
         (value, index, arr) => arr.map((i) => i.id).indexOf(value.id) === index
       )
       .sort((a, b) => a.id - b.id) ?? [];
-
-  const [combinationId, setCombinationId] = useState<number | null>(null);
-  const selectedCombination =
-    item?.combinations.find(
-      (combination) => combination.id === combinationId
-    ) ?? item?.combinations[0];
 
   useEffect(() => {
     if (
