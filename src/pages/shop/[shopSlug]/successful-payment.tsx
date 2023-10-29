@@ -33,7 +33,18 @@ const Page = () => {
             </div>
             <p className="text-muted-foreground text-sm">
               Deine Bestellung war erfolgreich. Wir habe dir eine E-Mail mit der
-              Bestätigung geschickt.
+              Bestätigung geschickt. Bitte prüfe auch deinen Spam-Ordner.
+            </p>
+            <p className="text-muted-foreground text-sm">
+              Melde dich gerne bei{" "}
+              <a
+                className="underline"
+                href="mailto:support@neuenkirchen.dlrg.de"
+              >
+                support@neuenkirchen.dlrg.de
+              </a>{" "}
+              wenn du keine E-Mail erhälst oder Fragen zur Bestellung oder zum
+              Prozess hast.
             </p>
             <p className="text-muted-foreground text-sm">
               Du kannst diese Seite jetzt schließen oder

@@ -1,5 +1,6 @@
 import { useCart } from "@/client/hooks/useCart";
 import { useShopPathname } from "@/client/hooks/useShopPathname";
+import { useShopSlug } from "@/client/hooks/useShopSlug";
 import { api } from "@/utils/api";
 import { CartItem } from "@/utils/cart/types";
 import { priceFormatter } from "@/utils/price";
@@ -73,6 +74,12 @@ export const Payment = () => {
   const router = useRouter();
   const cart = useCart();
   const toaster = useToast();
+
+  const shopSlug = useShopSlug();
+  const { data: shop } = api.shop.getShopBySlug.useQuery(
+    { shopSlug },
+    { staleTime: Infinity }
+  );
 
   const [submitting, setSubmitting] = useState(false);
 
@@ -260,9 +267,17 @@ export const Payment = () => {
                       />
                       <label
                         htmlFor="cb_termsAccepted"
-                        className="text-sm font-medium leading-none peer-disabled:cursor-not-allowed peer-disabled:opacity-70"
+                        className="text-sm font-light leading-none peer-disabled:cursor-not-allowed peer-disabled:opacity-70"
                       >
-                        Ich akzeptiere die AGBs
+                        Ich akzeptiere die{" "}
+                        <a
+                          target="_blank"
+                          href={shop?.termsAndConditionsLink}
+                          className="underline font-medium"
+                        >
+                          Geschäftsbedingungen
+                        </a>{" "}
+                        die ich mit Klick auf diesen Link einsehen konnte.
                       </label>
                     </div>
                   </FormControl>
@@ -284,9 +299,17 @@ export const Payment = () => {
                       />
                       <label
                         htmlFor="cb_privacyAccepted"
-                        className="text-sm font-medium leading-none peer-disabled:cursor-not-allowed peer-disabled:opacity-70"
+                        className="text-sm font-light leading-none peer-disabled:cursor-not-allowed peer-disabled:opacity-70"
                       >
-                        Ich akzeptiere die Datenschutzbestimmungen
+                        Ich akzeptiere die{" "}
+                        <a
+                          target="_blank"
+                          href={shop?.privacyPolicyLink}
+                          className="underline font-medium"
+                        >
+                          Datenschutzbestimmungen
+                        </a>{" "}
+                        die ich mit Klick auf diesen Link einsehen konnte.
                       </label>
                     </div>
                   </FormControl>

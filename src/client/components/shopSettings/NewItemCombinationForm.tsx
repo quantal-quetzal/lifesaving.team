@@ -154,7 +154,7 @@ export const NewItemCombinationForm = ({
             <FormItem>
               <FormLabel>Price</FormLabel>
               <FormControl>
-                <Input type="number" {...field} />
+                <Input {...field} {...numberFieldProps(field)} />
               </FormControl>
               <FormMessage />
             </FormItem>

@@ -31,7 +31,7 @@ const orderComplete = ({
 
   <mj-section padding="20px 0">
     <mj-column width="600px">
-      <mj-image src="https://www.lifesaving.team/logo_plain.svg" width="45px" />
+      <mj-image src="https://www.lifesaving.team/logo_plain.png" width="45px" />
       <mj-text align="center" font-size="24px" color="rgb(56, 28, 103)" font-weight="600">Lifesaving Team</mj-text>
       <mj-text align="center">${thanksText}</mj-text>
       <mj-text align="center">Sofern nicht explizit angegeben müssen alle Artikel abgeholt werden. Es erfolgt kein Versand.</mj-text>
