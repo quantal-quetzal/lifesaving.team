@@ -121,9 +121,14 @@ const Page: NextPage = () => {
                         </TableCell>
                         <TableCell>
                           <div className="flex flex-col">
-                            <span>
-                              {order.customer?.invoiceAddress.fullName}
-                            </span>
+                            <div className="flex flex-row gap-1">
+                              <span>
+                                {order.customer?.invoiceAddress.fullName}
+                              </span>
+                              <span className="text-xs text-green-600/60">
+                                {order.status}
+                              </span>
+                            </div>
                             <span className="text-muted-foreground">
                               {format(order.date, "dd.MM.yyyy HH:mm")} Uhr
                             </span>
