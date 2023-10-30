@@ -34,7 +34,7 @@ const orderComplete = ({
       <mj-image src="https://www.lifesaving.team/logo_plain.png" width="45px" />
       <mj-text align="center" font-size="24px" color="rgb(56, 28, 103)" font-weight="600">Lifesaving Team</mj-text>
       <mj-text align="center">${thanksText}</mj-text>
-      <mj-text align="center">Sofern nicht explizit angegeben müssen alle Artikel abgeholt werden. Es erfolgt kein Versand.</mj-text>
+      <mj-text align="center">Sofern nicht explizit anders angegeben müssen alle Artikel abgeholt werden. Es erfolgt kein Versand.</mj-text>
 
       <mj-table>
         <tr>
@@ -62,6 +62,10 @@ const orderComplete = ({
           )}</td>
         </tr>
       </mj-table>
+
+      <mj-text align="center" padding="20px 0">
+        Du wirst in Kürze eine Rechnung erhalten. Bitte unternimm bis dahin keine Zahlungen oder weiteren Aktionen.
+      </mj-text>
 
       <mj-text align="center" padding="20px 0">Bei Fragen zu deiner Bestellung, kontaktiere uns unter<br /><a href="mailto:${supportEmail}">${supportEmail}</a></mj-text>
     </mj-column>
