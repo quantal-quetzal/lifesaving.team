@@ -333,18 +333,13 @@ export const shopRouter = createTRPCRouter({
         });
       }
 
-      console.log("creating order");
-
       const { id: shopId } = await prisma.shop.findUniqueOrThrow({
         where: { slug: input.shopSlug },
         select: { id: true },
       });
 
       const enrichedAndCheckedItems = await enrichAndCheckCartWithDbInformation(
-        {
-          shopId,
-          items: input.cart.items,
-        }
+        { shopId, items: input.cart.items }
       );
 
       const order = await prisma.shopOrder.create({
