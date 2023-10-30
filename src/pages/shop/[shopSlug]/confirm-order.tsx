@@ -11,7 +11,8 @@ const ConfirmationPage = () => {
   const token = router.query.token;
 
   const [tokenValid, setTokenValid] = useState<boolean | null>(null);
-  const { mutateAsync: confirmOrder } = api.shop.confirmOrder.useMutation();
+  const { mutateAsync: confirmOrder, isLoading } =
+    api.shop.confirmOrder.useMutation();
 
   useEffect(() => {
     const func = async () => {
@@ -51,7 +52,7 @@ const ConfirmationPage = () => {
           className="flex-1 flex items-center justify-center bg-white"
         >
           <div className="w-full h-full flex flex-col gap-4 items-center justify-center p-5 text-center max-w-[400px]">
-            {tokenValid === null ? (
+            {tokenValid === null || isLoading ? (
               <H3>Bitte warten...</H3>
             ) : tokenValid ? (
               <>
@@ -64,7 +65,7 @@ const ConfirmationPage = () => {
                   deinen Einkauf!
                 </p>
                 <p className="text-muted-foreground text-sm">
-                  Melde dich gerne bei{" "}
+                  Melde dich gerne bei
                   <a
                     className="underline"
                     href="mailto:support@neuenkirchen.dlrg.de"
