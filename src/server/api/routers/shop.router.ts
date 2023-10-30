@@ -275,7 +275,7 @@ export const shopRouter = createTRPCRouter({
           });
           await transport.sendMail({
             to: customer.email,
-            from: '"Livesaving Team App" <app@lifesaving.team>',
+            from: '"Lifesaving Team App" <app@lifesaving.team>',
             subject: "Deine Bestellung",
             html,
           });
@@ -429,7 +429,7 @@ export const shopRouter = createTRPCRouter({
       });
       await transport.sendMail({
         to: customer.email,
-        from: '"Livesaving Team App" <app@lifesaving.team>',
+        from: '"Lifesaving Team App" <app@lifesaving.team>',
         subject: "Bitte bestätige deine Bestellung",
         html,
       });
@@ -447,8 +447,14 @@ export const shopRouter = createTRPCRouter({
       });
 
       if (validationResponse.success) {
-        const order = await prisma.shopOrder.update({
-          where: { id: Number(validationResponse.data.id) },
+        const existingOrder = await prisma.shopOrder.findUnique({
+          where: { id: Number(validationResponse.data.id), status: "CREATED" },
+          select: { id: true },
+        });
+        if (!existingOrder) return false;
+
+        const updatedOrder = await prisma.shopOrder.update({
+          where: { id: existingOrder.id },
           data: { status: "COMPLETED" },
           select: {
             customer: { select: { email: true } },
@@ -463,7 +469,7 @@ export const shopRouter = createTRPCRouter({
           },
         });
 
-        for (const item of order.orderedItems) {
+        for (const item of updatedOrder.orderedItems) {
           await prisma.itemCombination.updateMany({
             where: { id: item.itemCombinationId, stock: { not: null } },
             data: { stock: { decrement: 1 } },
@@ -475,19 +481,19 @@ export const shopRouter = createTRPCRouter({
           supportEmail: "support@neuenkirchen.dlrg.de",
           thanksText:
             "Vielen Dank für deine Bestellung im Online Shop der DLRG Neuenkirchen/Wettringen. Hier noch einmal die Übersicht der bestellten Artikel.",
-          items: order.orderedItems.map((item) => ({
+          items: updatedOrder.orderedItems.map((item) => ({
             artNumber: item.itemCombinationId + "",
             description: `${item.item.name}, Gr. ${item.itemCombination.size.label}, ${item.itemCombination.variant.label}`,
             price: item.price,
           })),
-          totalAmount: order.orderedItems.reduce(
+          totalAmount: updatedOrder.orderedItems.reduce(
             (prev, curr) => prev + curr.price,
             0
           ),
         });
         await transport.sendMail({
-          to: order.customer?.email,
-          from: '"Livesaving Team App" <app@lifesaving.team>',
+          to: updatedOrder.customer?.email,
+          from: '"Lifesaving Team App" <app@lifesaving.team>',
           subject: "Deine Bestellung ist bestätigt",
           html,
         });
