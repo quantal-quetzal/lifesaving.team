@@ -34,7 +34,7 @@ export const shopSettingsRouter = createTRPCRouter({
         shopId: z.number(),
         filter: z
           .object({
-            status: z.nativeEnum(ShopOrderStatus).optional(),
+            status: z.array(z.nativeEnum(ShopOrderStatus)).optional(),
           })
           .optional(),
       })
@@ -43,7 +43,7 @@ export const shopSettingsRouter = createTRPCRouter({
       const orders = await prisma.shopOrder.findMany({
         where: {
           shop: { id: input.shopId, organizationId: ctx.organizationId },
-          status: input.filter?.status,
+          status: { in: input.filter?.status },
         },
         orderBy: { date: "desc" },
         select: {

@@ -10,15 +10,23 @@ const ConfirmationPage = () => {
   const router = useRouter();
   const token = router.query.token;
 
-  const [tokenValid, setTokenValid] = useState(true);
-  const { mutateAsync: confirmOrder, isLoading } =
-    api.shop.confirmOrder.useMutation();
+  const [tokenValid, setTokenValid] = useState<boolean | null>(null);
+  const { mutateAsync: confirmOrder } = api.shop.confirmOrder.useMutation();
+
   useEffect(() => {
     const func = async () => {
-      const valid = await confirmOrder({ token });
-      setTokenValid(valid);
+      try {
+        const valid = await confirmOrder({ token });
+        setTokenValid(valid);
+      } catch (error) {
+        setTokenValid(false);
+      }
     };
-    func();
+    if (token) {
+      func();
+    } else {
+      setTokenValid(false);
+    }
   }, [token]);
 
   return (
@@ -43,7 +51,9 @@ const ConfirmationPage = () => {
           className="flex-1 flex items-center justify-center bg-white"
         >
           <div className="w-full h-full flex flex-col gap-4 items-center justify-center p-5 text-center max-w-[400px]">
-            {tokenValid ? (
+            {tokenValid === null ? (
+              <H3>Bitte warten...</H3>
+            ) : tokenValid ? (
               <>
                 <div className="flex flex-row gap-2 items-center">
                   <H3>Bestellung bestätigt!</H3>
@@ -63,6 +73,13 @@ const ConfirmationPage = () => {
                   </a>{" "}
                   wenn du Fragen zur Bestellung oder zum Prozess hast.
                 </p>
+                <p className="text-muted-foreground text-sm">
+                  Du kannst diese Seite jetzt schließen oder
+                  <br />
+                  <a className="underline" href={shopPathname}>
+                    zurück zum Shop
+                  </a>
+                </p>
               </>
             ) : (
               <>
@@ -80,13 +97,6 @@ const ConfirmationPage = () => {
                 </p>
               </>
             )}
-            <p className="text-muted-foreground text-sm">
-              Du kannst diese Seite jetzt schließen oder
-              <br />
-              <a className="underline" href={shopPathname}>
-                zurück zum Shop
-              </a>
-            </p>
           </div>
         </div>
       </div>

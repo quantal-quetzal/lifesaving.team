@@ -94,7 +94,7 @@ const Page: NextPage = () => {
   const t = useAppTranslations();
   const { data: orders } = api.shopSettings.getOrders.useQuery({
     shopId,
-    filter: { status: "COMPLETED" },
+    filter: { status: ["COMPLETED", "CREATED"] },
   });
 
   return (
