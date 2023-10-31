@@ -9,7 +9,7 @@ type Action = "confirm-order";
 export const createJsonWebToken = ({
   id,
   action,
-  expiresIn = "1h",
+  expiresIn = "24h",
 }: {
   id: string;
   action: Action;
