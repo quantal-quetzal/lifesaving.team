@@ -16,6 +16,7 @@ export const tDeApp = {
       items: "Artikel",
       orders: "Bestellungen",
       customers: "Kunden",
+      bulkSales: "Sammelbestellungen",
     },
   },
   AnalyticsPage: {
@@ -41,5 +42,6 @@ export const tDeApp = {
     Title: "Shop",
     OrdersTitle: "Bestellungen",
     ItemsTitle: "Artikel",
+    BulkSalesTitle: "Sammelbestellungen",
   },
 } satisfies typeof tEnApp;

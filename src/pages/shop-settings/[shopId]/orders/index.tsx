@@ -1,10 +1,14 @@
 import Layout, { StandardContentLayout } from "@/client/components/Layout";
+import { DatePickerPopover } from "@/client/components/general/DatePickerPopover";
 import { Badge } from "@/client/components/shadcn/Badge";
+import { IconButton } from "@/client/components/shadcn/Button";
+import { Checkbox } from "@/client/components/shadcn/Checkbox";
 import {
   Collapsible,
   CollapsibleContent,
   CollapsibleTrigger,
 } from "@/client/components/shadcn/Collapsible";
+import { Label } from "@/client/components/shadcn/Label";
 import { Separator } from "@/client/components/shadcn/Separator";
 import {
   Table,
@@ -14,13 +18,15 @@ import {
   TableHeader,
   TableRow,
 } from "@/client/components/shadcn/Table";
+import { OrdersDropdownMenu } from "@/client/components/shopSettings/OrdersDropdownMenu";
 import { useAppTranslations } from "@/i18n/app.translations";
 import { RouterOutputs, api } from "@/utils/api";
 import { priceFormatter } from "@/utils/price";
 import { format } from "date-fns";
-import { ChevronDown } from "lucide-react";
+import { ChevronDown, MoreVertical } from "lucide-react";
 import { type NextPage } from "next";
 import { useRouter } from "next/router";
+import { useEffect, useState } from "react";
 
 const Expanded = ({
   order,
@@ -91,18 +97,85 @@ const Page: NextPage = () => {
   const router = useRouter();
   const shopId = Number(router.query.shopId);
 
+  const [fromDate, setFromDate] = useState<Date | undefined>();
+  const [untilDate, setUntilDate] = useState<Date | undefined>();
+
   const t = useAppTranslations();
   const { data: orders } = api.shopSettings.getOrders.useQuery({
     shopId,
-    filter: { status: ["COMPLETED", "CREATED"] },
+    filter: { status: ["COMPLETED", "CREATED"], fromDate, untilDate },
   });
+
+  const [selected, setSelected] = useState<number[]>([]);
+  useEffect(() => {
+    if (orders) {
+      const allOrderIds = orders?.map((o) => o.id) ?? [];
+      setSelected(
+        selected.filter((selected) => allOrderIds.includes(selected))
+      );
+    }
+  }, [orders]);
+
+  const allSelected = orders?.every((order) => selected.includes(order.id));
+  const setAllSelected = () => {
+    if (allSelected) setSelected([]);
+    else setSelected(orders?.map((order) => order.id) ?? []);
+  };
 
   return (
     <Layout title={t.ShopPage.OrdersTitle}>
-      <StandardContentLayout title={t.ShopPage.OrdersTitle}>
+      <StandardContentLayout
+        title={t.ShopPage.OrdersTitle}
+        actions={[
+          <OrdersDropdownMenu
+            key={1}
+            orderIds={selected}
+            disabled={!selected.length}
+          >
+            <IconButton
+              variant={selected.length ? "default" : "outline"}
+              icon={MoreVertical}
+              title="Options"
+              size={"xs"}
+            />
+          </OrdersDropdownMenu>,
+        ]}
+      >
+        <div className="flex flex-row gap-5">
+          <div className="flex flex-col gap-2">
+            <Label>Nur Bestellungen zwischen</Label>
+            <DatePickerPopover
+              field={{
+                value: fromDate,
+                onChange: (val) => setFromDate(val),
+              }}
+            />
+          </div>
+          <div className="flex flex-col gap-2">
+            <Label>und</Label>
+            <DatePickerPopover
+              field={{
+                value: untilDate,
+                onChange: (val) => setUntilDate(val),
+              }}
+            />
+          </div>
+        </div>
         <Table>
           <TableHeader>
             <TableRow>
+              <TableHead>
+                <div className="flex justify-center items-center h-full">
+                  <Checkbox
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      setAllSelected();
+                    }}
+                    checked={allSelected}
+                    className=""
+                  />
+                </div>
+              </TableHead>
               <TableHead>Nr.</TableHead>
               <TableHead>Besteller*in</TableHead>
               <TableHead>Artikel</TableHead>
@@ -116,6 +189,26 @@ const Page: NextPage = () => {
                   <>
                     <CollapsibleTrigger className="cursor-pointer" asChild>
                       <TableRow>
+                        <TableCell className="w-[20px] ">
+                          <div className="flex justify-center items-center h-full">
+                            <Checkbox
+                              checked={selected.includes(order.id)}
+                              onClick={(e) => {
+                                e.stopPropagation();
+                              }}
+                              onCheckedChange={(checked) => {
+                                if (checked) {
+                                  setSelected([...selected, order.id]);
+                                } else {
+                                  setSelected(
+                                    [...selected].filter((s) => s !== order.id)
+                                  );
+                                }
+                              }}
+                              className=""
+                            />
+                          </div>
+                        </TableCell>
                         <TableCell className="md:w-[80px]">
                           <Badge variant={"secondary"}>{order.id}</Badge>
                         </TableCell>

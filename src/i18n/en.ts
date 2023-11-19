@@ -14,6 +14,7 @@ export const tEnApp = {
       items: "Items",
       orders: "Orders",
       customers: "Customers",
+      bulkSales: "Bulk Sales",
     },
   },
   AnalyticsPage: { Title: "Analytics" },
@@ -37,5 +38,6 @@ export const tEnApp = {
     Title: "Shop",
     OrdersTitle: "Orders",
     ItemsTitle: "Artikel",
+    BulkSalesTitle: "Bulk Sales",
   },
 };

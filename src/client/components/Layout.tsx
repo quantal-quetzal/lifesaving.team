@@ -97,6 +97,10 @@ const Navigation = () => {
               label: t.Navigation.Shop.orders,
               href: `/shop-settings/${shop.id}/orders`,
             },
+            {
+              label: t.Navigation.Shop.bulkSales,
+              href: `/shop-settings/${shop.id}/bulkSales`,
+            },
           ],
         }
       : undefined,
