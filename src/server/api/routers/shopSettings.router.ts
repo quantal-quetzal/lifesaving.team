@@ -1,5 +1,9 @@
 import { prisma } from "@/server/db";
+import { getPresignedGetUrl, getPresignedPutUrl } from "@/server/s3/s3";
+import { ContentType } from "@/utils/contentTypes";
 import { ShopOrderStatus } from "@prisma/client";
+import * as csv from "csv-stringify/sync";
+import { format } from "date-fns";
 import { z } from "zod";
 import { createTRPCRouter, organizationOwnerProcedure } from "../trpc";
 
@@ -35,6 +39,8 @@ export const shopSettingsRouter = createTRPCRouter({
         filter: z
           .object({
             status: z.array(z.nativeEnum(ShopOrderStatus)).optional(),
+            fromDate: z.date().optional(),
+            untilDate: z.date().optional(),
           })
           .optional(),
       })
@@ -44,6 +50,7 @@ export const shopSettingsRouter = createTRPCRouter({
         where: {
           shop: { id: input.shopId, organizationId: ctx.organizationId },
           status: { in: input.filter?.status },
+          date: { gte: input.filter?.fromDate, lte: input.filter?.untilDate },
         },
         orderBy: { date: "desc" },
         select: {
@@ -229,4 +236,287 @@ export const shopSettingsRouter = createTRPCRouter({
 
       return updatedItem;
     }),
+  allBulkSales: organizationOwnerProcedure
+    .input(z.object({ shopId: z.number() }))
+    .query(async ({ input, ctx }) => {
+      const bulkSales = await prisma.bulkSale.findMany({
+        where: {
+          shop: { id: input.shopId, organizationId: ctx.organizationId },
+        },
+        select: {
+          id: true,
+          name: true,
+          description: true,
+          start: true,
+          end: true,
+        },
+      });
+
+      return bulkSales;
+    }),
+  export: createTRPCRouter({
+    artikelliste: organizationOwnerProcedure
+      .input(z.object({ orderIds: z.array(z.number()) }))
+      .mutation(async ({ input, ctx }) => {
+        const orders = await prisma.shopOrder.findMany({
+          where: {
+            shop: { organizationId: ctx.organizationId },
+            id: { in: input.orderIds },
+          },
+          select: {
+            id: true,
+            orderedItems: {
+              select: {
+                id: true,
+                item: {
+                  select: {
+                    id: true,
+                    name: true,
+                  },
+                },
+                price: true,
+                size: true,
+                variant: true,
+              },
+            },
+          },
+        });
+
+        const entries: {
+          index: number;
+          name: string;
+          variant: string;
+          size: string;
+          count: number;
+        }[] = [];
+
+        let index = 0;
+        for (const order of orders) {
+          for (const orderedItem of order.orderedItems) {
+            const existingEntry = entries.find(
+              (entry) =>
+                entry.name === orderedItem.item.name &&
+                entry.size === orderedItem.size.label &&
+                entry.variant === orderedItem.variant.label
+            );
+
+            if (existingEntry) {
+              existingEntry.count += 1;
+            } else {
+              entries.push({
+                index: index++,
+                count: 1,
+                name: orderedItem.item.name,
+                size: orderedItem.size.label,
+                variant: orderedItem.variant.label,
+              });
+            }
+          }
+        }
+
+        const csvString = csv.stringify(entries, {
+          header: true,
+          columns: {
+            index: "Lfd.Nr.",
+            name: "Name",
+            variant: "Variante",
+            size: "Größe",
+            count: "Anzahl",
+          },
+        });
+
+        const { key, url: putUrl } = await getPresignedPutUrl({
+          folder: "shop",
+          mime: ContentType.CSV,
+          organizationId: ctx.organizationId,
+        });
+
+        // Use 'fetch' to upload csvString to the given putUrl
+        const response = await fetch(putUrl, {
+          method: "PUT",
+          headers: { "Content-Type": ContentType.CSV },
+          body: csvString,
+        });
+
+        if (!response.ok) {
+          console.error(await response.text());
+          throw new Error("Failed to upload CSV");
+        }
+
+        const url = await getPresignedGetUrl({
+          key,
+          downloadFileName: "artikelliste.csv",
+        });
+        return url;
+      }),
+    invoicesCsv: organizationOwnerProcedure
+      .input(
+        z.object({
+          orderIds: z.array(z.number()),
+          rechnung: z.object({
+            bezeichnung: z.string(),
+            datum: z.date(),
+            zahlungsziel: z.number(),
+            ust: z.number().default(0),
+            rechnungsvermerk: z.string().default(""),
+            buchhaltungskonto: z.string().default(""),
+            steuerschluessel: z.string().default(""),
+            kostenstelle: z.string().default(""),
+          }),
+        })
+      )
+      .mutation(async ({ ctx, input }) => {
+        const orders = await prisma.shopOrder.findMany({
+          where: {
+            shop: { organizationId: ctx.organizationId },
+            id: { in: input.orderIds },
+          },
+          select: {
+            id: true,
+            orderedItems: {
+              select: {
+                id: true,
+                item: {
+                  select: {
+                    id: true,
+                    name: true,
+                    description: true,
+                  },
+                },
+                price: true,
+                size: true,
+                variant: true,
+              },
+            },
+          },
+        });
+
+        type InvoiceEntry = {
+          mitgliedsnummer: string;
+          datensatztyp: "2" | "3"; // '2' for Invoice, '3' for Credit Note
+          rechnungsinkrement: string;
+          rechnungsbezeichnung: string;
+          datum: string; // Date in format 'YYYY-MM-DD'
+          positionsinkrement: string;
+          positionsbezeichnung: string;
+          positionsbeschreibung: string;
+          menge: number;
+          einzelPreisBrutto: number;
+          inkasso: "1" | "2"; // '1' for Transfer, '2' for Direct Debit
+          zustellung: "1" | "2"; // '1' for Mail, '2' for Email
+          zahlungsziel: number;
+          intervall: number; // In months
+          termin: string; // Date in format 'YYYY-MM-DD'
+          faelligkeit: string; // Date in format 'YYYY-MM-DD'
+          ende: string; // Date in format 'YYYY-MM-DD'
+          ust: number;
+          rechnungsvermerk: string;
+          spendenfaehig: "0" | "1";
+          spendenart: string;
+          buchhaltungskonto?: string;
+          steuerschluessel?: string;
+          kostenstelle?: string;
+          nachlass?: number;
+          nachlassgrund?: string;
+        };
+
+        const entries: InvoiceEntry[] = [];
+
+        let orderIndex = 1;
+        let posIndex = 1;
+        for (const order of orders) {
+          for (const orderedItem of order.orderedItems) {
+            entries.push({
+              mitgliedsnummer: "",
+              datensatztyp: "2",
+              rechnungsinkrement: orderIndex + "",
+              rechnungsbezeichnung: input.rechnung.bezeichnung,
+              datum: format(input.rechnung.datum, "dd.MM.yyyy"),
+              positionsinkrement: posIndex + "",
+              positionsbezeichnung: `${orderedItem.item.name}, ${orderedItem.variant.label}, ${orderedItem.size.label}`,
+              positionsbeschreibung: orderedItem.item.description,
+              menge: 1,
+              einzelPreisBrutto: orderedItem.price,
+              inkasso: "1",
+              zustellung: "2",
+              zahlungsziel: input.rechnung.zahlungsziel,
+              intervall: 0,
+              termin: format(input.rechnung.datum, "dd.MM.yyyy"),
+              faelligkeit: format(input.rechnung.datum, "dd.MM.yyyy"),
+              ende: "31.12.2099",
+              ust: input.rechnung.ust,
+              rechnungsvermerk: input.rechnung.rechnungsvermerk,
+              spendenfaehig: "0",
+              spendenart: "",
+              buchhaltungskonto: input.rechnung.buchhaltungskonto,
+              steuerschluessel: input.rechnung.steuerschluessel,
+              kostenstelle: input.rechnung.kostenstelle,
+              nachlass: 0,
+              nachlassgrund: "",
+            });
+            posIndex++;
+          }
+          orderIndex++;
+          posIndex = 1;
+        }
+
+        const columns: Record<keyof InvoiceEntry, string> = {
+          mitgliedsnummer: "Mitgliedsnummer",
+          datensatztyp: "Datensatztyp",
+          rechnungsinkrement: "Rechnungsinkrement",
+          rechnungsbezeichnung: "Rechnungsbezeichnung",
+          datum: "Datum",
+          positionsinkrement: "Positionsinkrement",
+          positionsbezeichnung: "Positionsbezeichnung",
+          positionsbeschreibung: "Positionsbeschreibung",
+          menge: "Menge",
+          einzelPreisBrutto: "Einzelpreis(Brutto)",
+          inkasso: "Inkasso",
+          zustellung: "Zustellung",
+          zahlungsziel: "Zahlungsziel",
+          intervall: "Intervall",
+          termin: "Termin",
+          faelligkeit: "Fälligkeit",
+          ende: "Ende",
+          ust: "Ust.",
+          rechnungsvermerk: "Rechnungsvermerk",
+          spendenfaehig: "Spendenfähig",
+          spendenart: "Spendenart",
+          buchhaltungskonto: "Buchhaltungskonto",
+          steuerschluessel: "Steuerschlüssel",
+          kostenstelle: "Kostenstelle",
+          nachlass: "Nachlass",
+          nachlassgrund: "Nachlassgrund",
+        };
+
+        const csvString = csv.stringify(entries, {
+          header: true,
+          columns,
+        });
+
+        const { key, url: putUrl } = await getPresignedPutUrl({
+          folder: "shop",
+          mime: ContentType.CSV,
+          organizationId: ctx.organizationId,
+        });
+
+        // Use 'fetch' to upload csvString to the given putUrl
+        const response = await fetch(putUrl, {
+          method: "PUT",
+          headers: { "Content-Type": ContentType.CSV },
+          body: csvString,
+        });
+
+        if (!response.ok) {
+          console.error(await response.text());
+          throw new Error("Failed to upload CSV");
+        }
+
+        const url = await getPresignedGetUrl({
+          key,
+          downloadFileName: "invoices.csv",
+        });
+        return url;
+      }),
+  }),
 });

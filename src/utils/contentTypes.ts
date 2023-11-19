@@ -6,5 +6,7 @@ export enum ContentType {
   BMP = "image/bmp",
   HEIC = "image/heic",
   PDF = "application/pdf",
+  TEXT = "text/plain",
+  CSV = "text/csv",
   // Add more content types as per your requirements
 }

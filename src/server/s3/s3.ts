@@ -19,11 +19,20 @@ const s3Client = new S3Client({
 
 const bucket = env.MEDIA_BUCKET;
 
-export const getPresignedGetUrl = async ({ key }: { key: string }) => {
+export const getPresignedGetUrl = async ({
+  key,
+  downloadFileName,
+}: {
+  key: string;
+  downloadFileName?: string;
+}) => {
   const command = new GetObjectCommand({
     Bucket: bucket,
     Key: key,
     ResponseCacheControl: "public, max-age=604800, immutable",
+    ResponseContentDisposition: downloadFileName
+      ? `attachment; filename="${downloadFileName}"`
+      : undefined,
   });
 
   // Enable caching in the browser. Freeze time and set it to the last
