@@ -7,13 +7,13 @@ import { type NextPage } from "next";
 
 const Home: NextPage = () => {
   return (
-    <Layout title="Groups">
+    <Layout title="Trainingsgruppen">
       <StandardContentLayout
-        title="Training Groups"
+        title="Trainingsgruppen"
         actions={[
           <NewTrainingGroupDialog>
-            <IconButton icon={Plus} title="New">
-              New
+            <IconButton icon={Plus} title="Neu">
+              Neu
             </IconButton>
           </NewTrainingGroupDialog>,
         ]}

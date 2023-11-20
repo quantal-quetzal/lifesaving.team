@@ -6,13 +6,12 @@ export const Breadcrumbs = ({}: {}) => {
 
   const mapping = ({ crumb }: { crumb: string }) => {
     const all: Record<string, { label: string }> = {
-      trainingSession: { label: "Einheiten" },
       trainingGroup: { label: "Trainingsgruppen" },
       "[trainingGroupId]": { label: "Gruppe" },
       athlete: { label: "Athleten" },
     };
 
-    return all[crumb] ?? { label: crumb };
+    return all[crumb];
   };
 
   const crumbs = pathname.split("/");
@@ -31,10 +30,12 @@ export const Breadcrumbs = ({}: {}) => {
             )
             .join("/");
 
+          const label = mapping({ crumb })?.label;
+          if (!label) return null;
           return (
             <>
               <Link href={`/${href}`} className="text-blue-500">
-                <span>{mapping({ crumb })?.label}</span>
+                {<span>{label}</span>}
               </Link>
               <span className="last-of-type:hidden">•</span>
             </>

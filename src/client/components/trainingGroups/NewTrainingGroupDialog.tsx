@@ -24,7 +24,7 @@ export const NewTrainingGroupDialog = ({
       <DialogTrigger asChild>{children}</DialogTrigger>
       <DialogContent>
         <DialogHeader>
-          <DialogTitle>Add a new training group</DialogTitle>
+          <DialogTitle>Erstelle eine neue Trainingsgruppe</DialogTitle>
           <DialogDescription />
         </DialogHeader>
         <NewTrainingGroupForm
@@ -41,7 +41,7 @@ export const NewTrainingGroupDialog = ({
             type="submit"
             title="Submit"
           >
-            Create
+            Erstellen
           </IconButton>
         </DialogFooter>
       </DialogContent>

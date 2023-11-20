@@ -79,7 +79,7 @@ export const NewTrainingGroupForm = ({
       } else {
         form.setError("name", {
           message:
-            "This group needs a nice name. Why don't you pick one from the recommendations.",
+            "Diese Gruppe braucht einen schönen Namen. Warum wählst du nicht einen aus den Empfehlungen aus?",
         });
       }
     } finally {
@@ -98,13 +98,13 @@ export const NewTrainingGroupForm = ({
           name="description"
           render={({ field }) => (
             <FormItem>
-              <FormLabel>Group Description</FormLabel>
+              <FormLabel>Gruppenbeschreibung</FormLabel>
               <FormControl>
                 <Textarea {...field} />
               </FormControl>
               <FormDescription>
-                Quickly write who usually swims in this group, how old the
-                athletes are and what there main goal is.
+                Beschreibe kurz, wer normalerweise in dieser Gruppe schwimmt,
+                wie alt die Athleten sind und was ihr Hauptziel ist.
               </FormDescription>
               <FormMessage />
             </FormItem>
@@ -116,13 +116,13 @@ export const NewTrainingGroupForm = ({
           render={({ field }) => {
             return (
               <FormItem>
-                <FormLabel>Group Name</FormLabel>
+                <FormLabel>Gruppenname</FormLabel>
                 <FormControl>
                   <Input {...field} />
                 </FormControl>
                 {!!recommendations && (
                   <div className="flex w-full flex-col gap-2 gap-x-2 text-sm text-muted-foreground duration-500">
-                    Use your own name or one of these recommendations
+                    Verwende deinen eigenen Namen oder einen der Vorschläge.
                     <div className="animate-in fade-in-0 zoom-in-50 slide-in-from-left-1/2 fill-mode-both flex flex-row flex-wrap gap-2 ">
                       {recommendations.map((recommendation, index) => (
                         <button
