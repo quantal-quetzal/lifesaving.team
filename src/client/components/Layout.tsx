@@ -370,7 +370,7 @@ export const StandardContentLayout = ({
 }) => {
   return (
     <div className="flex flex-col gap-2 md:gap-5">
-      <H2 className="inline-flex flex-col w-full items-start md:items-center justify-between gap-2 md:flex-row">
+      <H2 className="inline-flex flex-col w-full items-start lg:items-center justify-between gap-2 lg:flex-row">
         <span className="overflow-ellipsis">{title}</span>
         <div className="flex flex-row gap-5 items-center">{actions}</div>
       </H2>
