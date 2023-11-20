@@ -49,7 +49,9 @@ export const TrainingSessionsList = ({
           ...trainingSession,
           trainingGroupId,
         });
-        router.push(`/trainingSession/${createdTrainingSession.id}`);
+        router.push(
+          `/trainingGroup/${trainingGroupId}/trainingSession/${createdTrainingSession.id}`
+        );
       }
     };
 

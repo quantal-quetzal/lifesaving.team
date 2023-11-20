@@ -77,7 +77,7 @@ export const TrainingGroupDetailsForm = ({
               render={({ field }) => {
                 return (
                   <FormItem>
-                    <FormLabel>Group Name</FormLabel>
+                    <FormLabel>Gruppenname</FormLabel>
                     <FormControl>
                       <Input {...field} />
                     </FormControl>
@@ -91,7 +91,7 @@ export const TrainingGroupDetailsForm = ({
               name="description"
               render={({ field }) => (
                 <FormItem>
-                  <FormLabel>Group Description</FormLabel>
+                  <FormLabel>Beschreibung</FormLabel>
                   <FormControl>
                     <Textarea {...field} />
                   </FormControl>
@@ -100,7 +100,7 @@ export const TrainingGroupDetailsForm = ({
               )}
             />
             <Button type="submit" disabled={!form.formState.isDirty}>
-              Save
+              Speichern
             </Button>
           </StyledForm>
         </Form>

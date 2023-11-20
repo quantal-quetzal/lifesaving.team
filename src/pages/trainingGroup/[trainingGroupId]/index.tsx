@@ -19,6 +19,7 @@ import { TrainingGroupDetailsForm } from "@/client/components/trainingGroups/Tra
 import { NewTrainingSeriesDialog } from "@/client/components/trainingSeries/NewTrainingSeriesDialog";
 import { TrainingSeriesList } from "@/client/components/trainingSeries/TrainingSeriesList";
 import { TrainingSessionsList } from "@/client/components/trainingSession/TrainingSessionsList";
+import { useStringQueryParam } from "@/client/hooks/useRouterQueryParam";
 import { api } from "@/utils/api";
 import { Tabs } from "@radix-ui/react-tabs";
 import { Pen, Plus } from "lucide-react";
@@ -34,22 +35,26 @@ const Page: NextPage = () => {
     { enabled: !!trainingGroupId }
   );
 
+  const { getValue: getTab, setValue: setTab } = useStringQueryParam("tab");
+
   return (
     <Layout title={trainingGroup?.name ?? "Group"}>
-      <StandardContentLayout title="Training Group">
-        <ActionTitleBar title={trainingGroup?.name} />
-        <Tabs defaultValue="sessions">
+      <StandardContentLayout title={trainingGroup?.name}>
+        <Tabs defaultValue="sessions" value={getTab()}>
           <TabsList className="grid w-full grid-cols-3">
-            <TabsTrigger value="details">Details/Members</TabsTrigger>
-            <TabsTrigger value="sessions">Sessions</TabsTrigger>
-            <TabsTrigger value="series">Series</TabsTrigger>
+            <TabsTrigger onClick={() => setTab("details")} value="details">
+              Details
+            </TabsTrigger>
+            <TabsTrigger onClick={() => setTab("sessions")} value="sessions">
+              Einheiten
+            </TabsTrigger>
+            <TabsTrigger onClick={() => setTab("series")} value="series">
+              Serien
+            </TabsTrigger>
           </TabsList>
           <TabsContent value="details">
             <div className="flex flex-col gap-2">
               <Card>
-                <CardHeader>
-                  <ActionTitleBar title="Details"></ActionTitleBar>
-                </CardHeader>
                 <CardContent>
                   <TrainingGroupDetailsForm trainingGroupId={trainingGroupId} />
                 </CardContent>
@@ -57,10 +62,10 @@ const Page: NextPage = () => {
               <Card>
                 <CardHeader>
                   <CardTitle>
-                    <ActionTitleBar title={"Group Members"}>
+                    <ActionTitleBar title={"Mitglieder"}>
                       <GroupMembersDialog trainingGroupId={trainingGroupId}>
                         <IconButton icon={Pen} title="Add">
-                          Add/Update Members
+                          Hinzu/Ändern
                         </IconButton>
                       </GroupMembersDialog>
                     </ActionTitleBar>
@@ -75,10 +80,6 @@ const Page: NextPage = () => {
           </TabsContent>
           <TabsContent value="sessions">
             <Card>
-              <CardHeader>
-                <CardTitle>Training Sessions</CardTitle>
-                <CardDescription></CardDescription>
-              </CardHeader>
               <CardContent>
                 <TrainingSessionsList trainingGroupId={trainingGroupId} />
               </CardContent>
@@ -87,10 +88,10 @@ const Page: NextPage = () => {
           <TabsContent value="series">
             <Card>
               <CardHeader>
-                <ActionTitleBar title={"Training Series"}>
+                <ActionTitleBar title={"Serien"}>
                   <NewTrainingSeriesDialog trainingGroupId={trainingGroupId}>
                     <IconButton icon={Plus} title="Add">
-                      Add Series
+                      Neue Serie
                     </IconButton>
                   </NewTrainingSeriesDialog>
                 </ActionTitleBar>

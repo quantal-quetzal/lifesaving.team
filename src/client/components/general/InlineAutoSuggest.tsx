@@ -77,7 +77,7 @@ const InlineAutoSuggest = ({
     <div id="container" className="relative grid grid-cols-1">
       <Textarea
         ref={inputRef}
-        className="h-full w-full bg-transparent z-10 col-start-1 row-start-1"
+        className="h-full w-full bg-transparent col-start-1 row-start-1"
         value={input}
         onChange={handleChange}
         onKeyDown={handleKeyDown}

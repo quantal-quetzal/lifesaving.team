@@ -23,7 +23,7 @@ const CardHeader = React.forwardRef<
 >(({ className, ...props }, ref) => (
   <div
     ref={ref}
-    className={cn("flex flex-col space-y-1.5 p-6 px-2 md:px-6", className)}
+    className={cn("flex flex-col p-2 md:p-6 px-2 md:px-6", className)}
     {...props}
   />
 ));
@@ -36,7 +36,7 @@ const CardTitle = React.forwardRef<
   <h3
     ref={ref}
     className={cn(
-      "text-[#381c67] dark:text-white text-lg font-semibold leading-none tracking-tight",
+      "dark:text-white text-lg font-semibold leading-none tracking-tight",
       className
     )}
     {...props}
