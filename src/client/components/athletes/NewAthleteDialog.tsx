@@ -29,7 +29,7 @@ const NewAthleteDialog = ({
     >
       <DialogContent>
         <DialogHeader>
-          <DialogTitle>Add a new athlete</DialogTitle>
+          <DialogTitle>Neuer Athlet</DialogTitle>
           <DialogDescription />
         </DialogHeader>
         <NewAthleteForm
@@ -47,7 +47,7 @@ const NewAthleteDialog = ({
             type="submit"
             title="Submit"
           >
-            Add
+            Erstellen
           </IconButton>
         </DialogFooter>
       </DialogContent>

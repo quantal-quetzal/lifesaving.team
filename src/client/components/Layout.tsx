@@ -1,6 +1,7 @@
 import { useAppTranslations } from "@/i18n/app.translations";
 import { api } from "@/utils/api";
 import NiceModal from "@ebay/nice-modal-react";
+import { useWindowScroll } from "@uidotdev/usehooks";
 import {
   ArrowLeftRight,
   Cog,
@@ -22,6 +23,7 @@ import Head from "next/head";
 import Link from "next/link";
 import React, { ReactElement, ReactNode, useState } from "react";
 import { useRole } from "../hooks/useRole";
+import { cn } from "../utils";
 import { Breadcrumbs } from "./general/Breadcrumbs";
 import { NiceCreateNewOrganizationModal } from "./general/modals/CreateNewOrganizationModal";
 import { Avatar, AvatarFallback, AvatarImage } from "./shadcn/Avatar";
@@ -302,6 +304,7 @@ const UserSettingsPopover = ({ children }: { children: ReactNode }) => {
 const Layout: React.FC<LayoutProps> = ({ children, title }) => {
   const { data: session } = useSession();
   const [isMenuOpen, setIsMenuOpen] = useState(false);
+  const [{ y: scrollPosition }] = useWindowScroll();
 
   return (
     <div>
@@ -344,13 +347,23 @@ const Layout: React.FC<LayoutProps> = ({ children, title }) => {
             </div>
           )}
           <button
-            className="fixed right-2.5 top-2.5 bg-white rounded-md p-1 border"
+            className={cn(
+              "fixed right-2.5 top-2.5 bg-white rounded-md p-1 border transition-colors duration-300",
+              !isMenuOpen && scrollPosition
+                ? "bg-primary border-primary"
+                : "bg-white"
+            )}
             onClick={() => setIsMenuOpen(!isMenuOpen)}
           >
             {isMenuOpen ? (
               <XIcon className="h-5" />
             ) : (
-              <MenuIcon className="h-5" />
+              <MenuIcon
+                className={cn(
+                  "h-5",
+                  !scrollPosition ? "text-primary" : "text-white"
+                )}
+              />
             )}
           </button>
         </div>

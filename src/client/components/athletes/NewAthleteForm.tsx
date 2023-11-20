@@ -165,11 +165,11 @@ export const NewAthleteForm = ({
           name="name"
           render={({ field }) => (
             <FormItem>
-              <FormLabel>Full Name</FormLabel>
+              <FormLabel>Vollständiger Name</FormLabel>
               <FormControl>
                 <Input {...field} />
               </FormControl>
-              <FormDescription>The athlete's full name</FormDescription>
+              <FormDescription>Vollständiger Name des Athleten</FormDescription>
               <FormMessage />
             </FormItem>
           )}
@@ -194,7 +194,7 @@ export const NewAthleteForm = ({
 
             return (
               <FormItem>
-                <FormLabel>Date of Birth</FormLabel>
+                <FormLabel>Geburtsdatum</FormLabel>
                 <FormControl>
                   <Input
                     {...field}
@@ -215,7 +215,7 @@ export const NewAthleteForm = ({
                 </FormControl>
                 {age !== null && (
                   <FormDescription>
-                    Your athlete is currently {age} years old
+                    Dein Athlet ist aktuell {age} Jahre alt.
                   </FormDescription>
                 )}
                 <FormMessage />
@@ -229,7 +229,7 @@ export const NewAthleteForm = ({
           render={({ field }) => {
             return (
               <FormItem>
-                <FormLabel>Gender</FormLabel>
+                <FormLabel>Geschlecht</FormLabel>
                 <FormControl>
                   <RadioGroup
                     onValueChange={(v) => field.onChange(v as Gender)}
@@ -240,25 +240,25 @@ export const NewAthleteForm = ({
                       <FormControl>
                         <RadioGroupItem value={Gender.MALE} />
                       </FormControl>
-                      <FormLabel className="font-normal">Male</FormLabel>
+                      <FormLabel className="font-normal">männl.</FormLabel>
                     </FormItem>
                     <FormItem className="flex items-center space-x-3 space-y-0 border border-input p-2 rounded">
                       <FormControl>
                         <RadioGroupItem value={Gender.FEMALE} />
                       </FormControl>
-                      <FormLabel className="font-normal">Female</FormLabel>
+                      <FormLabel className="font-normal">weibl.</FormLabel>
                     </FormItem>
                     <FormItem className="flex items-center space-x-3 space-y-0 border border-input p-2 rounded">
                       <FormControl>
                         <RadioGroupItem value={Gender.OTHER} />
                       </FormControl>
-                      <FormLabel className="font-normal">Other</FormLabel>
+                      <FormLabel className="font-normal">divers</FormLabel>
                     </FormItem>
                     <FormItem className="flex items-center space-x-3 space-y-0 border border-input p-2 rounded">
                       <FormControl>
                         <RadioGroupItem value={Gender.UNKNOWN} />
                       </FormControl>
-                      <FormLabel className="font-normal">Unknown</FormLabel>
+                      <FormLabel className="font-normal">unbekannt</FormLabel>
                     </FormItem>
                   </RadioGroup>
                 </FormControl>

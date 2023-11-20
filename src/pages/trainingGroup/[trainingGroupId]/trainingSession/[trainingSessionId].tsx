@@ -32,9 +32,11 @@ const Home: NextPage = () => {
     { enabled: !!trainingSessionId }
   );
 
+  const title = trainingSession?.name ?? "Einheit";
+
   return (
-    <Layout title={trainingSession?.name ?? "Session"}>
-      <StandardContentLayout title={trainingSession?.name ?? "Session"}>
+    <Layout title={title}>
+      <StandardContentLayout title={title}>
         <Tabs defaultValue="attendance">
           <TabsList className="grid w-full grid-cols-3">
             <TabsTrigger value="details">Details</TabsTrigger>

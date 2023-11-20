@@ -34,10 +34,10 @@ export const TrainingSessionAttendanceDialog = ({
       <DialogTrigger asChild>{children}</DialogTrigger>
       <DialogContent>
         <DialogHeader>
-          <DialogTitle>Update this session's attendance</DialogTitle>
+          <DialogTitle>Anwesenheit</DialogTitle>
           <DialogDescription />
         </DialogHeader>
-        <div className="max-h-[calc(100vh-145px)] overflow-auto">
+        <div className="max-h-[calc(100vh-180px)] overflow-auto">
           <TrainingSessionAttendanceForm
             trainingSessionId={trainingSessionId}
             beforeSubmit={() => setDisabled(true)}
@@ -51,7 +51,7 @@ export const TrainingSessionAttendanceDialog = ({
               variant="outline"
               key="athlete_create"
               icon={Plus}
-              title="Create new athlete"
+              title="Neuer Athlet"
               onClick={() =>
                 NiceModal.show(NiceNewAthleteDialog, {
                   trainingGroupId:
@@ -59,7 +59,7 @@ export const TrainingSessionAttendanceDialog = ({
                 })
               }
             >
-              Create new athlete
+              Neuer Athlet
             </IconButton>
             <IconButton
               icon={CheckCircle2}
@@ -69,7 +69,7 @@ export const TrainingSessionAttendanceDialog = ({
               type="submit"
               title="Submit"
             >
-              Save
+              Speichern
             </IconButton>
           </div>
         </DialogFooter>

@@ -12,7 +12,7 @@ export const Breadcrumbs = ({}: {}) => {
       athlete: { label: "Athleten" },
     };
 
-    return all[crumb] ?? { label: crumb, url: "/404" };
+    return all[crumb] ?? { label: crumb };
   };
 
   const crumbs = pathname.split("/");

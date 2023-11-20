@@ -165,7 +165,7 @@ export const AthleteDetailsForm = ({
 
             return (
               <FormItem>
-                <FormLabel>Date of Birth</FormLabel>
+                <FormLabel>Geburtsdatum</FormLabel>
                 <FormControl>
                   <Input
                     {...field}

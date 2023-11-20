@@ -88,7 +88,7 @@ export const GroupMembersDialogForm = ({
                   <TableRow>
                     <TableHead></TableHead>
                     <TableHead>Name</TableHead>
-                    <TableHead>Date of Birth</TableHead>
+                    <TableHead>Geburtsdatum</TableHead>
                   </TableRow>
                 </TableHeader>
                 <TableBody>
