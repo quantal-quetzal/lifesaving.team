@@ -25,7 +25,7 @@ export const TrainingSessionAttendanceList = ({
       <TableHeader>
         <TableRow>
           <TableHead>Name</TableHead>
-          <TableHead>Date of Birth</TableHead>
+          <TableHead>Geburtsdatum</TableHead>
         </TableRow>
       </TableHeader>
       <TableBody>

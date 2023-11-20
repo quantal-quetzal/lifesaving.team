@@ -32,7 +32,7 @@ export const GroupMembersDialog = ({
           <DialogTitle>Update the groups' members</DialogTitle>
           <DialogDescription />
         </DialogHeader>
-        <div className="max-h-[calc(100vh-145px)] overflow-auto">
+        <div className="max-h-[calc(100vh-180px)] overflow-auto">
           <GroupMembersDialogForm
             trainingGroupId={trainingGroupId}
             beforeSubmit={() => setDisabled(true)}

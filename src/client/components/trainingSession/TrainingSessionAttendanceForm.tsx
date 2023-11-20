@@ -5,7 +5,6 @@ import { StarIcon } from "lucide-react";
 import { useEffect, useMemo, useState } from "react";
 import { useForm } from "react-hook-form";
 import { z } from "zod";
-import { genderString } from "../athletes/AthletesList";
 import { Form, FormField } from "../shadcn/Form";
 import { Switch } from "../shadcn/Switch";
 import {
@@ -130,7 +129,7 @@ export const TrainingSessionAttendanceForm = ({
                   <TableRow>
                     <TableHead></TableHead>
                     <TableHead>Name</TableHead>
-                    <TableHead>Date of Birth</TableHead>
+                    <TableHead>Geburtsdatum</TableHead>
                   </TableRow>
                 </TableHeader>
                 <TableBody>
@@ -140,7 +139,7 @@ export const TrainingSessionAttendanceForm = ({
                         colSpan={3}
                         className="h-1 bg-muted text-center md:p-2 font-bold"
                       >
-                        Athletes attending this session
+                        Teilnehmer
                       </TableCell>
                     </TableRow>
                   )}
@@ -162,7 +161,6 @@ export const TrainingSessionAttendanceForm = ({
                         </TableCell>
                         <TableCell>{athlete.name}</TableCell>
                         <TableCell>
-                          {genderString(athlete.gender)}{" "}
                           {athlete.dateOfBirth
                             ? format(
                                 new Date(athlete.dateOfBirth),
@@ -179,8 +177,8 @@ export const TrainingSessionAttendanceForm = ({
                       className="h-1 bg-muted text-center md:p-2 font-bold"
                     >
                       {selectedAthleteIds.length
-                        ? "Other athletes"
-                        : "All athletes"}
+                        ? "Andere Athleten"
+                        : "Alle Athleten"}
                     </TableCell>
                   </TableRow>
                   {allAthletesSorted?.map((athlete) => {
@@ -208,7 +206,6 @@ export const TrainingSessionAttendanceForm = ({
                           )}
                         </TableCell>
                         <TableCell>
-                          {genderString(athlete.gender)}{" "}
                           {athlete.dateOfBirth
                             ? format(
                                 new Date(athlete.dateOfBirth),
