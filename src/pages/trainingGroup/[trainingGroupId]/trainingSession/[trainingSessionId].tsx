@@ -34,13 +34,12 @@ const Home: NextPage = () => {
 
   return (
     <Layout title={trainingSession?.name ?? "Session"}>
-      <StandardContentLayout title="Training Session">
-        <ActionTitleBar title={trainingSession?.name ?? ""} />
-        <Tabs defaultValue="plan">
+      <StandardContentLayout title={trainingSession?.name ?? "Session"}>
+        <Tabs defaultValue="attendance">
           <TabsList className="grid w-full grid-cols-3">
             <TabsTrigger value="details">Details</TabsTrigger>
             <TabsTrigger value="plan">Plan</TabsTrigger>
-            <TabsTrigger value="attendance">Attendance</TabsTrigger>
+            <TabsTrigger value="attendance">Anwesenheit</TabsTrigger>
           </TabsList>
           <TabsContent value="details">
             <Card>
@@ -67,12 +66,12 @@ const Home: NextPage = () => {
           <TabsContent value="attendance">
             <Card>
               <CardHeader>
-                <ActionTitleBar title={"Attendance"}>
+                <ActionTitleBar title={"Anwesenheit"}>
                   <TrainingSessionAttendanceDialog
                     trainingSessionId={trainingSessionId}
                   >
                     <IconButton icon={Pen} title="Update">
-                      Update Attendance
+                      Hinzu/Ändern
                     </IconButton>
                   </TrainingSessionAttendanceDialog>
                 </ActionTitleBar>

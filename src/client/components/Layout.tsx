@@ -20,9 +20,9 @@ import {
 import { signOut, useSession } from "next-auth/react";
 import Head from "next/head";
 import Link from "next/link";
-import { useRouter } from "next/router";
 import React, { ReactElement, ReactNode, useState } from "react";
 import { useRole } from "../hooks/useRole";
+import { Breadcrumbs } from "./general/Breadcrumbs";
 import { NiceCreateNewOrganizationModal } from "./general/modals/CreateNewOrganizationModal";
 import { Avatar, AvatarFallback, AvatarImage } from "./shadcn/Avatar";
 import { IconButton } from "./shadcn/Button";
@@ -45,7 +45,7 @@ interface LayoutProps {
   title: string;
 }
 
-const Navigation = () => {
+const Navigation = ({ onLinkClick }: { onLinkClick?: () => void }) => {
   const t = useAppTranslations();
   const role = useRole();
   const { data: trainingGroups } = api.trainingGroup.allTrainingGroups.useQuery(
@@ -111,14 +111,14 @@ const Navigation = () => {
       <div className="absolute left-0 top-0 w-full h-full bg-muted opacity-[85%]" />
       <AvatarUserSettings />
       <nav
-        className={`text-[#381c67] dark:text-white top-0 z-10 overflow-y-auto`}
+        className={`text-[#381c67] dark:text-white top-0 z-20 overflow-y-auto`}
       >
         <ul className="flex flex-col">
           {entries.map((entry, index) => {
             const IconComp = entry.icon;
             return (
               <React.Fragment key={`naventry_${index}`}>
-                <Link href={entry.href} className="">
+                <Link href={entry.href} className="" onClick={onLinkClick}>
                   <li className="flex flex-row gap-6 rounded-lg py-2 px-4 hover:bg-primary/10">
                     <IconComp />
                     {entry.label}
@@ -130,6 +130,7 @@ const Navigation = () => {
                       key={`naventry_${index}_subEntry_${subEntryIndex}`}
                       href={subEntry.href}
                       className=""
+                      onClick={onLinkClick}
                     >
                       <li className="text-sm gap-2 rounded-lg p-2 hover:bg-primary/10 overflow-hidden text-ellipsis">
                         {subEntry.label}
@@ -185,7 +186,7 @@ const AvatarUserSettings = () => {
 
   return (
     <UserSettingsPopover>
-      <button className="flex items-center rounded-lg p-2 hover:bg-primary/10 z-10">
+      <button className="flex items-center rounded-lg p-2 hover:bg-primary/10 z-20">
         <Avatar className="shadow-sm shadow-muted-foreground">
           {!!session?.user.image && (
             <AvatarImage src={session?.user.image} alt="profile picture" />
@@ -217,7 +218,6 @@ const AvatarUserSettings = () => {
 };
 
 const UserSettingsPopover = ({ children }: { children: ReactNode }) => {
-  const router = useRouter();
   const utils = api.useContext();
   const { data: session, update: updateSession } = useSession({
     required: true,
@@ -329,7 +329,10 @@ const Layout: React.FC<LayoutProps> = ({ children, title }) => {
         </div>
         <div className="flex justify-center">
           <div className="w-full max-w-7xl">
-            <main className="w-full p-2 pt-14 lg:p-6">{children}</main>
+            <main className="w-full p-2 lg:p-6">
+              <Breadcrumbs />
+              {children}
+            </main>
           </div>
         </div>
       </div>
@@ -337,11 +340,11 @@ const Layout: React.FC<LayoutProps> = ({ children, title }) => {
         <div className="fixed lg:hidden">
           {isMenuOpen && (
             <div className="fixed top-0 h-full w-full">
-              <Navigation />
+              <Navigation onLinkClick={() => setIsMenuOpen(false)} />
             </div>
           )}
           <button
-            className="fixed right-4 top-4 bg-white rounded-md p-1 border"
+            className="fixed right-2.5 top-2.5 bg-white rounded-md p-1 border"
             onClick={() => setIsMenuOpen(!isMenuOpen)}
           >
             {isMenuOpen ? (
@@ -366,8 +369,8 @@ export const StandardContentLayout = ({
   children?: ReactNode;
 }) => {
   return (
-    <div className="flex flex-col gap-5">
-      <H2 className="inline-flex flex-row w-full items-center justify-between gap-2 md:flex-row">
+    <div className="flex flex-col gap-2 md:gap-5">
+      <H2 className="inline-flex flex-col w-full items-start md:items-center justify-between gap-2 md:flex-row">
         <span className="overflow-ellipsis">{title}</span>
         <div className="flex flex-row gap-5 items-center">{actions}</div>
       </H2>

@@ -201,7 +201,7 @@ export const TrainingSessionAttendanceForm = ({
                           {athleteIdsInGroup.includes(athlete.id) ? (
                             <div className="flex gap-1 items-start justify-start">
                               <span>{athlete.name}</span>
-                              <StarIcon className="w-3 h-3 text-[#381c67]" />
+                              <StarIcon className="w-3 h-3" />
                             </div>
                           ) : (
                             <span className="">{athlete.name}</span>

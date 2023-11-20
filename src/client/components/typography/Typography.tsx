@@ -1,12 +1,12 @@
 /* eslint-disable react-refresh/only-export-components */
 import { zw } from "../../utils/zw";
 
-export const H1 = zw.h1`text-[#381c67] dark:text-white scroll-m-20 text-3xl md:text-4xl font-extrabold tracking-tight lg:text-5xl`;
-export const H2 = zw.h2`text-[#381c67] dark:text-white scroll-m-20 border-b pb-2 text-2xl md:text-3xl font-semibold tracking-tight transition-colors first:mt-0`;
-export const H3 = zw.h3`text-[#381c67] dark:text-white scroll-m-20 text-xl md:text-2xl font-semibold tracking-tight`;
-export const H4 = zw.h4`text-[#381c67] dark:text-white scroll-m-20 text-lg md:text-xl font-semibold tracking-tight`;
-export const H5 = zw.h5`text-[#381c67] dark:text-white scroll-m-20 text-md md:text-lg font-semibold tracking-tight`;
-export const H6 = zw.h6`text-[#381c67] dark:text-white scroll-m-20 text-base font-semibold tracking-tight`;
+export const H1 = zw.h1`dark:text-white scroll-m-20 text-3xl md:text-4xl font-extrabold tracking-tight lg:text-5xl`;
+export const H2 = zw.h2`dark:text-white scroll-m-20 border-b pb-2 text-xl md:text-3xl font-semibold tracking-tight transition-colors first:mt-0`;
+export const H3 = zw.h3`dark:text-white scroll-m-20 text-xl md:text-2xl font-semibold tracking-tight`;
+export const H4 = zw.h4`dark:text-white scroll-m-20 text-lg md:text-xl font-semibold tracking-tight`;
+export const H5 = zw.h5`dark:text-white scroll-m-20 text-md md:text-lg font-semibold tracking-tight`;
+export const H6 = zw.h6`dark:text-white scroll-m-20 text-base font-semibold tracking-tight`;
 export const Paragraph = zw.p`leading-7 [&:not(:first-child)]:mt-6`;
 export const Blockquote = zw.blockquote`mt-6 border-l-2 pl-6 italic`;
 export const A = zw.a`font-medium text-primary underline underline-offset-4`;

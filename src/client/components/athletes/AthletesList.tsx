@@ -55,9 +55,9 @@ export const AthletesList = ({
       <Table>
         <TableHeader>
           <TableRow>
-            <TableHead>Image</TableHead>
+            <TableHead>Foto</TableHead>
             <TableHead>Name</TableHead>
-            <TableHead>Date of Birth</TableHead>
+            <TableHead>Geburtsdatum</TableHead>
             <TableHead></TableHead>
           </TableRow>
         </TableHeader>

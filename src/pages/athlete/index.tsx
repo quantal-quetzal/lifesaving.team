@@ -18,12 +18,12 @@ const Home: NextPage = () => {
   const filter = useStringQueryParam("filter");
 
   return (
-    <Layout title="Athletes">
+    <Layout title="Athleten">
       <StandardContentLayout
-        title="Athletes"
+        title="Athleten"
         actions={[
           <div className="flex flex-col gap-1 justify-center items-start">
-            <Label>Show archived</Label>
+            <Label>archivierte anz.</Label>
             <Switch
               className="scale-90"
               checked={!!showArchived.getValue()}
@@ -33,17 +33,17 @@ const Home: NextPage = () => {
           <IconButton
             key="athlete_create"
             icon={Plus}
-            title="Add"
+            title="Neu"
             onClick={() => NiceModal.show(NiceNewAthleteDialog)}
           >
-            Add
+            Neu
           </IconButton>,
         ]}
       >
         <div className="flex flex-col gap-5">
           <Input
             type="search"
-            placeholder="Search athletes by name or date of birth"
+            placeholder="Nach Namen oder Geburtsdatum durchsuchen"
             value={filter.getValue()}
             onChange={(e) => filter.setValue(e.currentTarget.value)}
           />
