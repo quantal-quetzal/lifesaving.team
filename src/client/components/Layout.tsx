@@ -348,7 +348,7 @@ const Layout: React.FC<LayoutProps> = ({ children, title }) => {
           )}
           <button
             className={cn(
-              "fixed right-2.5 top-2.5 bg-white rounded-md p-1 border transition-colors duration-300",
+              "fixed right-2.5 top-2.5 bg-white rounded-md p-2 border transition-colors duration-300",
               !isMenuOpen && scrollPosition
                 ? "bg-primary border-primary"
                 : "bg-white"
