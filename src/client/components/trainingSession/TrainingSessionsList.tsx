@@ -83,7 +83,7 @@ export const TrainingSessionsList = ({
                 {trainingSession.start
                   ? format(
                       new Date(trainingSession.start),
-                      "eee, dd.MM.yyyy, HH.mm"
+                      "eee, dd.MM.yyyy, HH:mm"
                     ) + " Uhr"
                   : ""}
                 <br />

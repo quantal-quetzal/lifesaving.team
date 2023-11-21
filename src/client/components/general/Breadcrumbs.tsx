@@ -1,13 +1,29 @@
+import { api } from "@/utils/api";
 import Link from "next/link";
 import { useRouter } from "next/router";
 
 export const Breadcrumbs = ({}: {}) => {
   const { pathname, query } = useRouter();
 
+  const { data: allTrainingGroups } =
+    api.trainingGroup.allTrainingGroups.useQuery(undefined, {
+      staleTime: 30 * 60 * 1000, // 30 minutes,
+    });
+
   const mapping = ({ crumb }: { crumb: string }) => {
+    if (crumb === "[trainingGroupId]") {
+      console.log({ crumb });
+      console.log({ id: Number(query[crumb]) });
+
+      return {
+        label: allTrainingGroups?.find(
+          (group) => group.id === Number(query["trainingGroupId"])
+        )?.name,
+      };
+    }
+
     const all: Record<string, { label: string }> = {
       trainingGroup: { label: "Trainingsgruppen" },
-      "[trainingGroupId]": { label: "Gruppe" },
       athlete: { label: "Athleten" },
     };
 
