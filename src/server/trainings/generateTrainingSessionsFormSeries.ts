@@ -5,8 +5,24 @@ import {
   TrainingSession,
 } from "@prisma/client";
 
+const advanceDate = (
+  date: Date,
+  recurring: Pick<Recurring, "every" | "everyNumber">
+): Date => {
+  const nextDate = new Date(date);
+  if (recurring.every === RecursEvery.DAY) {
+    nextDate.setDate(nextDate.getDate() + recurring.everyNumber);
+  } else if (recurring.every === RecursEvery.WEEK) {
+    nextDate.setDate(nextDate.getDate() + 7 * recurring.everyNumber);
+  } else if (recurring.every === RecursEvery.MONTH) {
+    nextDate.setMonth(nextDate.getMonth() + recurring.everyNumber);
+  }
+  return nextDate;
+};
+
 export type TrainingSessionReturnType = TrainingSession & {
   attendance: [];
+  plan: null;
 };
 
 export const generateTrainingSessionsFormSeries = ({
@@ -25,7 +41,17 @@ export const generateTrainingSessionsFormSeries = ({
   }
 
   let currentDate = new Date(series.start);
+  const today = new Date();
+  while (currentDate < today) {
+    currentDate = advanceDate(currentDate, series.recurring);
+  }
+
   let eventCount = 0;
+
+  // Adjust the current date to the next valid occurrence
+  while (currentDate < new Date(series.start)) {
+    currentDate = advanceDate(currentDate, series.recurring);
+  }
 
   while (true) {
     // Stop if the current date exceeds the series end date
@@ -38,9 +64,6 @@ export const generateTrainingSessionsFormSeries = ({
       break;
     }
 
-    const end = new Date(currentDate);
-    end.setMinutes(end.getMinutes() + series.durationMinutes);
-
     sessions.push({
       id: -eventCount - 1,
       trainingSeriesId: series.id,
@@ -52,23 +75,14 @@ export const generateTrainingSessionsFormSeries = ({
       attendance: [],
       trainingGroupId: series.trainingGroupId,
       planId: null,
+      plan: null,
     });
 
     // Increment event count
     eventCount++;
 
     // Move to the next date
-    if (series.recurring.every === RecursEvery.DAY) {
-      currentDate.setDate(currentDate.getDate() + series.recurring.everyNumber);
-    } else if (series.recurring.every === RecursEvery.WEEK) {
-      currentDate.setDate(
-        currentDate.getDate() + 7 * series.recurring.everyNumber
-      );
-    } else if (series.recurring.every === RecursEvery.MONTH) {
-      currentDate.setMonth(
-        currentDate.getMonth() + series.recurring.everyNumber
-      );
-    }
+    currentDate = advanceDate(currentDate, series.recurring);
   }
 
   return sessions;
