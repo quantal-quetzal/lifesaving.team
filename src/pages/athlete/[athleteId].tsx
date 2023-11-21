@@ -4,21 +4,21 @@ import { AthleteDropdownMenu } from "@/client/components/athletes/AthleteDropdow
 import { AthletePassportPhoto } from "@/client/components/athletes/AthletePassportPhoto";
 import { CertificatesList } from "@/client/components/athletes/CertificatesList";
 import { PerformanceList } from "@/client/components/athletes/PerformanceList";
-import { IconButton } from "@/client/components/shadcn/Button";
+import { IconButton } from "@/client/components/ui/Button";
 import {
   Card,
   CardContent,
   CardHeader,
   CardTitle,
-} from "@/client/components/shadcn/Card";
-import { Input } from "@/client/components/shadcn/Input";
-import { Separator } from "@/client/components/shadcn/Separator";
+} from "@/client/components/ui/Card";
+import { Input } from "@/client/components/ui/Input";
+import { Separator } from "@/client/components/ui/Separator";
 import {
   Tabs,
   TabsContent,
   TabsList,
   TabsTrigger,
-} from "@/client/components/shadcn/Tabs";
+} from "@/client/components/ui/Tabs";
 import { useStringQueryParam } from "@/client/hooks/useRouterQueryParam";
 import { api } from "@/utils/api";
 import { MoreVertical } from "lucide-react";

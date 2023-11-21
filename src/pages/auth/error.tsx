@@ -1,5 +1,5 @@
-import { useToast } from "@/client/components/shadcn/useToast";
 import { H3 } from "@/client/components/typography/Typography";
+import { useToast } from "@/client/components/ui/useToast";
 import Image from "next/image";
 import { useRouter } from "next/router";
 import { useEffect, useState } from "react";

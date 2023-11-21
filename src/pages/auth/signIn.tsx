@@ -1,7 +1,7 @@
-import { Button } from "@/client/components/shadcn/Button";
-import { Input } from "@/client/components/shadcn/Input";
-import { useToast } from "@/client/components/shadcn/useToast";
 import { H3 } from "@/client/components/typography/Typography";
+import { Button } from "@/client/components/ui/Button";
+import { Input } from "@/client/components/ui/Input";
+import { useToast } from "@/client/components/ui/useToast";
 import { signIn } from "next-auth/react";
 import Image from "next/image";
 import { useRouter } from "next/router";

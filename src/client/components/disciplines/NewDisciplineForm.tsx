@@ -3,7 +3,7 @@ import { MeasuredUnit, Unit } from "@/utils/disciplines";
 import { useForm } from "react-hook-form";
 import { z } from "zod";
 import { StyledForm } from "../general/StyledForm";
-import { Form } from "../shadcn/Form";
+import { Form } from "../ui/Form";
 
 const schema = z.object({
   value: z.number(),

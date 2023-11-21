@@ -4,7 +4,7 @@ import { BoxIcon } from "lucide-react";
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { useShopPathname } from "../../../client/hooks/useShopPathname";
-import { Skeleton } from "../shadcn/Skeleton";
+import { Skeleton } from "../ui/Skeleton";
 
 export const Item = ({
   item,

@@ -1,8 +1,8 @@
 import NiceModal, { useModal } from "@ebay/nice-modal-react";
 import { Plus } from "lucide-react";
 import { useState } from "react";
-import { IconButton } from "../shadcn/Button";
-import { Dialog, DialogContent, DialogFooter } from "../shadcn/Dialog";
+import { IconButton } from "../ui/Button";
+import { Dialog, DialogContent, DialogFooter } from "../ui/Dialog";
 import { NewDisciplineForm } from "./NewDisciplineForm";
 
 export const NewDisciplineModal = NiceModal.create(() => {

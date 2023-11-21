@@ -5,7 +5,7 @@ import {
   DropdownMenuContent,
   DropdownMenuItem,
   DropdownMenuTrigger,
-} from "../shadcn/DropdownMenu";
+} from "../ui/DropdownMenu";
 import { NiceNewItemCombinationDialog } from "./NewItemCombinationDialog"; // Make sure this path is correct
 import { NiceUpdateItemDialog } from "./UpdateItemDialog";
 

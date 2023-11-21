@@ -1,4 +1,4 @@
-import { Button } from "@/client/components/shadcn/Button";
+import { Button } from "@/client/components/ui/Button";
 import { useCart } from "@/client/hooks/useCart";
 import { useShopSlug } from "@/client/hooks/useShopSlug";
 import { api } from "@/utils/api";

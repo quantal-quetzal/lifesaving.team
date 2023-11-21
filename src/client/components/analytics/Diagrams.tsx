@@ -1,6 +1,6 @@
 import { api } from "@/utils/api";
 import { Plus } from "lucide-react";
-import { Button } from "../shadcn/Button";
+import { Button } from "../ui/Button";
 import {
   Sheet,
   SheetClose,
@@ -10,8 +10,8 @@ import {
   SheetHeader,
   SheetTitle,
   SheetTrigger,
-} from "../shadcn/Sheet";
-import { Skeleton } from "../shadcn/Skeleton";
+} from "../ui/Sheet";
+import { Skeleton } from "../ui/Skeleton";
 import { DiagramContainer } from "./DiagramContainer";
 import { DisciplineOverAge } from "./DisciplineOverAge";
 import { DisciplineOverTime } from "./DisciplineOverTime";

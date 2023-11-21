@@ -1,6 +1,6 @@
 import { api } from "@/utils/api";
 import { useEffect, useRef, useState } from "react";
-import { Textarea } from "../shadcn/Textarea";
+import { Textarea } from "../ui/Textarea";
 
 const InlineAutoSuggest = ({
   input = "",

@@ -1,7 +1,7 @@
 import { useMask } from "@react-input/mask";
 import { format, parse } from "date-fns";
 import { ChangeEvent, useEffect, useState } from "react";
-import { Input } from "../shadcn/Input";
+import { Input } from "../ui/Input";
 
 const mask = "00:00,00";
 

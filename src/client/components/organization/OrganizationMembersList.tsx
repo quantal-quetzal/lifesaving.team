@@ -1,7 +1,7 @@
 import { useRole } from "@/client/hooks/useRole";
 import { api } from "@/utils/api";
 import { MembershipRole } from "@prisma/client";
-import { Avatar, AvatarFallback, AvatarImage } from "../shadcn/Avatar";
+import { Avatar, AvatarFallback, AvatarImage } from "../ui/Avatar";
 import {
   Select,
   SelectContent,
@@ -10,7 +10,7 @@ import {
   SelectLabel,
   SelectTrigger,
   SelectValue,
-} from "../shadcn/Select";
+} from "../ui/Select";
 import {
   Table,
   TableBody,
@@ -18,7 +18,7 @@ import {
   TableHead,
   TableHeader,
   TableRow,
-} from "../shadcn/Table";
+} from "../ui/Table";
 
 export const OrganizationMembersList = ({
   organizationId,

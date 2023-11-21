@@ -12,7 +12,7 @@ import {
   AlertDialogFooter,
   AlertDialogHeader,
   AlertDialogTitle,
-} from "../../shadcn/AlertDialog";
+} from "../../ui/AlertDialog";
 import {
   Form,
   FormControl,
@@ -20,8 +20,8 @@ import {
   FormItem,
   FormLabel,
   FormMessage,
-} from "../../shadcn/Form";
-import { Input } from "../../shadcn/Input";
+} from "../../ui/Form";
+import { Input } from "../../ui/Input";
 
 const CreateNewOrganizationModal = () => {
   const modal = useModal();

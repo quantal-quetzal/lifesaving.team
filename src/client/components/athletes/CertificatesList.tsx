@@ -1,7 +1,7 @@
 import { api } from "@/utils/api";
 import { format } from "date-fns";
 import { MoreVertical } from "lucide-react";
-import { IconButton } from "../shadcn/Button";
+import { IconButton } from "../ui/Button";
 import {
   Table,
   TableBody,
@@ -9,7 +9,7 @@ import {
   TableHead,
   TableHeader,
   TableRow,
-} from "../shadcn/Table";
+} from "../ui/Table";
 
 const displayType = (type: string) => {
   return type;

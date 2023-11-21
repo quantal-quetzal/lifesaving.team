@@ -10,15 +10,15 @@ import {
   FormItem,
   FormLabel,
   FormMessage,
-} from "../shadcn/Form";
-import { Input, numberFieldProps } from "../shadcn/Input";
+} from "../ui/Form";
+import { Input, numberFieldProps } from "../ui/Input";
 import {
   Select,
   SelectContent,
   SelectItem,
   SelectTrigger,
   SelectValue,
-} from "../shadcn/Select";
+} from "../ui/Select";
 
 const schema = z.object({
   sizeId: z.number(),

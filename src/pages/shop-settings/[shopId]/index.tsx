@@ -7,9 +7,9 @@ import {
   FormItem,
   FormLabel,
   FormMessage,
-} from "@/client/components/shadcn/Form";
-import { Input } from "@/client/components/shadcn/Input";
-import { Skeleton } from "@/client/components/shadcn/Skeleton";
+} from "@/client/components/ui/Form";
+import { Input } from "@/client/components/ui/Input";
+import { Skeleton } from "@/client/components/ui/Skeleton";
 import { useRole } from "@/client/hooks/useRole";
 import { useAppTranslations } from "@/i18n/app.translations";
 import { api } from "@/utils/api";

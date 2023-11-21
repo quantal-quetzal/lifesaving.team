@@ -8,7 +8,7 @@ import {
   DropdownMenuContent,
   DropdownMenuItem,
   DropdownMenuTrigger,
-} from "../shadcn/DropdownMenu";
+} from "../ui/DropdownMenu";
 
 export const TrainingSessionDropdownMenu = ({
   children,

@@ -11,8 +11,8 @@ import { useState } from "react";
 import { useForm } from "react-hook-form";
 import { z } from "zod";
 import { StyledForm } from "../general/StyledForm";
-import { IconButton } from "../shadcn/Button";
-import { Checkbox } from "../shadcn/Checkbox";
+import { IconButton } from "../ui/Button";
+import { Checkbox } from "../ui/Checkbox";
 import {
   Form,
   FormControl,
@@ -20,10 +20,10 @@ import {
   FormItem,
   FormLabel,
   FormMessage,
-} from "../shadcn/Form";
-import { Input } from "../shadcn/Input";
-import { Separator } from "../shadcn/Separator";
-import { useToast } from "../shadcn/useToast";
+} from "../ui/Form";
+import { Input } from "../ui/Input";
+import { Separator } from "../ui/Separator";
+import { useToast } from "../ui/useToast";
 
 const formSchema = z.object({
   firstName: z.string().min(1, "Bitte gib deinen Vornamen an."),

@@ -5,8 +5,8 @@ import { Archive, MoreVertical } from "lucide-react";
 import Link from "next/link";
 import { useState } from "react";
 import { Lightbox } from "../general/Lightbox";
-import { Avatar, AvatarFallback, AvatarImage } from "../shadcn/Avatar";
-import { IconButton } from "../shadcn/Button";
+import { Avatar, AvatarFallback, AvatarImage } from "../ui/Avatar";
+import { IconButton } from "../ui/Button";
 import {
   Table,
   TableBody,
@@ -14,7 +14,7 @@ import {
   TableHead,
   TableHeader,
   TableRow,
-} from "../shadcn/Table";
+} from "../ui/Table";
 import { AthleteDropdownMenu } from "./AthleteDropdownMenu";
 
 export const genderString = (gender: Gender) => {

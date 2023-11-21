@@ -6,7 +6,7 @@ import { useForm } from "react-hook-form";
 import { z } from "zod";
 import { disciplineTitleString } from "../disciplines/DisciplineList";
 import { StyledForm } from "../general/StyledForm";
-import { FancyMultiSelect } from "../shadcn/FancyMultiSelect";
+import { FancyMultiSelect } from "../ui/FancyMultiSelect";
 import {
   Form,
   FormControl,
@@ -14,7 +14,7 @@ import {
   FormItem,
   FormLabel,
   FormMessage,
-} from "../shadcn/Form";
+} from "../ui/Form";
 import {
   Select,
   SelectContent,
@@ -23,7 +23,7 @@ import {
   SelectLabel,
   SelectTrigger,
   SelectValue,
-} from "../shadcn/Select";
+} from "../ui/Select";
 
 const formSchema = z.object({
   model: z.enum(ChartModels),

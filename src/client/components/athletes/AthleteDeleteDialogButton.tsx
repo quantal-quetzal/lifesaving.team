@@ -8,11 +8,11 @@ import {
   AlertDialogHeader,
   AlertDialogTitle,
   AlertDialogTrigger,
-} from "@/client/components/shadcn/AlertDialog";
+} from "@/client/components/ui/AlertDialog";
 import { api } from "@/utils/api";
 import { Trash } from "lucide-react";
 import { useRouter } from "next/router";
-import { IconButton } from "../shadcn/Button";
+import { IconButton } from "../ui/Button";
 
 export const AthleteDeleteDialogButton = ({
   athleteId,

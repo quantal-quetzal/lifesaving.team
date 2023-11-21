@@ -5,7 +5,7 @@ import { Camera } from "lucide-react";
 import { useState } from "react";
 import Dropzone from "react-dropzone";
 import { Lightbox } from "../general/Lightbox";
-import { Avatar, AvatarFallback, AvatarImage } from "../shadcn/Avatar";
+import { Avatar, AvatarFallback, AvatarImage } from "../ui/Avatar";
 
 export const AthletePassportPhoto = ({ id }: { id?: number }) => {
   const { data: athlete } = api.athlete.getById.useQuery(

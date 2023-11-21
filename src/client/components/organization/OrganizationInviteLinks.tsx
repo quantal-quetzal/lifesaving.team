@@ -3,7 +3,7 @@ import { BASE_URL } from "@/client/utils/url";
 import { api } from "@/utils/api";
 import { format } from "date-fns";
 import { Copy, Trash } from "lucide-react";
-import { IconButton } from "../shadcn/Button";
+import { IconButton } from "../ui/Button";
 import {
   Table,
   TableBody,
@@ -11,7 +11,7 @@ import {
   TableHead,
   TableHeader,
   TableRow,
-} from "../shadcn/Table";
+} from "../ui/Table";
 
 export const OrganizationInviteLinks = ({}) => {
   const roles = useRole();

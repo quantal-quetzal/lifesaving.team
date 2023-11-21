@@ -1,4 +1,4 @@
-import { IconButton } from "@/client/components/shadcn/Button";
+import { IconButton } from "@/client/components/ui/Button";
 import { LogIn } from "lucide-react";
 import { signIn, useSession } from "next-auth/react";
 import Head from "next/head";

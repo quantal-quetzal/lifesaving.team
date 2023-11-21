@@ -1,7 +1,7 @@
 import NiceModal, { useModal } from "@ebay/nice-modal-react";
 import { Plus } from "lucide-react";
 import { useState } from "react";
-import { IconButton } from "../shadcn/Button";
+import { IconButton } from "../ui/Button";
 import {
   Dialog,
   DialogContent,
@@ -9,7 +9,7 @@ import {
   DialogFooter,
   DialogHeader,
   DialogTitle,
-} from "../shadcn/Dialog";
+} from "../ui/Dialog";
 import { UpdateItemForm } from "./UpdateItemForm";
 
 const UpdateItemDialog = ({ itemId }: { itemId: number }) => {

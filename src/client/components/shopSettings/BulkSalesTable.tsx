@@ -1,4 +1,4 @@
-import { IconButton } from "@/client/components/shadcn/Button"; // Assuming you've imported this for the IconButton component
+import { IconButton } from "@/client/components/ui/Button"; // Assuming you've imported this for the IconButton component
 import {
   Table,
   TableBody,
@@ -6,7 +6,7 @@ import {
   TableHead,
   TableHeader,
   TableRow,
-} from "@/client/components/shadcn/Table";
+} from "@/client/components/ui/Table";
 import { api } from "@/utils/api";
 import { format } from "date-fns";
 import { MoreVertical } from "lucide-react";
