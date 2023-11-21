@@ -373,6 +373,14 @@ export const shopSettingsRouter = createTRPCRouter({
           },
           select: {
             id: true,
+            customer: {
+              select: {
+                firstName: true,
+                lastName: true,
+                email: true,
+                invoiceAddress: true,
+              },
+            },
             orderedItems: {
               select: {
                 id: true,
@@ -427,7 +435,11 @@ export const shopSettingsRouter = createTRPCRouter({
         for (const order of orders) {
           for (const orderedItem of order.orderedItems) {
             entries.push({
-              mitgliedsnummer: "",
+              mitgliedsnummer: [
+                order.customer?.firstName,
+                order.customer?.lastName,
+                order.customer?.email,
+              ].join(", "),
               datensatztyp: "2",
               rechnungsinkrement: orderIndex + "",
               rechnungsbezeichnung: input.rechnung.bezeichnung,
