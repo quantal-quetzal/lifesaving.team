@@ -6,7 +6,7 @@ import {
   DropdownMenuContent,
   DropdownMenuItem,
   DropdownMenuTrigger,
-} from "../shadcn/DropdownMenu";
+} from "../ui/DropdownMenu";
 import { NewCertificateDialog } from "./NewCertificateDialog";
 import { NewPerformanceDialog } from "./NewPerformanceDialog";
 

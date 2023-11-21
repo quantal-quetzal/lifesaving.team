@@ -1,15 +1,16 @@
 import Layout, { StandardContentLayout } from "@/client/components/Layout";
 import { DatePickerPopover } from "@/client/components/general/DatePickerPopover";
-import { Badge } from "@/client/components/shadcn/Badge";
-import { IconButton } from "@/client/components/shadcn/Button";
-import { Checkbox } from "@/client/components/shadcn/Checkbox";
+import { OrdersDropdownMenu } from "@/client/components/shopSettings/OrdersDropdownMenu";
+import { Badge } from "@/client/components/ui/Badge";
+import { IconButton } from "@/client/components/ui/Button";
+import { Checkbox } from "@/client/components/ui/Checkbox";
 import {
   Collapsible,
   CollapsibleContent,
   CollapsibleTrigger,
-} from "@/client/components/shadcn/Collapsible";
-import { Label } from "@/client/components/shadcn/Label";
-import { Separator } from "@/client/components/shadcn/Separator";
+} from "@/client/components/ui/Collapsible";
+import { Label } from "@/client/components/ui/Label";
+import { Separator } from "@/client/components/ui/Separator";
 import {
   Table,
   TableBody,
@@ -17,8 +18,7 @@ import {
   TableHead,
   TableHeader,
   TableRow,
-} from "@/client/components/shadcn/Table";
-import { OrdersDropdownMenu } from "@/client/components/shopSettings/OrdersDropdownMenu";
+} from "@/client/components/ui/Table";
 import { useAppTranslations } from "@/i18n/app.translations";
 import { RouterOutputs, api } from "@/utils/api";
 import { priceFormatter } from "@/utils/price";

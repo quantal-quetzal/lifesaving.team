@@ -15,9 +15,9 @@ import {
   FormItem,
   FormLabel,
   FormMessage,
-} from "../shadcn/Form";
-import { Input, numberFieldProps } from "../shadcn/Input";
-import { RadioGroup, RadioGroupItem } from "../shadcn/RadioGroup";
+} from "../ui/Form";
+import { Input, numberFieldProps } from "../ui/Input";
+import { RadioGroup, RadioGroupItem } from "../ui/RadioGroup";
 import {
   Select,
   SelectContent,
@@ -25,7 +25,7 @@ import {
   SelectItem,
   SelectTrigger,
   SelectValue,
-} from "../shadcn/Select";
+} from "../ui/Select";
 
 const formSchema = z.object({
   name: z.string(),

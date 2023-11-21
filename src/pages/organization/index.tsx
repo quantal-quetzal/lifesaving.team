@@ -5,7 +5,7 @@ import { ActionTitleBar } from "@/client/components/general/ActionTitleBar";
 import { DLRG_Gliederung } from "@/client/components/organization/DLRG_Gliederung";
 import { OrganizationInviteLinks } from "@/client/components/organization/OrganizationInviteLinks";
 import { OrganizationMembersList } from "@/client/components/organization/OrganizationMembersList";
-import { IconButton } from "@/client/components/shadcn/Button";
+import { IconButton } from "@/client/components/ui/Button";
 import { useRole } from "@/client/hooks/useRole";
 import { api } from "@/utils/api";
 import NiceModal from "@ebay/nice-modal-react";

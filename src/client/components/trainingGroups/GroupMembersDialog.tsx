@@ -2,7 +2,7 @@ import NiceModal from "@ebay/nice-modal-react";
 import { CheckCircle2, Plus } from "lucide-react";
 import { useState } from "react";
 import { NiceNewAthleteDialog } from "../athletes/NewAthleteDialog";
-import { IconButton } from "../shadcn/Button";
+import { IconButton } from "../ui/Button";
 import {
   Dialog,
   DialogContent,
@@ -11,7 +11,7 @@ import {
   DialogHeader,
   DialogTitle,
   DialogTrigger,
-} from "../shadcn/Dialog";
+} from "../ui/Dialog";
 import { GroupMembersDialogForm } from "./GroupMembersDialogForm";
 
 export const GroupMembersDialog = ({

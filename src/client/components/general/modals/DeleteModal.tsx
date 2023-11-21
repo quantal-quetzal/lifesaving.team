@@ -6,12 +6,12 @@ import {
   AlertDialogFooter,
   AlertDialogHeader,
   AlertDialogTitle,
-} from "../../shadcn/AlertDialog";
+} from "../../ui/AlertDialog";
 
 import NiceModal, { useModal } from "@ebay/nice-modal-react";
 import { Trash } from "lucide-react";
 import { useState } from "react";
-import { IconButton } from "../../shadcn/Button";
+import { IconButton } from "../../ui/Button";
 
 export type DeleteModalProps = {
   title: string;

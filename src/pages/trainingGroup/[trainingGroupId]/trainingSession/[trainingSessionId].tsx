@@ -1,23 +1,23 @@
 import Layout, { StandardContentLayout } from "@/client/components/Layout";
 import { ActionTitleBar } from "@/client/components/general/ActionTitleBar";
-import { IconButton } from "@/client/components/shadcn/Button";
+import { TrainingSessionAttendanceDialog } from "@/client/components/trainingSession/TrainingSessionAttendanceDialog";
+import { TrainingSessionAttendanceList } from "@/client/components/trainingSession/TrainingSessionAttendanceList";
+import { TrainingSessionDetailsForm } from "@/client/components/trainingSession/TrainingSessionDetailsForm";
+import { TrainingSessionPlanForm } from "@/client/components/trainingSession/TrainingSessionPlanForm";
+import { IconButton } from "@/client/components/ui/Button";
 import {
   Card,
   CardContent,
   CardDescription,
   CardHeader,
   CardTitle,
-} from "@/client/components/shadcn/Card";
+} from "@/client/components/ui/Card";
 import {
   Tabs,
   TabsContent,
   TabsList,
   TabsTrigger,
-} from "@/client/components/shadcn/Tabs";
-import { TrainingSessionAttendanceDialog } from "@/client/components/trainingSession/TrainingSessionAttendanceDialog";
-import { TrainingSessionAttendanceList } from "@/client/components/trainingSession/TrainingSessionAttendanceList";
-import { TrainingSessionDetailsForm } from "@/client/components/trainingSession/TrainingSessionDetailsForm";
-import { TrainingSessionPlanForm } from "@/client/components/trainingSession/TrainingSessionPlanForm";
+} from "@/client/components/ui/Tabs";
 import { api } from "@/utils/api";
 import { Pen } from "lucide-react";
 import { type NextPage } from "next";

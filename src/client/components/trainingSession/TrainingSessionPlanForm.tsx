@@ -12,7 +12,7 @@ import { unified } from "unified";
 import { z } from "zod";
 import InlineAutoSuggest from "../general/InlineAutoSuggest";
 import { StyledForm } from "../general/StyledForm";
-import { IconButton } from "../shadcn/Button";
+import { IconButton } from "../ui/Button";
 import {
   Form,
   FormControl,
@@ -20,7 +20,7 @@ import {
   FormItem,
   FormLabel,
   FormMessage,
-} from "../shadcn/Form";
+} from "../ui/Form";
 
 const planCss = `
 .plan_markdown {

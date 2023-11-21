@@ -1,9 +1,9 @@
 import { cn } from "@/client/utils/cn";
 import { format } from "date-fns";
 import { CalendarIcon } from "lucide-react";
-import { Button } from "../shadcn/Button";
-import { Popover, PopoverContent, PopoverTrigger } from "../shadcn/Popover";
-import { Calendar } from "../shadcn/calendar";
+import { Button } from "../ui/Button";
+import { Popover, PopoverContent, PopoverTrigger } from "../ui/Popover";
+import { Calendar } from "../ui/calendar";
 
 export const DatePickerPopover = ({
   disabled,

@@ -11,8 +11,8 @@ import {
   FormItem,
   FormLabel,
   FormMessage,
-} from "../shadcn/Form";
-import { Input } from "../shadcn/Input";
+} from "../ui/Form";
+import { Input } from "../ui/Input";
 
 // Define the validation schema using zod
 const schema = z.object({

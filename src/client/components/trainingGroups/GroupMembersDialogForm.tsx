@@ -4,8 +4,8 @@ import { format } from "date-fns";
 import { useForm } from "react-hook-form";
 import { z } from "zod";
 import { genderString } from "../athletes/AthletesList";
-import { Form, FormField } from "../shadcn/Form";
-import { Switch } from "../shadcn/Switch";
+import { Form, FormField } from "../ui/Form";
+import { Switch } from "../ui/Switch";
 import {
   Table,
   TableBody,
@@ -13,7 +13,7 @@ import {
   TableHead,
   TableHeader,
   TableRow,
-} from "../shadcn/Table";
+} from "../ui/Table";
 
 const formSchema = z.object({
   selectedAthleteIds: z.array(z.number()),

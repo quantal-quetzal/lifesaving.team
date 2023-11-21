@@ -2,7 +2,7 @@ import { api } from "@/utils/api";
 import { createReadableIntervalString } from "@/utils/repeats";
 import { format } from "date-fns";
 import { MoreVertical } from "lucide-react";
-import { IconButton } from "../shadcn/Button";
+import { IconButton } from "../ui/Button";
 import {
   Table,
   TableBody,
@@ -10,7 +10,7 @@ import {
   TableHead,
   TableHeader,
   TableRow,
-} from "../shadcn/Table";
+} from "../ui/Table";
 import { TrainingSeriesDropdownMenu } from "./TrainingSeriesDropdownMenu";
 
 export const TrainingSeriesList = ({

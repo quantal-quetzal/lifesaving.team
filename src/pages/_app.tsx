@@ -1,4 +1,4 @@
-import { Toaster } from "@/client/components/shadcn/Toaster";
+import { Toaster } from "@/client/components/ui/Toaster";
 import "@/styles/globals.css";
 import { api } from "@/utils/api";
 import NiceModal from "@ebay/nice-modal-react";

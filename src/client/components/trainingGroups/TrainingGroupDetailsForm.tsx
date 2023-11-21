@@ -6,7 +6,7 @@ import { useForm } from "react-hook-form";
 import { z } from "zod";
 import { FormLayoutContainer } from "../general/FormLayoutContainer";
 import { StyledForm } from "../general/StyledForm";
-import { Button } from "../shadcn/Button";
+import { Button } from "../ui/Button";
 import {
   Form,
   FormControl,
@@ -14,9 +14,9 @@ import {
   FormItem,
   FormLabel,
   FormMessage,
-} from "../shadcn/Form";
-import { Input } from "../shadcn/Input";
-import { Textarea } from "../shadcn/Textarea";
+} from "../ui/Form";
+import { Input } from "../ui/Input";
+import { Textarea } from "../ui/Textarea";
 
 const formSchema = z.object({
   name: z.string(),

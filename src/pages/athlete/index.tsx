@@ -1,10 +1,10 @@
 import Layout, { StandardContentLayout } from "@/client/components/Layout";
 import { AthletesList } from "@/client/components/athletes/AthletesList";
 import { NiceNewAthleteDialog } from "@/client/components/athletes/NewAthleteDialog";
-import { IconButton } from "@/client/components/shadcn/Button";
-import { Input } from "@/client/components/shadcn/Input";
-import { Label } from "@/client/components/shadcn/Label";
-import { Switch } from "@/client/components/shadcn/Switch";
+import { IconButton } from "@/client/components/ui/Button";
+import { Input } from "@/client/components/ui/Input";
+import { Label } from "@/client/components/ui/Label";
+import { Switch } from "@/client/components/ui/Switch";
 import {
   useBooleanQueryParam,
   useStringQueryParam,

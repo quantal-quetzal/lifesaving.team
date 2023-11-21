@@ -1,24 +1,24 @@
 import Layout, { StandardContentLayout } from "@/client/components/Layout";
 import { ActionTitleBar } from "@/client/components/general/ActionTitleBar";
-import { IconButton } from "@/client/components/shadcn/Button";
-import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardHeader,
-  CardTitle,
-} from "@/client/components/shadcn/Card";
-import {
-  TabsContent,
-  TabsList,
-  TabsTrigger,
-} from "@/client/components/shadcn/Tabs";
 import { GroupMembersDialog } from "@/client/components/trainingGroups/GroupMembersDialog";
 import { GroupMembersList } from "@/client/components/trainingGroups/GroupMembersList";
 import { TrainingGroupDetailsForm } from "@/client/components/trainingGroups/TrainingGroupDetailsForm";
 import { NewTrainingSeriesDialog } from "@/client/components/trainingSeries/NewTrainingSeriesDialog";
 import { TrainingSeriesList } from "@/client/components/trainingSeries/TrainingSeriesList";
 import { TrainingSessionsList } from "@/client/components/trainingSession/TrainingSessionsList";
+import { IconButton } from "@/client/components/ui/Button";
+import {
+  Card,
+  CardContent,
+  CardDescription,
+  CardHeader,
+  CardTitle,
+} from "@/client/components/ui/Card";
+import {
+  TabsContent,
+  TabsList,
+  TabsTrigger,
+} from "@/client/components/ui/Tabs";
 import { useStringQueryParam } from "@/client/hooks/useRouterQueryParam";
 import { api } from "@/utils/api";
 import { Tabs } from "@radix-ui/react-tabs";

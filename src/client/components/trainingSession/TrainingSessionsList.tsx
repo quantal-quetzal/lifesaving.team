@@ -9,7 +9,7 @@ import {
   TableHead,
   TableHeader,
   TableRow,
-} from "../shadcn/Table";
+} from "../ui/Table";
 
 export const TrainingSessionsList = ({
   trainingGroupId,

@@ -7,7 +7,7 @@ import { useState } from "react";
 import { useForm } from "react-hook-form";
 import { z } from "zod";
 import { StyledForm } from "../general/StyledForm";
-import { Button, IconButton } from "../shadcn/Button";
+import { Button, IconButton } from "../ui/Button";
 import {
   Form,
   FormControl,
@@ -15,10 +15,10 @@ import {
   FormItem,
   FormLabel,
   FormMessage,
-} from "../shadcn/Form";
-import { Input, numberFieldProps } from "../shadcn/Input";
-import { Popover, PopoverContent, PopoverTrigger } from "../shadcn/Popover";
-import { Calendar } from "../shadcn/calendar";
+} from "../ui/Form";
+import { Input, numberFieldProps } from "../ui/Input";
+import { Popover, PopoverContent, PopoverTrigger } from "../ui/Popover";
+import { Calendar } from "../ui/calendar";
 
 const formSchema = z.object({
   name: z.string().optional(),

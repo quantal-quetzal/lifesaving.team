@@ -16,8 +16,8 @@ import {
   FormItem,
   FormLabel,
   FormMessage,
-} from "../shadcn/Form";
-import { Input } from "../shadcn/Input";
+} from "../ui/Form";
+import { Input } from "../ui/Input";
 import {
   Select,
   SelectContent,
@@ -26,7 +26,7 @@ import {
   SelectLabel,
   SelectTrigger,
   SelectValue,
-} from "../shadcn/Select";
+} from "../ui/Select";
 
 const schema = z.object({
   dateTime: z.date(),

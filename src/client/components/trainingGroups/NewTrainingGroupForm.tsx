@@ -15,9 +15,9 @@ import {
   FormItem,
   FormLabel,
   FormMessage,
-} from "../shadcn/Form";
-import { Input } from "../shadcn/Input";
-import { Textarea } from "../shadcn/Textarea";
+} from "../ui/Form";
+import { Input } from "../ui/Input";
+import { Textarea } from "../ui/Textarea";
 
 const formSchema = z.object({
   name: z.string(),

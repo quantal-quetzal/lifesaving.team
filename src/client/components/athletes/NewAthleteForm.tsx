@@ -8,7 +8,7 @@ import { useEffect, useState } from "react";
 import { useForm } from "react-hook-form";
 import { z } from "zod";
 import { StyledForm } from "../general/StyledForm";
-import { Checkbox } from "../shadcn/Checkbox";
+import { Checkbox } from "../ui/Checkbox";
 import {
   Form,
   FormControl,
@@ -17,9 +17,9 @@ import {
   FormItem,
   FormLabel,
   FormMessage,
-} from "../shadcn/Form";
-import { Input } from "../shadcn/Input";
-import { RadioGroup, RadioGroupItem } from "../shadcn/RadioGroup";
+} from "../ui/Form";
+import { Input } from "../ui/Input";
+import { RadioGroup, RadioGroupItem } from "../ui/RadioGroup";
 
 const formSchema = z.object({
   name: z.string({

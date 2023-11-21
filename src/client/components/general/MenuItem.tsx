@@ -1,6 +1,6 @@
 import { Trash } from "lucide-react";
 import { MouseEventHandler } from "react";
-import { DropdownMenuItem } from "../shadcn/DropdownMenu";
+import { DropdownMenuItem } from "../ui/DropdownMenu";
 
 export const DropdownMenuDeleteItem = ({
   onClick,

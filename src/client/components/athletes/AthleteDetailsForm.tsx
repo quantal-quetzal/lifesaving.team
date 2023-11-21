@@ -7,7 +7,7 @@ import { useEffect, useState } from "react";
 import { useForm } from "react-hook-form";
 import { z } from "zod";
 import { StyledForm } from "../general/StyledForm";
-import { IconButton } from "../shadcn/Button";
+import { IconButton } from "../ui/Button";
 import {
   Form,
   FormControl,
@@ -16,10 +16,10 @@ import {
   FormItem,
   FormLabel,
   FormMessage,
-} from "../shadcn/Form";
-import { Input } from "../shadcn/Input";
-import { RadioGroup, RadioGroupItem } from "../shadcn/RadioGroup";
-import { Separator } from "../shadcn/Separator";
+} from "../ui/Form";
+import { Input } from "../ui/Input";
+import { RadioGroup, RadioGroupItem } from "../ui/RadioGroup";
+import { Separator } from "../ui/Separator";
 import { calculateAge, parseDateInput } from "./NewAthleteForm";
 
 const formSchema = z.object({

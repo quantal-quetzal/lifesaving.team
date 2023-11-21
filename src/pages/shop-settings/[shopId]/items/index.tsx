@@ -1,7 +1,7 @@
 import Layout, { StandardContentLayout } from "@/client/components/Layout";
-import { IconButton } from "@/client/components/shadcn/Button";
 import { NiceNewItemDialog } from "@/client/components/shopSettings/NewItemDialog";
 import StockTable from "@/client/components/shopSettings/StockTable";
+import { IconButton } from "@/client/components/ui/Button";
 import { useAppTranslations } from "@/i18n/app.translations";
 import NiceModal from "@ebay/nice-modal-react";
 import { Plus } from "lucide-react";

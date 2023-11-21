@@ -4,13 +4,14 @@ import { Cog, Maximize, MoreHorizontal, Trash } from "lucide-react";
 import { JSXElementConstructor, ReactElement, useState } from "react";
 import { ComponentLightbox } from "../general/ComponentLightbox";
 import { NiceDeleteModal } from "../general/modals/DeleteModal";
-import { Button, IconButton } from "../shadcn/Button";
+import { H4 } from "../typography/Typography";
+import { Button, IconButton } from "../ui/Button";
 import {
   DropdownMenu,
   DropdownMenuContent,
   DropdownMenuItem,
   DropdownMenuTrigger,
-} from "../shadcn/DropdownMenu";
+} from "../ui/DropdownMenu";
 import {
   Sheet,
   SheetClose,
@@ -19,8 +20,7 @@ import {
   SheetFooter,
   SheetHeader,
   SheetTitle,
-} from "../shadcn/Sheet";
-import { H4 } from "../typography/Typography";
+} from "../ui/Sheet";
 import { EditDiagramForm } from "./EditDiagramForm";
 
 export const DiagramContainer = ({

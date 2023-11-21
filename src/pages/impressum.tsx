@@ -1,6 +1,6 @@
 import { LandingFrame } from "@/client/components/landing/LandingFrame";
-import { IconButton } from "@/client/components/shadcn/Button";
 import { H1 } from "@/client/components/typography/Typography";
+import { IconButton } from "@/client/components/ui/Button";
 import { LogIn } from "lucide-react";
 import { type NextPage } from "next";
 import { signIn, useSession } from "next-auth/react";

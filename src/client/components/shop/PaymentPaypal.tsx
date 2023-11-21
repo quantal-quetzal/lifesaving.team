@@ -14,8 +14,8 @@ import { priceFormatter } from "@/utils/price";
 import { PayPalButtons } from "@paypal/react-paypal-js";
 import { TRPCError } from "@trpc/server";
 import { useRouter } from "next/router";
-import { Separator } from "../shadcn/Separator";
-import { useToast } from "../shadcn/useToast";
+import { Separator } from "../ui/Separator";
+import { useToast } from "../ui/useToast";
 
 export const Payment = () => {
   const { mutateAsync: paypal_createOrder } =

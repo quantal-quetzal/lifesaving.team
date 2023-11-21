@@ -26,8 +26,9 @@ import { useRole } from "../hooks/useRole";
 import { cn } from "../utils";
 import { Breadcrumbs } from "./general/Breadcrumbs";
 import { NiceCreateNewOrganizationModal } from "./general/modals/CreateNewOrganizationModal";
-import { Avatar, AvatarFallback, AvatarImage } from "./shadcn/Avatar";
-import { IconButton } from "./shadcn/Button";
+import { H2 } from "./typography/Typography";
+import { Avatar, AvatarFallback, AvatarImage } from "./ui/Avatar";
+import { IconButton } from "./ui/Button";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -38,9 +39,8 @@ import {
   DropdownMenuSubContent,
   DropdownMenuSubTrigger,
   DropdownMenuTrigger,
-} from "./shadcn/DropdownMenu";
-import { Popover, PopoverContent, PopoverTrigger } from "./shadcn/Popover";
-import { H2 } from "./typography/Typography";
+} from "./ui/DropdownMenu";
+import { Popover, PopoverContent, PopoverTrigger } from "./ui/Popover";
 
 interface LayoutProps {
   children: ReactNode;

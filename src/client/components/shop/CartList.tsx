@@ -15,11 +15,11 @@ import {
   AlertDialogHeader,
   AlertDialogTitle,
   AlertDialogTrigger,
-} from "../shadcn/AlertDialog";
-import { Button } from "../shadcn/Button";
-import { Label } from "../shadcn/Label";
-import { Select, SelectTrigger } from "../shadcn/Select";
-import { Skeleton } from "../shadcn/Skeleton";
+} from "../ui/AlertDialog";
+import { Button } from "../ui/Button";
+import { Label } from "../ui/Label";
+import { Select, SelectTrigger } from "../ui/Select";
+import { Skeleton } from "../ui/Skeleton";
 
 export const CartList = () => {
   const cart = useCart();

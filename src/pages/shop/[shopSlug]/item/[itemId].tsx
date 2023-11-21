@@ -1,16 +1,16 @@
-import { Button } from "@/client/components/shadcn/Button";
-import { Label } from "@/client/components/shadcn/Label";
+import { Section } from "@/client/components/shop/Section";
+import { ShopLayout } from "@/client/components/shop/ShopLayout";
+import { Button } from "@/client/components/ui/Button";
+import { Label } from "@/client/components/ui/Label";
 import {
   Select,
   SelectContent,
   SelectGroup,
   SelectItem,
   SelectTrigger,
-} from "@/client/components/shadcn/Select";
-import { Skeleton } from "@/client/components/shadcn/Skeleton";
-import { useToast } from "@/client/components/shadcn/useToast";
-import { Section } from "@/client/components/shop/Section";
-import { ShopLayout } from "@/client/components/shop/ShopLayout";
+} from "@/client/components/ui/Select";
+import { Skeleton } from "@/client/components/ui/Skeleton";
+import { useToast } from "@/client/components/ui/useToast";
 import { useShopPathname } from "@/client/hooks/useShopPathname";
 import { api } from "@/utils/api";
 import { priceFormatter } from "@/utils/price";

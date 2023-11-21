@@ -5,12 +5,12 @@ import { MoreVertical } from "lucide-react";
 import { disciplineTitleString } from "../disciplines/DisciplineList";
 import { DropdownMenuDeleteItem } from "../general/MenuItem";
 import { NiceDeleteModal } from "../general/modals/DeleteModal";
-import { IconButton } from "../shadcn/Button";
+import { IconButton } from "../ui/Button";
 import {
   DropdownMenu,
   DropdownMenuContent,
   DropdownMenuTrigger,
-} from "../shadcn/DropdownMenu";
+} from "../ui/DropdownMenu";
 import {
   Table,
   TableBody,
@@ -18,7 +18,7 @@ import {
   TableHead,
   TableHeader,
   TableRow,
-} from "../shadcn/Table";
+} from "../ui/Table";
 
 export const PerformanceList = ({
   athleteId,

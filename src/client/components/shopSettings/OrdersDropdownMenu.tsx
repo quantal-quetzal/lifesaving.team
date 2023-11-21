@@ -6,8 +6,8 @@ import {
   DropdownMenuContent,
   DropdownMenuItem,
   DropdownMenuTrigger,
-} from "../shadcn/DropdownMenu";
-import { useToast } from "../shadcn/useToast";
+} from "../ui/DropdownMenu";
+import { useToast } from "../ui/useToast";
 import { NicePrintInvoicesCSVDialog } from "./PrintInvoicesCSVDialog";
 
 export const OrdersDropdownMenu = ({

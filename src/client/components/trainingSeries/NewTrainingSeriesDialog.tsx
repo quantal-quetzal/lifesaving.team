@@ -1,6 +1,6 @@
 import { Plus } from "lucide-react";
 import { useState } from "react";
-import { IconButton } from "../shadcn/Button";
+import { IconButton } from "../ui/Button";
 import {
   Dialog,
   DialogContent,
@@ -9,7 +9,7 @@ import {
   DialogHeader,
   DialogTitle,
   DialogTrigger,
-} from "../shadcn/Dialog";
+} from "../ui/Dialog";
 import { NewTrainingSeriesForm } from "./NewTrainingSeriesForm";
 
 export const NewTrainingSeriesDialog = ({

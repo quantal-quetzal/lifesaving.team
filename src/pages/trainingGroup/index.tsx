@@ -1,7 +1,7 @@
 import Layout, { StandardContentLayout } from "@/client/components/Layout";
-import { IconButton } from "@/client/components/shadcn/Button";
 import { NewTrainingGroupDialog } from "@/client/components/trainingGroups/NewTrainingGroupDialog";
 import { TrainingGroupsList } from "@/client/components/trainingGroups/TrainingGroupsList";
+import { IconButton } from "@/client/components/ui/Button";
 import { Plus } from "lucide-react";
 import { type NextPage } from "next";
 
