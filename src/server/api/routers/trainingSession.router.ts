@@ -165,6 +165,7 @@ export const trainingSessionRouter = createTRPCRouter({
   allTrainingSessions: organizationProcedure
     .input(
       z.object({
+        pastDays: z.number().default(8),
         max: z.number().int(),
         trainingGroupId: z.number().int(),
       })
@@ -173,7 +174,12 @@ export const trainingSessionRouter = createTRPCRouter({
       const series = await prisma.trainingSeries.findMany({
         where: {
           AND: [
-            { trainingGroupId: input.trainingGroupId },
+            {
+              trainingGroup: {
+                id: input.trainingGroupId,
+                organizationId: ctx.organizationId,
+              },
+            },
             { OR: [{ end: null }, { end: { gte: new Date() } }] },
           ],
         },
@@ -190,6 +196,9 @@ export const trainingSessionRouter = createTRPCRouter({
           return !prev || curr > prev ? curr : prev;
         });
 
+      const firstPastDate = new Date();
+      firstPastDate.setDate(firstPastDate.getDate() - input.pastDays);
+
       const trainingSessionsFromDatabase =
         await prisma.trainingSession.findMany({
           select: {
@@ -201,6 +210,7 @@ export const trainingSessionRouter = createTRPCRouter({
             originalStart: true,
             trainingSeriesId: true,
             trainingGroupId: true,
+            plan: true,
             attendance: {
               select: {
                 id: true,
@@ -214,7 +224,10 @@ export const trainingSessionRouter = createTRPCRouter({
           },
           where: {
             trainingGroupId: input.trainingGroupId,
-            originalStart: { lte: lastGeneratedTrainingSessionStart },
+            originalStart: {
+              lte: lastGeneratedTrainingSessionStart,
+              gte: firstPastDate,
+            },
           },
         });
 
