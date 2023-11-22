@@ -136,7 +136,9 @@ export const TrainingSessionsList = ({
         <TableBody>
           {trainingSessions?.map((trainingSession) => {
             const relativeTime = getTime(trainingSession.start);
-            const next = nextUp(trainingSession, trainingSessions);
+            const next =
+              relativeTime !== "today" &&
+              nextUp(trainingSession, trainingSessions);
             const last = lastOne(trainingSession, trainingSessions);
 
             return (
