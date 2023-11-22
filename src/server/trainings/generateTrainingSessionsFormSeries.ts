@@ -4,28 +4,26 @@ import {
   TrainingSeries,
   TrainingSession,
 } from "@prisma/client";
+import { addDays, addMonths, addWeeks } from "date-fns";
+import { utcToZonedTime, zonedTimeToUtc } from "date-fns-tz";
 
 const advanceDate = (
   date: Date,
   recurring: Pick<Recurring, "every" | "everyNumber">
 ): Date => {
-  const nextDate = new Date(date);
-  const hours = nextDate.getHours();
+  const timeZone = "Europe/Berlin";
+  let zonedDate = utcToZonedTime(date, timeZone);
 
   if (recurring.every === RecursEvery.DAY) {
-    nextDate.setDate(nextDate.getDate() + recurring.everyNumber);
+    zonedDate = addDays(zonedDate, recurring.everyNumber);
   } else if (recurring.every === RecursEvery.WEEK) {
-    nextDate.setDate(nextDate.getDate() + 7 * recurring.everyNumber);
+    zonedDate = addWeeks(zonedDate, recurring.everyNumber);
   } else if (recurring.every === RecursEvery.MONTH) {
-    nextDate.setMonth(nextDate.getMonth() + recurring.everyNumber);
+    zonedDate = addMonths(zonedDate, recurring.everyNumber);
   }
 
-  if (nextDate.getHours() !== hours) {
-    // Adjust for DST
-    nextDate.setHours(hours);
-  }
-
-  return nextDate;
+  // Convert back to UTC (if needed)
+  return zonedTimeToUtc(zonedDate, timeZone);
 };
 
 export type TrainingSessionReturnType = TrainingSession & {

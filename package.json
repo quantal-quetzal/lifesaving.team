@@ -50,6 +50,7 @@
     "cmdk": "^0.2.0",
     "csv-stringify": "^6.4.4",
     "date-fns": "^2.30.0",
+    "date-fns-tz": "^2.0.0",
     "exif-auto-rotate": "^0.3.5",
     "jimp": "^0.22.8",
     "jotai": "^2.2.2",
