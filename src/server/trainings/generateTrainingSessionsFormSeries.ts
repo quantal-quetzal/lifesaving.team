@@ -10,6 +10,8 @@ const advanceDate = (
   recurring: Pick<Recurring, "every" | "everyNumber">
 ): Date => {
   const nextDate = new Date(date);
+  const hours = nextDate.getHours();
+
   if (recurring.every === RecursEvery.DAY) {
     nextDate.setDate(nextDate.getDate() + recurring.everyNumber);
   } else if (recurring.every === RecursEvery.WEEK) {
@@ -17,6 +19,12 @@ const advanceDate = (
   } else if (recurring.every === RecursEvery.MONTH) {
     nextDate.setMonth(nextDate.getMonth() + recurring.everyNumber);
   }
+
+  if (nextDate.getHours() !== hours) {
+    // Adjust for DST
+    nextDate.setHours(hours);
+  }
+
   return nextDate;
 };
 
