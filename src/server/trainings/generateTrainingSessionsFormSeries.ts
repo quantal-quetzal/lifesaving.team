@@ -48,6 +48,7 @@ export const generateTrainingSessionsFormSeries = ({
 
   let currentDate = new Date(series.start);
   const today = new Date();
+  today.setDate(today.getDate() - 7);
   while (currentDate < today) {
     currentDate = advanceDate(currentDate, series.recurring);
   }
