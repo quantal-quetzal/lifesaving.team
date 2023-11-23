@@ -1,8 +1,9 @@
 import { RouterOutputs, api } from "@/utils/api";
 import { format } from "date-fns";
+import { atom, useAtom } from "jotai";
 import { ArrowRightToLine, Check } from "lucide-react";
 import { useRouter } from "next/router";
-import { MouseEventHandler, useState } from "react";
+import { MouseEventHandler } from "react";
 import { Badge } from "../ui/Badge";
 import { Label } from "../ui/Label";
 import {
@@ -21,6 +22,8 @@ import {
   TableHeader,
   TableRow,
 } from "../ui/Table";
+
+const showSessionsForPastDaysAtom = atom(8);
 
 const getTime = (date: Date): "past" | "today" | "future" => {
   const givenDateString = date.toISOString().slice(0, 10);
@@ -62,14 +65,16 @@ export const TrainingSessionsList = ({
   trainingGroupId: number | null;
 }) => {
   const router = useRouter();
-  const [pastDays, setPastDays] = useState(8);
+  const [showSessionsForPastDays, setShowSessionsForPastDays] = useAtom(
+    showSessionsForPastDaysAtom
+  );
 
   const { data: trainingSessions } =
     api.trainingSession.allTrainingSessions.useQuery(
       {
         max: 10,
         trainingGroupId: trainingGroupId!,
-        pastDays,
+        pastDays: showSessionsForPastDays,
       },
       { enabled: !!trainingGroupId }
     );
@@ -107,8 +112,8 @@ export const TrainingSessionsList = ({
       <div className="py-5">
         <Label>Vergangene Einheiten anzeigen</Label>
         <Select
-          onValueChange={(v) => setPastDays(Number(v))}
-          value={pastDays + ""}
+          onValueChange={(v) => setShowSessionsForPastDays(Number(v))}
+          value={showSessionsForPastDays + ""}
         >
           <SelectTrigger>
             <SelectValue />
