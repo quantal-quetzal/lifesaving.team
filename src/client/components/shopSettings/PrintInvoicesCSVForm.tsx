@@ -2,11 +2,11 @@ import { api } from "@/utils/api";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useForm } from "react-hook-form";
 import { z } from "zod";
-import { DatePickerPopover } from "../general/DatePickerPopover";
 import { StyledForm } from "../general/StyledForm";
 import {
   Form,
   FormControl,
+  FormDescription,
   FormField,
   FormItem,
   FormLabel,
@@ -25,6 +25,7 @@ const schema = z.object({
   buchhaltungskonto: z.string().default(""),
   steuerschluessel: z.string().default(""),
   kostenstelle: z.string().default(""),
+  auswertungskennziffer: z.string().default(""),
 });
 
 export const PrintInvoicesCSVForm = ({
@@ -42,12 +43,13 @@ export const PrintInvoicesCSVForm = ({
     defaultValues: {
       bezeichnung: "",
       datum: new Date(),
-      zahlungsziel: 10,
+      zahlungsziel: 14,
       ust: 0,
       rechnungsvermerk: "",
       buchhaltungskonto: "",
       steuerschluessel: "",
       kostenstelle: "",
+      auswertungskennziffer: "",
     },
     resolver: zodResolver(schema),
   });
@@ -98,22 +100,11 @@ export const PrintInvoicesCSVForm = ({
           render={({ field }) => (
             <FormItem>
               <FormLabel>Rechnungsbezeichnung</FormLabel>
+              <FormDescription>
+                Bezeichnung wie sie auf der Rechnung erscheint.
+              </FormDescription>
               <FormControl>
                 <Input {...field} disabled={isSubmitting} />
-              </FormControl>
-              <FormMessage />
-            </FormItem>
-          )}
-        />
-        {/* Datum Field */}
-        <FormField
-          control={form.control}
-          name="datum"
-          render={({ field }) => (
-            <FormItem>
-              <FormLabel>Datum</FormLabel>
-              <FormControl>
-                <DatePickerPopover field={field} />
               </FormControl>
               <FormMessage />
             </FormItem>
@@ -126,9 +117,12 @@ export const PrintInvoicesCSVForm = ({
           name="zahlungsziel"
           render={({ field }) => (
             <FormItem>
-              <FormLabel>Zahlungsziel</FormLabel>
+              <FormLabel>Zahlungsziel (Tage)</FormLabel>
               <FormControl>
-                <Input {...numberFieldProps(field)} disabled={isSubmitting} />
+                <Input
+                  {...numberFieldProps({ field })}
+                  disabled={isSubmitting}
+                />
               </FormControl>
               <FormMessage />
             </FormItem>
@@ -141,11 +135,11 @@ export const PrintInvoicesCSVForm = ({
           name="ust"
           render={({ field }) => (
             <FormItem>
-              <FormLabel>USt</FormLabel>
+              <FormLabel>MwSt.</FormLabel>
               <FormControl>
                 <Input
                   {...field}
-                  {...numberFieldProps(field)}
+                  {...numberFieldProps({ field })}
                   disabled={isSubmitting}
                 />
               </FormControl>
@@ -162,7 +156,14 @@ export const PrintInvoicesCSVForm = ({
             <FormItem>
               <FormLabel>Rechnungsvermerk</FormLabel>
               <FormControl>
-                <Input {...field} disabled={isSubmitting} />
+                <Input
+                  {...field}
+                  {...numberFieldProps({
+                    field,
+                    displayZeroAsEmptyString: true,
+                  })}
+                  disabled={isSubmitting}
+                />
               </FormControl>
               <FormMessage />
             </FormItem>
@@ -177,7 +178,14 @@ export const PrintInvoicesCSVForm = ({
             <FormItem>
               <FormLabel>Buchhaltungskonto</FormLabel>
               <FormControl>
-                <Input {...field} disabled={isSubmitting} />
+                <Input
+                  {...field}
+                  {...numberFieldProps({
+                    field,
+                    displayZeroAsEmptyString: true,
+                  })}
+                  disabled={isSubmitting}
+                />
               </FormControl>
               <FormMessage />
             </FormItem>
@@ -192,7 +200,14 @@ export const PrintInvoicesCSVForm = ({
             <FormItem>
               <FormLabel>Steuerschlüssel</FormLabel>
               <FormControl>
-                <Input {...field} disabled={isSubmitting} />
+                <Input
+                  {...field}
+                  {...numberFieldProps({
+                    field,
+                    displayZeroAsEmptyString: true,
+                  })}
+                  disabled={isSubmitting}
+                />
               </FormControl>
               <FormMessage />
             </FormItem>
@@ -207,7 +222,35 @@ export const PrintInvoicesCSVForm = ({
             <FormItem>
               <FormLabel>Kostenstelle</FormLabel>
               <FormControl>
-                <Input {...field} disabled={isSubmitting} />
+                <Input
+                  {...field}
+                  {...numberFieldProps({
+                    field,
+                    displayZeroAsEmptyString: true,
+                  })}
+                  disabled={isSubmitting}
+                />
+              </FormControl>
+              <FormMessage />
+            </FormItem>
+          )}
+        />
+        {/* Auswertungskennziffer Field */}
+        <FormField
+          control={form.control}
+          name="auswertungskennziffer"
+          render={({ field }) => (
+            <FormItem>
+              <FormLabel>Auswertungskennziffer</FormLabel>
+              <FormControl>
+                <Input
+                  {...field}
+                  {...numberFieldProps({
+                    field,
+                    displayZeroAsEmptyString: true,
+                  })}
+                  disabled={isSubmitting}
+                />
               </FormControl>
               <FormMessage />
             </FormItem>

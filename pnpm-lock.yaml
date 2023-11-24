@@ -167,6 +167,9 @@ dependencies:
   openai:
     specifier: ^3.3.0
     version: 3.3.0
+  optics-ts:
+    specifier: ^2.4.1
+    version: 2.4.1
   pdf-lib:
     specifier: ^1.17.1
     version: 1.17.1

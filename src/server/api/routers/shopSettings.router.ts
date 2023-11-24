@@ -79,6 +79,7 @@ export const shopSettingsRouter = createTRPCRouter({
               invoiceAddress: true,
               shippingAddress: true,
               phone: true,
+              dlrgManagerMembershipNumber: true,
             },
           },
         },
@@ -254,6 +255,47 @@ export const shopSettingsRouter = createTRPCRouter({
 
       return bulkSales;
     }),
+  setCustomerDlrgManagerMembershipNumber: organizationOwnerProcedure
+    .input(
+      z.object({
+        customerId: z.number(),
+        dlrgManagerMembershipNumber: z.string(),
+      })
+    )
+    .mutation(async ({ input, ctx }) => {
+      await prisma.shopCustomer.update({
+        where: {
+          order: { some: { shop: { organizationId: ctx.organizationId } } },
+          id: input.customerId,
+        },
+        data: {
+          dlrgManagerMembershipNumber: input.dlrgManagerMembershipNumber,
+        },
+      });
+    }),
+  customersByOrderIds: organizationOwnerProcedure
+    .input(z.object({ orderIds: z.array(z.number()) }))
+    .query(async ({ input, ctx }) => {
+      const orders = await prisma.shopOrder.findMany({
+        where: {
+          shop: { organizationId: ctx.organizationId },
+          id: { in: input.orderIds },
+        },
+        select: {
+          id: true,
+          customer: {
+            select: {
+              firstName: true,
+              lastName: true,
+              email: true,
+              invoiceAddress: true,
+              dlrgManagerMembershipNumber: true,
+            },
+          },
+        },
+      });
+      return orders;
+    }),
   export: createTRPCRouter({
     artikelliste: organizationOwnerProcedure
       .input(z.object({ orderIds: z.array(z.number()) }))
@@ -362,6 +404,7 @@ export const shopSettingsRouter = createTRPCRouter({
             buchhaltungskonto: z.string().default(""),
             steuerschluessel: z.string().default(""),
             kostenstelle: z.string().default(""),
+            auswertungskennziffer: z.string().default(""),
           }),
         })
       )
@@ -379,6 +422,7 @@ export const shopSettingsRouter = createTRPCRouter({
                 lastName: true,
                 email: true,
                 invoiceAddress: true,
+                dlrgManagerMembershipNumber: true,
               },
             },
             orderedItems: {
@@ -424,8 +468,11 @@ export const shopSettingsRouter = createTRPCRouter({
           buchhaltungskonto?: string;
           steuerschluessel?: string;
           kostenstelle?: string;
+          auswertungskennziffer: string;
           nachlass?: number;
           nachlassgrund?: string;
+          empfaengerEmail?: string;
+          zusatzinformationen?: string;
         };
 
         const entries: InvoiceEntry[] = [];
@@ -435,11 +482,8 @@ export const shopSettingsRouter = createTRPCRouter({
         for (const order of orders) {
           for (const orderedItem of order.orderedItems) {
             entries.push({
-              mitgliedsnummer: [
-                order.customer?.firstName,
-                order.customer?.lastName,
-                order.customer?.email,
-              ].join(", "),
+              mitgliedsnummer:
+                order.customer?.dlrgManagerMembershipNumber ?? "",
               datensatztyp: "2",
               rechnungsinkrement: orderIndex + "",
               rechnungsbezeichnung: input.rechnung.bezeichnung,
@@ -463,8 +507,11 @@ export const shopSettingsRouter = createTRPCRouter({
               buchhaltungskonto: input.rechnung.buchhaltungskonto,
               steuerschluessel: input.rechnung.steuerschluessel,
               kostenstelle: input.rechnung.kostenstelle,
+              auswertungskennziffer: input.rechnung.auswertungskennziffer,
               nachlass: 0,
               nachlassgrund: "",
+              empfaengerEmail: order.customer?.email,
+              zusatzinformationen: "",
             });
             posIndex++;
           }
@@ -490,19 +537,24 @@ export const shopSettingsRouter = createTRPCRouter({
           termin: "Termin",
           faelligkeit: "Fälligkeit",
           ende: "Ende",
-          ust: "Ust.",
+          ust: "Mwst",
           rechnungsvermerk: "Rechnungsvermerk",
           spendenfaehig: "Spendenfähig",
           spendenart: "Spendenart",
           buchhaltungskonto: "Buchhaltungskonto",
           steuerschluessel: "Steuerschlüssel",
           kostenstelle: "Kostenstelle",
+          auswertungskennziffer: "Auswertungskennziffer",
           nachlass: "Nachlass",
           nachlassgrund: "Nachlassgrund",
+          empfaengerEmail: "Empfänger-Email",
+          zusatzinformationen: "Zusatzinformationen",
         };
 
         const csvString = csv.stringify(entries, {
           header: true,
+          delimiter: ";",
+          quoted: false,
           columns,
         });
 

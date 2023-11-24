@@ -219,7 +219,7 @@ export const NewTrainingSeriesForm = ({
             <FormItem>
               <FormLabel>Dauer in Minuten</FormLabel>
               <FormControl>
-                <Input {...field} {...numberFieldProps(field)} />
+                <Input {...field} {...numberFieldProps({ field })} />
               </FormControl>
               <FormDescription>Wie lange dauert eine Einheit?</FormDescription>
               <FormMessage />

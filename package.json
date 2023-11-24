@@ -64,6 +64,7 @@
     "nodemailer": "^6.9.4",
     "nookies": "^2.5.2",
     "openai": "^3.3.0",
+    "optics-ts": "^2.4.1",
     "pdf-lib": "^1.17.1",
     "pica": "^9.0.1",
     "prop-types": "^15.8.1",

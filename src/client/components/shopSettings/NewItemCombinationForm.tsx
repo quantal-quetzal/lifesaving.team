@@ -154,7 +154,7 @@ export const NewItemCombinationForm = ({
             <FormItem>
               <FormLabel>Price</FormLabel>
               <FormControl>
-                <Input {...field} {...numberFieldProps(field)} />
+                <Input {...field} {...numberFieldProps({ field })} />
               </FormControl>
               <FormMessage />
             </FormItem>
@@ -170,7 +170,7 @@ export const NewItemCombinationForm = ({
               <FormControl>
                 <Input
                   {...field}
-                  {...numberFieldProps(field)}
+                  {...numberFieldProps({ field })}
                   placeholder="Leave empty for unlimited stock"
                 />
               </FormControl>

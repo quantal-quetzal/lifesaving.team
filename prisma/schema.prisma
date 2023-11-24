@@ -414,6 +414,8 @@ model ShopCustomer {
     phone      String?
     email      String
 
+    dlrgManagerMembershipNumber String?
+
     order ShopOrder[]
 
     invoiceAddress  CustomerAddress @relation(name: "InvoiceAddressRelation", fields: [invoiceAddressId], references: [id])
