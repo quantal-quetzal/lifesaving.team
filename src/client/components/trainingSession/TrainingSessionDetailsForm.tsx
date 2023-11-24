@@ -168,7 +168,7 @@ export const TrainingSessionDetailsForm = ({
               <FormControl>
                 <Input
                   {...field}
-                  {...numberFieldProps(field)}
+                  {...numberFieldProps({ field })}
                   disabled={isSubmitting}
                 />
               </FormControl>

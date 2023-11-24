@@ -22,10 +22,18 @@ const Input = React.forwardRef<HTMLInputElement, InputProps>(
 );
 Input.displayName = "Input";
 
-export const numberFieldProps = (field: any) => ({
+export const numberFieldProps = ({
+  field,
+  displayZeroAsEmptyString,
+}: {
+  field: any;
+  displayZeroAsEmptyString?: boolean;
+}) => ({
   value:
     !field.value || isNaN(field.value) || field.value === 0
-      ? ""
+      ? displayZeroAsEmptyString === undefined || displayZeroAsEmptyString
+        ? ""
+        : 0
       : field.value.toString(),
   onChange: (e: any) => {
     const output = parseInt(e.target.value, 10);

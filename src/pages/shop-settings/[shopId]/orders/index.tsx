@@ -1,5 +1,6 @@
 import Layout, { StandardContentLayout } from "@/client/components/Layout";
 import { DatePickerPopover } from "@/client/components/general/DatePickerPopover";
+import { NiceMitgliedsnummerDialog } from "@/client/components/shopSettings/MitgliedsnummerDialog";
 import { OrdersDropdownMenu } from "@/client/components/shopSettings/OrdersDropdownMenu";
 import { Badge } from "@/client/components/ui/Badge";
 import { IconButton } from "@/client/components/ui/Button";
@@ -19,11 +20,13 @@ import {
   TableHeader,
   TableRow,
 } from "@/client/components/ui/Table";
+import { cn } from "@/client/utils";
 import { useAppTranslations } from "@/i18n/app.translations";
 import { RouterOutputs, api } from "@/utils/api";
 import { priceFormatter } from "@/utils/price";
+import NiceModal from "@ebay/nice-modal-react";
 import { format } from "date-fns";
-import { ChevronDown, MoreVertical } from "lucide-react";
+import { ChevronDown, MoreVertical, XCircle } from "lucide-react";
 import { type NextPage } from "next";
 import { useRouter } from "next/router";
 import { useEffect, useState } from "react";
@@ -141,7 +144,7 @@ const Page: NextPage = () => {
           </OrdersDropdownMenu>,
         ]}
       >
-        <div className="flex flex-row gap-5">
+        <div className="flex flex-col md:flex-row gap-2 md:gap-5">
           <div className="flex flex-col gap-2">
             <Label>Nur Bestellungen zwischen</Label>
             <DatePickerPopover
@@ -214,13 +217,60 @@ const Page: NextPage = () => {
                         </TableCell>
                         <TableCell>
                           <div className="flex flex-col">
-                            <div className="flex flex-row gap-1">
+                            <div className="flex flex-col md:flex-row gap-1">
                               <span>
                                 {order.customer?.invoiceAddress.fullName}
                               </span>
-                              <span className="text-xs text-green-600/60">
-                                {order.status}
-                              </span>
+                              <div className="flex gap-1 text-xs items-start">
+                                {order.status === "CREATED" && (
+                                  <Badge
+                                    title="Bestätigt"
+                                    variant="outline"
+                                    className="text-orange-600/60"
+                                  >
+                                    Unbestätigt
+                                  </Badge>
+                                )}
+                                <Badge
+                                  variant={"outline"}
+                                  className={cn(
+                                    "flex items-center",
+                                    order.customer?.dlrgManagerMembershipNumber
+                                      ? "text-blue-600/60"
+                                      : "text-orange-600/60"
+                                  )}
+                                  onClick={(e) => {
+                                    e.stopPropagation();
+                                    if (order.customer?.id) {
+                                      NiceModal.show(
+                                        NiceMitgliedsnummerDialog,
+                                        {
+                                          customerId: order.customer.id,
+                                          preset:
+                                            order.customer
+                                              .dlrgManagerMembershipNumber,
+                                          customerName: [
+                                            order.customer?.firstName,
+                                            order.customer?.lastName,
+                                          ]
+                                            .filter(Boolean)
+                                            .join(" "),
+                                        }
+                                      );
+                                    }
+                                  }}
+                                >
+                                  {order.customer
+                                    ?.dlrgManagerMembershipNumber ? (
+                                    `#${order.customer.dlrgManagerMembershipNumber}`
+                                  ) : (
+                                    <>
+                                      <XCircle className="w-3 h-3 mr-1" />
+                                      Mitgliedsnr.
+                                    </>
+                                  )}
+                                </Badge>
+                              </div>
                             </div>
                             <span className="text-muted-foreground">
                               {format(order.date, "dd.MM.yyyy HH:mm")} Uhr
