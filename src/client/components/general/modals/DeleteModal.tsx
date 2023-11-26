@@ -38,11 +38,11 @@ const DeleteModal = ({ title, description, onConfirm }: DeleteModalProps) => {
         </AlertDialogHeader>
         {/* <AlertDialogContent></AlertDialogContent> */}
         <AlertDialogFooter>
-          <AlertDialogCancel disabled={loading}>Cancel</AlertDialogCancel>
+          <AlertDialogCancel disabled={loading}>Abbrechen</AlertDialogCancel>
           <IconButton
             disabled={loading}
             loading={loading}
-            title="Confirm"
+            title="Bestätigen"
             icon={Trash}
             variant={"destructive"}
             onClick={async () => {
@@ -55,7 +55,7 @@ const DeleteModal = ({ title, description, onConfirm }: DeleteModalProps) => {
               }
             }}
           >
-            Delete
+            Löschen
           </IconButton>
         </AlertDialogFooter>
       </AlertDialogContent>

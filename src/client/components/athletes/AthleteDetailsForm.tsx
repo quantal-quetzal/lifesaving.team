@@ -186,7 +186,10 @@ export const AthleteDetailsForm = ({
                 </FormControl>
                 {age !== null && (
                   <FormDescription>
-                    Your athlete is currently {age} years old
+                    {form.watch("gender") === "FEMALE"
+                      ? "Die Athletin"
+                      : "Der Athlet"}{" "}
+                    ist aktuell {age} Jahre alt.
                   </FormDescription>
                 )}
                 <FormMessage />
@@ -200,7 +203,7 @@ export const AthleteDetailsForm = ({
           render={({ field }) => {
             return (
               <FormItem>
-                <FormLabel>Gender</FormLabel>
+                <FormLabel>Geschlecht</FormLabel>
                 <FormControl>
                   <RadioGroup
                     onValueChange={(v) => field.onChange(v as Gender)}
@@ -211,25 +214,25 @@ export const AthleteDetailsForm = ({
                       <FormControl>
                         <RadioGroupItem value={Gender.MALE} />
                       </FormControl>
-                      <FormLabel className="font-normal">Male</FormLabel>
+                      <FormLabel className="font-normal">männl.</FormLabel>
                     </FormItem>
                     <FormItem className="flex items-center space-x-3 space-y-0 border border-input p-2 rounded">
                       <FormControl>
                         <RadioGroupItem value={Gender.FEMALE} />
                       </FormControl>
-                      <FormLabel className="font-normal">Female</FormLabel>
+                      <FormLabel className="font-normal">weibl.</FormLabel>
                     </FormItem>
                     <FormItem className="flex items-center space-x-3 space-y-0 border border-input p-2 rounded">
                       <FormControl>
                         <RadioGroupItem value={Gender.OTHER} />
                       </FormControl>
-                      <FormLabel className="font-normal">Other</FormLabel>
+                      <FormLabel className="font-normal">divers</FormLabel>
                     </FormItem>
                     <FormItem className="flex items-center space-x-3 space-y-0 border border-input p-2 rounded">
                       <FormControl>
                         <RadioGroupItem value={Gender.UNKNOWN} />
                       </FormControl>
-                      <FormLabel className="font-normal">Unknown</FormLabel>
+                      <FormLabel className="font-normal">unbekannt</FormLabel>
                     </FormItem>
                   </RadioGroup>
                 </FormControl>
@@ -244,7 +247,7 @@ export const AthleteDetailsForm = ({
           name="address.addressLine1"
           render={({ field }) => (
             <FormItem>
-              <FormLabel>Street and house number</FormLabel>
+              <FormLabel>Straße und Hausnummer</FormLabel>
               <FormControl>
                 <Input {...field} disabled={isSubmitting} />
               </FormControl>
@@ -258,7 +261,7 @@ export const AthleteDetailsForm = ({
             name="address.zipCode"
             render={({ field }) => (
               <FormItem className="w-24">
-                <FormLabel>ZIP Code</FormLabel>
+                <FormLabel>Postleitzahl</FormLabel>
                 <FormControl>
                   <Input {...field} disabled={isSubmitting} />
                 </FormControl>
@@ -271,7 +274,7 @@ export const AthleteDetailsForm = ({
             name="address.city"
             render={({ field }) => (
               <FormItem className="flex-1 w-full">
-                <FormLabel>City</FormLabel>
+                <FormLabel>Stadt</FormLabel>
                 <FormControl>
                   <Input {...field} disabled={isSubmitting} />
                 </FormControl>
@@ -288,7 +291,7 @@ export const AthleteDetailsForm = ({
           title="Submit"
           className="w-full md:w-auto"
         >
-          Update Athlete
+          Änderung speichern
         </IconButton>
       </StyledForm>
     </Form>
