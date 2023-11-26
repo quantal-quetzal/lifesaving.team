@@ -1,6 +1,7 @@
 import { api } from "@/utils/api";
 import { format } from "date-fns";
 import { MoreVertical } from "lucide-react";
+import { H4 } from "../typography/Typography";
 import { IconButton } from "../ui/Button";
 import {
   Table,
@@ -22,57 +23,60 @@ export const CertificatesList = ({ athleteId }: { athleteId?: number }) => {
   );
 
   return (
-    <Table>
-      <TableHeader>
-        <TableRow>
-          <TableHead>Date and Location</TableHead>
-          <TableHead>Certificate</TableHead>
-          <TableHead></TableHead>
-        </TableRow>
-      </TableHeader>
-      <TableBody>
-        {!!certificates && certificates.length === 0 && (
+    <div className="flex flex-col">
+      <H4>Abzeichen</H4>
+      <Table>
+        <TableHeader>
           <TableRow>
-            <TableCell colSpan={3}>
-              <div className="w-full flex flex-col gap-2 items-center justify-center">
-                <span className="text-muted-foreground">
-                  No certificates, yet
-                </span>
-              </div>
-            </TableCell>
+            <TableHead>Datum und Ort</TableHead>
+            <TableHead>Abzeichen</TableHead>
+            <TableHead></TableHead>
           </TableRow>
-        )}
-        {certificates?.map((cert) => {
-          return (
-            <TableRow key={`cert_${cert.id}`}>
-              <TableCell>
-                <div className="flex flex-col">
-                  <span>{format(cert.date, "dd.MM.yyyy")}</span>
-                  <span className="text-xs text-muted-foreground">
-                    in {cert.examLocation}
+        </TableHeader>
+        <TableBody>
+          {!!certificates && certificates.length === 0 && (
+            <TableRow>
+              <TableCell colSpan={3}>
+                <div className="w-full flex flex-col gap-2 items-center justify-center">
+                  <span className="text-muted-foreground">
+                    Noch keine Abzeichen
                   </span>
                 </div>
-              </TableCell>
-              <TableCell>
-                <div className="flex flex-col">
-                  <span>{displayType(cert.type)}</span>
-                  <span className="text-xs text-muted-foreground">
-                    {cert.examiner?.examinerName}
-                  </span>
-                </div>
-              </TableCell>
-              <TableCell>
-                <IconButton
-                  variant={"outline"}
-                  size={"xs"}
-                  icon={MoreVertical}
-                  title="Options"
-                />
               </TableCell>
             </TableRow>
-          );
-        })}
-      </TableBody>
-    </Table>
+          )}
+          {certificates?.map((cert) => {
+            return (
+              <TableRow key={`cert_${cert.id}`}>
+                <TableCell>
+                  <div className="flex flex-col">
+                    <span>{format(cert.date, "dd.MM.yyyy")}</span>
+                    <span className="text-xs text-muted-foreground">
+                      in {cert.examLocation}
+                    </span>
+                  </div>
+                </TableCell>
+                <TableCell>
+                  <div className="flex flex-col">
+                    <span>{displayType(cert.type)}</span>
+                    <span className="text-xs text-muted-foreground">
+                      {cert.examiner?.examinerName}
+                    </span>
+                  </div>
+                </TableCell>
+                <TableCell>
+                  <IconButton
+                    variant={"outline"}
+                    size={"xs"}
+                    icon={MoreVertical}
+                    title="Optionen"
+                  />
+                </TableCell>
+              </TableRow>
+            );
+          })}
+        </TableBody>
+      </Table>
+    </div>
   );
 };

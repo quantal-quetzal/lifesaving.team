@@ -1,16 +1,12 @@
 import Layout, { StandardContentLayout } from "@/client/components/Layout";
+import { AthleteContactList } from "@/client/components/athletes/AthleteContactList";
 import { AthleteDetailsForm } from "@/client/components/athletes/AthleteDetailsForm";
 import { AthleteDropdownMenu } from "@/client/components/athletes/AthleteDropdownMenu";
 import { AthletePassportPhoto } from "@/client/components/athletes/AthletePassportPhoto";
 import { CertificatesList } from "@/client/components/athletes/CertificatesList";
 import { PerformanceList } from "@/client/components/athletes/PerformanceList";
 import { IconButton } from "@/client/components/ui/Button";
-import {
-  Card,
-  CardContent,
-  CardHeader,
-  CardTitle,
-} from "@/client/components/ui/Card";
+import { Card, CardContent } from "@/client/components/ui/Card";
 import { Input } from "@/client/components/ui/Input";
 import { Separator } from "@/client/components/ui/Separator";
 import {
@@ -52,7 +48,7 @@ const Home: NextPage = () => {
         ]}
       >
         <Tabs defaultValue="details" value={tab.getValue()}>
-          <TabsList className="grid w-full grid-cols-2">
+          <TabsList className="grid w-full grid-cols-3">
             <TabsTrigger
               value="details"
               onClick={(e) => {
@@ -60,6 +56,14 @@ const Home: NextPage = () => {
               }}
             >
               Details
+            </TabsTrigger>
+            <TabsTrigger
+              value="contact"
+              onClick={(e) => {
+                tab.setValue("contact");
+              }}
+            >
+              Kontakte
             </TabsTrigger>
             <TabsTrigger
               value="performances"
@@ -72,9 +76,6 @@ const Home: NextPage = () => {
           </TabsList>
           <TabsContent value="details">
             <Card>
-              <CardHeader>
-                <CardTitle>Details</CardTitle>
-              </CardHeader>
               <CardContent>
                 <div className="flex flex-col md:grid md:grid-cols-2 gap-5">
                   <div className="flex flex-col">
@@ -89,15 +90,19 @@ const Home: NextPage = () => {
               </CardContent>
             </Card>
           </TabsContent>
+          <TabsContent value="contact">
+            <Card>
+              <CardContent>
+                <AthleteContactList athleteId={athleteId} />
+              </CardContent>
+            </Card>
+          </TabsContent>
           <TabsContent value="performances">
             <Card>
-              <CardHeader>
-                <CardTitle>Performances</CardTitle>
-              </CardHeader>
               <CardContent>
                 <Input
                   type="search"
-                  placeholder="Search performances"
+                  placeholder="Suchen"
                   value={filter.getValue()}
                   onChange={(e) => filter.setValue(e.currentTarget.value)}
                 />

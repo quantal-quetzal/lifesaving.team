@@ -23,7 +23,7 @@ import { RadioGroup, RadioGroupItem } from "../ui/RadioGroup";
 
 const formSchema = z.object({
   name: z.string({
-    required_error: "The full name is required.",
+    required_error: "Vollständiger Name des Athleten wird benötigt",
   }),
   dateOfBirth: z
     .string()

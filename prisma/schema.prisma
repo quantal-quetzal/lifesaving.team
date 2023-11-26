@@ -60,9 +60,53 @@ model Athlete {
     addressId   Int?
     performance Performance[]
 
+    contacts AthleteContact[]
+
+    phones Phone[]
+    emails Email[]
+
     @@index([organizationId])
     @@index([trainingGroupId])
     @@index([addressId])
+}
+
+model AthleteContact {
+    id   Int     @id @default(autoincrement())
+    name String? @db.VarChar(255)
+
+    phones Phone[]
+    emails Email[]
+
+    athlete   Athlete? @relation(fields: [athleteId], references: [id])
+    athleteId Int?
+
+    @@index([athleteId])
+}
+
+model Phone {
+    id     Int    @id @default(autoincrement())
+    number String
+
+    athlete          Athlete?        @relation(fields: [athleteId], references: [id])
+    athleteId        Int?
+    athleteContact   AthleteContact? @relation(fields: [athleteContactId], references: [id])
+    athleteContactId Int?
+
+    @@index([athleteId])
+    @@index([athleteContactId])
+}
+
+model Email {
+    id    Int    @id @default(autoincrement())
+    email String
+
+    athlete          Athlete?        @relation(fields: [athleteId], references: [id])
+    athleteId        Int?
+    athleteContact   AthleteContact? @relation(fields: [athleteContactId], references: [id])
+    athleteContactId Int?
+
+    @@index([athleteId])
+    @@index([athleteContactId])
 }
 
 model Performance {
@@ -114,7 +158,7 @@ model Address {
     city         String @db.VarChar(255)
     country      String @db.VarChar(255)
 
-    Athlete Athlete[]
+    athlete Athlete[]
 }
 
 enum Gender {

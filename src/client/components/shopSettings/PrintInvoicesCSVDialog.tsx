@@ -1,5 +1,5 @@
 import NiceModal, { useModal } from "@ebay/nice-modal-react";
-import { Plus } from "lucide-react";
+import { Download } from "lucide-react";
 import { useState } from "react";
 import { IconButton } from "../ui/Button";
 import {
@@ -37,14 +37,14 @@ const PrintInvoicesCSVDialog = ({ orderIds }: { orderIds: number[] }) => {
         />
         <DialogFooter>
           <IconButton
-            icon={Plus}
+            icon={Download}
             disabled={disabled}
             loading={disabled}
             form="PrintInvoicesCSVForm"
             type="submit"
             title="Submit"
           >
-            Add
+            Exportieren
           </IconButton>
         </DialogFooter>
       </DialogContent>

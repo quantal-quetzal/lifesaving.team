@@ -91,6 +91,123 @@ export const athleteRouter = createTRPCRouter({
           : null,
       };
     }),
+  getContactsByAthleteId: organizationProcedure
+    .input(z.object({ athleteId: z.number() }))
+    .query(async ({ input, ctx }) => {
+      const contacts = await prisma.athleteContact.findMany({
+        where: {
+          athlete: {
+            id: input.athleteId,
+            organization: { id: ctx.organizationId },
+          },
+        },
+        select: {
+          id: true,
+          name: true,
+          emails: true,
+          phones: true,
+        },
+      });
+      return contacts;
+    }),
+  getContactId: organizationProcedure
+    .input(z.object({ athleteContactId: z.number() }))
+    .query(async ({ input, ctx }) => {
+      const contact = await prisma.athleteContact.findUniqueOrThrow({
+        where: {
+          id: input.athleteContactId,
+          athlete: {
+            organization: { id: ctx.organizationId },
+          },
+        },
+        select: {
+          id: true,
+          name: true,
+          emails: true,
+          phones: true,
+        },
+      });
+      return contact;
+    }),
+  createAthleteContact: organizationProcedure
+    .input(
+      z.object({
+        athleteId: z.number(),
+        contact: z.object({
+          name: z.string().nullish(),
+          phone: z.string().nullish(),
+          email: z.string().nullish(),
+        }),
+      })
+    )
+    .mutation(async ({ input, ctx }) => {
+      await prisma.athleteContact.create({
+        data: {
+          athlete: {
+            connect: {
+              id: input.athleteId,
+              organizationId: ctx.organizationId,
+            },
+          },
+          name: input.contact.name ?? undefined,
+          phones: input.contact.phone
+            ? { create: [{ number: input.contact.phone }] }
+            : undefined,
+          emails: input.contact.email
+            ? { create: [{ email: input.contact.email }] }
+            : undefined,
+        },
+      });
+    }),
+  updateAthleteContact: organizationProcedure
+    .input(
+      z.object({
+        athleteContactId: z.number(),
+        name: z.string().nullish(),
+        phone: z.string().nullish(),
+        email: z.string().nullish(),
+      })
+    )
+    .mutation(async ({ input, ctx }) => {
+      // TODO: Find a more elegant way than to delete and insert in two steps
+      await prisma.$transaction([
+        prisma.athleteContact.update({
+          where: {
+            id: input.athleteContactId,
+            athlete: { organizationId: ctx.organizationId },
+          },
+          data: {
+            phones: { deleteMany: {} },
+            emails: { deleteMany: {} },
+          },
+        }),
+        prisma.athleteContact.update({
+          where: {
+            id: input.athleteContactId,
+            athlete: { organizationId: ctx.organizationId },
+          },
+          data: {
+            name: input.name ?? undefined,
+            phones: input.phone
+              ? { create: [{ number: input.phone }] }
+              : undefined,
+            emails: input.email
+              ? { create: [{ email: input.email }] }
+              : undefined,
+          },
+        }),
+      ]);
+    }),
+  deleteAthleteContact: organizationProcedure
+    .input(z.object({ athleteContactId: z.number() }))
+    .mutation(async ({ input, ctx }) => {
+      await prisma.athleteContact.delete({
+        where: {
+          id: input.athleteContactId,
+          athlete: { organizationId: ctx.organizationId },
+        },
+      });
+    }),
   printStartberechtigung: organizationProcedure
     .input(
       z.object({ athleteId: z.number(), wettkampfjahr: z.string().optional() })

@@ -1,4 +1,5 @@
 import { api } from "@/utils/api";
+import NiceModal from "@ebay/nice-modal-react";
 import { Archive } from "lucide-react";
 import { ReactNode, useState } from "react";
 import {
@@ -8,6 +9,7 @@ import {
   DropdownMenuTrigger,
 } from "../ui/DropdownMenu";
 import { NewCertificateDialog } from "./NewCertificateDialog";
+import { NiceNewContactDialog } from "./NewContactDialog";
 import { NewPerformanceDialog } from "./NewPerformanceDialog";
 
 const makeFilenameFriendly = (filename: string) => {
@@ -85,7 +87,7 @@ export const AthleteDropdownMenu = ({
             Startberechtigung
           </DropdownMenuItem>
           <DropdownMenuItem onClick={() => setNewCertificateDialogOpen(true)}>
-            Register Certificate
+            Abzeichen eintragen
           </DropdownMenuItem>
           <DropdownMenuItem
             onClick={async () =>
@@ -96,12 +98,21 @@ export const AthleteDropdownMenu = ({
             }
           >
             <div className="flex flex-row w-full items-center justify-between">
-              {!!athlete?.archived ? "Unarchive" : "Archive"}
+              {!!athlete?.archived ? "aktivieren" : "archivieren"}
               <Archive className="w-3" />
             </div>
           </DropdownMenuItem>
           <DropdownMenuItem onClick={() => setNewPerformanceDialogOpen(true)}>
-            Record Performance
+            Leistung eintragen
+          </DropdownMenuItem>
+          <DropdownMenuItem
+            onClick={() =>
+              NiceModal.show(NiceNewContactDialog, {
+                athleteId,
+              })
+            }
+          >
+            Kontakt hinzufügen
           </DropdownMenuItem>
         </DropdownMenuContent>
       </DropdownMenu>

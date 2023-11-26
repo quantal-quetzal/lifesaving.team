@@ -8,12 +8,9 @@ export const DropdownMenuDeleteItem = ({
   onClick?: MouseEventHandler<HTMLDivElement> | undefined;
 }) => {
   return (
-    <DropdownMenuItem
-      onClick={onClick}
-      className="bg-destructive text-destructive-foreground hover:bg-destructive/90"
-    >
+    <DropdownMenuItem onClick={onClick} className="!text-destructive">
       <div className="flex flex-row w-full items-center justify-between">
-        Delete
+        Löschen
         <Trash className="w-3" />
       </div>
     </DropdownMenuItem>
