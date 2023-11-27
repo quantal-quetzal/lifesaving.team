@@ -27,6 +27,7 @@ model Organization {
     Discipline          Discipline[]
     Charts              Charts[]
     Shop                Shop[]
+    competitionSquads   CompetitionSquad[]
 
     @@index([dLRGGliederungId])
 }
@@ -64,6 +65,8 @@ model Athlete {
 
     phones Phone[]
     emails Email[]
+
+    competitionSquads AthleteCompetitionSquad[]
 
     @@index([organizationId])
     @@index([trainingGroupId])
@@ -177,6 +180,31 @@ model TrainingGroup {
     athletes         Athlete[]
     trainingSeries   TrainingSeries[]
     trainingSessions TrainingSession[]
+
+    @@index([organizationId])
+}
+
+model AthleteCompetitionSquad {
+    id Int @id @default(autoincrement())
+
+    athlete   Athlete @relation(fields: [athleteId], references: [id])
+    athleteId Int
+
+    competitionSquad   CompetitionSquad? @relation(fields: [competitionSquadId], references: [id])
+    competitionSquadId Int?
+
+    @@index([athleteId])
+    @@index([competitionSquadId])
+}
+
+model CompetitionSquad {
+    id             Int          @id @default(autoincrement())
+    organization   Organization @relation(fields: [organizationId], references: [id])
+    organizationId Int
+
+    name String
+
+    athletes AthleteCompetitionSquad[]
 
     @@index([organizationId])
 }
