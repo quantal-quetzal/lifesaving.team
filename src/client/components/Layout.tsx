@@ -9,6 +9,7 @@ import {
   GraduationCap,
   Info,
   LineChart,
+  ListChecks,
   LogOut,
   LucideIcon,
   Medal,
@@ -50,13 +51,9 @@ interface LayoutProps {
 const Navigation = ({ onLinkClick }: { onLinkClick?: () => void }) => {
   const t = useAppTranslations();
   const role = useRole();
-  const { data: trainingGroups } = api.trainingGroup.allTrainingGroups.useQuery(
-    undefined,
-    {
-      staleTime: Infinity,
-      cacheTime: Infinity,
-    }
-  );
+  const { data: trainingGroups } =
+    api.trainingGroup.allTrainingGroups.useQuery();
+  const { data: squads } = api.competition.getAllCompetitionSquads.useQuery();
 
   const { data: shop } = api.shopSettings.getFirstShop.useQuery();
 
@@ -83,6 +80,15 @@ const Navigation = ({ onLinkClick }: { onLinkClick?: () => void }) => {
       label: t.Navigation.Competitions,
       href: "/competition/feed",
       icon: Medal,
+    },
+    {
+      label: "Kader",
+      href: "/squad",
+      icon: ListChecks,
+      subEntries: squads?.map((squad) => ({
+        label: squad.name,
+        href: `/squad/${squad.id}`,
+      })),
     },
     { label: t.Navigation.Courses, href: "#", icon: GraduationCap },
     role.isOwner && !!shop

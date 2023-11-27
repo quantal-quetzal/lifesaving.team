@@ -1,5 +1,6 @@
 import { prisma } from "@/server/db";
 import { fetchAndStoreRss } from "@/server/rss/rss";
+import { TRPCError } from "@trpc/server";
 import { z } from "zod";
 import { createTRPCRouter, organizationProcedure } from "../trpc";
 
@@ -42,5 +43,110 @@ export const competitionRouter = createTRPCRouter({
           eventDate: true,
         },
       });
+    }),
+  createCompetitionSquad: organizationProcedure
+    .input(z.object({ name: z.string() }))
+    .mutation(async ({ input, ctx }) => {
+      return await prisma.competitionSquad.create({
+        data: {
+          name: input.name,
+          organizationId: ctx.organizationId,
+        },
+      });
+    }),
+  deleteCompetitionSquad: organizationProcedure
+    .input(z.object({ id: z.number() }))
+    .mutation(async ({ input, ctx }) => {
+      await prisma.$transaction([
+        prisma.athleteCompetitionSquad.deleteMany({
+          where: { competitionSquadId: input.id },
+        }),
+        prisma.competitionSquad.delete({
+          where: {
+            id: input.id,
+            organizationId: ctx.organizationId,
+          },
+        }),
+      ]);
+    }),
+  updateCompetitionSquad: organizationProcedure
+    .input(
+      z.object({
+        id: z.number(),
+        name: z.string().optional(),
+        athleteIds: z.array(z.number()).optional(),
+      })
+    )
+    .mutation(async ({ input, ctx }) => {
+      // First check if the competitionSquad and all athletes belong to the organization
+      await prisma.competitionSquad.findUniqueOrThrow({
+        where: { id: input.id, organizationId: ctx.organizationId },
+      });
+      if (input.athleteIds) {
+        const athlete = await prisma.athlete.findMany({
+          where: {
+            id: { in: input.athleteIds },
+            organizationId: ctx.organizationId,
+          },
+          select: { id: true },
+        });
+        if (
+          athlete.length !== input.athleteIds.length ||
+          !athlete.every((athlete) => input.athleteIds?.includes(athlete.id))
+        ) {
+          throw new TRPCError({ code: "FORBIDDEN" });
+        }
+      }
+
+      return await prisma.$transaction(async () => {
+        if (input.name) {
+          await prisma.competitionSquad.update({
+            where: { id: input.id, organizationId: ctx.organizationId },
+            data: { name: input.name },
+          });
+        }
+        if (input.athleteIds) {
+          await prisma.athleteCompetitionSquad.deleteMany({
+            where: { competitionSquadId: input.id },
+          });
+          await prisma.athleteCompetitionSquad.createMany({
+            data: input.athleteIds.map((athleteId) => ({
+              athleteId,
+              competitionSquadId: input.id,
+            })),
+          });
+        }
+      });
+    }),
+  getAllCompetitionSquads: organizationProcedure.query(async ({ ctx }) => {
+    return await prisma.competitionSquad.findMany({
+      where: { organizationId: ctx.organizationId },
+    });
+  }),
+  getCompetitionSquadById: organizationProcedure
+    .input(z.object({ id: z.number() }))
+    .query(async ({ input, ctx }) => {
+      const squad = await prisma.competitionSquad.findUniqueOrThrow({
+        where: { id: input.id, organizationId: ctx.organizationId },
+        select: {
+          id: true,
+          name: true,
+          athletes: {
+            where: {
+              athlete: { organizationId: ctx.organizationId },
+            },
+            select: {
+              athlete: {
+                select: {
+                  id: true,
+                  name: true,
+                  dateOfBirth: true,
+                },
+              },
+            },
+          },
+        },
+      });
+      return squad;
     }),
 });
