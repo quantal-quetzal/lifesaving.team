@@ -490,7 +490,7 @@ export const shopSettingsRouter = createTRPCRouter({
               datum: format(input.rechnung.datum, "dd.MM.yyyy"),
               positionsinkrement: posIndex + "",
               positionsbezeichnung: `${orderedItem.item.name}, ${orderedItem.variant.label}, ${orderedItem.size.label}`,
-              positionsbeschreibung: orderedItem.item.description,
+              positionsbeschreibung: "",
               menge: 1,
               einzelPreisBrutto: orderedItem.price,
               inkasso: "1",
@@ -555,6 +555,9 @@ export const shopSettingsRouter = createTRPCRouter({
           header: true,
           delimiter: ";",
           quoted: false,
+          encoding: "utf-8",
+          bom: true,
+          record_delimiter: "windows",
           columns,
         });
 
