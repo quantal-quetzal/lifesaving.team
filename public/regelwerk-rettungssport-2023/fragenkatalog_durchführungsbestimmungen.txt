@@ -1,0 +1,563 @@
+Frage: Wie wird der Start bei Rettungswettkämpfen eingeleitet?
+a) Durch ein langes Signal
+b) Durch einen Lautsprecherdurchsage
+C) Durch mehrere kurze Pfiffe
+Referenz: 1.1 Start
+
+Frage: Was passiert bei einem Fehlstart?
+A) Der erste Start wird durchgeführt
+b) Der Start wird wiederholt
+c) Der verursachende Rettungssportler wird disqualifiziert
+Referenz: 1.2 Fehlstart
+
+Frage: Wie erfolgt die Staffelablösung bei der Gurtretterstaffel?
+a) Durch Berühren der Hand
+B) Durch Berühren der Beckenwand
+c) Durch Übergabe eines Staffelstabs
+Referenz: 1.3 Staffelablösung
+
+Frage: Welche Rolle spielen Zielrichter bei der Zeitmessung?
+A) Sie haben Vorrang vor von Hand genommenen Zeiten
+b) Sie sind nur bei automatischen Zeiten wichtig
+c) Sie spielen keine Rolle
+Referenz: 1.9 Zeitmessung und Platzierung
+
+Frage: Was muss ein Rettungssportler bei der Disziplin "Tauchen" beachten?
+a) Ständiger Kontakt zur Wasseroberfläche
+B) Beliebige Fortbewegung unterhalb der Wasseroberfläche
+c) Spezifische Tauchtechnik
+Referenz: 1.7 Schwimmlagen
+
+Frage: Was passiert bei einem Fehlstart?
+A) Disqualifikation des Verursachers
+b) Verwarnung des Verursachers
+c) Neustart ohne Konsequenzen
+Referenz: Allgemeines 1.2
+
+Frage: Wie werden bei Handzeitnahme und/oder Vorlage einer Back-up Zeit ohne automatischer Zieleinlauf- und Zeitmessanlage die Zeiten ermittelt?
+A) Durch den Zielrichterentscheid und Vergleich der von Hand genommenen Zeiten
+b) Durch den Durchschnitt aller gemessenen Zeiten
+c) Nur durch die schnellste von Hand genommene Zeit
+Referenz: 1.9.2
+
+Frage: Wie werden die Startbahnen bei den Wettkämpfen verteilt?
+A) Entsprechend der Meldezeiten/Punkte
+b) Nach dem Zufallsprinzip
+c) Alphabetisch nach Namen der Rettungssportler
+Referenz: 1.8.1
+
+Frage: Was muss bei der Disziplin "Retten einer Puppe mit Flossen und Gurtretter" beachtet werden?
+a) Die Puppe muss in Rückenlage gezogen werden
+B) Die Puppe muss so im Gurtretter positioniert sein, dass sich deren Mund oder Nase oberhalb der Wasserlinie befinden
+c) Die Puppe darf nur mit einer Hand gehalten werden
+Referenz: 2.10.2
+
+Frage: Wie wird der Start eines Rettungssportlers bei einem Wettkampf eingeleitet?
+a) Durch einen langen Pfiff des Veranstaltungssprechers
+b) Durch mehrere kurze Pfiffe des Wettkampfleiters
+C) Durch ein visuelles Signal des Starters
+Referenz: 1.1 Start
+
+Frage: Was gilt für einen Rettungssportler, der die Startaufforderung nicht unverzüglich umsetzt?
+A) Der Rettungssportler wird disqualifiziert
+b) Der Rettungssportler erhält eine Verwarnung
+c) Der Rettungssportler darf erneut starten
+Referenz: 1.1.1 Start vom Startblock
+
+Frage: Wie werden Fehlstarts behandelt?
+a) Wiederholung des Starts ohne Strafe
+B) Disqualifikation des Verursachers
+c) Der Lauf wird fortgesetzt, aber der Verursacher erhält eine Zeitstrafe
+Referenz: 1.2 Fehlstart
+
+Frage: Wie erfolgt die Staffelablösung vom Startblock bzw. Beckenrand?
+a) Der folgende Rettungssportler darf den Startblock erst nach dem Anschlag des Vorgängers verlassen
+B) Der folgende Rettungssportler darf den Startblock erst verlassen, wenn der ankommende Rettungssportler die Beckenwand berührt hat
+c) Der folgende Rettungssportler darf den Startblock verlassen, sobald der Vorgänger die Hälfte der Bahn zurückgelegt hat
+Referenz: 1.3 Staffelablösung
+
+Frage: Wie muss eine Wende bei einem Wettkampf ausgeführt werden?
+a) Der Rettungssportler muss einen Handstand an der Wand machen
+b) Der Rettungssportler muss mindestens zwei Armbewegungen machen, bevor er wendet
+C) Der Rettungssportler muss die Beckenwand mit einem beliebigen Körperteil berühren
+Referenz: 1.4 Wende
+
+Frage: Wie wird ein Anschlag bei einem Wettkampf korrekt ausgeführt?
+a) Der Rettungssportler muss die Beckenwand mit beiden Händen berühren
+b) Der Rettungssportler muss über der Wasseroberfläche anschlagen
+C) Ein Berühren der Beckenwand mit einem beliebigen Körperteil gilt als Anschlag
+Referenz: 1.5 Anschlag
+
+Frage: Was ist bei der Puppenaufnahme zu beachten?
+A) Der Rettungssportler darf sich vom Beckenboden abstoßen
+b) Der Rettungssportler darf die Puppe nicht an Verschlüssen, Mund, Nase, Augen, Kehlkopf halten
+c) Der Rettungssportler muss die Puppe an der Wasseroberfläche aufnehmen
+Referenz: 1.6 Besonderheiten bei Disziplinen mit der Rettungspuppe
+
+Frage: Welche Regel gilt für das Tauchen während eines Rettungsschwimmwettkampfs?
+a) Das Tauchen ist auf eine maximale Distanz von 15 Metern beschränkt
+B) Der Rettungssportler darf sich beim Tauchen auf den Beckenboden stellen und sich abstoßen
+c) Der Rettungssportler muss kontinuierlich tauchen, ohne aufzutauchen
+Referenz: 1.7 Schwimmlagen
+
+Frage: Wie werden die Startbahnen bei einem Wettkampf verteilt?
+a) Nach dem Zufallsprinzip
+B) Entsprechend der Meldezeiten/Punkte der Rettungssportler
+c) Nach dem Alter der Rettungssportler
+Referenz: 1.8 Setzen von Läufen
+
+Frage: Welches Verfahren wird bei der Zeitmessung angewendet, wenn keine automatische Zeitmessanlage eingesetzt wird?
+a) Es wird eine Schätzung der Zeit vorgenommen
+B) Es wird eine Handzeitnahme mit elektronischen Digitaluhren durchgeführt
+c) Die Zeit wird durch den Schiedsrichter bestimmt
+Referenz: 1.9 Zeitmessung und Platzierung
+
+Frage: Was passiert, wenn ein Rettungssportler eine Wettkampfdisziplin nicht regelgerecht zurücklegt?
+A) Der Rettungssportler wird disqualifiziert
+b) Der Rettungssportler erhält eine Zeitstrafe
+c) Der Rettungssportler wird verwarnt
+Referenz: 1.10 Punktabzüge und Disqualifikation
+
+Frage: Wie erfolgt der Wechsel bei einer Gurtretterstaffel (4x50 m)?
+a) Der ankommende Rettungssportler übergibt einen Staffelstab an den nächsten Rettungssportler
+b) Der ankommende Rettungssportler berührt den nachfolgenden Rettungssportler mit der Hand
+C) Der ankommende Rettungssportler muss zuerst an der Beckenwand anschlagen, bevor er die Puppe berührt
+Referenz: 3.6 Gurtretterstaffel (4x50 m)
+
+Frage: Welche Regel gilt für die Rettungsstaffel (4x25 m)?
+a) Jeder Rettungssportler muss eine andere Schwimmlage verwenden
+B) Der dritte und vierte Rettungssportler schwimmen in Rückenlage ohne Armtätigkeit
+c) Die Staffel besteht aus vier Rettungssportlern, die alle 25 m Freistil schwimmen
+Referenz: 3.7 Rettungsstaffel (4x25 m)
+
+Frage: Was ist bei der Rettungsstaffel (4x50 m) bezüglich der Puppenaufnahme zu beachten?
+a) Die Puppe muss an der Start- und Wendemarke aufgenommen werden
+b) Die Puppe muss in der Mitte der Bahn aufgenommen werden
+C) Der zweite Rettungssportler holt die Puppe an die Wasseroberfläche
+Referenz: 3.8 Rettungsstaffel (4x50 m)
+
+Frage: Wie erfolgt die Übernahme der Puppe bei der Rettungsstaffel (4x50 m)?
+a) Der dritte Rettungssportler nimmt die Puppe sofort nach dem Start des zweiten Rettungssportlers auf
+b) Der dritte Rettungssportler wartet, bis der zweite Rettungssportler die Puppe zur Wasseroberfläche bringt
+C) Der dritte Rettungssportler wartet im Wasser mit mindestens einer Hand am Beckenrand, bis der Kopf der Puppe die Wasseroberfläche durchbrochen hat
+Referenz: 3.8 Rettungsstaffel (4x50 m)
+
+Frage: Welche Regel gilt für die Startposition bei einem Start aus dem Wasser?
+a) Der Rettungssportler muss mit beiden Händen am Beckenrand festhalten
+B) Der Rettungssportler muss mit mindestens einer Hand am Beckenrand festhalten
+c) Der Rettungssportler darf nicht am Beckenrand festhalten
+Referenz: 1.1.2 Start aus dem Wasser
+
+Frage: Wie werden die Wettkampfbahnen für die Staffelwettkämpfe verteilt?
+a) Nach dem Losverfahren
+b) Nach dem Alter der Rettungssportler
+C) Nach einem Rotationsschema, das allen Rettungssportlern gleichermaßen Innen- und Außenbahnen zuteilt
+Referenz: 1.8 Setzen von Läufen
+
+Frage: Welche Regel gilt für das Tragen der Flossen bei Flossenschwimm-Disziplinen?
+a) Die Flossen dürfen während des Wettkampfs ausgezogen werden
+B) Die Flossen müssen während des gesamten Wettkampfs getragen werden
+c) Die Flossen dürfen nur für den Start und das Ende des Wettkampfs getragen werden
+Referenz: 1.7.2 Flossenschwimmen
+
+Frage: Welche Distanz muss in der AK 12 beim Hindernisschwimmen zurückgelegt werden?
+A) 50 m
+b) 100 m
+c) 200 m
+Referenz: § 7 Einzelwettkämpfe
+
+Frage: Was ist eine der Disziplinen für die AK 15/16 in Einzelwettkämpfen?
+a) 50 m Retten einer Puppe
+b) 25 m Schleppen einer Puppe
+C) 200 m Hindernisschwimmen
+Referenz: § 7 Einzelwettkämpfe
+
+Frage: Was ist die korrekte Reihenfolge der Disziplinen im "Super Lifesaver"?
+A) 75 m Freistil, Puppenaufnahme, 25 m Schleppen der Puppe, Anlegen von Flossen und Gurtretter, 50 m Flossenschwimmen mit Gurtretter, Puppenübernahme, 50 m Ziehen der Puppe mit Flossen und Gurtretter
+b) 50 m Flossenschwimmen, 50 m Freistil, Puppenaufnahme, 50 m Schleppen der Puppe, Anlegen von Flossen und Gurtretter, 50 m Ziehen der Puppe mit Flossen und Gurtretter
+c) 100 m Freistil, Puppenaufnahme, 100 m Schleppen der Puppe, Anlegen von Flossen und Gurtretter, 50 m Flossenschwimmen mit Gurtretter
+Referenz: § 11 Super Lifesaver
+
+Frage: Was ist die korrekte Disziplin für AK 25 in Einzelwettkämpfen?
+a) 50 m Freistil
+B) 100 m Hindernisschwimmen
+c) 100 m Retten einer Puppe mit Flossen
+Referenz: § 7 Einzelwettkämpfe
+
+Frage: Welche Ausrüstung ist in der Disziplin "Flossenschwimmen" erforderlich?
+A) Flossen
+b) Schwimmbrille
+c) Gurtretter
+Referenz: § 10 Ausrüstung und Hilfsmittel
+
+Frage: Wie lang ist die Tauchstrecke in der "Kombinierten Rettungsübung" (Rescue Medley)?
+a) 15 m
+B) 17,50 m
+c) 20 m
+Referenz: 2.9 Kombinierte Rettungsübung
+
+Frage: Was muss ein Rettungssportler im "Super Lifesaver" nach 75 m Freistil machen?
+a) Anlegen von Flossen und Gurtretter
+B) Puppenaufnahme
+c) 50 m Flossenschwimmen
+Referenz: § 11 Super Lifesaver
+
+Frage: Bei welcher Disziplin müssen die Teilnehmer 50 m Freistil, 17,50 m Tauchen und dann eine Puppe schleppen?
+a) Super Lifesaver
+b) Gurtretterstaffel
+C) Kombinierte Rettungsübung
+Referenz: 2.9 Kombinierte Rettungsübung
+
+Frage: Welche Distanz muss beim "Hindernisschwimmen" in der AK 13/14 zurückgelegt werden?
+a) 50 m
+B) 100 m
+c) 200 m
+Referenz: § 7 Einzelwettkämpfe
+
+Frage: Was ist erforderlich für die Disziplin "Retten einer Puppe mit Flossen" in der AK 13/14?
+a) Gurtretter
+B) Flossen
+c) Taucherbrille
+Referenz: § 7 Einzelwettkämpfe
+
+Frage: Was muss ein Rettungssportler in der Disziplin "Retten einer Puppe" in der AK 13/14 machen?
+a) 50 m Freistil
+b) 50 m Flossenschwimmen
+C) 50 m Retten einer Puppe
+Referenz: § 7 Einzelwettkämpfe
+
+Frage: Welche Ausrüstung ist für "Flossenschwimmen" in der AK 12 erforderlich?
+a) Schwimmbrille
+B) Flossen
+c) Gurtretter
+Referenz: § 7 Einzelwettkämpfe
+
+Frage: Welche Disziplin gehört nicht zu den AK 15/16, AK 17/18 und der Offenen AK in Einzelwettkämpfen?
+a) 200 m Hindernisschwimmen
+b) 100 m Retten einer Puppe mit Flossen und Gurtretter
+C) 50 m Freistil
+Referenz: § 7 Einzel
+
+Frage: Wie muss ein Rettungssportler beim Start aus dem Wasser die Startposition einnehmen?
+a) Mit mindestens einer Hand am Beckenrand/Startblock
+b) Mit beiden Händen am Beckenrand/Startblock
+c) Mit einer Hand am Beckenrand und der anderen Hand in der Luft
+Referenz: 1.1.2
+
+Frage: Was ist die maximale Breite der Flossen, die Rettungssportler in der AK 12 verwenden dürfen?
+a) 25 cm
+B) 23 cm
+c) 30 cm
+Referenz: §10
+
+Frage: Wie ist die korrekte Position der Puppe bei der Puppenaufnahme in der Disziplin "Kombinierte Rettungsübung"?
+a) Kopf in Schwimmrichtung, auf dem Rücken
+b) Kopf gegen Schwimmrichtung, auf dem Bauch
+C) Kopf in Schwimmrichtung, auf dem Bauch
+Referenz: 2.9.1
+
+Frage: Wie wird bei einem Fehlstart in Einzelwettkämpfen der AK 15/16, AK 17/18 und der offenen Altersklasse verfahren?
+a) Wiederholung des Starts
+b) Verwarnung des Rettungssportlers
+C) Disqualifikation des Rettungssportlers
+Referenz: 1.2
+
+Frage: In welcher Reihenfolge müssen die Rettungssportler bei der 4x50 m Gurtretterstaffel starten?
+a) Freistil, Flossenschwimmen, Freistil mit Gurtretter, Flossenschwimmen mit Gurtretter und Verunglücktem
+B) Freistil, Flossenschwimmen, Flossenschwimmen mit Gurtretter, Freistil mit Gurtretter und Verunglücktem
+c) Flossenschwimmen, Freistil, Freistil mit Gurtretter, Flossenschwimmen mit Gurtretter und Verunglücktem
+Referenz: 3.6.2
+
+Frage: Was ist die maximale Länge der Flossen, die Rettungssportler verwenden dürfen?
+a) 60 cm
+b) 70 cm
+C) 65 cm
+Referenz: §10
+
+Frage: Wie erfolgt die Staffelablösung bei der Disziplin "4x25 m Rettungsstaffel"?
+a) Der ankommende Rettungssportler berührt den nachfolgenden Rettungssportler.
+B) Der ankommende Rettungssportler berührt die Beckenwand.
+c) Der ankommende und der nachfolgende Rettungssportler berühren sich gleichzeitig.
+Referenz: 3.7.2
+
+Frage: Wie müssen Rettungssportler die Schwimmlage bei der Disziplin "Rückenlage ohne Armtätigkeit" einhalten?
+a) Die Schultern dürfen sich um 180° drehen.
+b) Die Schultern dürfen sich um 45° drehen.
+C) Die Schultern dürfen maximal 90° zur Seite gedreht sein.
+Referenz: 1.7.3
+
+Frage: Was ist die korrekte Position des Gurtretters beim Anschlag in der Disziplin "Retten einer Puppe mit Flossen und Gurtretter"?
+a) Unterhalb eines Armstumpfes der Puppe
+B) Unterhalb beider Armstümpfe der Puppe
+c) Oberhalb des Kopfes der Puppe
+Referenz: 2.10.2
+
+Frage: Wie ist die korrekte Position der Puppe beim Ziehen in der Disziplin "Super Lifesaver"?
+a) Der Kopf der Puppe weist nicht in Schwimmrichtung.
+b) Mund und Nase der Puppe befinden sich unterhalb der Wasserlinie.
+C) Mund oder Nase der Puppe befinden sich oberhalb der Wasserlinie.
+Referenz: 2.11.2
+
+Frage: Wie erfolgt der Start bei der Disziplin "Kombinierte Rettungsübung"?
+a) Mit Flossen vom Startblock
+B) Ohne Flossen vom Startblock
+c) Ohne Flossen aus dem Wasser
+Referenz: 2.9.2
+
+Frage: Wie muss der Auftriebskörper des Gurtretters in der Disziplin "Retten einer Puppe mit Flossen und Gurtretter" positioniert sein?
+a) Unterhalb des Kopfes der Puppe
+b) Um den Hals der Puppe
+C) Unterhalb beider Armstümpfe der Puppe
+Referenz: 2.10.2
+
+Frage: Wie muss die Staffelablösung bei der Disziplin "4x50 m Rettungsstaffel" erfolgen?
+a) Durch Berühren der Beckenwand durch den ankommenden Rettungssportler
+B) Durch Berühren des nachfolgenden Rettungssportlers
+c) Durch Berühren des Startblocks durch den ankommenden Rettungssportler
+Referenz: 3.8.2
+
+Frage: Was ist die korrekte Position der Puppe bei der Puppenaufnahme in der Disziplin "Super Lifesaver"?
+a) Auf dem Beckenboden liegend
+b) Von einem Helfer im Wasser gehalten
+C) Auf dem Rücken mit dem Kopf in Schwimmrichtung
+Referenz: 2.11.1
+
+Frage: Wie erfolgt der Wechsel in der Disziplin "Gurtretterstaffel" zwischen dem 3. und 4. Rettungssportler?
+a) Der 4. Rettungssportler berührt den Gurtretter vor dem Anschlag des 3. Rettungssportlers.
+b) Der 3. Rettungssportler übergibt den Gurtretter direkt an den 4. Rettungssportler.
+C) Der 4. Rettungssportler berührt den Gurtretter erst nach dem Anschlag des 3. Rettungssportlers.
+Referenz: 3.6.2
+
+Frage: Wie erfolgt die Übernahme der Puppe in der Disziplin "4x50 m Rettungsstaffel" zwischen dem 2. und 3. Rettungssportler?
+a) Der 2. Rettungssportler übergibt die Puppe direkt an den 3. Rettungssportler.
+B) Der 3. Rettungssportler wartet, bis der Kopf der Puppe die Wasseroberfläche durchbricht.
+c) Der 2. Rettungssportler legt die Puppe auf den Beckenrand für den 3. Rettungssportler.
+Referenz: 3.8.2
+
+Frage: Wie muss ein Rettungssportler bei der Disziplin "Rettungsstaffel" die Rückenlage ohne Armtätigkeit ausführen?
+a) Mit mindestens einem Armzug nach jeder Wende.
+b) Mit beliebiger Anzahl von Armzügen während der Strecke.
+C) Mit einem Armzug direkt nach dem Abstoßen bzw. Durchbrechen der Wasseroberfläche.
+Referenz: 3.7.2
+
+Frage: Wie muss der Gurt des Gurtretters in der Disziplin "Gurtretterstaffel" getragen werden?
+a) Um die Taille des Rettungssportlers.
+b) Um den Hals des Rettungssportlers.
+C) Über eine Schulter oder beide Schultern des Rettungssportlers.
+Referenz: 3.6.2
+
+Frage: Was ist die korrekte Wendeart in der Disziplin "Freistil" bei Staffelwettkämpfen?
+a) Die Wende muss eine Kippwende sein.
+b) Die Wende muss eine Rollwende sein.
+C) Die Wendeart ist nicht vorgeschrieben.
+Referenz: 1.4
+
+Frage: Was muss bei der Disziplin "Flossenschwimmen" beachtet werden, wenn ein Rettungssportler während des Schwimmens eine oder beide Flossen verliert?
+a) Der Rettungssportler muss abbrechen und neu starten.
+b) Der Rettungssportler darf nicht weitermachen solange er nicht beide Flossen wieder angelegt hat.
+C) Der Rettungssportler kann die Flossen wieder anlegen oder ohne sie weiterschwimmen.
+Referenz: 1.7.2 Flossenschwimmen
+
+Frage: Wie wird ein Start aus dem Wasser bei der Disziplin "Rettungsstaffel (4x50 m)" korrekt durchgeführt?
+a) Der Rettungssportler muss beide Hände am Beckenrand haben.
+b) Der Rettungssportler darf eine Hand am Beckenrand und die andere an der Puppe halten.
+C) Der Rettungssportler muss mindestens eine Hand am Beckenrand/Startblock halten.
+Referenz: 3.8.2 Ablauf
+
+Frage: Welche Schwimmlage muss beim Start der Disziplin "Rückenlage ohne Armtätigkeit" eingenommen werden?
+a) Freistil
+b) Bauchlage
+C) Rückenlage
+Referenz: 1.7.3 Rückenlage ohne Armtätigkeit
+
+Frage: Was ist bei der Disziplin "Kombinierte Rettungsübung (Rescue Medley)" nach dem Schwimmen der ersten 50 m Freistil zu tun?
+a) Direkt zur Puppe tauchen und sie aufnehmen.
+B) Eine Strecke von 17,50 m tauchen, dann die Puppe aufnehmen.
+c) Die Puppe vom Beckenrand aufnehmen.
+Referenz: 2.9.2 Ablauf
+
+Frage: Bei der Disziplin "Super Lifesaver" muss der Rettungssportler nach 75 m Freistil welche Aktion ausführen?
+A) Eine Puppe aufnehmen
+b) Flossen anlegen
+c) Gurtretter übernehmen
+Referenz: 2.11.2 Ablauf
+
+Frage: Wie muss der Auftriebskörper des Gurtretters in der Disziplin "Retten einer Puppe mit Flossen und Gurtretter" um die Puppe gelegt werden?
+a) Unterhalb eines Armstumpfes
+b) Um die Taille der Puppe
+C) Unterhalb beider Armstümpfe
+Referenz: 2.10.2 Ablauf
+
+Frage: Was ist bei der Staffelablösung in der "Gurtretterstaffel" zu beachten?
+A) Der folgende Rettungssportler darf erst nach dem Anschlag des Vorgängers starten.
+b) Der folgende Rettungssportler darf vor dem Anschlag des Vorgängers starten.
+c) Der folgende Rettungssportler muss zwei Meter Abstand halten.
+Referenz: 1.3 Staffelablösung
+
+Frage: Was geschieht, wenn ein Rettungssportler in der Disziplin "Flossenschwimmen" seine Flossen verliert?
+a) Der Rettungssportler muss das Rennen abbrechen.
+B) Der Rettungssportler kann die Flossen wieder anlegen oder ohne sie weiterschwimmen.
+c) Der Rettungssportler muss die Flossen zurückholen.
+Referenz: 1.7.2 Flossenschwimmen
+
+Frage: Welche Wassertemperatur ist bei Meisterschaften vorgeschrieben?
+a) Zwischen 20 und 28 Grad Celsius
+B) Zwischen 18 und 30 Grad Celsius
+c) Zwischen 22 und 32 Grad Celsius
+Referenz: § 5 Sicherheitsmaßnahmen
+
+Frage: Welche Aktion ist bei der Disziplin "Hindernisschwimmen" erforderlich?
+a) Über und unter Hindernissen hindurchschwimmen
+B) Nur unter Hindernissen hindurchtauchen
+c) Hindernisse umschwimmen
+Referenz: Allgemeine Beschreibung der Disziplinen
+
+Frage: In welcher Disziplin ist es erlaubt, dass der Verunglückte beim Ziehen mit dem Gurtretter mithilft?
+a) In keiner Disziplin
+B) Gurtretterstaffel
+c) Super Lifesaver
+Referenz: 3.6.2 Ablauf
+
+Frage: Wie werden die Puppen in der Disziplin "100 m Retten einer Puppe mit Flossen und Gurtretter" vor dem Start positioniert?
+a) Auf dem Beckenboden
+b) Im Wasser schwebend
+C) Senkrecht mit dem Gesicht zur Beckenwand
+Referenz: 2.10.1 Aufbau
+
+Frage: Was ist die maximale Länge der Flossen, die in der Disziplin "Flossenschwimmen" verwendet werden dürfen?
+A) 65 cm
+b) 70 cm
+c) 60 cm
+Referenz: § 10 Ausrüstung und Hilfsmittel
+
+Frage: Wie erfolgt der Anschlag bei der Disziplin "Freistil" in den Rettungssport-Wettkämpfen?
+a) Mit der Hand am Startblock
+B) Mit einem beliebigen Körperteil an der Beckenwand
+c) Mit beiden Händen an der Beckenwand
+Referenz: 1.5 Anschlag
+
+Frage: Bei welcher Mindestwassertiefe dürfen Startsprünge ausgeführt werden?
+a) 1,50 m
+B) 1,80 m
+c) 2,00 m
+Referenz: § 5 Sicherheitsmaßnahmen
+
+Frage: Wie muss die Staffelablösung bei der "Rettungsstaffel (4x50 m)" erfolgen?
+a) Durch Händeschütteln
+B) Durch Berühren des folgenden Rettungssportlers
+c) Durch Zurufen
+Referenz: 1.3 Staffelablösung
+
+Frage: Was muss ein Rettungssportler tun, wenn er bei der "Kombinierten Rettungsübung" nach 50 m Freistil die Puppe erreicht?
+a) Die Puppe sofort greifen und an die Wasseroberfläche bringen
+B) 17,50 m tauchen, dann die Puppe aufnehmen und auftauchen
+c) Die Puppe an den Beckenrand bringen
+Referenz: 2.9.2 Ablauf
+
+Frage: Welche Aktion ist in der Disziplin "Hindernisschwimmen" nicht erlaubt?
+a) Schwimmen unter den Hindernissen durch
+B) Über die Hindernisse springen
+c) Schwimmen über die Hindernisse hinweg
+Referenz: Allgemeine Beschreibung der Disziplinen
+
+Frage: Was ist das Mindestalter für Teilnehmer in der Altersklasse AK 12 bei Rettungssport-Meisterschaften?
+a) 10 Jahre
+B) 12 Jahre
+c) 11 Jahre
+Referenz: § 6 Altersklassen
+
+Frage: Wie viele Mannschaftsmitglieder dürfen maximal in einer Mannschaft bei den Mannschaftswettkämpfen sein?
+a) 4
+B) 5
+c) 6
+Referenz: § 8 Mannschaftswettkämpfe
+
+Frage: Was ist bei der Disziplin "Super Lifesaver" nach dem Anlegen von Flossen und Gurtretter erforderlich?
+a) 50 m Freistil ohne Hilfsmittel schwimmen
+B) 50 m Flossenschwimmen mit Gurtretter
+c) Direkte Aufnahme der zweiten Puppe
+Referenz: 2.11.2 Ablauf
+
+Frage: Was ist beim Freistilschwimmen in der Disziplin "Super Lifesaver" zu beachten?
+a) Es ist erlaubt, auf dem Beckenboden zu laufen.
+B) Der Rettungssportler darf auf dem Beckenboden stehen und sich abstoßen.
+c) Der Rettungssportler darf nur schwimmen, ohne den Beckenboden zu berühren.
+Referenz: 2.11.2
+
+Frage: In der Disziplin "Kombinierte Rettungsübung", was ist nach dem Tauchen und vor dem Schleppen der Puppe erlaubt?
+a) Ein beliebig langes Verweilen unter Wasser.
+b) Mehrere Atemzüge vor dem Aufnehmen der Puppe.
+C) Einmaliges kurzzeitiges Durchbrechen der Wasseroberfläche ohne Atmung.
+Referenz: 2.9.2
+
+Frage: Bei der Rettungsstaffel (4x50 m), wie muss die Puppenübergabe vom 2. zum 3. Rettungssportler erfolgen?
+a) Der 2. Rettungssportler muss die Puppe vor der Übergabe loslassen.
+B) Der 2. Rettungssportler darf die Puppe erst loslassen, wenn der 3. sie ergriffen hat.
+c) Der 3. Rettungssportler darf die Puppe vor dem Anschlag des 2. Rettungssportlers ergreifen.
+Referenz: 3.8.2
+
+Frage: Bei der Disziplin "Retten einer Puppe mit Flossen und Gurtretter", was passiert, wenn der Rettungssportler die Leine des Gurtretters nicht voll auslegt?
+a) Der Rettungssportler erhält zusätzliche Punkte.
+b) Dies hat keine Auswirkungen auf die Bewertung.
+C) Dies wird als Regelverstoß gewertet.
+Referenz: 2.10.2
+
+Frage: Bei der Disziplin "Kombinierte Rettungsübung", was ist nach dem 50-m-Freistilschwimmen und vor dem Tauchen erlaubt?
+a) Mehrmaliges Atmen nach dem Verlassen der Wende.
+B) Einmaliges Atmen direkt nach der 50-m-Wende.
+c) Kein Atmen erlaubt bis zur Puppenaufnahme.
+Referenz: 2.9.2
+
+Frage: In der Disziplin "Super Lifesaver" auf einer 25-m-Bahn, was ist beim Schleppen der Puppe nach der 175-m-Wende zu beachten?
+a) Der Kopf der Puppe darf unter die Wasseroberfläche tauchen.
+B) Ein Untertauchen von Mund und/oder Nase der Puppe wird nicht geahndet.
+c) Die Puppe muss stets vollständig über Wasser gehalten werden.
+Referenz: 2.11.2
+
+Frage: Bei der Disziplin "Retten einer Puppe mit Flossen", wann muss die Puppe regelgerecht geschleppt werden?
+a) Sobald der Rettungssportler die Puppe berührt.
+B) Wenn der Kopf der Puppe die 5-m-Markierung erreicht.
+c) Nachdem der Rettungssportler 10 Meter geschwommen ist.
+Referenz: 2.10.2
+
+Frage: In der Gurtretterstaffel, was muss der 4. Rettungssportler tun, bevor er den Verunglückten zieht?
+a) Er muss eine komplette Runde ohne den Verunglückten schwimmen.
+b) Er darf den Verunglückten sofort nach dem Wechsel ziehen.
+C) Er muss die Leine des Gurtretters in voller Länge auslegen.
+Referenz: 3.6.2
+
+Frage: Bei der Disziplin "Super Lifesaver" auf einer 50-m-Bahn, wo befindet sich die vollgefüllte Puppe vor dem Start?
+a) An der 25-m-Markierung.
+B) An der Beckenwand.
+c) In der Beckenmitte.
+Referenz: 2.11.1
+
+Frage: Bei der Rettungsstaffel (4x50 m), was gilt für die Puppe bei der Wende vom 3. zum 4. Rettungssportler?
+a) Die Puppe muss losgelassen werden.
+B) Die Puppe darf bei der Wende berührt werden, um den Richtungswechsel zu unterstützen.
+c) Die Puppe muss immer über Wasser gehalten werden.
+Referenz: 3.8.2
+
+Frage: Bei der Gurtretterstaffel, wie wird die Puppe während des Ziehens positioniert?
+a) Der Kopf der Puppe darf unter Wasser sein.
+b) Die Puppe darf waagerecht gezogen werden.
+C) Mund oder Nase der Puppe müssen über der Wasserlinie sein.
+Referenz: 3.6.2
+
+Frage: Bei der Rettungsstaffel (4x25 m), was ist bei der Rückenlage ohne Armtätigkeit erlaubt?
+a) Mehrmalige Armzüge.
+b) Ständige Armzüge.
+C) Ein Armzug direkt nach dem Abstoßen.
+Referenz: 3.7.2
+
+Frage: In der Disziplin "Retten einer Puppe mit Flossen", was passiert, wenn die Puppe während des Schleppens komplett unter Wasser getaucht wird?
+a) Es gibt Bonuspunkte.
+B) Dies wird als Regelverstoß gewertet.
+c) Es hat keine Auswirkungen auf die Bewertung.
+Referenz: 2.10.2
+
+Frage: Bei der Rettungsstaffel (4x50 m), wie muss der 2. Rettungssportler die Puppe aufnehmen?
+a) Er darf die Puppe vor dem 5-m-Bereich aufnehmen.
+B) Er muss die Puppe innerhalb des 5-m-Bereiches aufnehmen.
+c) Er darf die Puppe nach dem 5-m-Bereich aufnehmen.
+Referenz: 3.8.2
