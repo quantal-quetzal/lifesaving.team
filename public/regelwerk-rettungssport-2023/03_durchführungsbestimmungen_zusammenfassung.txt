@@ -1,0 +1,12 @@
+**1.1 Start:** Rettungssportler werden vor dem Start mindestens einmal aufgerufen. Der Start beginnt mit kurzen Pfiffen des Wettkampfleiters, gefolgt von einem langen Pfiff, woraufhin sich die Teilnehmer auf den Startblock begeben. Die Startposition wird eingenommen, sobald der Starter das Kommando gibt. Alternativ kann der Start vom Beckenrand oder aus dem Wasser erfolgen.
+**1.1.1 Start vom Startblock:** Die Sportler nehmen nach dem langen Pfiff ihre Position auf dem Startblock ein und starten auf ein akustisches Signal hin.
+**1.1.2 Start aus dem Wasser:** Hier nehmen die Teilnehmer nach einem langen Pfiff ihre Startposition im Wasser ein, halten sich am Beckenrand fest und starten ebenfalls auf ein akustisches Signal.
+**1.2 Fehlstart:** Bei einem Fehlstart wird der Verursacher nach Beendigung der Disziplin disqualifiziert. Der Start wird wiederholt, falls ein Sportler startet, ohne dass das Startsignal ertönt ist.
+**1.3 Staffelablösung:** Bei Staffelwettbewerben darf der nächste Sportler erst starten, wenn der vorige die Wand berührt hat. Es gelten spezifische Regeln für die Positionen und das Verhalten nach Abschluss der Teilstrecke.
+**1.4 Wende:** Bei einer Wende muss irgendein Körperteil die Beckenwand berühren.
+**1.5 Anschlag:** Der Anschlag zum Beenden der Disziplin erfolgt durch Berühren der Beckenwand mit einem beliebigen Körperteil.
+**1.6 Besonderheiten bei Disziplinen mit der Rettungspuppe:** Regeln für die Handhabung und das Schleppen der Puppe sind festgelegt, einschließlich der Aufnahme der Puppe und ihrer Position während des Schleppens.
+**1.7 Schwimmlagen:** Verschiedene Schwimmlagen und -techniken sind definiert, darunter Freistil, Flossenschwimmen, Rückenlage ohne Armtätigkeit und Tauchen
+**1.8 Setzen von Läufen:** Die Startbahnen werden nach Meldezeiten/Punkten verteilt, mit spezifischen Regeln für die Verteilung in verschiedenen Läufen.
+**1.9 Zeitmessung und Platzierung:** Detaillierte Vorschriften für die Zeitmessung sind festgelegt, einschließlich der Verfahren bei Handzeitnahme und bei Verwendung einer automatischen Zeitmessanlage.
+**1.10 Punktabzüge und Disqualifikation:** Regelverstöße führen je nach Altersklasse und Disziplin zu unterschiedlichen Konsequenzen, von Punktabzügen bis hin zur Disqualifikation.

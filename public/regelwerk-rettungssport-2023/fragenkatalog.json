@@ -1,0 +1,1486 @@
+[
+  {
+    "id": 0,
+    "question": "Wie wird der Start bei Rettungswettkämpfen eingeleitet?",
+    "answer": {
+      "a": "Durch ein langes Signal",
+      "b": "Durch einen Lautsprecherdurchsage",
+      "c": "Durch mehrere kurze Pfiffe"
+    },
+    "correct": "c",
+    "reference": "1.1 Start"
+  },
+  {
+    "id": 1,
+    "question": "Was passiert bei einem Fehlstart?",
+    "answer": {
+      "a": "Der erste Start wird durchgeführt",
+      "b": "Der Start wird wiederholt",
+      "c": "Der verursachende Rettungssportler wird disqualifiziert"
+    },
+    "correct": "a",
+    "reference": "1.2 Fehlstart"
+  },
+  {
+    "id": 2,
+    "question": "Wie erfolgt die Staffelablösung bei der Gurtretterstaffel?",
+    "answer": {
+      "a": "Durch Berühren der Hand",
+      "b": "Durch Berühren der Beckenwand",
+      "c": "Durch Übergabe eines Staffelstabs"
+    },
+    "correct": "b",
+    "reference": "1.3 Staffelablösung"
+  },
+  {
+    "id": 3,
+    "question": "Welche Rolle spielen Zielrichter bei der Zeitmessung?",
+    "answer": {
+      "a": "Sie haben Vorrang vor von Hand genommenen Zeiten",
+      "b": "Sie sind nur bei automatischen Zeiten wichtig",
+      "c": "Sie spielen keine Rolle"
+    },
+    "correct": "a",
+    "reference": "1.9 Zeitmessung und Platzierung"
+  },
+  {
+    "id": 4,
+    "question": "Was muss ein Rettungssportler bei der Disziplin \"Tauchen\" beachten?",
+    "answer": {
+      "a": "Ständiger Kontakt zur Wasseroberfläche",
+      "b": "Beliebige Fortbewegung unterhalb der Wasseroberfläche",
+      "c": "Spezifische Tauchtechnik"
+    },
+    "correct": "b",
+    "reference": "1.7 Schwimmlagen"
+  },
+  {
+    "id": 5,
+    "question": "Was passiert bei einem Fehlstart?",
+    "answer": {
+      "a": "Disqualifikation des Verursachers",
+      "b": "Verwarnung des Verursachers",
+      "c": "Neustart ohne Konsequenzen"
+    },
+    "correct": "a",
+    "reference": "Allgemeines 1.2"
+  },
+  {
+    "id": 6,
+    "question": "Wie werden bei Handzeitnahme und/oder Vorlage einer Back-up Zeit ohne automatischer Zieleinlauf- und Zeitmessanlage die Zeiten ermittelt?",
+    "answer": {
+      "a": "Durch den Zielrichterentscheid und Vergleich der von Hand genommenen Zeiten",
+      "b": "Durch den Durchschnitt aller gemessenen Zeiten",
+      "c": "Nur durch die schnellste von Hand genommene Zeit"
+    },
+    "correct": "a",
+    "reference": "1.9.2"
+  },
+  {
+    "id": 7,
+    "question": "Wie werden die Startbahnen bei den Wettkämpfen verteilt?",
+    "answer": {
+      "a": "Entsprechend der Meldezeiten/Punkte",
+      "b": "Nach dem Zufallsprinzip",
+      "c": "Alphabetisch nach Namen der Rettungssportler"
+    },
+    "correct": "a",
+    "reference": "1.8.1"
+  },
+  {
+    "id": 8,
+    "question": "Was muss bei der Disziplin \"Retten einer Puppe mit Flossen und Gurtretter\" beachtet werden?",
+    "answer": {
+      "a": "Die Puppe muss in Rückenlage gezogen werden",
+      "b": "Die Puppe muss so im Gurtretter positioniert sein, dass sich deren Mund oder Nase oberhalb der Wasserlinie befinden",
+      "c": "Die Puppe darf nur mit einer Hand gehalten werden"
+    },
+    "correct": "b",
+    "reference": "2.10.2"
+  },
+  {
+    "id": 9,
+    "question": "Wie wird der Start eines Rettungssportlers bei einem Wettkampf eingeleitet?",
+    "answer": {
+      "a": "Durch einen langen Pfiff des Veranstaltungssprechers",
+      "b": "Durch mehrere kurze Pfiffe des Wettkampfleiters",
+      "c": "Durch ein visuelles Signal des Starters"
+    },
+    "correct": "c",
+    "reference": "1.1 Start"
+  },
+  {
+    "id": 10,
+    "question": "Was gilt für einen Rettungssportler, der die Startaufforderung nicht unverzüglich umsetzt?",
+    "answer": {
+      "a": "Der Rettungssportler wird disqualifiziert",
+      "b": "Der Rettungssportler erhält eine Verwarnung",
+      "c": "Der Rettungssportler darf erneut starten"
+    },
+    "correct": "a",
+    "reference": "1.1.1 Start vom Startblock"
+  },
+  {
+    "id": 11,
+    "question": "Wie werden Fehlstarts behandelt?",
+    "answer": {
+      "a": "Wiederholung des Starts ohne Strafe",
+      "b": "Disqualifikation des Verursachers",
+      "c": "Der Lauf wird fortgesetzt, aber der Verursacher erhält eine Zeitstrafe"
+    },
+    "correct": "b",
+    "reference": "1.2 Fehlstart"
+  },
+  {
+    "id": 12,
+    "question": "Wie erfolgt die Staffelablösung vom Startblock bzw. Beckenrand?",
+    "answer": {
+      "a": "Der folgende Rettungssportler darf den Startblock erst nach dem Anschlag des Vorgängers verlassen",
+      "b": "Der folgende Rettungssportler darf den Startblock erst verlassen, wenn der ankommende Rettungssportler die Beckenwand berührt hat",
+      "c": "Der folgende Rettungssportler darf den Startblock verlassen, sobald der Vorgänger die Hälfte der Bahn zurückgelegt hat"
+    },
+    "correct": "b",
+    "reference": "1.3 Staffelablösung"
+  },
+  {
+    "id": 13,
+    "question": "Wie muss eine Wende bei einem Wettkampf ausgeführt werden?",
+    "answer": {
+      "a": "Der Rettungssportler muss einen Handstand an der Wand machen",
+      "b": "Der Rettungssportler muss mindestens zwei Armbewegungen machen, bevor er wendet",
+      "c": "Der Rettungssportler muss die Beckenwand mit einem beliebigen Körperteil berühren"
+    },
+    "correct": "c",
+    "reference": "1.4 Wende"
+  },
+  {
+    "id": 14,
+    "question": "Wie wird ein Anschlag bei einem Wettkampf korrekt ausgeführt?",
+    "answer": {
+      "a": "Der Rettungssportler muss die Beckenwand mit beiden Händen berühren",
+      "b": "Der Rettungssportler muss über der Wasseroberfläche anschlagen",
+      "c": "Ein Berühren der Beckenwand mit einem beliebigen Körperteil gilt als Anschlag"
+    },
+    "correct": "c",
+    "reference": "1.5 Anschlag"
+  },
+  {
+    "id": 15,
+    "question": "Was ist bei der Puppenaufnahme zu beachten?",
+    "answer": {
+      "a": "Der Rettungssportler darf sich vom Beckenboden abstoßen",
+      "b": "Der Rettungssportler darf die Puppe nicht an Verschlüssen, Mund, Nase, Augen, Kehlkopf halten",
+      "c": "Der Rettungssportler muss die Puppe an der Wasseroberfläche aufnehmen"
+    },
+    "correct": "a",
+    "reference": "1.6 Besonderheiten bei Disziplinen mit der Rettungspuppe"
+  },
+  {
+    "id": 16,
+    "question": "Welche Regel gilt für das Tauchen während eines Rettungsschwimmwettkampfs?",
+    "answer": {
+      "a": "Das Tauchen ist auf eine maximale Distanz von 15 Metern beschränkt",
+      "b": "Der Rettungssportler darf sich beim Tauchen auf den Beckenboden stellen und sich abstoßen",
+      "c": "Der Rettungssportler muss kontinuierlich tauchen, ohne aufzutauchen"
+    },
+    "correct": "b",
+    "reference": "1.7 Schwimmlagen"
+  },
+  {
+    "id": 17,
+    "question": "Wie werden die Startbahnen bei einem Wettkampf verteilt?",
+    "answer": {
+      "a": "Nach dem Zufallsprinzip",
+      "b": "Entsprechend der Meldezeiten/Punkte der Rettungssportler",
+      "c": "Nach dem Alter der Rettungssportler"
+    },
+    "correct": "b",
+    "reference": "1.8 Setzen von Läufen"
+  },
+  {
+    "id": 18,
+    "question": "Welches Verfahren wird bei der Zeitmessung angewendet, wenn keine automatische Zeitmessanlage eingesetzt wird?",
+    "answer": {
+      "a": "Es wird eine Schätzung der Zeit vorgenommen",
+      "b": "Es wird eine Handzeitnahme mit elektronischen Digitaluhren durchgeführt",
+      "c": "Die Zeit wird durch den Schiedsrichter bestimmt"
+    },
+    "correct": "b",
+    "reference": "1.9 Zeitmessung und Platzierung"
+  },
+  {
+    "id": 19,
+    "question": "Was passiert, wenn ein Rettungssportler eine Wettkampfdisziplin nicht regelgerecht zurücklegt?",
+    "answer": {
+      "a": "Der Rettungssportler wird disqualifiziert",
+      "b": "Der Rettungssportler erhält eine Zeitstrafe",
+      "c": "Der Rettungssportler wird verwarnt"
+    },
+    "correct": "a",
+    "reference": "1.10 Punktabzüge und Disqualifikation"
+  },
+  {
+    "id": 20,
+    "question": "Wie erfolgt der Wechsel vom 3. auf den 4. Schwimmer bei einer Gurtretterstaffel (4x50 m)?",
+    "answer": {
+      "a": "Der ankommende Rettungssportler übergibt einen Staffelstab an den nächsten Rettungssportler",
+      "b": "Der ankommende Rettungssportler berührt den nachfolgenden Rettungssportler mit der Hand",
+      "c": "Der ankommende Rettungssportler muss zuerst an der Beckenwand anschlagen, bevor der 4. Schwimmer den Gurtretter berühren/ergreifen darf."
+    },
+    "correct": "c",
+    "reference": "3.6 Gurtretterstaffel (4x50 m)"
+  },
+  {
+    "id": 21,
+    "question": "Welche Regel gilt für die Rettungsstaffel (4x25 m)?",
+    "answer": {
+      "a": "Jeder Rettungssportler muss eine andere Schwimmlage verwenden",
+      "b": "Der dritte und vierte Rettungssportler schwimmen in Rückenlage ohne Armtätigkeit",
+      "c": "Die Staffel besteht aus vier Rettungssportlern, die alle 25 m Freistil schwimmen"
+    },
+    "correct": "b",
+    "reference": "3.7 Rettungsstaffel (4x25 m)"
+  },
+  {
+    "id": 22,
+    "question": "Was ist bei der Rettungsstaffel (4x50 m) bezüglich der Puppenaufnahme zu beachten?",
+    "answer": {
+      "a": "Die Puppe muss an der Start- und Wendemarke aufgenommen werden",
+      "b": "Die Puppe muss in der Mitte der Bahn aufgenommen werden",
+      "c": "Der zweite Rettungssportler holt die Puppe an die Wasseroberfläche"
+    },
+    "correct": "c",
+    "reference": "3.8 Rettungsstaffel (4x50 m)"
+  },
+  {
+    "id": 23,
+    "question": "Wie erfolgt die Übernahme der Puppe bei der Rettungsstaffel (4x50 m)?",
+    "answer": {
+      "a": "Der dritte Rettungssportler nimmt die Puppe sofort nach dem Start des zweiten Rettungssportlers auf",
+      "b": "Der dritte Rettungssportler wartet, bis der zweite Rettungssportler die Puppe zur Wasseroberfläche bringt",
+      "c": "Der dritte Rettungssportler wartet im Wasser mit mindestens einer Hand am Beckenrand, bis der Kopf der Puppe die Wasseroberfläche durchbrochen hat"
+    },
+    "correct": "c",
+    "reference": "3.8 Rettungsstaffel (4x50 m)"
+  },
+  {
+    "id": 24,
+    "question": "Welche Regel gilt für die Startposition bei einem Start aus dem Wasser?",
+    "answer": {
+      "a": "Der Rettungssportler muss mit beiden Händen am Beckenrand festhalten",
+      "b": "Der Rettungssportler muss mit mindestens einer Hand am Beckenrand festhalten",
+      "c": "Der Rettungssportler darf nicht am Beckenrand festhalten"
+    },
+    "correct": "b",
+    "reference": "1.1.2 Start aus dem Wasser"
+  },
+  {
+    "id": 25,
+    "question": "Wie werden die Wettkampfbahnen für die Staffelwettkämpfe verteilt?",
+    "answer": {
+      "a": "Nach dem Losverfahren",
+      "b": "Nach dem Alter der Rettungssportler",
+      "c": "Nach einem Rotationsschema, das allen Rettungssportlern gleichermaßen Innen- und Außenbahnen zuteilt"
+    },
+    "correct": "c",
+    "reference": "1.8 Setzen von Läufen"
+  },
+  {
+    "id": 26,
+    "question": "Welche Regel gilt für das Tragen der Flossen bei Flossenschwimm-Disziplinen?",
+    "answer": {
+      "a": "Die Flossen dürfen während des Wettkampfs ausgezogen werden",
+      "b": "Die Flossen müssen während des gesamten Wettkampfs getragen werden",
+      "c": "Die Flossen dürfen nur für den Start und das Ende des Wettkampfs getragen werden"
+    },
+    "correct": "b",
+    "reference": "1.7.2 Flossenschwimmen"
+  },
+  {
+    "id": 27,
+    "question": "Welche Distanz muss in der AK 12 beim Hindernisschwimmen zurückgelegt werden?",
+    "answer": {
+      "a": "50 m",
+      "b": "100 m",
+      "c": "200 m"
+    },
+    "correct": "a",
+    "reference": "§ 7 Einzelwettkämpfe"
+  },
+  {
+    "id": 28,
+    "question": "Was ist eine der Disziplinen für die AK 15/16 in Einzelwettkämpfen?",
+    "answer": {
+      "a": "50 m Retten einer Puppe",
+      "b": "25 m Schleppen einer Puppe",
+      "c": "200 m Hindernisschwimmen"
+    },
+    "correct": "c",
+    "reference": "§ 7 Einzelwettkämpfe"
+  },
+  {
+    "id": 29,
+    "question": "Was ist die korrekte Reihenfolge der Disziplinen im \"Super Lifesaver\"?",
+    "answer": {
+      "a": "75 m Freistil, Puppenaufnahme, 25 m Schleppen der Puppe, Anlegen von Flossen und Gurtretter, 50 m Flossenschwimmen mit Gurtretter, Puppenübernahme, 50 m Ziehen der Puppe mit Flossen und Gurtretter",
+      "b": "50 m Flossenschwimmen, 50 m Freistil, Puppenaufnahme, 50 m Schleppen der Puppe, Anlegen von Flossen und Gurtretter, 50 m Ziehen der Puppe mit Flossen und Gurtretter",
+      "c": "100 m Freistil, Puppenaufnahme, 100 m Schleppen der Puppe, Anlegen von Flossen und Gurtretter, 50 m Flossenschwimmen mit Gurtretter"
+    },
+    "correct": "a",
+    "reference": "§ 11 Super Lifesaver"
+  },
+  {
+    "id": 30,
+    "question": "Was ist die korrekte Disziplin für AK 25 in Einzelwettkämpfen?",
+    "answer": {
+      "a": "50 m Freistil",
+      "b": "100 m Hindernisschwimmen",
+      "c": "100 m Retten einer Puppe mit Flossen"
+    },
+    "correct": "b",
+    "reference": "§ 7 Einzelwettkämpfe"
+  },
+  {
+    "id": 31,
+    "question": "Welche Ausrüstung ist in der Disziplin \"Flossenschwimmen\" erforderlich?",
+    "answer": {
+      "a": "Flossen",
+      "b": "Schwimmbrille",
+      "c": "Gurtretter"
+    },
+    "correct": "a",
+    "reference": "§ 10 Ausrüstung und Hilfsmittel"
+  },
+  {
+    "id": 32,
+    "question": "Wie lang ist die Tauchstrecke in der \"Kombinierten Rettungsübung\" (Rescue Medley)?",
+    "answer": {
+      "a": "15 m",
+      "b": "17,50 m",
+      "c": "20 m"
+    },
+    "correct": "b",
+    "reference": "2.9 Kombinierte Rettungsübung"
+  },
+  {
+    "id": 33,
+    "question": "Was muss ein Rettungssportler im \"Super Lifesaver\" nach 75 m Freistil machen?",
+    "answer": {
+      "a": "Anlegen von Flossen und Gurtretter",
+      "b": "Puppenaufnahme",
+      "c": "50 m Flossenschwimmen"
+    },
+    "correct": "b",
+    "reference": "§ 11 Super Lifesaver"
+  },
+  {
+    "id": 34,
+    "question": "Bei welcher Disziplin müssen die Teilnehmer 50 m Freistil, 17,50 m Tauchen und dann eine Puppe schleppen?",
+    "answer": {
+      "a": "Super Lifesaver",
+      "b": "Gurtretterstaffel",
+      "c": "Kombinierte Rettungsübung"
+    },
+    "correct": "c",
+    "reference": "2.9 Kombinierte Rettungsübung"
+  },
+  {
+    "id": 35,
+    "question": "Welche Distanz muss beim \"Hindernisschwimmen\" in der AK 13/14 zurückgelegt werden?",
+    "answer": {
+      "a": "50 m",
+      "b": "100 m",
+      "c": "200 m"
+    },
+    "correct": "b",
+    "reference": "§ 7 Einzelwettkämpfe"
+  },
+  {
+    "id": 36,
+    "question": "Was ist erforderlich für die Disziplin \"Retten einer Puppe mit Flossen\" in der AK 13/14?",
+    "answer": {
+      "a": "Gurtretter",
+      "b": "Flossen",
+      "c": "Taucherbrille"
+    },
+    "correct": "b",
+    "reference": "§ 7 Einzelwettkämpfe"
+  },
+  {
+    "id": 37,
+    "question": "Was muss ein Rettungssportler in der Disziplin \"Retten einer Puppe\" in der AK 13/14 machen?",
+    "answer": {
+      "a": "50 m Freistil",
+      "b": "50 m Flossenschwimmen",
+      "c": "50 m Retten einer Puppe"
+    },
+    "correct": "c",
+    "reference": "§ 7 Einzelwettkämpfe"
+  },
+  {
+    "id": 38,
+    "question": "Welche Ausrüstung ist für \"Flossenschwimmen\" in der AK 12 erforderlich?",
+    "answer": {
+      "a": "Schwimmbrille",
+      "b": "Flossen",
+      "c": "Gurtretter"
+    },
+    "correct": "b",
+    "reference": "§ 7 Einzelwettkämpfe"
+  },
+  {
+    "id": 39,
+    "question": "Welche Disziplin gehört nicht zu den AK 15/16, AK 17/18 und der Offenen AK in Einzelwettkämpfen?",
+    "answer": {
+      "a": "200 m Hindernisschwimmen",
+      "b": "100 m Retten einer Puppe mit Flossen und Gurtretter",
+      "c": "50 m Freistil"
+    },
+    "correct": "c",
+    "reference": "§ 7 Einzel"
+  },
+  {
+    "id": 40,
+    "question": "Wie muss ein Rettungssportler beim Start aus dem Wasser die Startposition einnehmen?",
+    "answer": {
+      "a": "Mit mindestens einer Hand am Beckenrand/Startblock",
+      "b": "Mit beiden Händen am Beckenrand/Startblock",
+      "c": "Mit einer Hand am Beckenrand und der anderen Hand in der Luft"
+    },
+    "reference": "1.1.2"
+  },
+  {
+    "id": 41,
+    "question": "Was ist die maximale Breite der Flossen, die Rettungssportler in der AK 12 verwenden dürfen?",
+    "answer": {
+      "a": "25 cm",
+      "b": "23 cm",
+      "c": "30 cm"
+    },
+    "correct": "b",
+    "reference": "§10"
+  },
+  {
+    "id": 42,
+    "question": "Wie ist die korrekte Position der Puppe bei der Puppenaufnahme in der Disziplin \"Kombinierte Rettungsübung\"?",
+    "answer": {
+      "a": "Kopf in Schwimmrichtung, auf dem Rücken",
+      "b": "Kopf gegen Schwimmrichtung, auf dem Bauch",
+      "c": "Kopf in Schwimmrichtung, auf dem Bauch"
+    },
+    "correct": "c",
+    "reference": "2.9.1"
+  },
+  {
+    "id": 43,
+    "question": "Wie wird bei einem Fehlstart in Einzelwettkämpfen der AK 15/16, AK 17/18 und der offenen Altersklasse verfahren?",
+    "answer": {
+      "a": "Wiederholung des Starts",
+      "b": "Verwarnung des Rettungssportlers",
+      "c": "Disqualifikation des Rettungssportlers"
+    },
+    "correct": "c",
+    "reference": "1.2"
+  },
+  {
+    "id": 44,
+    "question": "In welcher Reihenfolge müssen die Rettungssportler bei der 4x50 m Gurtretterstaffel starten?",
+    "answer": {
+      "a": "Freistil, Flossenschwimmen, Freistil mit Gurtretter, Flossenschwimmen mit Gurtretter und Verunglücktem",
+      "b": "Freistil, Flossenschwimmen, Flossenschwimmen mit Gurtretter, Freistil mit Gurtretter und Verunglücktem",
+      "c": "Flossenschwimmen, Freistil, Freistil mit Gurtretter, Flossenschwimmen mit Gurtretter und Verunglücktem"
+    },
+    "correct": "b",
+    "reference": "3.6.2"
+  },
+  {
+    "id": 45,
+    "question": "Was ist die maximale Länge der Flossen, die Rettungssportler verwenden dürfen?",
+    "answer": {
+      "a": "60 cm",
+      "b": "70 cm",
+      "c": "65 cm"
+    },
+    "correct": "c",
+    "reference": "§10"
+  },
+  {
+    "id": 46,
+    "question": "Wie erfolgt die Staffelablösung bei der Disziplin \"4x25 m Rettungsstaffel\"?",
+    "answer": {
+      "a": "Der ankommende Rettungssportler berührt den nachfolgenden Rettungssportler.",
+      "b": "Der ankommende Rettungssportler berührt die Beckenwand.",
+      "c": "Der ankommende und der nachfolgende Rettungssportler berühren sich gleichzeitig."
+    },
+    "correct": "b",
+    "reference": "3.7.2"
+  },
+  {
+    "id": 47,
+    "question": "Wie müssen Rettungssportler die Schwimmlage bei der Disziplin \"Rückenlage ohne Armtätigkeit\" einhalten?",
+    "answer": {
+      "a": "Die Schultern dürfen sich um 180° drehen.",
+      "b": "Die Schultern dürfen sich um 45° drehen.",
+      "c": "Die Schultern dürfen maximal 90° zur Seite gedreht sein."
+    },
+    "correct": "c",
+    "reference": "1.7.3"
+  },
+  {
+    "id": 48,
+    "question": "Was ist die korrekte Position des Gurtretters beim Anschlag in der Disziplin \"Retten einer Puppe mit Flossen und Gurtretter\"?",
+    "answer": {
+      "a": "Unterhalb eines Armstumpfes der Puppe",
+      "b": "Unterhalb beider Armstümpfe der Puppe",
+      "c": "Oberhalb des Kopfes der Puppe"
+    },
+    "correct": "b",
+    "reference": "2.10.2"
+  },
+  {
+    "id": 49,
+    "question": "Wie ist die korrekte Position der Puppe beim Ziehen in der Disziplin \"Super Lifesaver\"?",
+    "answer": {
+      "a": "Der Kopf der Puppe weist nicht in Schwimmrichtung.",
+      "b": "Mund und Nase der Puppe befinden sich unterhalb der Wasserlinie.",
+      "c": "Mund oder Nase der Puppe befinden sich oberhalb der Wasserlinie."
+    },
+    "correct": "c",
+    "reference": "2.11.2"
+  },
+  {
+    "id": 50,
+    "question": "Wie erfolgt der Start bei der Disziplin \"Kombinierte Rettungsübung\"?",
+    "answer": {
+      "a": "Mit Flossen vom Startblock",
+      "b": "Ohne Flossen vom Startblock",
+      "c": "Ohne Flossen aus dem Wasser"
+    },
+    "correct": "b",
+    "reference": "2.9.2"
+  },
+  {
+    "id": 51,
+    "question": "Wie muss der Auftriebskörper des Gurtretters in der Disziplin \"Retten einer Puppe mit Flossen und Gurtretter\" positioniert sein?",
+    "answer": {
+      "a": "Unterhalb des Kopfes der Puppe",
+      "b": "Um den Hals der Puppe",
+      "c": "Unterhalb beider Armstümpfe der Puppe"
+    },
+    "correct": "c",
+    "reference": "2.10.2"
+  },
+  {
+    "id": 52,
+    "question": "Wie muss die Staffelablösung bei der Disziplin \"4x50 m Rettungsstaffel\" erfolgen?",
+    "answer": {
+      "a": "Durch Berühren der Beckenwand durch den ankommenden Rettungssportler",
+      "b": "Durch Berühren des nachfolgenden Rettungssportlers",
+      "c": "Durch Berühren des Startblocks durch den ankommenden Rettungssportler"
+    },
+    "correct": "b",
+    "reference": "3.8.2"
+  },
+  {
+    "id": 53,
+    "question": "Was ist die korrekte Position der Puppe bei der Puppenaufnahme in der Disziplin \"Super Lifesaver\"?",
+    "answer": {
+      "a": "Auf dem Beckenboden liegend",
+      "b": "Von einem Helfer im Wasser gehalten",
+      "c": "Auf dem Rücken mit dem Kopf in Schwimmrichtung"
+    },
+    "correct": "c",
+    "reference": "2.11.1"
+  },
+  {
+    "id": 54,
+    "question": "Wie erfolgt der Wechsel in der Disziplin \"Gurtretterstaffel\" zwischen dem 3. und 4. Rettungssportler?",
+    "answer": {
+      "a": "Der 4. Rettungssportler berührt den Gurtretter vor dem Anschlag des 3. Rettungssportlers.",
+      "b": "Der 3. Rettungssportler übergibt den Gurtretter direkt an den 4. Rettungssportler.",
+      "c": "Der 4. Rettungssportler berührt den Gurtretter erst nach dem Anschlag des 3. Rettungssportlers."
+    },
+    "correct": "c",
+    "reference": "3.6.2"
+  },
+  {
+    "id": 55,
+    "question": "Wie erfolgt die Übernahme der Puppe in der Disziplin \"4x50 m Rettungsstaffel\" zwischen dem 2. und 3. Rettungssportler?",
+    "answer": {
+      "a": "Der 2. Rettungssportler übergibt die Puppe direkt an den 3. Rettungssportler.",
+      "b": "Der 3. Rettungssportler wartet, bis der Kopf der Puppe die Wasseroberfläche durchbricht.",
+      "c": "Der 2. Rettungssportler legt die Puppe auf den Beckenrand für den 3. Rettungssportler."
+    },
+    "correct": "b",
+    "reference": "3.8.2"
+  },
+  {
+    "id": 56,
+    "question": "Wie muss ein Rettungssportler bei der Disziplin \"Rettungsstaffel\" die Rückenlage ohne Armtätigkeit ausführen?",
+    "answer": {
+      "a": "Mit mindestens einem Armzug nach jeder Wende.",
+      "b": "Mit beliebiger Anzahl von Armzügen während der Strecke.",
+      "c": "Mit einem Armzug direkt nach dem Abstoßen bzw. Durchbrechen der Wasseroberfläche."
+    },
+    "correct": "c",
+    "reference": "3.7.2"
+  },
+  {
+    "id": 57,
+    "question": "Wie muss der Gurt des Gurtretters in der Disziplin \"Gurtretterstaffel\" getragen werden?",
+    "answer": {
+      "a": "Um die Taille des Rettungssportlers.",
+      "b": "Um den Hals des Rettungssportlers.",
+      "c": "Über eine Schulter oder beide Schultern des Rettungssportlers."
+    },
+    "correct": "c",
+    "reference": "3.6.2"
+  },
+  {
+    "id": 58,
+    "question": "Was ist die korrekte Wendeart in der Disziplin \"Freistil\" bei Staffelwettkämpfen?",
+    "answer": {
+      "a": "Die Wende muss eine Kippwende sein.",
+      "b": "Die Wende muss eine Rollwende sein.",
+      "c": "Die Wendeart ist nicht vorgeschrieben."
+    },
+    "correct": "c",
+    "reference": "1.4"
+  },
+  {
+    "id": 59,
+    "question": "Was muss bei der Disziplin \"Flossenschwimmen\" beachtet werden, wenn ein Rettungssportler während des Schwimmens eine oder beide Flossen verliert?",
+    "answer": {
+      "a": "Der Rettungssportler muss abbrechen und neu starten.",
+      "b": "Der Rettungssportler darf nicht weitermachen solange er nicht beide Flossen wieder angelegt hat.",
+      "c": "Der Rettungssportler kann die Flossen wieder anlegen oder ohne sie weiterschwimmen."
+    },
+    "correct": "c",
+    "reference": "1.7.2 Flossenschwimmen"
+  },
+  {
+    "id": 60,
+    "question": "Wie wird ein Start aus dem Wasser bei der Disziplin \"Rettungsstaffel (4x50 m)\" korrekt durchgeführt?",
+    "answer": {
+      "a": "Der Rettungssportler muss beide Hände am Beckenrand haben.",
+      "b": "Der Rettungssportler darf eine Hand am Beckenrand und die andere an der Puppe halten.",
+      "c": "Der Rettungssportler muss mindestens eine Hand am Beckenrand/Startblock halten."
+    },
+    "correct": "c",
+    "reference": "3.8.2 Ablauf"
+  },
+  {
+    "id": 61,
+    "question": "Welche Schwimmlage muss beim Start der Disziplin \"Rückenlage ohne Armtätigkeit\" eingenommen werden?",
+    "answer": {
+      "a": "Freistil",
+      "b": "Bauchlage",
+      "c": "Rückenlage"
+    },
+    "correct": "c",
+    "reference": "1.7.3 Rückenlage ohne Armtätigkeit"
+  },
+  {
+    "id": 62,
+    "question": "Was ist bei der Disziplin \"Kombinierte Rettungsübung (Rescue Medley)\" nach dem Schwimmen der ersten 50 m Freistil zu tun?",
+    "answer": {
+      "a": "Direkt zur Puppe tauchen und sie aufnehmen.",
+      "b": "Eine Strecke von 17,50 m tauchen, dann die Puppe aufnehmen.",
+      "c": "Die Puppe vom Beckenrand aufnehmen."
+    },
+    "correct": "b",
+    "reference": "2.9.2 Ablauf"
+  },
+  {
+    "id": 63,
+    "question": "Bei der Disziplin \"Super Lifesaver\" muss der Rettungssportler nach 75 m Freistil welche Aktion ausführen?",
+    "answer": {
+      "a": "Eine Puppe aufnehmen",
+      "b": "Flossen anlegen",
+      "c": "Gurtretter übernehmen"
+    },
+    "correct": "a",
+    "reference": "2.11.2 Ablauf"
+  },
+  {
+    "id": 64,
+    "question": "Wie muss der Auftriebskörper des Gurtretters in der Disziplin \"Retten einer Puppe mit Flossen und Gurtretter\" um die Puppe gelegt werden?",
+    "answer": {
+      "a": "Unterhalb eines Armstumpfes",
+      "b": "Um die Taille der Puppe",
+      "c": "Unterhalb beider Armstümpfe"
+    },
+    "correct": "c",
+    "reference": "2.10.2 Ablauf"
+  },
+  {
+    "id": 65,
+    "question": "Was ist bei der Staffelablösung in der \"Gurtretterstaffel\" zu beachten?",
+    "answer": {
+      "a": "Der folgende Rettungssportler darf erst nach dem Anschlag des Vorgängers starten.",
+      "b": "Der folgende Rettungssportler darf vor dem Anschlag des Vorgängers starten.",
+      "c": "Der folgende Rettungssportler muss zwei Meter Abstand halten."
+    },
+    "correct": "a",
+    "reference": "1.3 Staffelablösung"
+  },
+  {
+    "id": 66,
+    "question": "Was geschieht, wenn ein Rettungssportler in der Disziplin \"Flossenschwimmen\" seine Flossen verliert?",
+    "answer": {
+      "a": "Der Rettungssportler muss das Rennen abbrechen.",
+      "b": "Der Rettungssportler kann die Flossen wieder anlegen oder ohne sie weiterschwimmen.",
+      "c": "Der Rettungssportler muss die Flossen zurückholen."
+    },
+    "correct": "b",
+    "reference": "1.7.2 Flossenschwimmen"
+  },
+  {
+    "id": 67,
+    "question": "Welche Wassertemperatur ist bei Meisterschaften vorgeschrieben?",
+    "answer": {
+      "a": "Zwischen 20 und 28 Grad Celsius",
+      "b": "Zwischen 18 und 30 Grad Celsius",
+      "c": "Zwischen 22 und 32 Grad Celsius"
+    },
+    "correct": "b",
+    "reference": "§ 5 Sicherheitsmaßnahmen"
+  },
+  {
+    "id": 68,
+    "question": "Welche Aktion ist bei der Disziplin \"Hindernisschwimmen\" erforderlich?",
+    "answer": {
+      "a": "Über und unter Hindernissen hindurchschwimmen",
+      "b": "Nur unter Hindernissen hindurchtauchen",
+      "c": "Hindernisse umschwimmen"
+    },
+    "correct": "b",
+    "reference": "Allgemeine Beschreibung der Disziplinen"
+  },
+  {
+    "id": 69,
+    "question": "In welcher Disziplin ist es erlaubt, dass der Verunglückte beim Ziehen mit dem Gurtretter mithilft?",
+    "answer": {
+      "a": "In keiner Disziplin",
+      "b": "Gurtretterstaffel",
+      "c": "Super Lifesaver"
+    },
+    "correct": "b",
+    "reference": "3.6.2 Ablauf"
+  },
+  {
+    "id": 70,
+    "question": "Wie werden die Puppen in der Disziplin \"100 m Retten einer Puppe mit Flossen und Gurtretter\" vor dem Start positioniert?",
+    "answer": {
+      "a": "Auf dem Beckenboden",
+      "b": "Im Wasser schwebend",
+      "c": "Senkrecht mit dem Gesicht zur Beckenwand"
+    },
+    "correct": "c",
+    "reference": "2.10.1 Aufbau"
+  },
+  {
+    "id": 71,
+    "question": "Was ist die maximale Länge der Flossen, die in der Disziplin \"Flossenschwimmen\" verwendet werden dürfen?",
+    "answer": {
+      "a": "65 cm",
+      "b": "70 cm",
+      "c": "60 cm"
+    },
+    "correct": "a",
+    "reference": "§ 10 Ausrüstung und Hilfsmittel"
+  },
+  {
+    "id": 72,
+    "question": "Wie erfolgt der Anschlag bei der Disziplin \"Freistil\" in den Rettungssport-Wettkämpfen?",
+    "answer": {
+      "a": "Mit der Hand am Startblock",
+      "b": "Mit einem beliebigen Körperteil an der Beckenwand",
+      "c": "Mit beiden Händen an der Beckenwand"
+    },
+    "correct": "b",
+    "reference": "1.5 Anschlag"
+  },
+  {
+    "id": 73,
+    "question": "Bei welcher Mindestwassertiefe dürfen Startsprünge ausgeführt werden?",
+    "answer": {
+      "a": "1,50 m",
+      "b": "1,80 m",
+      "c": "2,00 m"
+    },
+    "correct": "b",
+    "reference": "§ 5 Sicherheitsmaßnahmen"
+  },
+  {
+    "id": 74,
+    "question": "Wie muss die Staffelablösung bei der \"Rettungsstaffel (4x50 m)\" erfolgen?",
+    "answer": {
+      "a": "Durch Händeschütteln",
+      "b": "Durch Berühren des folgenden Rettungssportlers",
+      "c": "Durch Zurufen"
+    },
+    "correct": "b",
+    "reference": "1.3 Staffelablösung"
+  },
+  {
+    "id": 75,
+    "question": "Was muss ein Rettungssportler tun, wenn er bei der \"Kombinierten Rettungsübung\" nach 50 m Freistil die Puppe erreicht?",
+    "answer": {
+      "a": "Die Puppe sofort greifen und an die Wasseroberfläche bringen",
+      "b": "17,50 m tauchen, dann die Puppe aufnehmen und auftauchen",
+      "c": "Die Puppe an den Beckenrand bringen"
+    },
+    "correct": "b",
+    "reference": "2.9.2 Ablauf"
+  },
+  {
+    "id": 76,
+    "question": "Welche Aktion ist in der Disziplin \"Hindernisschwimmen\" nicht erlaubt?",
+    "answer": {
+      "a": "Schwimmen unter den Hindernissen durch",
+      "b": "Über die Hindernisse springen",
+      "c": "Schwimmen über die Hindernisse hinweg"
+    },
+    "correct": "b",
+    "reference": "Allgemeine Beschreibung der Disziplinen"
+  },
+  {
+    "id": 77,
+    "question": "Was ist das Mindestalter für Teilnehmer in der Altersklasse AK 12 bei Rettungssport-Meisterschaften?",
+    "answer": {
+      "a": "10 Jahre",
+      "b": "12 Jahre",
+      "c": "11 Jahre"
+    },
+    "correct": "b",
+    "reference": "§ 6 Altersklassen"
+  },
+  {
+    "id": 78,
+    "question": "Wie viele Mannschaftsmitglieder dürfen maximal in einer Mannschaft bei den Mannschaftswettkämpfen sein?",
+    "answer": {
+      "a": "4",
+      "b": "5",
+      "c": "6"
+    },
+    "correct": "b",
+    "reference": "§ 8 Mannschaftswettkämpfe"
+  },
+  {
+    "id": 79,
+    "question": "Was ist bei der Disziplin \"Super Lifesaver\" nach dem Anlegen von Flossen und Gurtretter erforderlich?",
+    "answer": {
+      "a": "50 m Freistil ohne Hilfsmittel schwimmen",
+      "b": "50 m Flossenschwimmen mit Gurtretter",
+      "c": "Direkte Aufnahme der zweiten Puppe"
+    },
+    "correct": "b",
+    "reference": "2.11.2 Ablauf"
+  },
+  {
+    "id": 80,
+    "question": "Was ist beim Freistilschwimmen in der Disziplin \"Super Lifesaver\" zu beachten?",
+    "answer": {
+      "a": "Es ist erlaubt, auf dem Beckenboden zu laufen.",
+      "b": "Der Rettungssportler darf auf dem Beckenboden stehen und sich abstoßen.",
+      "c": "Der Rettungssportler darf nur schwimmen, ohne den Beckenboden zu berühren."
+    },
+    "correct": "b",
+    "reference": "2.11.2"
+  },
+  {
+    "id": 81,
+    "question": "In der Disziplin \"Kombinierte Rettungsübung\", was ist nach dem Tauchen und vor dem Schleppen der Puppe erlaubt?",
+    "answer": {
+      "a": "Ein beliebig langes Verweilen unter Wasser.",
+      "b": "Mehrere Atemzüge vor dem Aufnehmen der Puppe.",
+      "c": "Einmaliges kurzzeitiges Durchbrechen der Wasseroberfläche ohne Atmung."
+    },
+    "correct": "c",
+    "reference": "2.9.2"
+  },
+  {
+    "id": 82,
+    "question": "Bei der Rettungsstaffel (4x50 m), wie muss die Puppenübergabe vom 2. zum 3. Rettungssportler erfolgen?",
+    "answer": {
+      "a": "Der 2. Rettungssportler muss die Puppe vor der Übergabe loslassen.",
+      "b": "Der 2. Rettungssportler darf die Puppe erst loslassen, wenn der 3. sie ergriffen hat.",
+      "c": "Der 3. Rettungssportler darf die Puppe vor dem Anschlag des 2. Rettungssportlers ergreifen."
+    },
+    "correct": "b",
+    "reference": "3.8.2"
+  },
+  {
+    "id": 83,
+    "question": "Bei der Disziplin \"Retten einer Puppe mit Flossen und Gurtretter\", was passiert, wenn der Rettungssportler die Leine des Gurtretters nicht voll auslegt?",
+    "answer": {
+      "a": "Der Rettungssportler erhält zusätzliche Punkte.",
+      "b": "Dies hat keine Auswirkungen auf die Bewertung.",
+      "c": "Dies wird als Regelverstoß gewertet."
+    },
+    "correct": "c",
+    "reference": "2.10.2"
+  },
+  {
+    "id": 84,
+    "question": "Bei der Disziplin \"Kombinierte Rettungsübung\", was ist nach dem 50-m-Freistilschwimmen und vor dem Tauchen erlaubt?",
+    "answer": {
+      "a": "Mehrmaliges Atmen nach dem Verlassen der Wende.",
+      "b": "Einmaliges Atmen direkt nach der 50-m-Wende.",
+      "c": "Kein Atmen erlaubt bis zur Puppenaufnahme."
+    },
+    "correct": "b",
+    "reference": "2.9.2"
+  },
+  {
+    "id": 85,
+    "question": "In der Disziplin \"Super Lifesaver\" auf einer 25-m-Bahn, was ist beim Schleppen der Puppe nach der 175-m-Wende zu beachten?",
+    "answer": {
+      "a": "Der Kopf der Puppe darf unter die Wasseroberfläche tauchen.",
+      "b": "Ein Untertauchen von Mund und/oder Nase der Puppe wird nicht geahndet.",
+      "c": "Die Puppe muss stets vollständig über Wasser gehalten werden."
+    },
+    "correct": "b",
+    "reference": "2.11.2"
+  },
+  {
+    "id": 86,
+    "question": "Bei der Disziplin \"Retten einer Puppe mit Flossen\", wann muss die Puppe regelgerecht geschleppt werden?",
+    "answer": {
+      "a": "Sobald der Rettungssportler die Puppe berührt.",
+      "b": "Wenn der Kopf der Puppe die 5-m-Markierung erreicht.",
+      "c": "Nachdem der Rettungssportler 10 Meter geschwommen ist."
+    },
+    "correct": "b",
+    "reference": "2.10.2"
+  },
+  {
+    "id": 87,
+    "question": "In der Gurtretterstaffel, was muss der 4. Rettungssportler tun, bevor er den Verunglückten zieht?",
+    "answer": {
+      "a": "Er muss eine komplette Runde ohne den Verunglückten schwimmen.",
+      "b": "Er darf den Verunglückten sofort nach dem Wechsel ziehen.",
+      "c": "Er muss die Leine des Gurtretters in voller Länge auslegen."
+    },
+    "correct": "c",
+    "reference": "3.6.2"
+  },
+  {
+    "id": 88,
+    "question": "Bei der Disziplin \"Super Lifesaver\" auf einer 50-m-Bahn, wo befindet sich die vollgefüllte Puppe vor dem Start?",
+    "answer": {
+      "a": "An der 25-m-Markierung.",
+      "b": "An der Beckenwand.",
+      "c": "In der Beckenmitte."
+    },
+    "correct": "b",
+    "reference": "2.11.1"
+  },
+  {
+    "id": 89,
+    "question": "Bei der Rettungsstaffel (4x50 m), was gilt für die Puppe bei der Wende vom 3. zum 4. Rettungssportler?",
+    "answer": {
+      "a": "Die Puppe muss losgelassen werden.",
+      "b": "Die Puppe darf bei der Wende berührt werden, um den Richtungswechsel zu unterstützen.",
+      "c": "Die Puppe muss immer über Wasser gehalten werden."
+    },
+    "correct": "b",
+    "reference": "3.8.2"
+  },
+  {
+    "id": 90,
+    "question": "Bei der Gurtretterstaffel, wie wird die Puppe während des Ziehens positioniert?",
+    "answer": {
+      "a": "Der Kopf der Puppe darf unter Wasser sein.",
+      "b": "Die Puppe darf waagerecht gezogen werden.",
+      "c": "Mund oder Nase der Puppe müssen über der Wasserlinie sein."
+    },
+    "correct": "c",
+    "reference": "3.6.2"
+  },
+  {
+    "id": 91,
+    "question": "Bei der Rettungsstaffel (4x25 m), was ist bei der Rückenlage ohne Armtätigkeit erlaubt?",
+    "answer": {
+      "a": "Mehrmalige Armzüge.",
+      "b": "Ständige Armzüge.",
+      "c": "Ein Armzug direkt nach dem Abstoßen."
+    },
+    "correct": "c",
+    "reference": "3.7.2"
+  },
+  {
+    "id": 92,
+    "question": "In der Disziplin \"100m Retten einer Puppe mit Flossen und Gurtretter\", was passiert, wenn die Puppe während des Ziehens komplett unter Wasser getaucht wird?",
+    "answer": {
+      "a": "Es gibt Bonuspunkte.",
+      "b": "Dies wird als Regelverstoß gewertet.",
+      "c": "Es hat keine Auswirkungen auf die Bewertung."
+    },
+    "correct": "b",
+    "reference": "2.10.2"
+  },
+  {
+    "id": 93,
+    "question": "Wie erfolgt bei einer Wassertiefe von mehr als 3 m der Staffelwechsel vom 2. auf den 3. Schwimmer in der Rettungsstaffel (4x50 m)",
+    "answer": {
+      "a": "Der 2. Rettungssportler holt die Puppe an die Wasseroberfläche.",
+      "b": "Der 3. Rettungssportler hält die Puppe in einer Hand und wartet auf den Anschlag des 2. Schwimmers.",
+      "c": "Der 3. Rettungssportler holt die Puppe nach Anschlag des 2. Schwimmers an die Wasseroberfläche."
+    },
+    "correct": "b",
+    "reference": "3.8.2"
+  },
+  {
+    "id": 94,
+    "question": "Wer ist für die Planung und Durchführung der Rettungswettkämpfe verantwortlich?",
+    "answer": {
+      "a": "Die Wettkampfteilnehmer",
+      "b": "Die Leitung Rettungssport oder ein Beauftragter",
+      "c": "Die Kampfrichter"
+    },
+    "correct": "b",
+    "reference": "§ 1 Zuständigkeiten und Terminregelungen"
+  },
+  {
+    "id": 95,
+    "question": "Bis wann müssen Meldungen für Deutsche Meisterschaften erfolgen?",
+    "answer": {
+      "a": "15. Mai des Wettkampfjahres",
+      "b": "2 Monate vor Veranstaltungsbeginn",
+      "c": "15. August des Wettkampfjahres"
+    },
+    "correct": "c",
+    "reference": "§ 1 Zuständigkeiten und Terminregelungen"
+  },
+  {
+    "id": 96,
+    "question": "Was ist die Voraussetzung für die Teilnahme an Meisterschaften bezüglich der Mitgliedschaft?",
+    "answer": {
+      "a": "Mitgliedschaft in einer Sportvereinigung",
+      "b": "Mitgliedschaft in einer untersten Gliederungsebene",
+      "c": "Keine Mitgliedschaft erforderlich"
+    },
+    "correct": "b",
+    "reference": "§ 4 Teilnahmeberechtigung"
+  },
+  {
+    "id": 97,
+    "question": "Welche Wassertemperatur muss bei Meisterschaften mindestens vorliegen?",
+    "answer": {
+      "a": "18 Grad Celsius",
+      "b": "15 Grad Celsius",
+      "c": "20 Grad Celsius"
+    },
+    "correct": "a",
+    "reference": "§ 5 Sicherheitsmaßnahmen"
+  },
+  {
+    "id": 98,
+    "question": "Wie wird bei Wettkämpfen die Chancengleichheit garantiert?",
+    "answer": {
+      "a": "Durch zufällige Zuweisung von Startplätzen",
+      "b": "Durch Verbot von Doping",
+      "c": "Durch gleiche Ausrüstung für alle Teilnehmer"
+    },
+    "correct": "b",
+    "reference": "Einleitung"
+  },
+  {
+    "id": 99,
+    "question": "Welcher Zeitraum gilt für die Durchführung der Deutschen Senioren-Meisterschaften?",
+    "answer": {
+      "a": "1. Januar bis 31. Dezember",
+      "b": "1. September bis 31. Dezember",
+      "c": "1. Januar bis 15. Mai"
+    },
+    "correct": "c",
+    "reference": "§ 1"
+  },
+  {
+    "id": 100,
+    "question": "Wer ist für die Planung und Durchführung der Rettungswettkämpfe verantwortlich?",
+    "answer": {
+      "a": "Der Vorstand der jeweiligen Organisationsebene",
+      "b": "Die Leitung Rettungssport oder ein Beauftragter",
+      "c": "Der Präsidialrat"
+    },
+    "correct": "b",
+    "reference": "§ 1"
+  },
+  {
+    "id": 101,
+    "question": "Was ist die maximale Länge und Breite der Flossen in Rettungswettkämpfen?",
+    "answer": {
+      "a": "65 cm Länge und 30 cm Breite",
+      "b": "50 cm Länge und 25 cm Breite",
+      "c": "75 cm Länge und 35 cm Breite"
+    },
+    "correct": "a",
+    "reference": "§ 10"
+  },
+  {
+    "id": 102,
+    "question": "Welche Schwimm- oder Rettungsschwimmprüfungen müssen Rettungssportler bis 10 Jahre besitzen?",
+    "answer": {
+      "a": "Schwimmabzeichen Bronze",
+      "b": "Schwimmabzeichen Silber",
+      "c": "Keine spezifische Prüfung notwendig"
+    },
+    "correct": "b",
+    "reference": "§ 4"
+  },
+  {
+    "id": 103,
+    "question": "Wie wird die Wassertemperatur bei Meisterschaften geregelt?",
+    "answer": {
+      "a": "Zwischen 20 und 32 Grad Celsius",
+      "b": "Zwischen 16 und 28 Grad Celsius",
+      "c": "Zwischen 18 und 30 Grad Celsius"
+    },
+    "correct": "c",
+    "reference": "§ 5"
+  },
+  {
+    "id": 104,
+    "question": "Wie erfolgt die Qualifikation für Deutsche Meisterschaften?",
+    "answer": {
+      "a": "Durch den ersten Platz des Mehrkampfergebnisses bei den Landesmeisterschaften",
+      "b": "Durch eine Auswahl durch die Leitung Rettungssport",
+      "c": "Durch ein Ranking im DLRG-Manager"
+    },
+    "correct": "a",
+    "reference": "§ 4"
+  },
+  {
+    "id": 105,
+    "question": "Wie müssen Ausschreibungen von Meisterschaften auf Landesebene erfolgen?",
+    "answer": {
+      "a": "Mindestens zwei Monate vorher",
+      "b": "Mindestens drei Monate vorher",
+      "c": "Mindestens einen Monat vorher"
+    },
+    "correct": "b",
+    "reference": "§ 3"
+  },
+  {
+    "id": 106,
+    "question": "Welche Altersklasseneinteilung gilt für Senioren-Meisterschaften in Einzelwettkämpfen?",
+    "answer": {
+      "a": "AK 20, AK 25, AK 30 usw.",
+      "b": "AK 25, AK 30, AK 35 usw.",
+      "c": "AK 18, AK 21, AK 24 usw."
+    },
+    "correct": "b",
+    "reference": "§ 6"
+  },
+  {
+    "id": 107,
+    "question": "Wie viele Wettkämpfe pro Gliederungsebene und Wettkampfjahr sind für Schwimmbad-Disziplinen zulässig?",
+    "answer": {
+      "a": "Zwei",
+      "b": "Eine",
+      "c": "Drei"
+    },
+    "correct": "b",
+    "reference": "§ 7"
+  },
+  {
+    "id": 108,
+    "question": "Wie erfolgt die Staffelablösung bei einer 4x50 m Hindernisstaffel?",
+    "answer": {
+      "a": "Im Wasser mit mindestens einer Hand am Beckenrand",
+      "b": "Vom Startblock oder Beckenrand",
+      "c": "Durch Berühren des nachfolgenden Rettungssportlers"
+    },
+    "correct": "b",
+    "reference": "§ 8"
+  },
+  {
+    "id": 109,
+    "question": "Was ist die Bedingung für die Zulassung zu einem Wettkampf hinsichtlich des Gesundheitszustandes?",
+    "answer": {
+      "a": "Vorliegen einer ärztlichen Bescheinigung nicht älter als 6 Monate",
+      "b": "Einhaltung aller Gesundheitsvorschriften der DLRG",
+      "c": "Gültige Selbsterklärung zum Gesundheitszustand oder ärztliches Gesundheitszeugnis nicht älter als 24 Monate"
+    },
+    "correct": "c",
+    "reference": "§ 4"
+  },
+  {
+    "id": 110,
+    "question": "Welche Ausrüstung stellen die Veranstalter bei Meisterschaften zur Verfügung?",
+    "answer": {
+      "a": "Flossen und Schwimmkleidung",
+      "b": "Taucherbrillen und Schwimmhauben",
+      "c": "Hindernisse, Gurtretter und Puppen"
+    },
+    "correct": "c",
+    "reference": "§ 10"
+  },
+  {
+    "id": 111,
+    "question": "Welche Altersklasseneinteilung gilt für Kinder bis 12 Jahre?",
+    "answer": {
+      "a": "AK 12",
+      "b": "AK 10",
+      "c": "AK 11"
+    },
+    "correct": "a",
+    "reference": "§ 6"
+  },
+  {
+    "id": 112,
+    "question": "Welche Voraussetzungen gelten für die Teilnahme an Meisterschaften?",
+    "answer": {
+      "a": "Mitgliedschaft in einem Schwimmverein",
+      "b": "Startberechtigung für das laufende Wettkampfjahr für eine unterste Gliederungsebene",
+      "c": "Nachweis über regelmäßiges Training"
+    },
+    "correct": "b",
+    "reference": "§ 4"
+  },
+  {
+    "id": 113,
+    "question": "Was ist die Regelung für die Wassertemperatur bei Meisterschaften?",
+    "answer": {
+      "a": "Zwischen 20 und 25 Grad Celsius",
+      "b": "Zwischen 18 und 30 Grad Celsius",
+      "c": "Zwischen 22 und 28 Grad Celsius"
+    },
+    "correct": "b",
+    "reference": "§ 5"
+  },
+  {
+    "id": 114,
+    "question": "Wie viele Rettungssportler können maximal in einer Mannschaft sein?",
+    "answer": {
+      "a": "Vier",
+      "b": "Fünf",
+      "c": "Sechs"
+    },
+    "correct": "b",
+    "reference": "§ 8"
+  },
+  {
+    "id": 115,
+    "question": "Wer ist verantwortlich für die Planung und Durchführung der Rettungswettkämpfe?",
+    "answer": {
+      "a": "Die zuständige Leitung Rettungssport",
+      "b": "Ein für diese Aufgabe Beauftragter der jeweiligen Organisationsebene",
+      "c": "Der jeweilige lokale Veranstalter"
+    },
+    "correct": "b",
+    "reference": "§ 1 Zuständigkeiten und Terminregelungen"
+  },
+  {
+    "id": 116,
+    "question": "Bis wann ist der Meldeschluss für die Deutschen Meisterschaften festgelegt?",
+    "answer": {
+      "a": "1. September des Wettkampfjahres",
+      "b": "1. Januar des Wettkampfjahres",
+      "c": "15. August des Wettkampfjahres"
+    },
+    "correct": "c",
+    "reference": "§ 1 Zuständigkeiten und Terminregelungen"
+  },
+  {
+    "id": 117,
+    "question": "Welche Schwimmstreckenlänge ist für Deutsche Meisterschaften im Rettungsschwimmen vorgeschrieben?",
+    "answer": {
+      "a": "25-Meter-Bahnen",
+      "b": "50-Meter-Bahnen",
+      "c": "100-Meter-Bahnen"
+    },
+    "correct": "b",
+    "reference": "§ 2 Ausrichtung von Meisterschaften"
+  },
+  {
+    "id": 118,
+    "question": "Wann muss die Ausschreibung für die Deutsche Meisterschaft spätestens erfolgen?",
+    "answer": {
+      "a": "Spätestens am 1. Januar des entsprechenden Wettkampfjahres",
+      "b": "Zwei Monate vor Wettkampfbeginn",
+      "c": "Mindestens vier Monate vorher"
+    },
+    "correct": "a",
+    "reference": "§ 3 Ausschreibung"
+  },
+  {
+    "id": 119,
+    "question": "Welches Schwimmabzeichen ist für Rettungssportler ab 16 Jahren bis einschließlich 49 Jahren erforderlich?",
+    "answer": {
+      "a": "Rettungsschwimmabzeichen Gold",
+      "b": "Rettungsschwimmabzeichen Silber",
+      "c": "Schwimmabzeichen Gold"
+    },
+    "correct": "b",
+    "reference": "§ 4 Teilnahmeberechtigung"
+  },
+  {
+    "id": 120,
+    "question": "Ab welcher Altersklasse dürfen Rettungssportler in den Einzelwettkämpfen jeweils in der nächsthöheren Altersklasse starten?",
+    "answer": {
+      "a": "AK 12",
+      "b": "AK 13/14",
+      "c": "Offene AK"
+    },
+    "correct": "b",
+    "reference": "§ 6 Altersklassen"
+  },
+  {
+    "id": 121,
+    "question": "Welche Disziplin muss in der Altersklasse AK 12 bei Meisterschaften ausgeschrieben und durchgeführt werden?",
+    "answer": {
+      "a": "50 m Hindernisschwimmen",
+      "b": "100 m Freistilschwimmen",
+      "c": "25 m Retten einer Puppe"
+    },
+    "correct": "a",
+    "reference": "§ 7 Einzelwettkämpfe"
+  },
+  {
+    "id": 122,
+    "question": "Wie viele Rettungssportler bestehen maximal eine Mannschaft bei Mannschaftswettkämpfen?",
+    "answer": {
+      "a": "Drei",
+      "b": "Fünf",
+      "c": "Sechs"
+    },
+    "correct": "b",
+    "reference": "§ 8 Mannschaftswettkämpfe"
+  },
+  {
+    "id": 123,
+    "question": "Welche Ausrüstung muss bei Meisterschaften von den Rettungssportlern selbst gestellt werden?",
+    "answer": {
+      "a": "Hindernisse und Puppen",
+      "b": "Gurtretter",
+      "c": "Flossen"
+    },
+    "correct": "c",
+    "reference": "§ 10 Ausrüstung und Hilfsmittel"
+  },
+  {
+    "id": 124,
+    "question": "Wer ist für die Sicherheit während der Veranstaltung verantwortlich?",
+    "answer": {
+      "a": "Der Veranstaltungsleiter",
+      "b": "Der Wettkampfleiter",
+      "c": "Der jeweilige Rettungssportler"
+    },
+    "correct": "a",
+    "reference": "§ 5 Sicherheitsmaßnahmen"
+  },
+  {
+    "id": 125,
+    "question": "Wie tief muss das Wasser mindestens sein, damit Startsprünge erlaubt sind?",
+    "answer": {
+      "a": "1,50 m",
+      "b": "1,80 m",
+      "c": "2,00 m"
+    },
+    "correct": "b",
+    "reference": "§ 5 Sicherheitsmaßnahmen"
+  },
+  {
+    "id": 126,
+    "question": "Welche Wassertemperatur muss bei Meisterschaften mindestens vorliegen?",
+    "answer": {
+      "a": "16 Grad Celsius",
+      "b": "18 Grad Celsius",
+      "c": "20 Grad Celsius"
+    },
+    "correct": "c",
+    "reference": "§ 5 Sicherheitsmaßnahmen"
+  },
+  {
+    "id": 127,
+    "question": "Bei welcher Veranstaltung dürfen Mitglieder der höchsten nationalen Kader nicht startberechtigt sein?",
+    "answer": {
+      "a": "Deutsche Meisterschaften",
+      "b": "Senioren-Meisterschaften",
+      "c": "Offene Altersklassen-Meisterschaften"
+    },
+    "correct": "b",
+    "reference": "§ 6 Altersklassen"
+  },
+  {
+    "id": 128,
+    "question": "Welche Altersklasseneinteilung gilt für Senioren-Meisterschaften in den Einzelwettkämpfen?",
+    "answer": {
+      "a": "AK 25 bis AK 45",
+      "b": "AK 25 bis AK 60+",
+      "c": "AK 30 bis AK 50"
+    },
+    "correct": "b",
+    "reference": "§ 6 Altersklassen"
+  },
+  {
+    "id": 129,
+    "question": "In welchen Altersklassen müssen alle in § 7 Abs. 3 genannten Disziplinen ausgeschrieben werden?",
+    "answer": {
+      "a": "AK 12 und AK 13/14",
+      "b": "AK 15/16, AK 17/18 und Offene AK",
+      "c": "AK 25 bis AK 45"
+    },
+    "correct": "b",
+    "reference": "§ 7 Einzelwettkämpfe"
+  },
+  {
+    "id": 130,
+    "question": "Was muss in der Ausschreibung von Meisterschaften enthalten sein?",
+    "answer": {
+      "a": "Empfehlungen für Unterkünfte",
+      "b": "Qualifikationsbedingungen im Sinne des § 4 Abs. 2 bis 4",
+      "c": "Liste der erlaubten Ausrüstung"
+    },
+    "correct": "b",
+    "reference": "§ 3 Ausschreibung"
+  },
+  {
+    "id": 131,
+    "question": "Wie wird unter anderem die Chancengleichheit bei sportlichen Rettungswettkämpfen sichergestellt?",
+    "answer": {
+      "a": "Durch zufällige Zuweisung der Startbahnen",
+      "b": "Durch Verzicht auf Manipulation der körperliche Leistungsfähigkeit durch Doping",
+      "c": "Durch gleiche Ausrüstung für alle Teilnehmer"
+    },
+    "correct": "b",
+    "reference": "Einleitung"
+  },
+  {
+    "id": 132,
+    "question": "Was ist eine Voraussetzung für die Teilnahme an Deutschen Meisterschaften?",
+    "answer": {
+      "a": "Mitgliedschaft in einem Sportverein",
+      "b": "Qualifikation nach § 4 Abs. 2 bis 4",
+      "c": "Mindestens drei Jahre Erfahrung im Rettungssport"
+    },
+    "correct": "b",
+    "reference": "§ 4 Teilnahmeberechtigung"
+  },
+  {
+    "id": 133,
+    "question": "Welche Altersklasse ist bei Senioren-Meisterschaften in den Einzelwettkämpfen als älteste Kategorie definiert?",
+    "answer": {
+      "a": "AK 55",
+      "b": "AK 60",
+      "c": "AK 60+"
+    },
+    "correct": "c",
+    "reference": "§ 6 Altersklassen"
+  },
+  {
+    "id": 134,
+    "question": "Welche Aussage trifft auf die Zugehörigkeit zu den Altersklassen zu?",
+    "answer": {
+      "a": "Sie wird durch die Mitgliedschaftsdauer bestimmt",
+      "b": "Sie wird durch das Geburtsjahr im jeweiligen Wettkampfjahr bestimmt",
+      "c": "Sie wird durch das Alter am Tag des Wettkampfes bestimmt"
+    },
+    "correct": "b",
+    "reference": "§ 6 Altersklassen"
+  }
+]
