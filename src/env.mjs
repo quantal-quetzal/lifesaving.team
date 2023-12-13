@@ -33,7 +33,6 @@ export const env = createEnv({
     AWS_SECRET_ACCESS_KEY: z.string().min(1),
     MEDIA_BUCKET: z.string().min(1),
 
-    NEXT_PUBLIC_PAYPAL_CLIENT_ID: z.string().min(1),
     PAYPAL_CLIENT_SECRET: z.string().min(1),
     PAYPAL_URL: z.string().min(1),
   },
