@@ -1,0 +1,21 @@
+Erstelle einen Prüfungsfragenkatalog mit 5 Fragen ausschließlich zur "§ 11 Personelle Besetzung bei Meisterschaften".
+
+Ich möchte ein interaktives Prüfungsfragenquiz für angehende Kampfrichter erstellen, welches diese nutzen können um sich auf die Prüfung zur ersten Lizenzstufe (F1) vorzubereiten.
+Gib zu jeder Frage drei Antwortmöglichkeiten a), b) und c) wovon immer nur eine Antwort richtig ist. Keine der möglichen Antworten soll völlig abwegig sein, aber nur eine Antwort soll, ohne "Wenn und Aber" ganz klar richtig sein. Achte darauf dass nicht zwei Antworten gleichzeitig richtig sind. Füge nach jeder Frage und den Antworten die Textstelle ein auf die sich die Frage bezieht. Zum Beispiel: "§3" oder "2.6.2".
+
+Atme tief durch in erstelle die Fragen in folgendem JSON Schema. Weiche NICHT davon ab. Überprüfe jede Antwortmöglichkeit auf Stimmigkeit sowohl in den allgemeinen Durchführungsbestimmungen als auch den disziplinenspezifischen Angaben.
+
+  {
+    "id": fortlaufende Nummer beginnend mit 90,
+    "question": "Hier die Frage",
+    "answer": {
+      "a": "Hier Antwortmöglichkeit A",
+      "b": "Hier Antwortmöglichkeit B",
+      "c": "Hier Antwortmöglichkeit C"
+    },
+    "correct": "b", // Hier die korrekte Antwort, also "a", "b" oder "c"
+    "reference": "1.3 Staffelablösung",
+    "quote": "Zitiere hier 2 Sätze aus dem Regelwerk als Beleg und als 'Lesson learned' für den Prüfling Stelle sicher (!) dass sich dieses Zitat auf die gestellte Frage und die richtige Antwort bezieht."
+  },
+
+Genaue Fehlercodes (P1, W7 etc.) und exakte Anzahl der Strafpunkte (50, 200, disq.) sollen nicht abgefragt werden, da die Kampfrichter im Einsatz auch schnell im Strafenkatalog nachschlagen können. Sie sollen aber trotzdem wissen was erlaubt und was nicht erlaubt ist, gerne auch im Detail.
