@@ -1,0 +1,1189 @@
+[
+  {
+    "id": 1,
+    "question": "Was ist das primäre Ziel der von der DLRG veranstalteten Meisterschaften und Wettkämpfe im Rettungsschwimmen?",
+    "answer": {
+      "a": "Auswahl und Training von Rettungsschwimmern für internationale Wettkämpfe",
+      "b": "Förderung und Sicherung der Leistungsfähigkeit und Einsatzbereitschaft der Rettungsschwimmer",
+      "c": "Erfassung und Verwaltung der Leistungsdaten von Rettungsschwimmern"
+    },
+    "correct": "b",
+    "reference": "Einleitung",
+    "quote": "Zur Förderung und Sicherung der Leistungsfähigkeit sowie Einsatzbereitschaft der Rettungsschwimmer veranstaltet die Deutsche Lebens-Rettungs-Gesellschaft (DLRG) auf allen nationalen Ebenen regelmäßig Meisterschaften und Wettkämpfe im Rettungsschwimmen."
+  },
+
+  {
+    "id": 2,
+    "question": "In welchem Rahmen ist die DLRG auf internationaler Ebene in Meisterschaften und Wettkämpfe im Rettungssport eingebunden?",
+    "answer": {
+      "a": "Im Rahmen der ILS und der ILSE",
+      "b": "Durch die Teilnahme an den Olympischen Spielen",
+      "c": "Durch unabhängige internationale Rettungsschwimmorganisationen"
+    },
+    "correct": "a",
+    "reference": "Einleitung",
+    "quote": "Auf internationaler Ebene ist die DLRG im Rahmen der ILS und der ILSE in Meisterschaften und Wettkämpfe im Rettungssport eingebunden."
+  },
+
+  {
+    "id": 3,
+    "question": "Was gehört zu den Zielen der Rettungssportveranstaltungen der DLRG?",
+    "answer": {
+      "a": "Erforschung und Entwicklung neuer Rettungstechniken",
+      "b": "Förderung kommerzieller Interessen von Sponsoren",
+      "c": "Pflege kameradschaftlicher Beziehungen und internationale Zusammenarbeit"
+    },
+    "correct": "c",
+    "reference": "Einleitung",
+    "quote": "Diese Veranstaltungen dienen zugleich der Pflege kameradschaftlicher Beziehungen der Mitglieder untereinander, der Repräsentation der Rettungsorganisationen in der Öffentlichkeit und der internationalen Zusammenarbeit."
+  },
+
+  {
+    "id": 4,
+    "question": "Wer hat die Wettkampfregeln für Mehrkampf-Meisterschaften im Rettungsschwimmen beschlossen?",
+    "answer": {
+      "a": "Das Präsidium der DLRG",
+      "b": "Der Präsidialrat der DLRG",
+      "c": "Die internationale Rettungssport-Organisation"
+    },
+    "correct": "b",
+    "reference": "Einleitung",
+    "quote": "Um eine einheitliche und regelgerechte Durchführung von Mehrkampf-Meisterschaften im Rettungsschwimmen auf allen Ebenen der DLRG zu gewährleisten, hat der Präsidialrat die nachfolgenden Wettkampfregeln beschlossen."
+  },
+
+  {
+    "id": 5,
+    "question": "Wofür sollten sich Rettungssportler vor Rettungswettkämpfen untersuchen lassen?",
+    "answer": {
+      "a": "Feststellung ihrer sportlichen Qualifikation",
+      "b": "Bestimmung ihres Gesundheitszustandes",
+      "c": "Überprüfung ihrer technischen Fähigkeiten im Rettungsschwimmen"
+    },
+    "correct": "b",
+    "reference": "Einleitung",
+    "quote": "Jeder Rettungssportler soll sich möglichst vor Rettungswettkämpfen, insbesondere nach akuten Erkrankungen, sportärztlich untersuchen lassen, um seine Sportfähigkeit festzustellen."
+  },
+
+  {
+    "id": 6,
+    "question": "Auf welchem Prinzip beruhen sportliche Rettungswettkämpfe?",
+    "answer": {
+      "a": "Auf dem Prinzip des höchsten technischen Könnens",
+      "b": "Auf dem Prinzip der Chancengleichheit",
+      "c": "Auf dem Prinzip der längsten Ausdauer"
+    },
+    "correct": "b",
+    "reference": "Einleitung",
+    "quote": "Sportliche Rettungswettkämpfe beruhen auf dem Prinzip der Chancengleichheit."
+  },
+
+  {
+    "id": 7,
+    "question": "Was wird als nachhaltige Störung der Chancengleichheit in Rettungswettkämpfen angesehen?",
+    "answer": {
+      "a": "Verwendung von leistungssteigernden Substanzen (Doping)",
+      "b": "Teilnahme von internationalen Sportlern",
+      "c": "Das Tragen von nicht standardisierter Ausrüstung"
+    },
+    "correct": "a",
+    "reference": "Einleitung",
+    "quote": "Diese wird nachhaltig gestört, wenn Rettungssportler aus eigenem Antrieb oder auf Veranlassung von Betreuern, Ärzten oder anderen Personen durch Doping ihre körperliche Leistungsfähigkeit manipulieren."
+  },
+
+  {
+    "id": 8,
+    "question": "Wofür sind Trainer und Betreuer angehalten, die Rettungssportler unabhängig von den Teilnahmevoraussetzungen zu sensibilisieren?",
+    "answer": {
+      "a": "Für die Bedeutung regelmäßiger Trainingseinheiten",
+      "b": "Für die Wichtigkeit der Einhaltung der Wettkampfregeln",
+      "c": "Für die Bedeutung regelmäßiger sportärztlicher Untersuchungen"
+    },
+    "correct": "c",
+    "reference": "Einleitung",
+    "quote": "Trainer und Betreuer sollen die Rettungssportler - unabhängig von den Teilnahmevoraussetzungen - eindringlich darauf hinweisen, dass regelmäßig durchgeführte sportärztliche Untersuchungen in deren eigenen gesundheitlichen Interesse sind."
+  },
+  {
+    "id": 9,
+    "question": "Wer ist für die Planung und Durchführung der Rettungswettkämpfe verantwortlich?",
+    "answer": {
+      "a": "Die Leitung Rettungssport oder ein Beauftragter der Organisationsebene.",
+      "b": "Der Vorstand der jeweiligen Gliederungsebene.",
+      "c": "Das Schiedsgericht der Veranstaltung."
+    },
+    "correct": "a",
+    "reference": "§ 1 Zuständigkeiten und Terminregelungen",
+    "quote": "Für Planung und Durchführung der Rettungswettkämpfe ist die Leitung Rettungssport oder ein für diese Aufgabe Beauftragter der jeweiligen Organisationsebene zuständig und verantwortlich."
+  },
+  {
+    "id": 10,
+    "question": "Wie soll die Koordination der geplanten Veranstaltungen erfolgen, um Überschneidungen und übermäßige Beanspruchung der Rettungssportler zu vermeiden?",
+    "answer": {
+      "a": "Durch individuelle Planung jeder Gliederungsebene.",
+      "b": "Die Termine werden zentral von der Bundesgeschäftsstelle festgelegt.",
+      "c": "Durch Koordination von der höheren zur niederen Organisationsebene."
+    },
+    "correct": "c",
+    "reference": "§ 1 Zuständigkeiten und Terminregelungen",
+    "quote": "Um Überschneidungen und übermäßige Beanspruchung der Rettungssportler zu vermeiden, sind die geplanten Veranstaltungen zu koordinieren. Dabei gehen die Terminfestlegungen von der höheren zur niederen Organisationsebene."
+  },
+  {
+    "id": 11,
+    "question": "Was ist das Wettkampfjahr gemäß § 1 des Regelwerks?",
+    "answer": {
+      "a": "Das Schuljahr.",
+      "b": "Das Kalenderjahr.",
+      "c": "Das Sportjahr von April bis März."
+    },
+    "correct": "b",
+    "reference": "§ 1 Zuständigkeiten und Terminregelungen",
+    "quote": "Das Wettkampfjahr ist das Kalenderjahr."
+  },
+  {
+    "id": 12,
+    "question": "Bis wann ist der Meldeschluss für die Deutschen Meisterschaften?",
+    "answer": {
+      "a": "15. August des Wettkampfjahres.",
+      "b": "Ein Monat vor der Veranstaltung.",
+      "c": "Zwei Monate vor der Veranstaltung."
+    },
+    "correct": "a",
+    "reference": "§ 1 Zuständigkeiten und Terminregelungen",
+    "quote": "Meldeschluss für Deutsche Meisterschaften [ist] 15. August des Wettkampfjahres."
+  },
+  {
+    "id": 13,
+    "question": "Wer ist für die Planung und Durchführung der Rettungswettkämpfe verantwortlich?",
+    "answer": {
+      "a": "Die Schiedsrichter der jeweiligen Veranstaltung",
+      "b": "Die Leitung Rettungssport oder ein dafür Beauftragter der jeweiligen Organisationsebene",
+      "c": "Die nationalen Sportverbände"
+    },
+    "correct": "b",
+    "reference": "§ 1 Zuständigkeiten und Terminregelungen",
+    "quote": "Für Planung und Durchführung der Rettungswettkämpfe ist die Leitung Rettungssport oder ein für diese Aufgabe Beauftragter der jeweiligen Organisationsebene (Ort, Bezirk, Land, Bund) zuständig und verantwortlich."
+  },
+  {
+    "id": 14,
+    "question": "Wie werden die Wettkampfstätten für die Deutsche Meisterschaften im Rettungsschwimmen ausgestattet?",
+    "answer": {
+      "a": "Mit 25-m-Bahnen und einer manuellen Zeitnahme",
+      "b": "Mit 50-m-Bahnen und einer halbautomatischen Zeitnahme",
+      "c": "Mit 50-m-Bahnen und einer vollelektronischen Zeitnahme"
+    },
+    "correct": "c",
+    "reference": "§ 2 Ausrichtung von Meisterschaften und Anforderungen an die Wettkampfstätte",
+    "quote": "Deutsche Meisterschaften im Rettungsschwimmen werden auf 50-m-Bahnen mit vollelektronischer Zeitnahme durchgeführt."
+  },
+  {
+    "id": 15,
+    "question": "Was muss bei der Wahl der Wettkampfstätte beachtet werden?",
+    "answer": {
+      "a": "Die Wettkampfstätte muss klimatisiert sein",
+      "b": "Die Wettkampfstätte muss eine Cafeteria haben",
+      "c": "Die Wettkampfstätte muss gleichwertige Bedingungen für alle Rettungssportler bieten"
+    },
+    "correct": "c",
+    "reference": "§ 2 Ausrichtung von Meisterschaften und Anforderungen an die Wettkampfstätte",
+    "quote": "Die Wettkampfstätte muss gewährleisten, dass die Wettkampfbedingungen für alle Rettungssportler gleich sind und die Wettkampfregeln umgesetzt werden können."
+  },
+  {
+    "id": 16,
+    "question": "Wie wird die Entscheidung getroffen, wenn mehrere Bewerbungen für die Ausrichtung von Meisterschaften vorliegen?",
+    "answer": {
+      "a": "Durch eine öffentliche Abstimmung unter den Mitgliedern",
+      "b": "Der Vorstand der jeweiligen Gliederungsebene entscheidet",
+      "c": "Durch Losziehung"
+    },
+    "correct": "b",
+    "reference": "§ 2 Ausrichtung von Meisterschaften und Anforderungen an die Wettkampfstätte",
+    "quote": "Liegen mehrere Bewerbungen vor entscheidet der Vorstand der jeweiligen Gliederungsebene."
+  },
+  {
+    "id": 17,
+    "question": "Welche Regelung gilt nicht zwingend für Deutsche Senioren-Meisterschaften in Bezug auf die Wettkampfstätte?",
+    "answer": {
+      "a": "Die Durchführung auf 50-m-Bahnen",
+      "b": "Die Anforderung einer vollelektronischen Zeitnahme",
+      "c": "Die Notwendigkeit eines beheizten Schwimmbeckens"
+    },
+    "correct": "a",
+    "reference": "§ 2 Ausrichtung von Meisterschaften und Anforderungen an die Wettkampfstätte",
+    "quote": "Diese Regelung [50-m-Bahnen mit vollelektronischer Zeitnahme] gilt nicht zwingend für Deutsche Senioren-Meisterschaften."
+  },
+  {
+    "id": 18,
+    "question": "Wie müssen Ausschreibungen von Meisterschaften zugänglich gemacht werden?",
+    "answer": {
+      "a": "Durch persönliche Einladung an jede Gliederung.",
+      "b": "Über öffentliche Ankündigungen in lokalen Medien.",
+      "c": "Allen Gliederungen der jeweiligen Organisationsebene zugänglich sein."
+    },
+    "correct": "c",
+    "reference": "§ 3 Ausschreibung",
+    "quote": "Die Ausschreibung von Meisterschaften muss allen Gliederungen der jeweiligen Organisationsebene zugänglich sein."
+  },
+  {
+    "id": 19,
+    "question": "Bis wann müssen Ausschreibungen für Deutsche Meisterschaften spätestens erfolgen?",
+    "answer": {
+      "a": "Spätestens 1. Januar des entsprechenden Wettkampfjahres.",
+      "b": "Mindestens drei Monate vor dem Wettkampf.",
+      "c": "Zwei Monate vor dem Wettkampf."
+    },
+    "correct": "a",
+    "reference": "§ 3 Ausschreibung",
+    "quote": "Deutsche Meisterschaften spätestens 1. Januar des entsprechenden Wettkampfjahres."
+  },
+  {
+    "id": 20,
+    "question": "Welche Informationen müssen in der Ausschreibung enthalten sein?",
+    "answer": {
+      "a": "Nur Datum und Ort der Veranstaltung.",
+      "b": "Veranstalter und Ausrichter mit Anschrift, Art des Rettungswettkampfes, Datum und Ort der Veranstaltung, Qualifikationsbedingungen, Termin für den Meldeschluss.",
+      "c": "Eine Liste aller teilnehmenden Rettungssportler."
+    },
+    "correct": "b",
+    "reference": "§ 3 Ausschreibung",
+    "quote": "Ausschreibungen müssen enthalten: Veranstalter und Ausrichter mit Anschrift, Art des Rettungswettkampfes, Datum und Ort der Veranstaltung, Qualifikationsbedingungen im Sinne des § 4 Abs. 2 bis 4, Termin für den Meldeschluss."
+  },
+  {
+    "id": 21,
+    "question": "Wie lange vor dem Meldeschluss müssen Wettkampfanlagen und Zeitangaben mitgeteilt werden?",
+    "answer": {
+      "a": "Mindestens zwei Wochen vorher.",
+      "b": "Mindestens vier Wochen vorher.",
+      "c": "Mindestens sechs Wochen vorher."
+    },
+    "correct": "b",
+    "reference": "§ 3 Ausschreibung",
+    "quote": "Mindestens vier Wochen vor Meldeschluss muss mitgeteilt werden: Adresse und Unterlagen für die Meldung, Wettkampfanlage, Zeitangaben."
+  },
+  {
+    "id": 22,
+    "question": "Was muss in der Ausschreibung bezüglich der Wettkampfanlage angegeben werden?",
+    "answer": {
+      "a": "Nur die Größe des Schwimmbeckens.",
+      "b": "Größe und Tiefe des Schwimmbeckens, Wassertemperatur, Anzahl der Bahnen, Aufnahmetiefe der Puppen.",
+      "c": "Nur die Anzahl der Bahnen und die Wassertemperatur."
+    },
+    "correct": "b",
+    "reference": "§ 3 Ausschreibung",
+    "quote": "Mindestens vier Wochen vor Meldeschluss muss mitgeteilt werden: Wettkampfanlage (Größe und Tiefe des Schwimmbeckens, Wassertemperatur, Anzahl der Bahnen, Aufnahmetiefe der Puppen)."
+  },
+  {
+    "id": 23,
+    "question": "Was ist in der Ausschreibung bezüglich der Ausrüstung zu erwähnen?",
+    "answer": {
+      "a": "Liste der zugelassenen Schwimmanzüge.",
+      "b": "Detaillierte Beschreibung jeder Ausrüstungsart.",
+      "c": "Die vom Veranstalter zur Verfügung gestellte und von den Rettungssportlern zu benutzende Ausrüstung."
+    },
+    "correct": "c",
+    "reference": "§ 3 Ausschreibung",
+    "quote": "Mindestens vier Wochen vor Meldeschluss muss mitgeteilt werden: die vom Veranstalter zur Verfügung gestellte und von den Rettungssportlern zu benutzende Ausrüstung."
+  },
+  {
+    "id": 24,
+    "question": "Wofür ist die veranstaltende Ebene im Rahmen der Regeln und Beschlüsse der DLRG e.V. zuständig?",
+    "answer": {
+      "a": "Für die Festlegung der Wettkampfregeln.",
+      "b": "Für den werblichen Auftritt und die während der Veranstaltung zu tragende Kleidung.",
+      "c": "Für die Auswahl der Wettkampfteilnehmer."
+    },
+    "correct": "b",
+    "reference": "§ 3 Ausschreibung",
+    "quote": "Die jeweils veranstaltende Ebene darf im Rahmen der Regeln und Beschlüsse der DLRG e.V. den werblichen Auftritt und die während der Veranstaltung, der Medienauftritte und der Siegerehrung zu tragende Kleidung regeln."
+  },
+  {
+    "id": 25,
+    "question": "Bis wann müssen Ausschreibungen für Deutsche Senioren-Meisterschaften spätestens erfolgen?",
+    "answer": {
+      "a": "Mindestens sechs Monate vorher.",
+      "b": "Mindestens zwei Monate vor Veranstaltungsbeginn.",
+      "c": "Mindestens vier Monate vorher."
+    },
+    "correct": "c",
+    "reference": "§ 3 Ausschreibung",
+    "quote": "Deutsche Senioren-Meisterschaften mindestens vier Monate vorher."
+  },
+  {
+    "id": 26,
+    "question": "Welche Angaben müssen mindestens vier Wochen vor Meldeschluss bekannt gegeben werden?",
+    "answer": {
+      "a": "Nur die Adresse für die Meldung.",
+      "b": "Nur die Wettkampfanlage und Zeitangaben.",
+      "c": "Adresse und Unterlagen für die Meldung, Wettkampfanlage, Zeitangaben, Angaben über die Bekanntgabe des Meldeergebnisses, und die vom Veranstalter zur Verfügung gestellte Ausrüstung."
+    },
+    "correct": "c",
+    "reference": "§ 3 Ausschreibung",
+    "quote": "Mindestens vier Wochen vor Meldeschluss muss mitgeteilt werden: Adresse und Unterlagen für die Meldung, Wettkampfanlage, Zeitangaben, Angaben über die Bekanntgabe des Meldeergebnisses, und die vom Veranstalter zur Verfügung gestellte Ausrüstung."
+  },
+  {
+    "id": 27,
+    "question": "Was muss in der Ausschreibung über die Qualifikationsbedingungen gesagt werden?",
+    "answer": {
+      "a": "Detaillierte Anforderungen für jede Disziplin.",
+      "b": "Qualifikationsbedingungen im Sinne des § 4 Abs. 2 bis 4.",
+      "c": "Eine Liste aller qualifizierten Sportler."
+    },
+    "correct": "b",
+    "reference": "§ 3 Ausschreibung",
+    "quote": "Ausschreibungen müssen enthalten: Qualifikationsbedingungen im Sinne des § 4 Abs. 2 bis 4."
+  },
+  {
+    "id": 28,
+    "question": "Bis wann müssen Ausschreibungen für Orts- und Bezirksebene erfolgen?",
+    "answer": {
+      "a": "Mindestens einen Monat vorher.",
+      "b": "Mindestens drei Monate vorher.",
+      "c": "Mindestens zwei Wochen vorher."
+    },
+    "correct": "a",
+    "reference": "§ 3 Ausschreibung",
+    "quote": "Für Ausschreibungen von Meisterschaften auf Orts- und Bezirksebene mindestens ein Monat vorher."
+  },
+  {
+    "id": 29,
+    "question": "Wie muss die Ausschreibung von Meisterschaften auf Ortsebene erfolgen?",
+    "answer": {
+      "a": "Durch öffentliche Ankündigung in lokalen Zeitungen.",
+      "b": "Über die offizielle Webseite der Organisation.",
+      "c": "Allen Mitgliedern zugänglich sein."
+    },
+    "correct": "c",
+    "reference": "§ 3 Ausschreibung",
+    "quote": "Die Ausschreibung von Meisterschaften auf Ortsebene muss allen Mitgliedern zugänglich sein."
+  },
+  {
+    "id": 30,
+    "question": "Was muss in einer Ausschreibung mindestens vier Wochen vor Meldeschluss angegeben werden?",
+    "answer": {
+      "a": "Eine Liste aller zugelassenen Rettungssportler.",
+      "b": "Regelungen und Hinweise anderer Art.",
+      "c": "Nur die Adresse für die Meldung und das Datum der Veranstaltung."
+    },
+    "correct": "b",
+    "reference": "§ 3 Ausschreibung",
+    "quote": "Mindestens vier Wochen vor Meldeschluss muss mitgeteilt werden: Regelungen und Hinweise anderer Art."
+  },
+  {
+    "id": 31,
+    "question": "Bis wann müssen Meldungen für Deutsche Meisterschaften erfolgen?",
+    "answer": {
+      "a": "15. August des Wettkampfjahres",
+      "b": "Zwei Monate vor Veranstaltungsbeginn",
+      "c": "Mindestens einen Monat vor dem Wettkampf"
+    },
+    "correct": "a",
+    "reference": "§ 3 Ausschreibung",
+    "quote": "Meldeschluss für Deutsche Meisterschaften 15. August des Wettkampfjahres."
+  },
+  {
+    "id": 32,
+    "question": "Welche Informationen müssen in der Ausschreibung bezüglich der Wettkampfstätte enthalten sein?",
+    "answer": {
+      "a": "Nur der Ort der Veranstaltung.",
+      "b": "Ort und Kapazität der Zuschauertribüne.",
+      "c": "Größe und Tiefe des Schwimmbeckens, Wassertemperatur, Anzahl der Bahnen, Aufnahmetiefe der Puppen."
+    },
+    "correct": "c",
+    "reference": "§ 3 Ausschreibung",
+    "quote": "Mindestens vier Wochen vor Meldeschluss muss mitgeteilt werden: Wettkampfanlage (Größe und Tiefe des Schwimmbeckens, Wassertemperatur, Anzahl der Bahnen, Aufnahmetiefe der Puppen)."
+  },
+  {
+    "id": 33,
+    "question": "Für welche Meisterschaften gelten die in § 3 festgelegten Ausschreibungsfristen?",
+    "answer": {
+      "a": "Nur für Deutsche Meisterschaften.",
+      "b": "Für alle Meisterschaften, unabhängig von der Ebene.",
+      "c": "Nur für Landes- und Bundesebene."
+    },
+    "correct": "b",
+    "reference": "§ 3 Ausschreibung",
+    "quote": "Die Ausschreibung von Meisterschaften muss allen Gliederungen der jeweiligen Organisationsebene zugänglich sein."
+  },
+  {
+    "id": 34,
+    "question": "Wer ist für die Ausschreibung von Meisterschaften verantwortlich?",
+    "answer": {
+      "a": "Der Vorstand der jeweiligen Gliederungsebene.",
+      "b": "Die Leitung Rettungssport.",
+      "c": "Der Veranstaltungsleiter."
+    },
+    "correct": "a",
+    "reference": "§ 3 Ausschreibung",
+    "quote": "Die Ausschreibung von Meisterschaften muss allen Gliederungen der jeweiligen Organisationsebene zugänglich sein."
+  },
+  {
+    "id": 35,
+    "question": "Was muss in der Ausschreibung über das Datum der Veranstaltung angegeben werden?",
+    "answer": {
+      "a": "Nur das Datum der Siegerehrung.",
+      "b": "Datum und Uhrzeit des Veranstaltungsbeginns.",
+      "c": "Datum der Veranstaltung."
+    },
+    "correct": "c",
+    "reference": "§ 3 Ausschreibung",
+    "quote": "Ausschreibungen müssen enthalten: Datum und Ort der Veranstaltung."
+  },
+  {
+    "id": 36,
+    "question": "Wie lange vorher müssen Ausschreibungen für Landesebene mindestens erfolgen?",
+    "answer": {
+      "a": "Mindestens sechs Monate vorher.",
+      "b": "Mindestens drei Monate vorher.",
+      "c": "Mindestens einen Monat vorher."
+    },
+    "correct": "b",
+    "reference": "§ 3 Ausschreibung",
+    "quote": "Für Landesebene mindestens drei Monate vorher."
+  },
+  {
+    "id": 37,
+    "question": "Welche Informationen über die Wettkampfanlage müssen vier Wochen vor Meldeschluss mitgeteilt werden?",
+    "answer": {
+      "a": "Nur die Wassertemperatur und die Anzahl der Bahnen.",
+      "b": "Größe und Tiefe des Schwimmbeckens, Anzahl der Bahnen, und die Wassertemperatur.",
+      "c": "Nur die Größe und Tiefe des Schwimmbeckens."
+    },
+    "correct": "b",
+    "reference": "§ 3 Ausschreibung",
+    "quote": "Mindestens vier Wochen vor Meldeschluss muss mitgeteilt werden: Wettkampfanlage (Größe und Tiefe des Schwimmbeckens, Wassertemperatur, Anzahl der Bahnen, Aufnahmetiefe der Puppen)."
+  },
+  {
+    "id": 38,
+    "question": "Welche Startberechtigung ist für die Teilnahme an Meisterschaften erforderlich?",
+    "answer": {
+      "a": "Startberechtigung für mehrere Gliederungsebenen",
+      "b": "Startberechtigung für die jeweilige Gliederungsebene und eine höhere",
+      "c": "Startberechtigung ausschließlich für eine einzige unterste Gliederungsebene"
+    },
+    "correct": "c",
+    "reference": "§ 4 Abs. 1",
+    "quote": "Startberechtigung für das laufende Wettkampfjahr ausschließlich für eine einzige unterste Gliederungsebene (s. § 1 Abs.1), in der die Mitgliedschaft vorliegen muss."
+  },
+  {
+    "id": 39,
+    "question": "Wie alt muss ein gültiges ärztliches Gesundheitszeugnis am Wettkampftag sein?",
+    "answer": {
+      "a": "Nicht älter als 12 Monate",
+      "b": "Nicht älter als 24 Monate",
+      "c": "Nicht älter als 36 Monate"
+    },
+    "correct": "b",
+    "reference": "§ 4 Abs. 1",
+    "quote": "gültige Selbsterklärung zum Gesundheitszustand oder ein ärztliches Gesundheitszeugnis, das am Wettkampftag nicht älter als 24 Monate ist."
+  },
+  {
+    "id": 40,
+    "question": "Welche Qualifikation ist für die Teilnahme an Deutschen Meisterschaften erforderlich?",
+    "answer": {
+      "a": "Ein erster Platz in einer regionalen Meisterschaft",
+      "b": "Ein erster Platz des Mehrkampfergebnisses bei den jeweiligen Landesmeisterschaften",
+      "c": "Eine Empfehlung des Trainers"
+    },
+    "correct": "b",
+    "reference": "§ 4 Abs. 2",
+    "quote": "Für Deutsche Meisterschaften erfolgt die Qualifikation in der entsprechenden Altersklasse aufgrund des ersten Platzes des Mehrkampfergebnisses bei den jeweiligen Landesmeisterschaften."
+  },
+  {
+    "id": 41,
+    "question": "Welche Altersklasse benötigt für die Teilnahme an Meisterschaften das Rettungsschwimmabzeichen Bronze?",
+    "answer": {
+      "a": "Ab 10 Jahre",
+      "b": "Ab 17 Jahre",
+      "c": "Ab 50 Jahre"
+    },
+    "correct": "c",
+    "reference": "§ 4 Abs. 5",
+    "quote": "ab 50 Jahre: mindestens Rettungsschwimmabzeichen Bronze."
+  },
+  {
+    "id": 42,
+    "question": "Wie muss die Startberechtigung bei einer Meisterschaft nachgewiesen werden?",
+    "answer": {
+      "a": "Mündlich durch den Trainer",
+      "b": "Durch Vorlage des Mitgliedsbuches der DLRG",
+      "c": "Online über die Wettkampf-Website"
+    },
+    "correct": "b",
+    "reference": "§ 4 Abs. 6",
+    "quote": "Die Startberechtigung für die entsprechende DLRG-Gliederung [...] sind als Eintrag durch die ausstellende Gliederung im oder als Original mit dem Mitgliedsbuch der DLRG am Veranstaltungsort nachzuweisen."
+  },
+  {
+    "id": 43,
+    "question": "Was passiert, wenn gegen einen Rettungssportler eine Wettkampfsperre nach § 15 verhängt wurde?",
+    "answer": {
+      "a": "Er darf als Trainer, aber nicht als Sportler teilnehmen",
+      "b": "Er darf in keiner Funktion an Wettkämpfen teilnehmen",
+      "c": "Er darf nur in nationalen Meisterschaften teilnehmen"
+    },
+    "correct": "b",
+    "reference": "§ 4 Abs. 7",
+    "quote": "war oder ist der Rettungssportler oder sonstige Verantwortliche nicht teilnahmeberechtigt, gegen den eine Wettkampfsperre nach § 15 verhängt worden ist."
+  },
+  {
+    "id": 44,
+    "question": "Wie lange vor dem Termin der Meisterschaften muss ein Genehmigungsantrag für einen Start im Ausland bei der Bundesgeschäftsstelle eingegangen sein?",
+    "answer": {
+      "a": "Zwei Wochen",
+      "b": "Drei Wochen",
+      "c": "Vier Wochen"
+    },
+    "correct": "c",
+    "reference": "§ 4 Abs. 9",
+    "quote": "Der Genehmigungsantrag muss spätestens vier Wochen vor dem Termin der Meisterschaften bei der Bundesgeschäftsstelle eingegangen sein."
+  },
+  {
+    "id": 45,
+    "question": "Wie alt muss das Rettungsschwimmabzeichen Silber oder Gold für Teilnehmer im Alter von 16 bis 49 Jahren sein?",
+    "answer": {
+      "a": "Nicht älter als 12 Monate",
+      "b": "Nicht älter als 24 Monate",
+      "c": "Nicht älter als 36 Monate"
+    },
+    "correct": "c",
+    "reference": "§ 4 Abs. 5",
+    "quote": "ab 16 Jahre bis einschließlich 49 Jahre: Nachweis des Rettungsschwimmabzeichens Silber oder Gold nicht älter als 36 Monate."
+  },
+  {
+    "id": 46,
+    "question": "Wie ist die Startberechtigung für internationale Meisterschaften geregelt?",
+    "answer": {
+      "a": "Automatisch mit nationaler Qualifikation",
+      "b": "Erfordert eine separate Qualifikation",
+      "c": "Bedarf der Genehmigung der Leitung Rettungssport des Präsidiums"
+    },
+    "correct": "c",
+    "reference": "§ 4 Abs. 9",
+    "quote": "Ein Start bei Meisterschaften im Ausland bedarf der Genehmigung der Leitung Rettungssport des Präsidiums."
+  },
+  {
+    "id": 47,
+    "question": "Welche Altersgruppe benötigt für die Teilnahme an Meisterschaften das Rettungsschwimmabzeichen in Silber?",
+    "answer": {
+      "a": "Ab 10 Jahre",
+      "b": "Ab 13 Jahre",
+      "c": "Ab 16 Jahre"
+    },
+    "correct": "c",
+    "reference": "§ 4 Abs. 5",
+    "quote": "ab 16 Jahre bis einschließlich 49 Jahre: Nachweis des Rettungsschwimmabzeichens Silber oder Gold nicht älter als 12 Monate oder: Nachweis des Rettungsschwimmabzeichens Silber oder Gold nicht älter als 36 Monate sowie der kombinierten Übung (Rettungsschwimmabzeichen Silber oder Gold) nicht älter als 12 Monate."
+  },
+  {
+    "id": 48,
+    "question": "Welches Schwimmabzeichen ist für Kinder bis 10 Jahre für die Teilnahme an Meisterschaften erforderlich?",
+    "answer": {
+      "a": "Schwimmabzeichen Bronze",
+      "b": "Schwimmabzeichen Silber",
+      "c": "Schwimmabzeichen Gold"
+    },
+    "correct": "b",
+    "reference": "§ 4 Abs. 5",
+    "quote": "bis 10 Jahre: Schwimmabzeichen Silber."
+  },
+  {
+    "id": 49,
+    "question": "Welche Schwimm- oder Rettungsschwimmprüfung muss ein Rettungssportler im Alter von 12 Jahren besitzen, um an Meisterschaften teilzunehmen?",
+    "answer": {
+      "a": "Rettungsschwimmabzeichen Bronze",
+      "b": "Schwimmabzeichen Gold",
+      "c": "Schwimmabzeichen Silber"
+    },
+    "correct": "b",
+    "reference": "§ 4 Abs. 5",
+    "quote": "• ab 10 Jahre: Schwimmabzeichen Gold."
+  },
+  {
+    "id": 50,
+    "question": "Wie alt muss ein Rettungssportler mindestens sein, um das Rettungsschwimmabzeichen Silber oder Gold vorweisen zu müssen?",
+    "answer": {
+      "a": "Ab 10 Jahre",
+      "b": "Ab 13 Jahre",
+      "c": "Ab 16 Jahre"
+    },
+    "correct": "c",
+    "reference": "§ 4 Abs. 5",
+    "quote": "• ab 16 Jahre bis einschließlich 49 Jahre: Nachweis des Rettungsschwimmabzeichens Silber oder Gold."
+  },
+  {
+    "id": 51,
+    "question": "Was muss ein Rettungssportler in der Altersklasse 50 und älter mindestens vorweisen, um an Meisterschaften teilzunehmen?",
+    "answer": {
+      "a": "Rettungsschwimmabzeichen Silber",
+      "b": "Rettungsschwimmabzeichen Gold",
+      "c": "Rettungsschwimmabzeichen Bronze"
+    },
+    "correct": "c",
+    "reference": "§ 4 Abs. 5",
+    "quote": "• ab 50 Jahre: mindestens Rettungsschwimmabzeichen Bronze."
+  },
+  {
+    "id": 52,
+    "question": "Was ist erforderlich, um an Deutschen Meisterschaften teilnehmen zu können?",
+    "answer": {
+      "a": "Platzierung in den Top 3 bei Landesmeisterschaften",
+      "b": "Erster Platz beim Mehrkampfergebnis der Landesmeisterschaften",
+      "c": "Sportärztliche Untersuchung"
+    },
+    "correct": "b",
+    "reference": "§ 4 Abs. 2",
+    "quote": "Für Deutsche Meisterschaften erfolgt die Qualifikation in der entsprechenden Altersklasse aufgrund des ersten Platzes des Mehrkampfergebnisses bei den jeweiligen Landesmeisterschaften."
+  },
+  {
+    "id": 53,
+    "question": "Welche der folgenden Bedingungen muss NICHT für die Teilnahme an Deutschen Senioren-Meisterschaften erfüllt sein?",
+    "answer": {
+      "a": "Mitgliedschaft in einer DLRG-Gliederung",
+      "b": "Punktzahl gemeldet durch die entsprechende Gliederung",
+      "c": "Vorlage eines sportärztlichen Gesundheitszeugnisses"
+    },
+    "correct": "c",
+    "reference": "§ 4 Abs. 3",
+    "quote": "Einzelteilnehmer und Mannschaften werden durch die entsprechende Gliederung mit einer Punktzahl gemeldet, die durch ein Wettkampfprotokoll nachgewiesen werden muss."
+  },
+  {
+    "id": 54,
+    "question": "Für welche Altersklassen gelten die in § 4 Abs. 2 und 3 festgelegten Qualifikationsbedingungen?",
+    "answer": {
+      "a": "Nur für die offenen Altersklassen",
+      "b": "Für alle Altersklassen",
+      "c": "Nur für Senioren-Meisterschaften"
+    },
+    "correct": "b",
+    "reference": "§ 4 Abs. 4",
+    "quote": "Gliederungen unterhalb der Bundesebene legen ihre Qualifikationsbedingungen im Sinne von § 4 Abs. 2 und 3 für die eigenen Meisterschaften selbst fest."
+  },
+  {
+    "id": 55,
+    "question": "Wie lange darf das sportärztliche Gesundheitszeugnis am Tag des Wettkampfs höchstens alt sein?",
+    "answer": {
+      "a": "12 Monate",
+      "b": "24 Monate",
+      "c": "36 Monate"
+    },
+    "correct": "b",
+    "reference": "§ 4 Abs. 1",
+    "quote": "• gültige Selbsterklärung zum Gesundheitszustand oder ein ärztliches Gesundheitszeugnis, das am Wettkampftag nicht älter als 24 Monate ist."
+  },
+  {
+    "id": 56,
+    "question": "Welche der folgenden Voraussetzungen ist für die Teilnahme an Meisterschaften NICHT erforderlich?",
+    "answer": {
+      "a": "Eintrag der Startberechtigung im Mitgliedsbuch der DLRG",
+      "b": "Mitgliedschaft in mehreren DLRG-Gliederungen",
+      "c": "Erledigung sämtlicher Ausschreibungsbedingungen"
+    },
+    "correct": "b",
+    "reference": "§ 4 Abs. 1",
+    "quote": "Startberechtigung für das laufende Wettkampfjahr ausschließlich für eine einzige unterste Gliederungsebene."
+  },
+  {
+    "id": 57,
+    "question": "Wer ist verantwortlich für die Einhaltung der Ausschreibungsbedingungen und die Betreuung der Rettungssportler?",
+    "answer": {
+      "a": "Die veranstaltende Ebene",
+      "b": "Die meldende Gliederung",
+      "c": "Der einzelne Rettungssportler"
+    },
+    "correct": "b",
+    "reference": "§ 4 Abs. 8",
+    "quote": "Die meldende Gliederung ist für die Betreuung ihrer Rettungssportler sowie für die Einhaltung der Ausschreibungsbedingungen verantwortlich."
+  },
+  {
+    "id": 58,
+    "question": "Welche Wassertemperatur muss bei Meisterschaften mindestens und maximal vorhanden sein?",
+    "answer": {
+      "a": "16 bis 28 Grad Celsius",
+      "b": "18 bis 30 Grad Celsius",
+      "c": "20 bis 32 Grad Celsius"
+    },
+    "correct": "b",
+    "reference": "§ 5 Sicherheitsmaßnahmen",
+    "quote": "Bei Meisterschaften muss die Wassertemperatur zwischen 18 und 30 Grad Celsius betragen."
+  },
+  {
+    "id": 59,
+    "question": "Wie tief muss das Wasser mindestens sein, damit Startsprünge erlaubt sind?",
+    "answer": {
+      "a": "1,50 m",
+      "b": "1,80 m",
+      "c": "2,00 m"
+    },
+    "correct": "b",
+    "reference": "§ 5 Sicherheitsmaßnahmen",
+    "quote": "Startsprünge dürfen nur bei einer Wassertiefe von mindestens 1,80 m ausgeführt werden."
+  },
+  {
+    "id": 60,
+    "question": "Wie muss die Ausrüstung für Meisterschaften beschaffen sein, um die Sicherheit der Teilnehmenden zu gewährleisten?",
+    "answer": {
+      "a": "Sie darf keine Verletzungsgefahr bergen und muss einfach zu bedienen sein",
+      "b": "Sie muss farblich einheitlich und wasserfest sein",
+      "c": "Sie muss von einem zertifizierten Hersteller stammen und regelmäßig gewartet werden"
+    },
+    "correct": "a",
+    "reference": "§ 5 Sicherheitsmaßnahmen",
+    "quote": "Aus der beim Wettkampf eingesetzten Ausrüstung des Veranstalters oder Rettungssportlers darf sich keine Verletzungsgefahr ergeben."
+  },
+  {
+    "id": 58,
+    "question": "In welcher Altersklasse dürfen Rettungssportler ab 19 Jahren starten?",
+    "answer": {
+      "a": "AK 15/16",
+      "b": "AK 17/18",
+      "c": "Offene AK"
+    },
+    "correct": "c",
+    "reference": "§ 6 Altersklassen",
+    "quote": "• Offene AK ab 19 Jahre"
+  },
+  {
+    "id": 59,
+    "question": "In welcher Altersklasse dürfen Rettungssportler im Alter von 14 Jahren starten?",
+    "answer": {
+      "a": "AK 12",
+      "b": "AK 13/14",
+      "c": "AK 15/16"
+    },
+    "correct": "b",
+    "reference": "§ 6 Altersklassen",
+    "quote": "• AK 13/14 13 und 14 Jahre"
+  },
+  {
+    "id": 60,
+    "question": "Was ist das Mindestalter für die Teilnahme an der Altersklasse AK 100 bei Mannschaftswettkämpfen?",
+    "answer": {
+      "a": "20 Jahre",
+      "b": "25 Jahre",
+      "c": "30 Jahre"
+    },
+    "correct": "b",
+    "reference": "§ 6 Altersklassen",
+    "quote": "Das Mindestalter beträgt 25 Jahre."
+  },
+  {
+    "id": 61,
+    "question": "Für die Altersklasse AK 50, welches Alter muss der Rettungssportler mindestens erreicht haben?",
+    "answer": {
+      "a": "45 Jahre",
+      "b": "50 Jahre",
+      "c": "55 Jahre"
+    },
+    "correct": "b",
+    "reference": "§ 6 Altersklassen",
+    "quote": "• AK 50 50-54 Jahre"
+  },
+  {
+    "id": 62,
+    "question": "Dürfen Rettungssportler in Mannschaftswettkämpfen in einer höheren Altersklasse starten als ihrer eigenen?",
+    "answer": {
+      "a": "Ja, aber nur in einer Altersklasse höher",
+      "b": "Nein, das ist nicht erlaubt",
+      "c": "Ja, das ist erlaubt"
+    },
+    "correct": "c",
+    "reference": "§ 6 Altersklassen",
+    "quote": "Rettungssportlern ist der Start bei Mannschaftswettkämpfen in der jeweils nächsthöheren Altersklasse gestattet."
+  },
+  {
+    "id": 63,
+    "question": "In welcher Altersklasse können Einzelteilnehmer ab 60 Jahren starten?",
+    "answer": {
+      "a": "AK 55",
+      "b": "AK 60+",
+      "c": "AK 50"
+    },
+    "correct": "b",
+    "reference": "§ 6 Altersklassen",
+    "quote": "• AK 60+ ab 60 Jahre"
+  },
+  {
+    "id": 64,
+    "question": "Wie wird das Wettkampfjahr für die Einteilung in Altersklassen bestimmt?",
+    "answer": {
+      "a": "Nach dem Schuljahr",
+      "b": "Nach dem Kalenderjahr",
+      "c": "Nach dem Alter am Wettkampftag"
+    },
+    "correct": "b",
+    "reference": "§ 6 Altersklassen",
+    "quote": "Das Wettkampfjahr ist das Kalenderjahr."
+  },
+  {
+    "id": 65,
+    "question": "Was ist die niedrigste Altersklasse in der Rettungssportler im Alter von 16 Jahren starten dürfen?",
+    "answer": {
+      "a": "AK 15/16",
+      "b": "AK 17/18",
+      "c": "Offene AK"
+    },
+    "correct": "a",
+    "reference": "§ 6 Altersklassen",
+    "quote": "• AK 15/16 15 und 16 Jahre"
+  },
+  {
+    "id": 66,
+    "question": "Wie wird die Zugehörigkeit zu einer Altersklasse bei Senioren-Meisterschaften bestimmt?",
+    "answer": {
+      "a": "Nach dem Alter am Wettkampftag",
+      "b": "Nach dem Durchschnittsalter der Mannschaft",
+      "c": "Nach dem Geburtsjahr im Wettkampfjahr"
+    },
+    "correct": "c",
+    "reference": "§ 6 Altersklassen",
+    "quote": "Über die Zugehörigkeit zu den Altersklassen entscheidet das Geburtsjahr im jeweiligen Wettkampfjahr."
+  },
+  {
+    "id": 67,
+    "question": "Welche Altersklasse gibt es für Rettungssportler im Alter von 12 Jahren?",
+    "answer": {
+      "a": "AK 12",
+      "b": "AK 13/14",
+      "c": "AK 15/16"
+    },
+    "correct": "a",
+    "reference": "§ 6 Altersklassen",
+    "quote": "• AK 12 bis 12 Jahre"
+  },
+  {
+    "id": 68,
+    "question": "Welche Disziplin müssen die Rettungssportler in der Altersklasse 12 bei Meisterschaften durchführen?",
+    "answer": {
+      "a": "25 m Hindernisschwimmen",
+      "b": "50 m Hindernisschwimmen",
+      "c": "100 m Hindernisschwimmen"
+    },
+    "correct": "b",
+    "reference": "§ 7",
+    "quote": "AK 12: • 50 m Hindernisschwimmen"
+  },
+  {
+    "id": 69,
+    "question": "Wie viele Disziplinen können Rettungssportler in den Altersklassen 25 bis 45 maximal bei jeder Meisterschaft absolvieren?",
+    "answer": {
+      "a": "Vier Disziplinen",
+      "b": "Zwei Disziplinen",
+      "c": "Drei Disziplinen"
+    },
+    "correct": "c",
+    "reference": "§ 7",
+    "quote": "In den AK 25 bis AK 45 können die Rettungssportler maximal drei Disziplinen absolvieren."
+  },
+  {
+    "id": 70,
+    "question": "Welche Disziplin ist nicht Teil der Einzelwettkämpfe für die Altersklasse 13/14?",
+    "answer": {
+      "a": "50 m Retten einer Puppe mit Flossen",
+      "b": "200 m Hindernisschwimmen",
+      "c": "100 m Hindernisschwimmen"
+    },
+    "correct": "b",
+    "reference": "§ 7",
+    "quote": "AK 13/14: • 100 m Hindernisschwimmen • 50 m Retten einer Puppe • 50 m Retten einer Puppe mit Flossen"
+  },
+  {
+    "id": 71,
+    "question": "In welcher Altersklasse ist die Disziplin '200 m Super Lifesaver' eine Pflichtdisziplin?",
+    "answer": {
+      "a": "AK 12",
+      "b": "AK 25",
+      "c": "Offene AK"
+    },
+    "correct": "c",
+    "reference": "§ 7",
+    "quote": "AK 15/16, AK 17/18 und Offene AK: • 200 m Super Lifesaver"
+  },
+  {
+    "id": 72,
+    "question": "In welcher Altersklasse ist die Disziplin '50 m Freistil' bei Einzelwettkämpfen ausgeschrieben?",
+    "answer": {
+      "a": "AK 60+",
+      "b": "AK 12",
+      "c": "Offene AK"
+    },
+    "correct": "a",
+    "reference": "§ 7",
+    "quote": "AK 60+: • 50 m Freistil"
+  },
+  {
+    "id": 73,
+    "question": "Für welche Altersklassen ist die Disziplin '100 m Kombinierte Rettungsübung' vorgeschrieben?",
+    "answer": {
+      "a": "AK 15/16 und AK 17/18",
+      "b": "AK 13/14 und AK 15/16",
+      "c": "AK 17/18 und Offene AK"
+    },
+    "correct": "a",
+    "reference": "§ 7",
+    "quote": "AK 15/16, AK 17/18 und Offene AK: • 100 m Kombinierte Rettungsübung"
+  },
+  {
+    "id": 74,
+    "question": "Wie viele Rettungssportler können maximal in einer Mannschaft bei Mannschaftswettkämpfen sein?",
+    "answer": {
+      "a": "Vier",
+      "b": "Fünf",
+      "c": "Sechs"
+    },
+    "correct": "b",
+    "reference": "§ 8 Abs. 4",
+    "quote": "Eine Mannschaft besteht aus höchstens fünf Rettungssportlern."
+  },
+  {
+    "id": 75,
+    "question": "Dürfen Rettungssportler in mehr als einer Mannschaft pro Veranstaltung starten?",
+    "answer": {
+      "a": "Ja, aber nur in verschiedenen Altersklassen",
+      "b": "Ja, in derselben Altersklasse, aber in unterschiedlichen Disziplinen",
+      "c": "Nein, der Start ist nur in einer Altersklasse und nur in einer Mannschaft je Veranstaltung erlaubt"
+    },
+    "correct": "c",
+    "reference": "§ 8 Abs. 4",
+    "quote": "Der Start ist nur in einer Altersklasse und nur in einer Mannschaft je Veranstaltung erlaubt."
+  },
+  {
+    "id": 76,
+    "question": "Welche Altersklassen führen bei Meisterschaften Mannschaftswettkämpfe durch?",
+    "answer": {
+      "a": "Alle Altersklassen",
+      "b": "Nur AK 12 bis offene AK",
+      "c": "Nur AK 13/14 bis offene AK"
+    },
+    "correct": "c",
+    "reference": "§ 8 Abs. 1",
+    "quote": "Mannschaftswettkämpfe werden bei Meisterschaften auf Bezirks-, Landes- und Bundesebene ausgetragen."
+  },
+  {
+    "id": 77,
+    "question": "Wie oft dürfen Meisterschaften auf einer Gliederungsebene pro Wettkampfjahr stattfinden?",
+    "answer": {
+      "a": "Zweimal",
+      "b": "Einmal",
+      "c": "Dreimal"
+    },
+    "correct": "b",
+    "reference": "§ 8 Abs. 2",
+    "quote": "Es ist nur eine Meisterschaft je Gliederungsebene je Wettkampfjahr zulässig."
+  },
+  {
+    "id": 78,
+    "question": "Wie viele Disziplinen müssen bei Mannschaftswettkämpfen der Altersklasse AK 12 ausgeschrieben und durchgeführt werden?",
+    "answer": {
+      "a": "Drei",
+      "b": "Vier",
+      "c": "Fünf"
+    },
+    "correct": "b",
+    "reference": "§ 8 Abs. 3",
+    "quote": "AK 12: 4x50 m Hindernisstaffel, 4x25 m Rückenlage ohne Armtätigkeit, 4x25 m Gurtretterstaffel, 4x25 m Rettungsstaffel."
+  },
+  {
+    "id": 79,
+    "question": "Wie werden die Mannschaftsmitglieder dem Veranstalter bei Mannschaftswettkämpfen gemeldet?",
+    "answer": {
+      "a": "Mündlich vor Beginn der Veranstaltung",
+      "b": "Schriftlich vor Beginn der Veranstaltung",
+      "c": "Schriftlich nach Ende der Veranstaltung"
+    },
+    "correct": "b",
+    "reference": "§ 8 Abs. 5",
+    "quote": "Die Namen der Mannschaftsmitglieder sind dem Veranstalter unaufgefordert vor Beginn der Veranstaltung schriftlich zu melden."
+  },
+  {
+    "id": 80,
+    "question": "Welche Freiheiten haben Veranstalter von Rettungswettkämpfen, die keine Meisterschaften sind, bei der Gestaltung von Einzel- und Mannschaftsdisziplinen?",
+    "answer": {
+      "a": "Sie können nur die vorgeschriebenen Disziplinen mit geringfügigen Modifikationen verwenden",
+      "b": "Sie dürfen vollständig neue Disziplinen erfinden und umsetzen",
+      "c": "Sie können die Disziplinen frei gestalten, dies soll in der Ausschreibung mit kurzer Erläuterung angegeben werden"
+    },
+    "correct": "c",
+    "reference": "§ 9 Sonstige Disziplinen",
+    "quote": "Bei allen Rettungswettkämpfen, die keine Meisterschaften sind, können die Einzel- und Mannschaftsdisziplinen frei gestaltet werden. Darauf soll in der Ausschreibung mit kurzer Erläuterung der Disziplinen hingewiesen werden."
+  },
+  {
+    "id": 81,
+    "question": "Wie detailliert müssen die Disziplinen bei Rettungswettkämpfen, die keine Meisterschaften sind, in der Ausschreibung beschrieben werden?",
+    "answer": {
+      "a": "Nur die Namen der Disziplinen müssen genannt werden",
+      "b": "Es muss eine detaillierte Beschreibung jeder Disziplin, inklusive Regeln und Ablauf, bereitgestellt werden",
+      "c": "Eine kurze Erläuterung der Disziplinen ist ausreichend"
+    },
+    "correct": "c",
+    "reference": "§ 9 Sonstige Disziplinen",
+    "quote": "Bei allen Rettungswettkämpfen, die keine Meisterschaften sind, können die Einzel- und Mannschaftsdisziplinen frei gestaltet werden. Darauf soll in der Ausschreibung mit kurzer Erläuterung der Disziplinen hingewiesen werden."
+  },
+  {
+    "id": 82,
+    "question": "Wer ist für die Bereitstellung der Hindernisse, Gurtretter und Puppen bei Meisterschaften verantwortlich?",
+    "answer": {
+      "a": "Die Rettungssportler selbst",
+      "b": "Der Veranstalter",
+      "c": "Die jeweiligen Teamleiter"
+    },
+    "correct": "b",
+    "reference": "§ 10",
+    "quote": "Hindernisse, Gurtretter und Puppen werden bei Meisterschaften vom Veranstalter gestellt."
+  },
+  {
+    "id": 83,
+    "question": "Welche Anforderungen müssen die vom Veranstalter gestellten Ausrüstungen erfüllen?",
+    "answer": {
+      "a": "Sie müssen farblich einheitlich sein",
+      "b": "Sie müssen den Spezifikationen gemäß 'ILS Competition Rulebook' entsprechen",
+      "c": "Sie müssen vom nationalen Verband zertifiziert sein"
+    },
+    "correct": "b",
+    "reference": "§ 10",
+    "quote": "Die vom Veranstalter gestellte Ausrüstung muss den Spezifikationen gemäß 'ILS Competition Rulebook' in der zu Beginn des Wettkampfjahres gültigen Version entsprechen."
+  },
+  {
+    "id": 84,
+    "question": "Wie lang und breit dürfen die von den Rettungssportlern selbst zu stellenden Flossen maximal sein?",
+    "answer": {
+      "a": "Länge 65 cm, Breite 30 cm",
+      "b": "Länge 70 cm, Breite 35 cm",
+      "c": "Länge 60 cm, Breite 25 cm"
+    },
+    "correct": "a",
+    "reference": "§ 10",
+    "quote": "Die Flossen sind von den Rettungssportlern selbst zu stellen und dürfen eine maximale Länge von 65 cm und eine maximale Breite von 30 cm nicht überschreiten."
+  },
+  {
+    "id": 85,
+    "question": "Dürfen Rettungssportler Schwimmbrillen verwenden?",
+    "answer": {
+      "a": "Nein, Schwimmbrillen sind verboten",
+      "b": "Ja, aber nur mit klaren Gläsern",
+      "c": "Ja, Schwimmbrillen sind erlaubt"
+    },
+    "correct": "c",
+    "reference": "§ 10",
+    "quote": "Schwimmbrillen sind erlaubt, es wird auf das Gefährdungspotential nach Merkblatt M3-001 in der jeweils gültigen Version hingewiesen."
+  },
+  {
+    "id": 86,
+    "question": "Was ist die Voraussetzung für die Verwendung von Tapes/Verbänden während des Wettkampfs?",
+    "answer": {
+      "a": "Sie müssen farblich mit der Schwimmbekleidung übereinstimmen",
+      "b": "Sie dürfen nur aus medizinischen Gründen verwendet werden",
+      "c": "Sie müssen vor dem Start vom Schiedsgericht genehmigt werden"
+    },
+    "correct": "c",
+    "reference": "§ 10",
+    "quote": "Die Verwendung von Tapes/Verbänden muss vor dem Start vom Schiedsgericht genehmigt werden."
+  },
+  {
+    "id": 87,
+    "question": "Welche Anforderungen gelten für die Schwimmkleidung der Rettungssportler?",
+    "answer": {
+      "a": "Sie darf keinen Auftrieb erzeugen und muss aus textilem Material bestehen",
+      "b": "Sie muss wasserdicht sein und darf keine Markenlogos tragen",
+      "c": "Sie muss eine einheitliche Farbe haben und eng anliegen"
+    },
+    "correct": "a",
+    "reference": "§ 10",
+    "quote": "Die Schwimmkleidung der Rettungssportler soll sittlich moralischen Werten entsprechen. Sie muss aus textilem Material bestehen, das keinen Auftrieb erzeugt und zu keinerlei Vorteilen für den Rettungssportler führen darf."
+  },
+  {
+    "id": 88,
+    "question": "Dürfen Rettungssportler Ausrüstungsteile während des Wettkampfs austauschen?",
+    "answer": {
+      "a": "Ja, aber nur mit Genehmigung des Schiedsgerichts",
+      "b": "Nein, ein Austausch ist unter keinen Umständen erlaubt",
+      "c": "Ja, solange die Austauschausrüstung den gleichen Standards entspricht"
+    },
+    "correct": "b",
+    "reference": "§ 10",
+    "quote": "Hilfsmittel, die die Chancengleichheit stören, sind nicht erlaubt."
+  },
+  {
+    "id": 89,
+    "question": "In welcher Altersklasse dürfen die Flossen eine maximale Breite von 23 cm nicht überschreiten?",
+    "answer": {
+      "a": "AK 12",
+      "b": "AK 13/14",
+      "c": "Offene AK"
+    },
+    "correct": "a",
+    "reference": "§ 10",
+    "quote": "In der AK 12 dürfen die Flossen eine maximale Breite von 23 cm nicht überschreiten."
+  },
+  {
+    "id": 90,
+    "question": "Wie viele Schiedsrichter sind mindestens für die Durchführung von Meisterschaften auf Landesebene erforderlich?",
+    "answer": {
+      "a": "Einer",
+      "b": "Zwei",
+      "c": "Drei"
+    },
+    "correct": "c",
+    "reference": "§ 11 Personelle Besetzung bei Meisterschaften",
+    "quote": "Schiedsgericht: ein Leiter und zwei Schiedsrichter."
+  },
+
+  {
+    "id": 91,
+    "question": "Wie viele Schwimmrichter sind bei Meisterschaften auf Bundes- und Landesebene für je zwei Bahnen erforderlich?",
+    "answer": {
+      "a": "Ein Schwimmrichter",
+      "b": "Zwei Schwimmrichter",
+      "c": "Drei Schwimmrichter"
+    },
+    "correct": "a",
+    "reference": "§ 11 Personelle Besetzung bei Meisterschaften",
+    "quote": "Kampfgericht: ein Schwimmrichter für je zwei Bahnen."
+  },
+
+  {
+    "id": 92,
+    "question": "Wer gehört zur personellen Mindestbesetzung der Veranstaltungsleitung bei Meisterschaften unterhalb der Landesebene?",
+    "answer": {
+      "a": "Ein Protokollführer, ein Veranstaltungssprecher",
+      "b": "Ein Veranstaltungsleiter, ein Wettkampfleiter",
+      "c": "Ein Veranstaltungsleiter, ein Veranstaltungssprecher, ein Protokollführer"
+    },
+    "correct": "c",
+    "reference": "§ 11 Personelle Besetzung bei Meisterschaften",
+    "quote": "Veranstaltungsleitung: ein Veranstaltungsleiter, ein Veranstaltungssprecher, ein Protokollführer."
+  },
+
+  {
+    "id": 93,
+    "question": "Wie viele Zielrichter sind bei Meisterschaften auf Landesebene mindestens erforderlich?",
+    "answer": {
+      "a": "Zwei",
+      "b": "Drei",
+      "c": "Vier"
+    },
+    "correct": "b",
+    "reference": "§ 11 Personelle Besetzung bei Meisterschaften",
+    "quote": "Kampfgericht: drei Zielrichter."
+  },
+  {
+    "id": 95,
+    "question": "Dürfen Mitglieder der Veranstaltungsleitung, des Schiedsgerichts, der Wettkampfleitung und des Kampfgerichts in dem Veranstaltungsabschnitt, in dem sie ihr Amt ausüben, als Rettungssportler starten?",
+    "answer": {
+      "a": "Ja, sie dürfen in demselben Veranstaltungsabschnitt starten.",
+      "b": "Ja, aber nur in einer anderen Disziplin.",
+      "c": "Nein, sie dürfen in diesem Veranstaltungsabschnitt nicht starten."
+    },
+    "correct": "c",
+    "reference": "§ 11 Personelle Besetzung bei Meisterschaften",
+    "quote": "Mitgliedern der Veranstaltungsleitung, des Schiedsgerichts, der Wettkampfleitung und des Kampfgerichts ist es nicht gestattet, in dem Veranstaltungsabschnitt, in dem sie ihr Amt ausüben, als Rettungssportler zu starten."
+  },
+
+  {
+    "id": 96,
+    "question": "Müssen Kampfrichter bei Meisterschaften auf Bundes- und Landesebene speziell ausgebildet sein?",
+    "answer": {
+      "a": "Ja, sie müssen nach der 'Anweisung für das Kampfrichterwesen' der DLRG ausgebildet sein.",
+      "b": "Nein, eine spezielle Ausbildung ist nicht erforderlich.",
+      "c": "Ja, aber nur für bestimmte Positionen wie Zeitnehmer oder Starter."
+    },
+    "correct": "a",
+    "reference": "§ 11 Personelle Besetzung bei Meisterschaften",
+    "quote": "Bei Meisterschaften auf Bundes- und Landesebene müssen, auf Bezirks- und Ortsebene sollen nur Kampfrichter eingesetzt werden, die nach der 'Anweisung für das Kampfrichterwesen' der DLRG ausgebildet sind."
+  }
+]
