@@ -1,5 +1,6 @@
 import { prisma } from "@/server/db";
 import { getPresignedGetUrl, getPresignedPutUrl } from "@/server/s3/s3";
+import { DeliveryNoteData, fillPDF } from "@/server/shop/deliveryNote";
 import { ContentType } from "@/utils/contentTypes";
 import { ShopOrderStatus } from "@prisma/client";
 import * as csv from "csv-stringify/sync";
@@ -43,7 +44,7 @@ export const shopSettingsRouter = createTRPCRouter({
             untilDate: z.date().optional(),
           })
           .optional(),
-      })
+      }),
     )
     .query(async ({ input, ctx }) => {
       const orders = await prisma.shopOrder.findMany({
@@ -91,7 +92,7 @@ export const shopSettingsRouter = createTRPCRouter({
     .input(
       z.object({
         itemId: z.number(),
-      })
+      }),
     )
     .query(async ({ input, ctx }) => {
       return await prisma.item.findUnique({
@@ -112,7 +113,7 @@ export const shopSettingsRouter = createTRPCRouter({
       z.object({
         shopId: z.number(),
         filter: z.object({}).optional(),
-      })
+      }),
     )
     .query(async ({ input, ctx }) => {
       return await prisma.item.findMany({
@@ -152,7 +153,7 @@ export const shopSettingsRouter = createTRPCRouter({
         variantId: z.number(),
         price: z.number().nonnegative(),
         stock: z.union([z.number().int(), z.literal(null)]),
-      })
+      }),
     )
     .mutation(async ({ input, ctx }) => {
       // All checks passed, now we can create the item combination
@@ -190,7 +191,7 @@ export const shopSettingsRouter = createTRPCRouter({
         name: z.string().nonempty(),
         description: z.string().nonempty(),
         imageUrl: z.string(),
-      })
+      }),
     )
     .mutation(async ({ input, ctx }) => {
       const newItem = await prisma.item.create({
@@ -218,7 +219,7 @@ export const shopSettingsRouter = createTRPCRouter({
         name: z.string().nonempty(),
         description: z.string().nonempty(),
         imageUrl: z.string(),
-      })
+      }),
     )
     .mutation(async ({ input, ctx }) => {
       const updatedItem = await prisma.item.update({
@@ -260,7 +261,7 @@ export const shopSettingsRouter = createTRPCRouter({
       z.object({
         customerId: z.number(),
         dlrgManagerMembershipNumber: z.string(),
-      })
+      }),
     )
     .mutation(async ({ input, ctx }) => {
       await prisma.shopCustomer.update({
@@ -339,7 +340,7 @@ export const shopSettingsRouter = createTRPCRouter({
               (entry) =>
                 entry.name === orderedItem.item.name &&
                 entry.size === orderedItem.size.label &&
-                entry.variant === orderedItem.variant.label
+                entry.variant === orderedItem.variant.label,
             );
 
             if (existingEntry) {
@@ -406,7 +407,7 @@ export const shopSettingsRouter = createTRPCRouter({
             kostenstelle: z.string().default(""),
             auswertungskennziffer: z.string().default(""),
           }),
-        })
+        }),
       )
       .mutation(async ({ ctx, input }) => {
         const orders = await prisma.shopOrder.findMany({
@@ -582,6 +583,96 @@ export const shopSettingsRouter = createTRPCRouter({
         const url = await getPresignedGetUrl({
           key,
           downloadFileName: "invoices.csv",
+        });
+        return url;
+      }),
+    deliveryNotes: organizationOwnerProcedure
+      .input(z.object({ orderIds: z.array(z.number()) }))
+      .mutation(async ({ input, ctx }) => {
+        const orders = await prisma.shopOrder.findMany({
+          where: {
+            shop: { organizationId: ctx.organizationId },
+            id: { in: input.orderIds },
+          },
+          select: {
+            id: true,
+            date: true,
+            customer: {
+              select: {
+                firstName: true,
+                lastName: true,
+                email: true,
+                invoiceAddress: true,
+                dlrgManagerMembershipNumber: true,
+              },
+            },
+            orderedItems: {
+              select: {
+                id: true,
+                item: {
+                  select: {
+                    id: true,
+                    name: true,
+                    description: true,
+                  },
+                },
+                price: true,
+                size: true,
+                variant: true,
+              },
+            },
+          },
+        });
+
+        const deliveryNotes: DeliveryNoteData[] = [];
+        for (const order of orders) {
+          deliveryNotes.push({
+            sender:
+              "DLRG Neuenkirchen/Wettringen e.V. | Tulpenstr. 2 | 48485 Neuenkirchen",
+            customerName: [order.customer?.firstName, order.customer?.lastName]
+              .filter(Boolean)
+              .join(" "),
+            customerAddress: order.customer?.invoiceAddress.addressLine1 ?? "",
+            customerCity: [
+              order.customer?.invoiceAddress.postalCode,
+              order.customer?.invoiceAddress.city,
+            ]
+              .filter(Boolean)
+              .join(" "),
+            customerNumber: order.customer?.dlrgManagerMembershipNumber ?? "",
+            date: format(new Date(), "dd.MM.yyyy"),
+            orderDate: format(order.date, "dd.MM.yyyy"),
+            items: order.orderedItems.map((item, index) => ({
+              position: index + 1,
+              quantity: 1,
+              description: `${item.item.name}, ${item.variant.label}, Gr. ${item.size.label}`,
+            })),
+          });
+        }
+
+        const bytes = await fillPDF(deliveryNotes);
+
+        const { key, url: putUrl } = await getPresignedPutUrl({
+          folder: "shop",
+          mime: ContentType.PDF,
+          organizationId: ctx.organizationId,
+        });
+
+        // Use 'fetch' to upload csvString to the given putUrl
+        const response = await fetch(putUrl, {
+          method: "PUT",
+          headers: { "Content-Type": ContentType.PDF },
+          body: bytes,
+        });
+
+        if (!response.ok) {
+          console.error(await response.text());
+          throw new Error("Failed to upload CSV");
+        }
+
+        const url = await getPresignedGetUrl({
+          key,
+          downloadFileName: "lieferscheine.pdf",
         });
         return url;
       }),
