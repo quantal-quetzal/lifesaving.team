@@ -21,6 +21,8 @@ export const OrdersDropdownMenu = ({
 }) => {
   const { mutateAsync: printArtikelliste } =
     api.shopSettings.export.artikelliste.useMutation();
+  const { mutateAsync: printDeliveryNotes } =
+    api.shopSettings.export.deliveryNotes.useMutation();
   const toaster = useToast();
 
   return (
@@ -54,6 +56,24 @@ export const OrdersDropdownMenu = ({
             }}
           >
             Rechnungsexport
+          </DropdownMenuItem>
+          <DropdownMenuItem
+            onClick={async () => {
+              const url = await printDeliveryNotes({ orderIds });
+              toaster.toast({
+                title: "Lieferscheine fertig",
+                description: (
+                  <div>
+                    Du kannst die{" "}
+                    <a className="underline" href={url}>
+                      Lieferscheine jetzt hier herunterladen.
+                    </a>
+                  </div>
+                ),
+              });
+            }}
+          >
+            Lieferscheine drucken
           </DropdownMenuItem>
         </DropdownMenuContent>
       </DropdownMenu>
