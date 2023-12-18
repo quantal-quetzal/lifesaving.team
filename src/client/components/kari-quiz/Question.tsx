@@ -15,14 +15,30 @@ export const Question = () => {
         title: "Richtig!",
         className: "text-green-800 bg-green-100 border-green-100",
       });
-    else
+    else {
+      const correctAnswer = question?.answer[question.correct];
       toast.toast({
         title: "Leider falsch!",
-        description: `Die richtige Antwort wäre gewesen: "${
-          question?.answer[question.correct]
-        }"`,
+        description: (
+          <div className="flex flex-col gap-0.5">
+            <span className="font-bold">Frage</span>
+            {question?.question}
+            <span className="font-bold">Richtige Antwort</span>
+            {correctAnswer}
+            <span className="font-bold">Aus dem Regelwerk</span>
+            <blockquote className="pl-2 border-l border-l-red-800 italic">
+              {question?.quote}
+              <br />
+              <span className="text-red-800/60 text-xs mt-1">
+                {question?.reference}
+              </span>
+            </blockquote>
+          </div>
+        ),
+        duration: 30000,
         className: "text-red-800 bg-red-100 border-red-100",
       });
+    }
   };
 
   return (
@@ -35,9 +51,9 @@ export const Question = () => {
                 a === undefined
                   ? "bg-slate-200"
                   : a
-                  ? "bg-green-500"
-                  : "bg-red-500",
-                "w-1 h-1"
+                    ? "bg-green-500"
+                    : "bg-red-500",
+                "w-1 h-1",
               )}
             />
           );

@@ -1185,5 +1185,1036 @@
     "correct": "a",
     "reference": "§ 11 Personelle Besetzung bei Meisterschaften",
     "quote": "Bei Meisterschaften auf Bundes- und Landesebene müssen, auf Bezirks- und Ortsebene sollen nur Kampfrichter eingesetzt werden, die nach der 'Anweisung für das Kampfrichterwesen' der DLRG ausgebildet sind."
+  },
+  {
+    "id": 97,
+    "question": "Wie wird die Wertung bei Einzel- und Mannschaftswettkämpfen bestimmt?",
+    "answer": {
+      "a": "Nach der Anzahl der gewonnenen Disziplinen",
+      "b": "Nach der erreichten Gesamtpunktzahl",
+      "c": "Nach der schnellsten Gesamtzeit"
+    },
+    "correct": "b",
+    "reference": "§ 12 Wertung",
+    "quote": "Bei Einzel- und Mannschaftswettkämpfen werden Sieger und Platzierte nach der erreichten Gesamtpunktzahl ermittelt."
+  },
+  {
+    "id": 98,
+    "question": "Wie werden gemischte Mannschaften bei der Wertung berücksichtigt?",
+    "answer": {
+      "a": "Wie weibliche Mannschaften",
+      "b": "Wie männliche Mannschaften",
+      "c": "Sie werden nicht gewertet"
+    },
+    "correct": "b",
+    "reference": "§ 12 Wertung",
+    "quote": "Gemischte Mannschaften werden wie männliche gewertet. Starten jedoch für eine gemischte Mannschaft nur weibliche Rettungssportler, werden sie in dieser Disziplin nicht gewertet."
+  },
+  {
+    "id": 99,
+    "question": "Wie wird die Mehrkampfwertung in den Altersklassen AK 15/16, AK 17/18 und der offenen AK bestimmt?",
+    "answer": {
+      "a": "Aus den Punkten der besten drei geschwommenen Disziplinen",
+      "b": "Aus den Punkten aller geschwommenen Disziplinen",
+      "c": "Aus den Zeiten der schnellsten zwei geschwommenen Disziplinen"
+    },
+    "correct": "a",
+    "reference": "§ 12 Wertung",
+    "quote": "In den AK 15/16, AK 17/18 und der offenen AK ergibt sich die Mehrkampfwertung für den Rettungssportler aus den Punkten der besten drei geschwommenen Disziplinen."
+  },
+  {
+    "id": 100,
+    "question": "Was geschieht, wenn ein Rettungssportler gegen die Wettkampfregeln verstößt?",
+    "answer": {
+      "a": "Der Rettungssportler erhält eine mündliche Verwarnung.",
+      "b": "Der Rettungssportler wird von der Veranstaltung ausgeschlossen.",
+      "c": "Der Rettungssportler kann Punktabzüge erhalten, disqualifiziert oder ausgeschlossen werden."
+    },
+    "correct": "c",
+    "reference": "§ 13 Verstöße",
+    "quote": "Verstöße gegen diese Wettkampfregeln und Durchführungsbestimmungen führen bei Einzel- und Mannschaftswettkämpfen zu Punktabzügen, zur Disqualifikation oder zum Ausschluss."
+  },
+  {
+    "id": 101,
+    "question": "Wer entscheidet über Punktabzüge, Disqualifikationen und Ausschlüsse?",
+    "answer": {
+      "a": "Der Veranstaltungsleiter.",
+      "b": "Der Wettkampfleiter.",
+      "c": "Die Kampfrichter."
+    },
+    "correct": "b",
+    "reference": "§ 13 Verstöße",
+    "quote": "Über Punktabzüge, Disqualifikationen und Ausschluss entscheidet der Wettkampfleiter auf Grund schriftlicher Feststellung der Kampfrichter oder eigener Beobachtungen."
+  },
+  {
+    "id": 102,
+    "question": "Wie wird eine Entscheidung des Wettkampfleiters bekannt gegeben?",
+    "answer": {
+      "a": "Durch Aushang der Zwischenergebnisse und Mitteilung des Veranstaltungssprechers.",
+      "b": "Durch eine direkte Ansprache an den betroffenen Rettungssportler.",
+      "c": "Durch eine E-Mail an alle Teilnehmer nach der Veranstaltung."
+    },
+    "correct": "a",
+    "reference": "§ 13 Verstöße",
+    "quote": "Die Entscheidung des Wettkampfleiters ist zeitnah über den Aushang der Zwischenergebnisse bekannt zu geben. Der Veranstaltungssprecher hat den Aushang unverzüglich mitzuteilen."
+  },
+  {
+    "id": 103,
+    "question": "Innerhalb welcher Frist muss ein Einspruch gegen die Entscheidungen des Wettkampfleiters oder das Ergebnis eines Rettungswettkampfes eingelegt werden?",
+    "answer": {
+      "a": "Innerhalb von 60 Minuten nach Aushang der Ergebnislisten bzw. Zwischenergebnisse",
+      "b": "Innerhalb von 30 Minuten nach Aushang der Ergebnislisten bzw. Zwischenergebnisse",
+      "c": "Innerhalb von 24 Stunden nach Ende der Veranstaltung"
+    },
+    "correct": "b",
+    "reference": "§ 14 Einsprüche",
+    "quote": "Einsprüche gegen die Entscheidungen des Wettkampfleiters oder das Ergebnis eines Rettungswettkampfes müssen innerhalb von 30 Minuten nach Aushang der Ergebnislisten bzw. Zwischenergebnisse schriftlich begründet beim Schiedsgericht eingelegt werden."
+  },
+  {
+    "id": 104,
+    "question": "Wer ist berechtigt, einen Einspruch gegen die Entscheidungen des Wettkampfleiters oder das Ergebnis eines Rettungswettkampfes zu erheben?",
+    "answer": {
+      "a": "Nur der betroffene Rettungssportler oder der Mannschaftsführer",
+      "b": "Jeder anwesende Zuschauer oder offizielle Vertreter",
+      "c": "Betroffene Rettungssportler, Mannschaftsführer oder jemand, der begründet darlegt, dass er in seinen Rechten beeinträchtigt sein kann"
+    },
+    "correct": "c",
+    "reference": "§ 14 Einsprüche",
+    "quote": "Einsprüche können von betroffenen Rettungssportlern, Mannschaftsführern oder dem, der begründet darlegt, dass er in seinen Rechten beeinträchtigt sein kann, erhoben werden."
+  },
+  {
+    "id": 105,
+    "question": "Was geschieht, wenn das Schiedsgericht einen Einspruch bestätigt?",
+    "answer": {
+      "a": "Der Einspruch wird zur erneuten Entscheidung an die Wettkampfleitung zurückverwiesen",
+      "b": "Das Wettkampfergebnis wird sofort korrigiert",
+      "c": "Der Einspruch kann bestätigt, abgelehnt oder zur erneuten Entscheidung an die Wettkampfleitung zurückverwiesen werden"
+    },
+    "correct": "c",
+    "reference": "§ 14 Einsprüche",
+    "quote": "Das Schiedsgericht kann den Einspruch bestätigen oder ablehnen oder zur erneuten Entscheidung an die Wettkampfleitung zurückverweisen."
+  },
+  {
+    "id": 106,
+    "question": "Was definiert die Anti-Doping-Bestimmungen der DLRG?",
+    "answer": {
+      "a": "Die Bestimmungen werden durch die Anti-Doping-Ordnung der DLRG und den NADA-Code festgelegt.",
+      "b": "Die Bestimmungen basieren ausschließlich auf den Regeln der ILS und ILSE.",
+      "c": "Sie werden jährlich von der DLRG-Präsidialrat neu festgelegt."
+    },
+    "correct": "a",
+    "reference": "§ 15 Abs. 2",
+    "quote": "Doping ist durch den NADA-Code und die Anti-Doping-Ordnung der DLRG definiert, woran alle Sportlerinnen und Sportler gebunden sind."
+  },
+  {
+    "id": 107,
+    "question": "Wer ist für die Verhängung von Sanktionen bei Verstößen gegen die Anti-Doping-Bestimmungen zuständig?",
+    "answer": {
+      "a": "Das Schieds- und Ehrengericht des Bundesverbandes.",
+      "b": "Die Leitung Rettungssport des Präsidiums.",
+      "c": "Der Vorstand der jeweiligen Gliederungsebene."
+    },
+    "correct": "a",
+    "reference": "§ 15 Abs. 4",
+    "quote": "Für die Verhängung der Sanktionen nach § 15 Abs. 3 ist das Schieds- und Ehrengericht des Bundesverbandes zuständig."
+  },
+  {
+    "id": 108,
+    "question": "Was passiert, wenn ein Verstoß gegen die Anti-Doping-Ordnung der DLRG während eines Rettungswettkampfes festgestellt wird?",
+    "answer": {
+      "a": "Der betreffende Rettungssportler wird sofort von der Veranstaltung ausgeschlossen.",
+      "b": "Der zuständige Wettkampfleiter verhängt eine sofortige Wettkampfsperre.",
+      "c": "Das für den Rettungswettkampf eingesetzte Schiedsgericht kann eine vorläufige Wettkampfsperre verhängen."
+    },
+    "correct": "c",
+    "reference": "§ 15 Abs. 5",
+    "quote": "Wird ein Verstoß gegen die Anti-Doping-Ordnung der DLRG vor oder während eines Rettungswettkampfes festgestellt oder besteht die begründete Annahme für einen solchen Verstoß, kann das für den Rettungswettkampf eingesetzte Schiedsgericht eine vorläufige Wettkampfsperre verhängen."
+  },
+  {
+    "id": 109,
+    "question": "Welche Informationen müssen im Protokoll von Rettungswettkämpfen hinsichtlich der personellen Besetzung aufgeführt werden?",
+    "answer": {
+      "a": "Namen aller Rettungssportler und ihrer Gliederungszugehörigkeit",
+      "b": "Namen des Leiters Schiedsgericht und des Protokollführers",
+      "c": "Namen aller Kampfrichter und ihrer jeweiligen Disziplinen"
+    },
+    "correct": "b",
+    "reference": "§ 16 Protokoll",
+    "quote": "Das Protokoll muss enthalten: [...] personelle Besetzung von Veranstaltungsleitung, Schiedsgericht, Wettkampfleitung, Kampfgericht [...]"
+  },
+  {
+    "id": 110,
+    "question": "Was muss im Protokoll über die Wettkampfanlage aufgeführt werden?",
+    "answer": {
+      "a": "Größe und Tiefe des Schwimmbeckens, Wassertemperatur, Anzahl der Bahnen, Aufnahmetiefe der Puppen",
+      "b": "Lage des Schwimmbeckens, Wassertemperatur und Anzahl der Rettungssportler",
+      "c": "Größe des Schwimmbeckens, Anzahl der Zuschauerplätze und Art des Zeitmesssystems"
+    },
+    "correct": "a",
+    "reference": "§ 16 Protokoll",
+    "quote": "Das Protokoll muss enthalten: [...] Wettkampfanlage (Größe und Tiefe des Schwimmbeckens), Wassertemperatur, Anzahl der Bahnen, Aufnahmetiefe der Puppen [...]"
+  },
+  {
+    "id": 111,
+    "question": "Was wird im Protokoll bezüglich der Wettkampfergebnisse festgehalten?",
+    "answer": {
+      "a": "Erreichte Plätze, Zeiten, Punkte, Punktabzüge und Verstoßcode",
+      "b": "Namen der Sieger, ihre Zeit und die erzielten Gesamtpunkte",
+      "c": "Erreichte Plätze, Namen der Trainer und die Wassertemperatur"
+    },
+    "correct": "a",
+    "reference": "§ 16 Protokoll",
+    "quote": "Das Protokoll muss enthalten: [...] nach Altersklassen erstellte Ergebnislisten mit den erreichten Plätzen, Zeiten, Punkten, Punktabzügen und dem Verstoßcode [...]"
+  },
+  {
+    "id": 112,
+    "question": "Wann soll die Siegerehrung bei Deutschen Meisterschaften und Deutschen Senioren-Meisterschaften stattfinden?",
+    "answer": {
+      "a": "Unmittelbar nach dem Ende jedes Einzelwettkampfes",
+      "b": "Unmittelbar nach Veröffentlichung der Ergebnislisten",
+      "c": "Am Ende der gesamten Veranstaltung in einem feierlichen Rahmen"
+    },
+    "correct": "b",
+    "reference": "§ 17 Siegerehrung und Auszeichnungen",
+    "quote": "Die Siegerehrung ist Teil der Veranstaltung und soll unmittelbar nach Veröffentlichung der Ergebnislisten stattfinden. In der Ausschreibung kann festgelegt werden, dass die Siegerehrung auch nach Ende der Veranstaltung in einem feierlichen Rahmen stattfindet."
+  },
+
+  {
+    "id": 113,
+    "question": "Welche Art von Auszeichnung erhalten alle Rettungssportler bei Deutschen Meisterschaften und Deutschen Senioren-Meisterschaften für ihre Teilnahme?",
+    "answer": {
+      "a": "Eine Medaille",
+      "b": "Eine Teilnahmeurkunde",
+      "c": "Ein Erinnerungsgeschenk"
+    },
+    "correct": "b",
+    "reference": "§ 17 Siegerehrung und Auszeichnungen",
+    "quote": "Alle Rettungssportler erhalten eine Urkunde über ihre Platzierung."
+  },
+
+  {
+    "id": 114,
+    "question": "Welche Auszeichnungen erhalten die drei Erstplatzierten jeder Altersklasse bei Deutschen Meisterschaften und Deutschen Senioren-Meisterschaften?",
+    "answer": {
+      "a": "Ein Pokal",
+      "b": "Ein Zertifikat",
+      "c": "Eine entsprechende Medaille"
+    },
+    "correct": "c",
+    "reference": "§ 17 Siegerehrung und Auszeichnungen",
+    "quote": "Die drei Erstplatzierten jeder Altersklasse erhalten eine entsprechende Medaille."
+  },
+  {
+    "id": 115,
+    "question": "Wer ist für Änderungen und Ergänzungen der Wettkampfregeln zuständig?",
+    "answer": {
+      "a": "Die Leitung Rettungssport des Präsidiums",
+      "b": "Der Präsidialrat",
+      "c": "Der Veranstaltungsleiter"
+    },
+    "correct": "b",
+    "reference": "§ 18 Zuständigkeiten für Änderungen und Ergänzungen",
+    "quote": "Für Änderungen und Ergänzungen der Wettkampfregeln ist der Präsidialrat, für Änderungen und Ergänzungen der Durchführungsbestimmungen das Präsidium zuständig."
+  },
+  {
+    "id": 116,
+    "question": "Wie wird der Start bei Rettungswettkämpfen eingeleitet?",
+    "answer": {
+      "a": "Durch ein langes Signal des Veranstaltungssprechers",
+      "b": "Durch mehrere kurze Pfiffe des Wettkampfleiters",
+      "c": "Durch ein visuelles Signal des Starters"
+    },
+    "correct": "b",
+    "reference": "1.1 Start",
+    "quote": "Der Start wird durch mehrere kurze Pfiffe des Wettkampfleiters eingeleitet. Damit werden die Rettungssportler aufgefordert, sich hinter dem Startblock aufzustellen."
+  },
+  {
+    "id": 117,
+    "question": "Wie verhalten sich die Rettungssportler nach dem langen Pfiff des Wettkampfleiters beim Start vom Startblock?",
+    "answer": {
+      "a": "Sie begeben sich sofort ins Wasser",
+      "b": "Sie bleiben hinter dem Startblock stehen",
+      "c": "Sie begeben sich auf den Startblock und verbleiben dort"
+    },
+    "correct": "c",
+    "reference": "1.1.1 Start vom Startblock",
+    "quote": "Nach einem langen Pfiff des Wettkampfleiters begeben sich die Rettungssportler auf den Startblock und verbleiben dort."
+  },
+  {
+    "id": 118,
+    "question": "Was ist die korrekte Starthaltung, nachdem der Starter das Kommando 'Auf die Plätze' gegeben hat?",
+    "answer": {
+      "a": "Rettungssportler stehen aufrecht auf dem Startblock",
+      "b": "Rettungssportler nehmen die Starthaltung mit mindestens einem Fuß an der vorderen Kante des Startblocks ein",
+      "c": "Rettungssportler sitzen am Rand des Startblocks"
+    },
+    "correct": "b",
+    "reference": "1.1.1 Start vom Startblock",
+    "quote": "Mit seinem Kommando 'Auf die Plätze' nehmen die Rettungssportler unverzüglich die Starthaltung ein. Dabei begeben sie sich mit mindestens einem Fuß an die vordere Kante des Startblocks."
+  },
+  {
+    "id": 119,
+    "question": "Wie wird ein Start aus dem Wasser eingeleitet?",
+    "answer": {
+      "a": "Mit einem langen Pfiff, gefolgt von einem zweiten langen Pfiff",
+      "b": "Mit zwei kurzen Pfiffen, gefolgt von einem langen Pfiff",
+      "c": "Mit einem visuellen Signal gefolgt von einem kurzen Pfiff"
+    },
+    "correct": "a",
+    "reference": "1.1.2 Start aus dem Wasser",
+    "quote": "Nach einem langen Pfiff des Wettkampfleiters begeben sich die Rettungssportler ins Wasser. Nach einem zweiten langen Pfiff nehmen sie unverzüglich die Startposition ein."
+  },
+  {
+    "id": 120,
+    "question": "Was passiert, wenn ein Rettungssportler der Aufforderung, sich hinter dem Startblock aufzustellen, nicht nachkommt?",
+    "answer": {
+      "a": "Der Rettungssportler erhält eine Verwarnung",
+      "b": "Der Rettungssportler wird vom Wettkampf ausgeschlossen",
+      "c": "Der Rettungssportler gilt als nicht angetreten"
+    },
+    "correct": "c",
+    "reference": "1.1 Start",
+    "quote": "Rettungssportler, die dieser Aufforderung nicht nachkommen, gelten als nicht angetreten."
+  },
+  {
+    "id": 121,
+    "question": "Was ist die korrekte Position der Rettungssportler beim Start aus dem Wasser?",
+    "answer": {
+      "a": "Sie halten sich mit beiden Händen am Beckenrand/Startblock fest",
+      "b": "Sie halten sich mit mindestens einer Hand am Beckenrand/Startblock fest",
+      "c": "Sie dürfen sich nicht am Beckenrand/Startblock festhalten"
+    },
+    "correct": "b",
+    "reference": "1.1.2 Start aus dem Wasser",
+    "quote": "Nach einem langen Pfiff des Wettkampfleiters begeben sich die Rettungssportler ins Wasser. Dabei halten sie sich mit mindestens einer Hand am Beckenrand/Startblock fest. Beide Füße dürfen sich nicht in oder auf der Überlaufrinne befinden."
+  },
+  {
+    "id": 122,
+    "question": "Was passiert, wenn ein Rettungssportler die Startbewegung einleitet, unmittelbar bevor das Startsignal ertönt?",
+    "answer": {
+      "a": "Die Disziplin wird abgebrochen und der Verursacher disqualifiziert.",
+      "b": "Die Disziplin wird fortgesetzt und der Verursacher nach Beendigung der Disziplin disqualifiziert.",
+      "c": "Die Disziplin wird ohne Konsequenzen für den Verursacher fortgesetzt."
+    },
+    "correct": "b",
+    "reference": "1.2 Fehlstart",
+    "quote": "Leitet ein Rettungssportler die Startbewegung in Schwimmrichtung ein, unmittelbar bevor das Startsignal ertönt ist, wird die Disziplin fortgesetzt. Der Verursacher wird nach Beendigung der Disziplin disqualifiziert."
+  },
+
+  {
+    "id": 123,
+    "question": "Wie wird ein Startabbruch angekündigt, wenn ein Rettungssportler startet, ohne dass ein Startsignal ertönt ist?",
+    "answer": {
+      "a": "Mit einem langen Pfiff des Wettkampfleiters.",
+      "b": "Mit dem Befehl: 'Auf die Plätze!'",
+      "c": "Mit dem Befehl: 'Kommando zurück!'"
+    },
+    "correct": "c",
+    "reference": "1.2 Fehlstart",
+    "quote": "Der Startvorgang wird abgebrochen, wenn ein Rettungssportler startet, ohne dass ein Startsignal ertönt ist. Dieser Startabbruch wird mit dem Befehl: 'Kommando zurück!' angesagt."
+  },
+  {
+    "id": 124,
+    "question": "Wie muss die Staffelablösung bei einer Staffel vom Startblock bzw. Beckenrand erfolgen?",
+    "answer": {
+      "a": "Der folgende Rettungssportler darf den Startblock oder Beckenrand erst verlassen, wenn der ankommende Sportler die Wand berührt hat.",
+      "b": "Der folgende Rettungssportler darf den Startblock oder Beckenrand verlassen, sobald der ankommende Sportler in seiner Nähe ist.",
+      "c": "Der folgende Rettungssportler kann starten, sobald der ankommende Sportler die letzte Wende ausgeführt hat."
+    },
+    "correct": "a",
+    "reference": "1.3 Staffelablösung",
+    "quote": "Bei einer Staffelablösung vom Startblock bzw. Beckenrand darf der folgende Rettungssportler mit den Füßen erst dann den Startblock bzw. den Beckenrand verlassen, wenn der ankommende Rettungssportler die Beckenwand berührt hat."
+  },
+  {
+    "id": 125,
+    "question": "Wie muss die Staffelablösung im Wasser erfolgen?",
+    "answer": {
+      "a": "Der folgende Rettungssportler muss mit beiden Händen die Beckenwand berühren, bis der ankommende Sportler anschlägt.",
+      "b": "Der folgende Rettungssportler darf die Beckenwand verlassen, sobald der ankommende Sportler die Wendezone erreicht hat.",
+      "c": "Der folgende Rettungssportler darf sich mit einer Hand am Beckenrand/Startblock festhalten, bis der ankommende Sportler angeschlagen hat."
+    },
+    "correct": "c",
+    "reference": "1.3 Staffelablösung",
+    "quote": "Bei der Ablösung an der Beckenwand muss der sich im Wasser befindende folgende Rettungssportler mit mindestens einer Hand die Beckenwand/den Startblock berühren, bis der ankommende Rettungssportler angeschlagen hat."
+  },
+  {
+    "id": 126,
+    "question": "Was gilt beim Anschlag im Rahmen einer Wettkampfdisziplin nach den Regeln des Rettungssports?",
+    "answer": {
+      "a": "Der Rettungssportler muss den Anschlag mit beiden Händen an der Beckenwand ausführen.",
+      "b": "Der Anschlag erfolgt, sobald ein beliebiges Körperteil des Rettungssportlers die Beckenwand berührt.",
+      "c": "Der Anschlag ist nur gültig, wenn der Rettungssportler dabei unter Wasser bleibt."
+    },
+    "correct": "b",
+    "reference": "1.5 Anschlag",
+    "quote": "Die Wettkampfdisziplin muss auf der vorgesehenen Bahn beendet werden. Ein Berühren der Beckenwand mit einem beliebigen Körperteil gilt als Anschlag, der den Lauf beendet."
+  },
+  {
+    "id": 127,
+    "question": "Wie tief darf das Wasser maximal sein, damit die Puppe auf dem Beckenboden liegen darf?",
+    "answer": {
+      "a": "2,50 m",
+      "b": "3,00 m",
+      "c": "3,50 m"
+    },
+    "correct": "b",
+    "reference": "1.6.1 Puppenaufnahme",
+    "quote": "Bis zu einer Wassertiefe von 3,00 m sollte die Puppe auf dem Beckenboden liegen."
+  },
+  {
+    "id": 128,
+    "question": "Wie sollte die Puppe gehalten werden, wenn das Wasser tiefer als 3,00 m ist?",
+    "answer": {
+      "a": "Ein Helfer hält die Puppe senkrecht mit dem Gesicht zur Beckenwand.",
+      "b": "Die Puppe wird auf einem Podest in einer Tiefe von 1,80 m bis 3,00 m abgelegt.",
+      "c": "Sowohl a) als auch b) sind korrekt."
+    },
+    "correct": "c",
+    "reference": "1.6.1 Puppenaufnahme",
+    "quote": "Bei einer Wassertiefe von mehr als 3,00 m wird die Puppe von einem Helfer senkrecht mit dem Gesicht zur Beckenwand im Wasser gehalten, bzw. auf einem Podest in einer Tiefe von 1,80 m bis 3,00 m abgelegt."
+  },
+  {
+    "id": 129,
+    "question": "Wie muss die Puppe während des Schleppens gehalten werden?",
+    "answer": {
+      "a": "Mit mindestens einer Hand, ohne an Verschlüssen, Mund, Nase, Augen, Kehlkopf zu halten.",
+      "b": "Nur am Brustring der Puppe.",
+      "c": "Mit beiden Händen an den Armen der Puppe."
+    },
+    "correct": "a",
+    "reference": "1.6.2 Schleppen der Puppe",
+    "quote": "Der Rettungssportler muss die Puppe mit mindestens einer Hand schleppen, dabei darf er sie nicht an Verschlüssen, Mund, Nase, Augen, Kehlkopf halten."
+  },
+  {
+    "id": 130,
+    "question": "Welche Position muss die Puppe beim Schleppen einnehmen?",
+    "answer": {
+      "a": "Der Kopf der Puppe muss sich vor dem Kopf des Rettungssportlers befinden.",
+      "b": "Die Puppe darf nicht geschoben werden; der Kopf der Puppe muss hinter dem Kopf des Rettungssportlers sein.",
+      "c": "Die Puppe kann in jeder beliebigen Position geschleppt werden."
+    },
+    "correct": "b",
+    "reference": "1.6.2 Schleppen der Puppe",
+    "quote": "Die Puppe darf nicht geschoben, d.h. der Kopf der Puppe darf sich nicht vor dem Kopf des Rettungssportlers befinden, oder geworfen werden."
+  },
+  {
+    "id": 131,
+    "question": "Was ist im Rettungssport unter 'Freistil' zu verstehen?",
+    "answer": {
+      "a": "Freistil bedeutet Schwimmen in Brustlage.",
+      "b": "Freistil ist ausschließlich das Kraulschwimmen.",
+      "c": "Freistil bezeichnet die beliebige Fortbewegung an oder unter der Wasseroberfläche."
+    },
+    "correct": "c",
+    "reference": "1.7.1 Freistil",
+    "quote": "Als Freistil wird die beliebige Fortbewegung an oder unter der Wasseroberfläche bezeichnet."
+  },
+  {
+    "id": 132,
+    "question": "Was ist beim Flossenschwimmen im Rettungssport zu beachten?",
+    "answer": {
+      "a": "Flossenschwimmen erfordert das Tragen von zwei Flossen.",
+      "b": "Beim Flossenschwimmen ist das Benutzen der Arme nicht erlaubt.",
+      "c": "Flossenschwimmen gilt als Körperteil."
+    },
+    "correct": "c",
+    "reference": "1.7.2 Flossenschwimmen",
+    "quote": "Als Flossenschwimmen bezeichnet man Freistilschwimmen mit Flossen. Die Flosse gilt als Körperteil."
+  },
+  {
+    "id": 133,
+    "question": "Wie ist 'Rückenlage ohne Armtätigkeit' im Rettungssport definiert?",
+    "answer": {
+      "a": "Rückenlage ohne Armtätigkeit bedeutet Schwimmen auf dem Rücken ohne Beinschlag.",
+      "b": "Rückenlage ohne Armtätigkeit erlaubt gelegentliche Armzüge zur Stabilisierung.",
+      "c": "Rückenlage ohne Armtätigkeit ist die Fortbewegung in Rückenlage ohne Verwendung der Arme."
+    },
+    "correct": "c",
+    "reference": "1.7.3 Rückenlage ohne Armtätigkeit",
+    "quote": "Als Rückenlage ohne Armtätigkeit wird die beliebige Fortbewegung in Rückenlage ohne Verwendung der Arme bezeichnet."
+  },
+  {
+    "id": 134,
+    "question": "Was ist unter 'Tauchen' im Rettungssport zu verstehen?",
+    "answer": {
+      "a": "Tauchen bedeutet, dass der Schwimmer den gesamten Körper unter Wasser halten muss.",
+      "b": "Tauchen erlaubt ausschließlich das Bewegen in Brustlage unter Wasser.",
+      "c": "Tauchen wird als die beliebige Fortbewegung unterhalb der Wasseroberfläche definiert."
+    },
+    "correct": "c",
+    "reference": "1.7.4 Tauchen",
+    "quote": "Als Tauchen wird die beliebige Fortbewegung unterhalb der Wasseroberfläche bezeichnet."
+  },
+  {
+    "id": 135,
+    "question": "Ist es erlaubt, beim Flossenschwimmen im Rettungssport ohne Flossen zu starten?",
+    "answer": {
+      "a": "Ja, der Start ohne Flossen ist erlaubt, solange sie später angelegt werden.",
+      "b": "Nein, der Start ohne am Fuß angelegte Flossen ist nicht zulässig.",
+      "c": "Ja, der Start ohne Flossen ist erlaubt, wenn sie innerhalb der ersten 10 Meter angelegt werden."
+    },
+    "correct": "b",
+    "reference": "1.7.2 Flossenschwimmen",
+    "quote": "Ein Start ohne am Fuß angelegte Flossen ist nicht zulässig. Verliert ein Rettungssportler jedoch während des Schwimmens eine oder beide Flossen, kann er sie wieder anlegen oder muss die Wettkampfdisziplin ohne sie fortsetzen."
+  },
+  {
+    "id": 136,
+    "question": "Was geschieht, wenn ein Rettungssportler während des Flossenschwimmens eine oder beide Flossen verliert?",
+    "answer": {
+      "a": "Der Rettungssportler muss das Rennen abbrechen und wird disqualifiziert.",
+      "b": "Der Rettungssportler kann die Flossen wieder anlegen oder die Wettkampfdisziplin ohne sie fortsetzen.",
+      "c": "Der Rettungssportler muss unverzüglich anhalten und die Flossen wieder anlegen."
+    },
+    "correct": "b",
+    "reference": "1.7.2 Flossenschwimmen",
+    "quote": "Ein Start ohne am Fuß angelegte Flossen ist nicht zulässig. Verliert ein Rettungssportler jedoch während des Schwimmens eine oder beide Flossen, kann er sie wieder anlegen oder muss die Wettkampfdisziplin ohne sie fortsetzen."
+  },
+  {
+    "id": 137,
+    "question": "Wie werden die Startbahnen bei Meisterschaften mit ungerader Bahnenzahl zugeteilt?",
+    "answer": {
+      "a": "Der schnellste Rettungssportler jeder Altersklasse wird auf der ersten Bahn platziert.",
+      "b": "Der schnellste Rettungssportler jedes Laufs wird auf der mittleren Bahn platziert.",
+      "c": "Der schnellste Rettungssportler jedes Laufs wird auf der letzten Bahn platziert."
+    },
+    "correct": "b",
+    "reference": "1.8 Setzen von Läufen",
+    "quote": "Der schnellste/punktbeste Rettungssportler jedes Laufs wird bei Schwimmbecken mit ungerader Bahnenzahl auf der mittleren Bahn und bei Schwimmbecken mit gerader Bahnenzahl auf die Bahn mit halber Bahnenzahl gesetzt."
+  },
+  {
+    "id": 138,
+    "question": "Wie erfolgt die Verteilung der Startbahnen bei Läufen, wenn weniger Rettungssportler gemeldet sind, als in zwei Läufen Bahnen vorhanden sind?",
+    "answer": {
+      "a": "Die Rettungssportler werden gleichmäßig auf alle Bahnen verteilt.",
+      "b": "Die Rettungssportler werden nur auf die mittleren Bahnen verteilt.",
+      "c": "Die Rettungssportler können auf beide Läufe anteilsmäßig verteilt werden."
+    },
+    "correct": "c",
+    "reference": "1.8 Setzen von Läufen",
+    "quote": "Werden weniger Rettungssportler in den Altersklassen gemeldet, als in zwei Läufen Bahnen vorhanden sind, können diese auf beide Läufe anteilsmäßig verteilt werden."
+  },
+  {
+    "id": 139,
+    "question": "Wie ist bei der Handzeitnahme die amtliche Zeit festzulegen, wenn die Bahn mit zwei Uhren gemessen wird?",
+    "answer": {
+      "a": "Die schnellste der beiden gemessenen Zeiten",
+      "b": "Der Durchschnitt der beiden gemessenen Zeiten",
+      "c": "Die langsamste der beiden gemessenen Zeiten"
+    },
+    "correct": "b",
+    "reference": "1.9.2",
+    "quote": "Der arithmetische Mittelwert der beiden gestoppten Zeiten, wenn die Bahn mit zwei Uhren gemessen wird."
+  },
+
+  {
+    "id": 140,
+    "question": "Welche Zeit gilt als amtliche Zeit, wenn eine automatische Zeitmessanlage fehlerfrei funktioniert?",
+    "answer": {
+      "a": "Die durchschnittliche Zeit der Handzeitnahme",
+      "b": "Die Zeit der automatischen Zeitmessanlage",
+      "c": "Die schnellste gestoppte Zeit der Handzeitnahme"
+    },
+    "correct": "b",
+    "reference": "1.9.3",
+    "quote": "Für alle einwandfrei bestimmten Platzierungen und Zeiten haben diese Platzierungen und Zeiten Vorrang vor Entscheidungen von Zielrichtern und Zeitnehmern."
+  },
+
+  {
+    "id": 141,
+    "question": "Wie wird die amtliche Zeit bestimmt, wenn bei Handzeitnahme offensichtliche Fehlmessungen vorliegen?",
+    "answer": {
+      "a": "Die Zeiten werden verworfen und neu gemessen",
+      "b": "Die nächstliegende plausible Zeit wird genommen",
+      "c": "Der Auswerter/Wettkampfleiter entscheidet über die Platzierungen und die Festlegung einer amtlichen Zeit"
+    },
+    "correct": "c",
+    "reference": "1.9.2",
+    "quote": "Bei offensichtlichen Fehlmessungen entscheidet der Auswerter/Wettkampfleiter über die Platzierungen und die Festlegung einer amtlichen Zeit."
+  },
+
+  {
+    "id": 142,
+    "question": "Was geschieht, wenn bei der automatischen Zieleinlauf- und Zeitmessanlage eine fehlerfreie Zeit vorliegt?",
+    "answer": {
+      "a": "Die Handzeitnahme wird als ergänzende Information hinzugezogen",
+      "b": "Die Zeit der automatischen Zeitmessanlage wird als amtliche Zeit anerkannt",
+      "c": "Die Zeitmessung wird ignoriert und der Zielrichterentscheid ist maßgeblich"
+    },
+    "correct": "b",
+    "reference": "1.9.3",
+    "quote": "Für Rettungssportler, für die eine automatisch registrierte fehlerfreie Zeit vorliegt, gilt diese Zeit."
+  },
+
+  {
+    "id": 143,
+    "question": "Was passiert, wenn die automatisch registrierte Zeit eines Rettungssportlers fehlerhaft ist?",
+    "answer": {
+      "a": "Die nächstbeste Handzeit wird als amtliche Zeit genommen",
+      "b": "Die fehlerhafte Zeit wird durch eine Schätzung korrigiert",
+      "c": "Die amtliche Zeit wird durch den Auswerter/Wettkampfleiter festgelegt"
+    },
+    "correct": "c",
+    "reference": "1.9.3",
+    "quote": "Für Rettungssportler, für die keine fehlerfrei automatisch registrierte Zeit vorliegt, wird die amtliche Zeit durch den Auswerter/Wettkampfleiter festgelegt."
+  },
+
+  {
+    "id": 144,
+    "question": "Wie wird die amtliche Zeit festgelegt, wenn bei einer Handzeitnahme mit drei Uhren zwei Uhren zeitgleich stoppen?",
+    "answer": {
+      "a": "Die Zeit der dritten Uhr wird genommen",
+      "b": "Die Zeit der mittleren Uhr wird genommen",
+      "c": "Die Zeit der beiden zeitgleichen Uhren wird genommen"
+    },
+    "correct": "c",
+    "reference": "1.9.1",
+    "quote": "Die Zeit zweier zeitgleicher Uhren oder die Zeit der mittleren Uhr, wenn je Bahn mit drei Uhren gemessen wird."
+  },
+
+  {
+    "id": 145,
+    "question": "Was gilt bei der Handzeitmessung, wenn Zielrichter eine Platzierung festgestellt haben, die mit einer von Hand genommenen Zeit übereinstimmt?",
+    "answer": {
+      "a": "Die festgestellte Platzierung wird angenommen, aber die Zeit wird neu berechnet",
+      "b": "Die Zeit und die Platzierung werden als amtlich betrachtet",
+      "c": "Die festgestellte Platzierung wird ignoriert und nur die Zeit wird als amtlich betrachtet"
+    },
+    "correct": "b",
+    "reference": "1.9.2",
+    "quote": "Für Rettungssportler, für die eine Zeit vorliegt, die mit der festgestellten Platzierung übereinstimmt, gilt diese Zeit."
+  },
+
+  {
+    "id": 146,
+    "question": "Wie wird bei einem 'totes Rennen' die amtliche Zeit in der Handzeitnahme festgelegt?",
+    "answer": {
+      "a": "Der Durchschnitt der Zeiten der beiden gleichplatzierten Rettungssportler",
+      "b": "Die schnellste Zeit der beiden gleichplatzierten Rettungssportler",
+      "c": "Die langsamste Zeit der beiden gleichplatzierten Rettungssportler"
+    },
+    "correct": "a",
+    "reference": "1.9.2",
+    "quote": "Bei einer Entscheidung der Zielrichter auf denselben Platz mit einem anderen Rettungssportler desselben Laufes (totes Rennen) ist die amtliche Zeit der arithmetische Mittelwert der Zeiten der beiden gleichplatzierten Rettungssportler."
+  },
+  {
+    "id": 147,
+    "question": "Welche Konsequenz zieht ein Verstoß gegen das Regelwerk oder die Durchführungsbestimmungen in den Einzelwettkämpfen der Altersklassen 15/16, 17/18 und der offenen Altersklasse nach sich?",
+    "answer": {
+      "a": "Verwarnung und mögliche Wiederholung des Wettkampfs",
+      "b": "Punktabzug je nach Schwere des Verstoßes",
+      "c": "Grundsätzliche Disqualifikation"
+    },
+    "correct": "c",
+    "reference": "1.10 Punktabzüge und Disqualifikation",
+    "quote": "Verstöße gegen das Regelwerk oder die Durchführungsbestimmungen führen in den Einzelwettkämpfen der AK 15/16, AK 17/18 und der offenen Altersklasse grundsätzlich zur Disqualifikation, für alle anderen Altersklassen sowie allen Mannschaftswettkämpfen gelten die unter den Disziplinen aufgeführten Abzüge."
+  },
+  {
+    "id": 148,
+    "question": "Was passiert, wenn ein Rettungssportler beim Hindernisschwimmen ein Hindernis überschwimmt, statt zu untertauchen?",
+    "answer": {
+      "a": "Er wird disqualifiziert.",
+      "b": "Er kann die Wettkampfdisziplin ohne Ahndung fortsetzen, wenn er über oder unter dem Hindernis zurückkehrt und es dann untertaucht.",
+      "c": "Er erhält eine Zeitstrafe."
+    },
+    "correct": "b",
+    "reference": "2.4.2 Ablauf",
+    "quote": "Überschwimmt der Rettungssportler ein Hindernis, schwimmt er jedoch über oder unter dem Hindernis wieder zurück und untertaucht es dann, kann er die Wettkampfdisziplin ohne Ahndung des Verstoßes fortsetzen."
+  },
+  {
+    "id": 149,
+    "question": "Wie oft und wo muss ein Rettungssportler in der Disziplin 200m Hindernisschwimmen auftauchen?",
+    "answer": {
+      "a": "Einmal vor und einmal hinter jedem Hindernis.",
+      "b": "Nur einmal vor dem ersten Hindernis.",
+      "c": "Zweimal hinter jedem Hindernis."
+    },
+    "correct": "a",
+    "reference": "2.4.2 Ablauf",
+    "quote": "Er muss dabei nach dem Start vor und hinter jedem Hindernis mindestens einmal mit dem Kopf die Wasseroberfläche durchbrechen."
+  },
+  {
+    "id": 150,
+    "question": "Ist es erlaubt, beim Hindernisschwimmen den Beckenboden zu berühren?",
+    "answer": {
+      "a": "Ja, aber nur beim Start und bei der Wende.",
+      "b": "Nein, es ist zu keinem Zeitpunkt erlaubt.",
+      "c": "Ja, beim Untertauchen des Hindernisses ist es erlaubt."
+    },
+    "correct": "c",
+    "reference": "2.4.2 Ablauf",
+    "quote": "Beim Untertauchen des Hindernisses ist ein Abstoßen vom Beckenboden erlaubt."
+  },
+  {
+    "id": 151,
+    "question": "Wie muss der Rettungssportler die Puppe beim Wettbewerb '50 m Retten einer Puppe (Manikin Carry)' aufnehmen?",
+    "answer": {
+      "a": "Er darf die Puppe greifen, bevor er aufgetaucht ist.",
+      "b": "Er muss auftauchen, bevor er die Puppe aufnimmt.",
+      "c": "Er kann die Puppe unter Wasser aufnehmen, ohne vorher aufzutauchen."
+    },
+    "correct": "b",
+    "reference": "2.6.2 Ablauf",
+    "quote": "Nach dem Startsignal schwimmt der Rettungssportler 25 m Freistil. Er muss auftauchen, bevor er zur Puppenaufnahme abtauchen darf."
+  },
+  {
+    "id": 152,
+    "question": "Wie ist der korrekte Ablauf der Disziplin 'Retten einer Puppe mit Flossen (100 m)'?",
+    "answer": {
+      "a": "50 m Rückenschwimmen mit Flossen, Puppenaufnahme, 50 m Schleppen der Puppe ohne Flossen",
+      "b": "50 m Freistil mit Flossen, Puppenaufnahme, 50 m Schleppen der Puppe mit Flossen",
+      "c": "100 m Freistil mit Flossen, währenddessen Puppenaufnahme und -schleppen"
+    },
+    "correct": "b",
+    "reference": "2.8.2 Ablauf",
+    "quote": "Nach dem Startsignal schwimmt der Rettungssportler 50 m Freistil mit Flossen, nimmt die Puppe auf, taucht mit ihr innerhalb des 10-m-Aufnahmebereiches auf (der Kopf der Puppe dient als Orientierung) und schleppt diese die verbleibende Strecke regelgerecht bis zum Ziel."
+  },
+  {
+    "id": 153,
+    "question": "Was gilt bei der Puppenaufnahme im Ablauf der Disziplin 'Retten einer Puppe mit Flossen (100 m)' auf einer 25-m-Bahn?",
+    "answer": {
+      "a": "Die Puppe muss während des gesamten Schwimmens korrekt gehalten werden.",
+      "b": "Die Puppe kann jederzeit während des Schwimmens losgelassen werden.",
+      "c": "Die Puppe muss bei der 75-m-Wende bis zum Anschlag korrekt gehalten werden."
+    },
+    "correct": "c",
+    "reference": "2.8.2 Ablauf",
+    "quote": "Für die 25-m-Bahn gilt: Bei der 75-m-Wende muss die Puppe bis zum Anschlag regelgerecht gehalten werden. Nach dem Wendevorgang muss sich die Puppe wieder in der korrekten Position befinden, wenn deren Kopf die 10-m-Markierung erreicht."
+  },
+  {
+    "id": 154,
+    "question": "Wie muss der Rettungssportler die Puppe bei der 50-m-Wende im Rahmen der Disziplin 'Retten einer Puppe mit Flossen und Gurtretter' übernehmen?",
+    "answer": {
+      "a": "Der Rettungssportler muss die Puppe vor dem Anschlag an der Beckenwand berühren.",
+      "b": "Der Rettungssportler darf die Puppe erst nach dem Anschlag an der Beckenwand berühren.",
+      "c": "Der Rettungssportler kann die Puppe zu jedem Zeitpunkt während der Wende berühren."
+    },
+    "correct": "b",
+    "reference": "2.10.2 Ablauf",
+    "quote": "Bei der Wende muss der Rettungssportler zuerst an der Beckenwand anschlagen, bevor er die Puppe berührt. Ein versehentliches Berühren der Puppe vor dem Anschlag an der Beckenwand wird nicht geahndet."
+  },
+  {
+    "id": 155,
+    "question": "In welcher Position muss die Puppe auf der gesamten Strecke beim 'Retten einer Puppe mit Flossen und Gurtretter' gehalten werden?",
+    "answer": {
+      "a": "Die Puppe muss so positioniert sein, dass sich deren Füße stets oberhalb der Wasserlinie befinden.",
+      "b": "Die Positionierung der Puppe ist nicht vorgeschrieben, solange sie sicher transportiert wird.",
+      "c": "Die Puppe muss so im Gurtretter positioniert sein, dass sich deren Mund oder Nase oberhalb der Wasserlinie befinden."
+    },
+    "correct": "c",
+    "reference": "2.10.2 Ablauf",
+    "quote": "Auf der gesamten Strecke muss die Puppe so im Gurtretter positioniert sein, dass sich deren Mund oder Nase oberhalb der Wasserlinie befinden."
+  },
+  {
+    "id": 154,
+    "question": "Welche Schritte umfasst der korrekte Ablauf der Disziplin 'Retten einer Puppe mit Flossen und Gurtretter' in der richtigen Reihenfolge?",
+    "answer": {
+      "a": "50 m Freistil mit Flossen und Gurtretter, Puppenübernahme, 50 m Ziehen der Puppe mit Flossen und Gurtretter",
+      "b": "50 m Ziehen der Puppe mit Flossen, Puppenübernahme, 50 m Freistil mit Gurtretter",
+      "c": "50 m Freistil mit Gurtretter, Puppenübernahme, 50 m Ziehen der Puppe ohne Flossen"
+    },
+    "correct": "a",
+    "reference": "2.10 Ablauf",
+    "quote": "Nach dem Startsignal schwimmt der Rettungssportler 50 m Freistil mit Flossen und Gurtretter. [...] Der Rettungssportler legt den Auftriebskörper des Gurtretters unterhalb beider Armstümpfe um die Puppe und klinkt den Gurtretter innerhalb eines 10-m-Aufnahmebereiches ein. [...] Der Rettungssportler zieht die Puppe im Gurtretter zum Ziel."
+  },
+  {
+    "id": 155,
+    "question": "Welche Distanz schwimmt der Rettungssportler zunächst im 'Super Lifesaver'?",
+    "answer": {
+      "a": "50 m Freistil",
+      "b": "75 m Freistil",
+      "c": "100 m Freistil"
+    },
+    "correct": "b",
+    "reference": "2.11 Super Lifesaver",
+    "quote": "Nach dem Startsignal schwimmt der Rettungssportler 75 m Freistil, nimmt die Puppe auf und taucht mit ihr innerhalb des 5-m-Aufnahmebereiches auf."
+  },
+  {
+    "id": 156,
+    "question": "Wie muss der Rettungssportler die Puppe während des 'Super Lifesaver' zum Ziel ziehen?",
+    "answer": {
+      "a": "Die Puppe muss unter Wasser sein",
+      "b": "Die Puppe muss an der Wasseroberfläche sein",
+      "c": "Die Puppe muss mit dem Gesicht nach unten gerichtet sein"
+    },
+    "correct": "b",
+    "reference": "2.11 Super Lifesaver",
+    "quote": "Auf der gesamten Strecke muss die Puppe so im Gurtretter positioniert sein, dass sich deren Mund oder Nase oberhalb der Wasserlinie befinden."
+  },
+  {
+    "id": 157,
+    "question": "Was muss der Rettungssportler tun, bevor er die Puppe im 'Super Lifesaver' übernimmt?",
+    "answer": {
+      "a": "Den Gurt des Gurtretters anlegen",
+      "b": "An der Beckenwand anschlagen",
+      "c": "Die Puppe vom Helfer übernehmen"
+    },
+    "correct": "b",
+    "reference": "2.11 Super Lifesaver",
+    "quote": "Bei der Wende muss der Rettungssportler zuerst an der Beckenwand anschlagen, bevor er die Puppe berührt."
+  },
+  {
+    "id": 158,
+    "question": "Wo positioniert der Helfer die Puppe vor dem Start und beim Anschlag des Rettungssportlers bei der 150-m-Wende?",
+    "answer": {
+      "a": "Senkrecht mit dem Gesicht zur Beckenwand in der natürlichen Auftriebsposition",
+      "b": "Auf dem Beckenboden liegend",
+      "c": "Schwimmend an der Wasseroberfläche"
+    },
+    "correct": "a",
+    "reference": "2.11 Super Lifesaver",
+    "quote": "Die zweite Puppe wird vor dem Start und beim Anschlag des Rettungssportlers bei der 150-m-Wende von einem Helfer senkrecht mit dem Gesicht zur Beckenwand in der natürlichen Auftriebsposition festgehalten."
+  },
+  {
+    "id": 159,
+    "question": "Wie ist der korrekte Ablauf für die Disziplin '4x25 m Rückenlage ohne Armtätigkeit' in den Altersklassen AK 12 und ab AK 240?",
+    "answer": {
+      "a": "Jeder der vier Rettungssportler schwimmt 25 m in Rückenlage mit Armtätigkeit.",
+      "b": "Alle vier Rettungssportler starten aus dem Wasser und legen nacheinander 25 m in Rückenlage ohne Armtätigkeit zurück.",
+      "c": "Zwei der vier Rettungssportler schwimmen 25 m in Rückenlage ohne Armtätigkeit, die anderen zwei schwimmen mit Armtätigkeit."
+    },
+    "correct": "b",
+    "reference": "3.3.2 Ablauf",
+    "quote": "Alle vier Rettungssportler starten aus dem Wasser. Nach dem Startsignal legen die Rettungssportler nacheinander 25 m in Rückenlage ohne Armtätigkeit zurück."
+  },
+  {
+    "id": 160,
+    "question": "Was ist unmittelbar nach dem Start bzw. dem Wechsel in der Disziplin '4x25 m Rückenlage ohne Armtätigkeit' erlaubt?",
+    "answer": {
+      "a": "Zwei Armzüge direkt nach dem Abstoßen bzw. Durchbrechen der Wasseroberfläche.",
+      "b": "Keine Armbewegung ist erlaubt, sofortige Fortbewegung in Rückenlage ohne Armtätigkeit.",
+      "c": "Ein Armzug direkt im Anschluss an den Start bzw. Wechsel nach dem Abstoßen bzw. Durchbrechen der Wasseroberfläche."
+    },
+    "correct": "c",
+    "reference": "3.3.2 Ablauf",
+    "quote": "Direkt im Anschluss an den Start bzw. den Wechsel ist nach dem Abstoßen bzw. Durchbrechen der Wasseroberfläche ein Armzug erlaubt. Die Rückenlage darf bis zur nächsten Ablösung bzw. bis zum nächsten Wechsel/Anschlag nicht verlassen werden."
+  },
+  {
+    "id": 161,
+    "question": "Wie muss der erste Rettungssportler in einer 4x25 m Puppenstaffel die Puppe während des Schleppens positionieren?",
+    "answer": {
+      "a": "Er muss die Puppe halten, wenn deren Kopf die 10-m-Markierung erreicht.",
+      "b": "Er muss die Puppe halten, bevor er mit dem Schleppen beginnt.",
+      "c": "Er muss die Puppe spätestens in der korrekten Position halten, wenn deren Kopf die 5-m-Markierung erreicht."
+    },
+    "correct": "c",
+    "reference": "3.4.2 Ablauf",
+    "quote": "Nach dem Startsignal muss er die Puppe spätestens in der korrekten Position halten, wenn deren Kopf die 5-m-Markierung erreicht."
+  },
+  {
+    "id": 162,
+    "question": "Was ist die korrekte Handlung für den nachfolgenden Rettungssportler während einer Puppenstaffel-Übergabe?",
+    "answer": {
+      "a": "Er darf die Puppe berühren/ergreifen, bevor der ankommende Rettungssportler angeschlagen hat.",
+      "b": "Er muss sich solange mit mindestens einer Hand am Beckenrand/Startblock festhalten, bis der ankommende Rettungssportler angeschlagen hat.",
+      "c": "Er kann die Puppe ergreifen, sobald der ankommende Rettungssportler die 5-m-Markierung erreicht hat."
+    },
+    "correct": "b",
+    "reference": "3.4.2 Ablauf",
+    "quote": "Der jeweils nachfolgende Rettungssportler muss sich solange mit mindestens einer Hand am Beckenrand/Startblock festhalten, bis der ankommende Rettungssportler angeschlagen hat."
+  },
+  {
+    "id": 163,
+    "question": "Was gilt für die Rettungssportler innerhalb des 5-m-Wechselbereiches während der Übergabe in der 4x25 m Puppenstaffel?",
+    "answer": {
+      "a": "Die Kriterien für das Schleppen einer Puppe müssen eingehalten werden.",
+      "b": "Die Kriterien für das Schleppen einer Puppe müssen nicht eingehalten werden, außer dem permanenten Kontakt zur Puppe.",
+      "c": "Die Kriterien für das Schleppen einer Puppe müssen nicht eingehalten werden, und der Kontakt zur Puppe kann unterbrochen werden."
+    },
+    "correct": "b",
+    "reference": "3.4.2 Ablauf",
+    "quote": "Innerhalb des 5-m-Wechselbereiches (der Kopf der Puppe dient als Orientierung) gelten sowohl für den ankommenden als auch für den nachfolgenden Rettungssportler nicht die Kriterien für das Schleppen einer Puppe (s. 1.6, außer permanentem Kontakt zur Puppe)."
+  },
+  {
+    "id": 164,
+    "question": "In der Puppenstaffel: Wie darf der ankommende Rettungssportler den nachfolgenden Rettungssportler im 5-m-Wechselbereich explizit unterstützen?",
+    "answer": {
+      "a": "Durch direktes Übergeben der Puppe.",
+      "b": "Durch Anweisen des nachfolgenden Rettungssportlers.",
+      "c": "Durch Nachschieben der Puppe."
+    },
+    "correct": "c",
+    "reference": "3.4.2 Ablauf",
+    "quote": "Der ankommende Rettungssportler darf den nachfolgenden Rettungssportler innerhalb des Wechselbereiches / der Wechselzone unterstützen (z. B. Nachschieben der Puppe)."
+  },
+  {
+    "id": 165,
+    "question": "Wie muss der erste Rettungssportler in der 4x25 m Gurtretterstaffel den Gurt des Gurtretters tragen?",
+    "answer": {
+      "a": "Über beide Schultern angelegt, mit der Leine voll ausgelegt.",
+      "b": "Über eine Schulter oder beide Schultern, mit der Leine verkürzt oder ausgelegt.",
+      "c": "Nur über eine Schulter, mit der Leine voll ausgelegt."
+    },
+    "correct": "b",
+    "reference": "3.5.2 Ablauf",
+    "quote": "Zum Start legt der 1. Rettungssportler den Gurt des Gurtretters über eine Schulter oder beide Schultern an. Die Leine zwischen Gurt und Auftriebskörper darf verkürzt sein."
+  },
+
+  {
+    "id": 166,
+    "question": "Was ist die korrekte Aussage für den Wechsel der Rettungssportler in der 4x25 m Gurtretterstaffel auf einer 50-m-Bahn?",
+    "answer": {
+      "a": "Der Wechsel erfolgt durch Übergabe/Übernahme des Gurtretters innerhalb der gekennzeichneten Wechselzone.",
+      "b": "Der Wechsel wird erst mit der Berührung des nachfolgenden Rettungssportler durch den ankommenden Sportler eingeleitet.",
+      "c": "Alle Sportler im Bereich der Wechselzone dürfen den Wechsel unterstützen."
+    },
+    "correct": "a",
+    "reference": "3.5.2 Ablauf",
+    "quote": "Auf 50-m-Bahnen erfolgt der Wechsel durch die Übergabe/Übernahme des Gurtretters innerhalb der gekennzeichneten Wechselzone, dabei dienen die Köpfe der Rettungssportler als Orientierung."
+  },
+  {
+    "id": 167,
+    "question": "Was ist die korrekte Schwimmreihenfolge der Rettungssportler in der 4x50 m Gurtretterstaffel?",
+    "answer": {
+      "a": "1. Rettungssportler: 50 m Freistil, 2. Rettungssportler: 50 m Freistil mit Flossen, 3. Rettungssportler: 50 m Freistil mit Gurtretter, 4. Rettungssportler: 50 m Flossenschwimmen mit Gurtretter und Verunglücktem",
+      "b": "1. Rettungssportler: 50 m Flossenschwimmen, 2. Rettungssportler: 50 m Freistil, 3. Rettungssportler: 50 m Freistil mit Gurtretter und Verunglücktem, 4. Rettungssportler: 50 m Flossenschwimmen mit Gurtretter",
+      "c": "1. Rettungssportler: 50 m Freistil mit Gurtretter, 2. Rettungssportler: 50 m Freistil, 3. Rettungssportler: 50 m Flossenschwimmen, 4. Rettungssportler: 50 m Flossenschwimmen mit Gurtretter und Verunglücktem"
+    },
+    "correct": "a",
+    "reference": "3.6 Gurtretterstaffel (4x50 m)",
+    "quote": "Nach dem Startsignal schwimmt der 1. Rettungssportler 50 m Freistil, anschließend der 2. Rettungssportler 50 m Freistil mit Flossen. Der 3. Rettungssportler legt den Gurt des Gurtretters über eine Schulter oder beide Schultern an. ... Der 4. Rettungssportler trägt Flossen und wartet im Wasser mit einer Hand am Beckenrand/Startblock auf den Anschlag des 3. Rettungssportlers."
+  },
+  {
+    "id": 168,
+    "question": "Was ist die korrekte Schwimmart für den 1. Rettungssportler in der 4x50 m Gurtretterstaffel?",
+    "answer": {
+      "a": "50 m Freistil mit Gurtretter",
+      "b": "50 m Flossenschwimmen",
+      "c": "50 m Freistil"
+    },
+    "correct": "c",
+    "reference": "3.6 Gurtretterstaffel (4x50 m)",
+    "quote": "Nach dem Startsignal schwimmt der 1. Rettungssportler 50 m Freistil."
+  },
+  {
+    "id": 169,
+    "question": "Welche Aktion muss der 3. Rettungssportler in der Gurtretterstaffel nach dem Anschlag des 2. Rettungssportlers ausführen?",
+    "answer": {
+      "a": "Warten auf den Anschlag des 4. Rettungssportlers",
+      "b": "50 m Schleppen einer Puppe",
+      "c": "50 m Freistil mit Gurtretter"
+    },
+    "correct": "c",
+    "reference": "3.6 Gurtretterstaffel (4x50 m)",
+    "quote": "Nach dem Anschlag des 2. Rettungssportlers schwimmt er 50 m Freistil mit Gurtretter."
+  },
+  {
+    "id": 170,
+    "question": "Welche Ausrüstung trägt der 2. Rettungssportler in der Gurtretterstaffel?",
+    "answer": {
+      "a": "Gurtretter ohne Flossen",
+      "b": "Flossen ohne Gurtretter",
+      "c": "Flossen und Gurtretter"
+    },
+    "correct": "b",
+    "reference": "3.6 Gurtretterstaffel (4x50 m)",
+    "quote": "der 2. Rettungssportler 50 m Freistil mit Flossen."
+  },
+  {
+    "id": 171,
+    "question": "In welcher Reihenfolge müssen die Staffelteilnehmer in der Gurtretterstaffel schwimmen?",
+    "answer": {
+      "a": "Freistil, Freistil mit Flossen, Freistil mit Gurtretter, Flossenschwimmen mit Gurtretter und Verunglücktem",
+      "b": "Flossenschwimmen, Freistil, Freistil mit Gurtretter, Flossenschwimmen mit Gurtretter und Verunglücktem",
+      "c": "Freistil, Flossenschwimmen, Freistil mit Gurtretter, Flossenschwimmen mit Gurtretter und Verunglücktem"
+    },
+    "correct": "c",
+    "reference": "3.6 Gurtretterstaffel (4x50 m)",
+    "quote": "1. Rettungssportler: 50 m Freistil, 2. Rettungssportler: 50 m Flossenschwimmen, 3. Rettungssportler: 50 m Freistil mit Gurtretter, 4. Rettungssportler: 50 m Flossenschwimmen mit Gurtretter und Verunglücktem."
+  },
+  {
+    "id": 172,
+    "question": "Welche Schwimmtechnik verwendet der erste Rettungssportler in der 4x25 m Rettungsstaffel?",
+    "answer": {
+      "a": "25 m Freistil",
+      "b": "25 m Flossenschwimmen",
+      "c": "25 m Rückenlage ohne Armtätigkeit"
+    },
+    "correct": "b",
+    "reference": "3.7 Rettungsstaffel (4x25 m)",
+    "quote": "Nach dem Startsignal schwimmt der 1. Rettungssportler 25 m Freistil mit Flossen."
+  },
+  {
+    "id": 173,
+    "question": "Was muss der dritte Rettungssportler während des Wartens auf seinen Einsatz in der 4x25 m Rettungsstaffel tun?",
+    "answer": {
+      "a": "Am Startblock stehen",
+      "b": "Im Wasser warten ohne sich festzuhalten",
+      "c": "Im Wasser warten mit mindestens einer Hand am Beckenrand/Startblock"
+    },
+    "correct": "c",
+    "reference": "3.7 Rettungsstaffel (4x25 m)",
+    "quote": "Der 3. Rettungssportler trägt Flossen und wartet im Wasser mit mindestens einer Hand am Beckenrand/Startblock auf den Anschlag des 2. Rettungssportlers."
+  },
+  {
+    "id": 174,
+    "question": "In welcher Reihenfolge werden die Schwimmstile in der 4x25 m Rettungsstaffel ausgeführt?",
+    "answer": {
+      "a": "Freistil, Rückenlage ohne Armtätigkeit, Freistil mit Flossen, Rückenlage ohne Armtätigkeit mit Flossen",
+      "b": "Flossenschwimmen, Freistil, Rückenlage ohne Armtätigkeit, Rückenlage ohne Armtätigkeit mit Flossen",
+      "c": "Flossenschwimmen, Freistil, Rückenlage ohne Armtätigkeit mit Flossen, Rückenlage ohne Armtätigkeit"
+    },
+    "correct": "c",
+    "reference": "3.7 Rettungsstaffel (4x25 m)",
+    "quote": "Nach dem Startsignal schwimmt der 1. Rettungssportler 25 m Freistil mit Flossen, anschließend schwimmt der 2. Rettungssportler 25 m Freistil. Der 3. Rettungssportler trägt Flossen und wartet im Wasser mit mindestens einer Hand am Beckenrand/Startblock auf den Anschlag des 2. Rettungssportlers und schwimmt 25 m in Rückenlage ohne Armtätigkeit mit Flossen. Der 4. Rettungssportler wartet im Wasser mit mindestens einer Hand am Beckenrand/Startblock bzw. in der Wechselzone auf den Anschlag/Abschlag des 3. Rettungssportlers. Er schwimmt 25 m in Rückenlage ohne Armtätigkeit."
+  },
+  {
+    "id": 175,
+    "question": "Welche Aktion führt der erste Rettungssportler in der 4x50 m Rettungsstaffel durch?",
+    "answer": {
+      "a": "50 m Schleppen einer Puppe",
+      "b": "50 m Freistil mit Flossen",
+      "c": "50 m Freistil"
+    },
+    "correct": "c",
+    "reference": "3.8 Rettungsstaffel (4x50 m)",
+    "quote": "Nach dem Startsignal schwimmt der 1. Rettungssportler 50 m Freistil."
+  },
+  {
+    "id": 176,
+    "question": "Was macht der zweite Rettungssportler in der 4x50 m Rettungsstaffel?",
+    "answer": {
+      "a": "50 m Freistil",
+      "b": "50 m Flossenschwimmen, Puppenaufnahme",
+      "c": "50 m Schleppen einer Puppe mit Flossen"
+    },
+    "correct": "b",
+    "reference": "3.8 Rettungsstaffel (4x50 m)",
+    "quote": "Der 2. Rettungssportler schwimmt 50 m Freistil mit Flossen und holt die Puppe an die Wasser-oberfläche."
+  },
+  {
+    "id": 177,
+    "question": "Wann darf der dritte Rettungssportler in der 4x50 m Rettungsstaffel die Puppe ergreifen?",
+    "answer": {
+      "a": "Sobald der zweite Rettungssportler 50 m geschwommen ist",
+      "b": "Nachdem der zweite Rettungssportler die Puppe an die Wasseroberfläche geholt hat",
+      "c": "Nachdem der Kopf der Puppe die Wasseroberfläche durchbrochen hat"
+    },
+    "correct": "c",
+    "reference": "3.8 Rettungsstaffel (4x50 m)",
+    "quote": "Der 3. Rettungssportler wartet im Wasser mit mindestens einer Hand am Beckenrand/Startblock, bis der Kopf der Puppe die Wasseroberfläche durchbrochen hat."
+  },
+  {
+    "id": 178,
+    "question": "In welcher Reihenfolge werden die Schwimmstile in der 4x50 m Rettungsstaffel ausgeführt?",
+    "answer": {
+      "a": "Freistil, Flossenschwimmen, Schleppen einer Puppe, Schleppen einer Puppe mit Flossen",
+      "b": "Flossenschwimmen, Freistil, Schleppen einer Puppe, Schleppen einer Puppe mit Flossen",
+      "c": "Freistil, Schleppen einer Puppe, Flossenschwimmen, Schleppen einer Puppe mit Flossen"
+    },
+    "correct": "a",
+    "reference": "3.8 Rettungsstaffel (4x50 m)",
+    "quote": "Nach dem Startsignal schwimmt der 1. Rettungssportler 50 m Freistil. Der 2. Rettungssportler schwimmt 50 m Freistil mit Flossen und holt die Puppe an die Wasser-oberfläche. Der 3. Rettungssportler... schleppt diese anschließend 50 m. Der 4. Rettungssportler... schleppt die Puppe regelgerecht bis zum Anschlag ins Ziel."
+  },
+  {
+    "id": 179,
+    "question": "Wie wird die Übergabe der Puppe zwischen dem zweiten und dritten Rettungssportler in der 4x50 m Rettungsstaffel gehandhabt?",
+    "answer": {
+      "a": "Der zweite Rettungssportler lässt die Puppe los, sobald er die Wand berührt",
+      "b": "Der zweite Rettungssportler lässt die Puppe los, sobald der dritte Rettungssportler sie ergriffen hat",
+      "c": "Der dritte Rettungssportler ergreift die Puppe, sobald der zweite Rettungssportler sie loslässt"
+    },
+    "correct": "b",
+    "reference": "3.8 Rettungsstaffel (4x50 m)",
+    "quote": "Beim Heraufholen bzw. bei der Übergabe darf der ankommende Rettungssportler die Puppe erst loslassen, wenn der nachfolgende sie ergriffen hat."
   }
 ]

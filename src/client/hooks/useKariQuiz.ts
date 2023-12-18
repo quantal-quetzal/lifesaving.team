@@ -13,6 +13,7 @@ export type Question = {
   };
   correct: "a" | "b" | "c";
   reference: string;
+  quote: string;
 };
 
 type Quiz = {
@@ -55,7 +56,7 @@ const kariQuizAtom = atomWithStorage<Quiz>("kariQuiz", {
   answers: [],
 });
 const questionsAtom = focusAtom(kariQuizAtom, (optic) =>
-  optic.prop("questions")
+  optic.prop("questions"),
 );
 const answersAtom = focusAtom(kariQuizAtom, (optic) => optic.prop("answers"));
 
@@ -69,13 +70,13 @@ export const useKariQuiz = () => {
         console.log(`Fetching coz only ${questions.length} questions left.`);
 
         const res = await fetch(
-          "/regelwerk-rettungssport-2023/fragenkatalog.json"
+          "/regelwerk-rettungssport-2023/fragenkatalog2.json",
         );
         const allQuestions = await res.json();
 
         // shuffle
         const shuffled = [...allQuestions].sort(
-          (_a, _b) => 0.5 - Math.random()
+          (_a, _b) => 0.5 - Math.random(),
         );
         setQuestions(shuffled.slice(0, 15));
         setAnswers([]);
@@ -89,7 +90,7 @@ export const useKariQuiz = () => {
   return {
     newQuiz: () => setQuestions([]),
     pastAnswers: questions.map((q, i) =>
-      answers[i] === undefined ? undefined : answers[i] === q.correct
+      answers[i] === undefined ? undefined : answers[i] === q.correct,
     ),
     answer: (a: "a" | "b" | "c") => {
       setAnswers([...answers, a]);
