@@ -1,12 +1,54 @@
-Erstelle einen Prüfungsfragenkatalog mit 5 Fragen ausschließlich zur "§ 11 Personelle Besetzung bei Meisterschaften".
+Erstelle einen Prüfungsfragenkatalog mit 5 Fragen ausschließlich zum folgenden Absatz. Behalte dabei aber die grundsätzlichen, oben beschriebenen Regeln im Hinterkopf. Stelle immer mindestens zwei Fragen mit denen sichergestellt werden kann, dass derjenige der sie beantwortet, den Ablauf der Disziplin, also was in welcher Reihenfolge geschwommen wird kennt.
+
+"3.8 Rettungsstaffel (4x50 m)
+4x50 m Rettungsstaffel: AK 13/14 bis AK 200
+1. Rettungssportler: 50 m Freistil
+2. Rettungssportler: 50 m Flossenschwimmen, Puppenaufnahme
+3. Rettungssportler: 50 m Schleppen einer Puppe
+4. Rettungssportler: 50 m Schleppen einer Puppe mit Flossen
+3.8.1 Aufbau
+Eine vollgefüllte Puppe liegt auf dem Rücken mit dem Körperstumpf an der Becken-
+wand, der Kopf weist in Schwimmrichtung.
+3.8.2 Ablauf
+Nach dem Startsignal schwimmt der 1. Rettungssportler 50 m Freistil. Der 2. Ret-
+tungssportler schwimmt 50 m Freistil mit Flossen und holt die Puppe an die Was-
+seroberfläche. Der 3. Rettungssportler wartet im Wasser mit mindestens einer Hand
+am Beckenrand/Startblock, bis der Kopf der Puppe die Wasseroberfläche durchbro-
+chen hat. Danach ergreift er die Puppe und schleppt diese anschließend 50 m.
+Der 4. Rettungssportler trägt Flossen und wartet im Wasser mit mindestens einer
+Hand am Beckenrand/Startblock auf den Anschlag des 3. Rettungssportlers. Erst
+nach dem Anschlag darf er die Puppe berühren/ergreifen.
+Beim Heraufholen bzw. bei der Übergabe darf der ankommende Rettungssportler
+die Puppe erst loslassen, wenn der nachfolgende sie ergriffen hat.
+Innerhalb des 5-m-Wechselbereiches (2. auf 3. Rettungssportler) bzw. des 10-m-
+Wechselbereiches (3. auf 4 Rettungssportler) - der Kopf der Puppe dient als Orien-
+tierung - gelten sowohl für den ankommenden als auch für den nachfolgenden Ret-
+tungssportler nicht die Kriterien für das Schleppen einer Puppe (s. 1.6, außer per-
+manenten Kontakt zur Puppe).
+Der ankommende Rettungssportler darf den nachfolgenden Rettungssportler inner-
+halb des Wechselbereiches unterstützen (z. B. Nachschieben der Puppe). Dabei
+dient der Kopf der Puppe als Orientierung.
+Nach dem Wechsel ist die Puppe jeweils spätestens ab der 5-m-Markierung bzw.
+10-m-Markierung in der korrekten Position zu halten.
+Der 4. Rettungssportler schleppt die Puppe regelgerecht bis zum Anschlag ins Ziel.
+Regelwerk Rettungssport | Schwimmbad-Disziplinen | Mehrkampf-Meisterschaften
+gültig ab 01.01.2023 55
+Bei einer Wassertiefe von mehr als 3 m wartet der 3. Rettungssportler im Wasser
+mit einer Hand am Beckenrand/Startblock in der anderen Hand die Puppe haltend
+auf den Anschlag des 2. Rettungssportlers.
+Für die 25-m-Bahn gilt für den 3. und 4. Rettungssportler:
+Bei der Wende muss die Puppe bis zum Anschlag regelgerecht gehalten werden.
+Nach dem Wendevorgang muss sich die Puppe wieder in der korrekten Position
+befinden, wenn deren Kopf die 5-m-Markierung (3. Rettungssportler) bzw. 10-m-
+Markierung (4. Rettungssportler) erreicht."
 
 Ich möchte ein interaktives Prüfungsfragenquiz für angehende Kampfrichter erstellen, welches diese nutzen können um sich auf die Prüfung zur ersten Lizenzstufe (F1) vorzubereiten.
-Gib zu jeder Frage drei Antwortmöglichkeiten a), b) und c) wovon immer nur eine Antwort richtig ist. Keine der möglichen Antworten soll völlig abwegig sein, aber nur eine Antwort soll, ohne "Wenn und Aber" ganz klar richtig sein. Achte darauf dass nicht zwei Antworten gleichzeitig richtig sind. Füge nach jeder Frage und den Antworten die Textstelle ein auf die sich die Frage bezieht. Zum Beispiel: "§3" oder "2.6.2".
+Gib zu jeder Frage drei Antwortmöglichkeiten a), b) und c) wovon immer nur eine Antwort richtig ist. Keine der möglichen Antworten soll völlig abwegig sein, aber nur eine Antwort soll, ohne "Wenn und Aber" ganz klar richtig sein. Achte darauf dass nicht zwei Antworten gleichzeitig richtig sind. Füge nach jeder Frage und den Antworten die Textstelle ein auf die sich die Frage bezieht. Zum Beispiel: "§3" oder "2.6.2". Achte beim Quote darauf dass es wirklich "eins-zu-eins" aus dem Regelwerk zitiert ist und die Antwort belegt.
 
 Atme tief durch in erstelle die Fragen in folgendem JSON Schema. Weiche NICHT davon ab. Überprüfe jede Antwortmöglichkeit auf Stimmigkeit sowohl in den allgemeinen Durchführungsbestimmungen als auch den disziplinenspezifischen Angaben.
 
   {
-    "id": fortlaufende Nummer beginnend mit 90,
+    "id": fortlaufende Nummer beginnend mit 167,
     "question": "Hier die Frage",
     "answer": {
       "a": "Hier Antwortmöglichkeit A",
@@ -15,7 +57,7 @@ Atme tief durch in erstelle die Fragen in folgendem JSON Schema. Weiche NICHT da
     },
     "correct": "b", // Hier die korrekte Antwort, also "a", "b" oder "c"
     "reference": "1.3 Staffelablösung",
-    "quote": "Zitiere hier 2 Sätze aus dem Regelwerk als Beleg und als 'Lesson learned' für den Prüfling Stelle sicher (!) dass sich dieses Zitat auf die gestellte Frage und die richtige Antwort bezieht."
+    "quote": "Zitiere hier 2 Sätze aus dem Regelwerk als Beleg und als 'Lesson learned' für den Prüfling Stelle sicher (!) dass sich dieses Zitat auf die gestellte Frage und die richtige Antwort bezieht und aus dem Regelwerk selbst kommt. Denke dir nichts selbst aus."
   },
 
 Genaue Fehlercodes (P1, W7 etc.) und exakte Anzahl der Strafpunkte (50, 200, disq.) sollen nicht abgefragt werden, da die Kampfrichter im Einsatz auch schnell im Strafenkatalog nachschlagen können. Sie sollen aber trotzdem wissen was erlaubt und was nicht erlaubt ist, gerne auch im Detail.
