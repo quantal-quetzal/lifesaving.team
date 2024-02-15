@@ -22,7 +22,10 @@ const Home: NextPage = () => {
       <StandardContentLayout
         title="Athleten"
         actions={[
-          <div className="flex flex-col gap-1 justify-center items-start">
+          <div
+            className="flex flex-col gap-1 justify-center items-start"
+            key="archivierte_anz"
+          >
             <Label>archivierte anz.</Label>
             <Switch
               className="scale-90"

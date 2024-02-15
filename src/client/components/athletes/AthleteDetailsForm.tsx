@@ -36,7 +36,7 @@ const formSchema = z.object({
       {
         message:
           "Invalid date format. Date must be in ISO 8601 format (YYYY-MM-DD).",
-      }
+      },
     )
     .optional(),
   gender: z.nativeEnum(Gender),
@@ -47,6 +47,19 @@ const formSchema = z.object({
     city: z.string(),
     country: z.string(),
   }),
+  orgEntryDate: z
+    .string()
+    .refine(
+      (value) => {
+        const regExp = /^(\d{4})-(\d{2})-(\d{2})$/;
+        return regExp.test(value);
+      },
+      {
+        message:
+          "Invalid date format. Date must be in ISO 8601 format (YYYY-MM-DD).",
+      },
+    )
+    .optional(),
 });
 
 export const AthleteDetailsForm = ({
@@ -79,6 +92,7 @@ export const AthleteDetailsForm = ({
         city: "",
         country: "",
       },
+      orgEntryDate: "",
     },
     resolver: zodResolver(formSchema),
   });
@@ -99,10 +113,11 @@ export const AthleteDetailsForm = ({
             city: athlete?.address?.city ?? "",
             country: athlete?.address?.country ?? "",
           },
+          orgEntryDate: athlete?.orgEntryDate,
         });
       },
       staleTime: Infinity,
-    }
+    },
   );
 
   const [isSubmitting, setIsSubmitting] = useState(false);
@@ -152,14 +167,14 @@ export const AthleteDetailsForm = ({
             useEffect(() => {
               if (field.value)
                 setAge(
-                  field.value ? calculateAge(new Date(field.value)) : null
+                  field.value ? calculateAge(new Date(field.value)) : null,
                 );
             }, [field.value]);
 
             const [value, setValue] = useState("");
             useEffect(() => {
               setValue(
-                field.value ? format(new Date(field.value), "dd.MM.yyyy") : ""
+                field.value ? format(new Date(field.value), "dd.MM.yyyy") : "",
               );
             }, [field.value]);
 
@@ -176,7 +191,7 @@ export const AthleteDetailsForm = ({
                       field.onChange(
                         parsedDate
                           ? parsedDate.toISOString().split("T")[0]
-                          : undefined
+                          : undefined,
                       );
                     }}
                     type="text"
@@ -283,6 +298,52 @@ export const AthleteDetailsForm = ({
             )}
           />
         </div>
+        <Separator />
+        <FormField
+          control={form.control}
+          name="orgEntryDate"
+          render={({ field }) => {
+            const [value, setValue] = useState("");
+            useEffect(() => {
+              setValue(
+                field.value ? format(new Date(field.value), "dd.MM.yyyy") : "",
+              );
+            }, [field.value]);
+
+            return (
+              <FormItem>
+                <FormLabel>Eintritt in die Gliederung</FormLabel>
+                <FormControl>
+                  <Input
+                    {...field}
+                    value={value}
+                    onChange={(e) => setValue(e.currentTarget.value)}
+                    onBlur={() => {
+                      const parsedDate = parseDateInput(value);
+                      field.onChange(
+                        parsedDate
+                          ? parsedDate.toISOString().split("T")[0]
+                          : undefined,
+                      );
+                    }}
+                    type="text"
+                    inputMode="numeric"
+                    // pattern="[0-9]*"
+                  />
+                </FormControl>
+                <FormDescription>
+                  {" "}
+                  Wann ist{" "}
+                  {form.watch("gender") === "FEMALE"
+                    ? "die Athletin"
+                    : "der Athlet"}{" "}
+                  in die Gliederung eingetreten? (TT.MM.JJJJ)
+                </FormDescription>
+                <FormMessage />
+              </FormItem>
+            );
+          }}
+        />
         <IconButton
           icon={Pen}
           type="submit"

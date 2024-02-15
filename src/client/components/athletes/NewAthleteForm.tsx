@@ -35,7 +35,7 @@ const formSchema = z.object({
       {
         message:
           "Invalid date format. Date must be in ISO 8601 format (YYYY-MM-DD).",
-      }
+      },
     )
     .optional(),
   gender: z.nativeEnum(Gender),
@@ -53,7 +53,7 @@ export const parseDateInput = (dateOfBirth: string) => {
     }
     const [day, month, year] = parts;
     parsedDate = new Date(
-      Date.UTC(parseInt(year!), parseInt(month!) - 1, parseInt(day!))
+      Date.UTC(parseInt(year!), parseInt(month!) - 1, parseInt(day!)),
     );
   } else if (/^\d{1,2}\.\d{1,2}\.\d{2}$/.test(dateOfBirth)) {
     const parts = dateOfBirth.split(".");
@@ -69,15 +69,15 @@ export const parseDateInput = (dateOfBirth: string) => {
         : 2000 + extrapolatedYear!;
 
     parsedDate = new Date(
-      Date.UTC(extrapolatedYear, parseInt(month!) - 1, parseInt(day!))
+      Date.UTC(extrapolatedYear, parseInt(month!) - 1, parseInt(day!)),
     );
   } else if (/^\d{8}$/.test(dateOfBirth)) {
     parsedDate = new Date(
       Date.UTC(
         parseInt(dateOfBirth.substring(4, 8), 10),
         parseInt(dateOfBirth.substring(2, 4), 10) - 1,
-        parseInt(dateOfBirth.substring(0, 2), 10)
-      )
+        parseInt(dateOfBirth.substring(0, 2), 10),
+      ),
     );
   } else if (/^\d{6}$/.test(dateOfBirth)) {
     let year = parseInt(dateOfBirth.substring(4, 6), 10);
@@ -87,8 +87,8 @@ export const parseDateInput = (dateOfBirth: string) => {
       Date.UTC(
         year,
         parseInt(dateOfBirth.substring(2, 4), 10) - 1,
-        parseInt(dateOfBirth.substring(0, 2), 10)
-      )
+        parseInt(dateOfBirth.substring(0, 2), 10),
+      ),
     );
   }
 
@@ -181,14 +181,14 @@ export const NewAthleteForm = ({
             useEffect(() => {
               if (field.value)
                 setAge(
-                  field.value ? calculateAge(new Date(field.value)) : null
+                  field.value ? calculateAge(new Date(field.value)) : null,
                 );
             }, [field.value]);
 
             const [value, setValue] = useState("");
             useEffect(() => {
               setValue(
-                field.value ? format(new Date(field.value), "dd.MM.yyyy") : ""
+                field.value ? format(new Date(field.value), "dd.MM.yyyy") : "",
               );
             }, [field.value]);
 
@@ -205,7 +205,7 @@ export const NewAthleteForm = ({
                       field.onChange(
                         parsedDate
                           ? parsedDate.toISOString().split("T")[0]
-                          : undefined
+                          : undefined,
                       );
                     }}
                     type="text"
@@ -267,28 +267,32 @@ export const NewAthleteForm = ({
             );
           }}
         />
-        <FormField
-          control={form.control}
-          name="addToTrainingGroup"
-          render={({ field }) => {
-            const anrede =
-              form.watch("gender") === "FEMALE" ? "Die Athletin" : "Der Athlet";
-            return (
-              <FormItem className="flex flex-row items-start space-x-3 space-y-0 rounded-md border p-4 shadow">
-                <FormControl>
-                  <Checkbox
-                    checked={!!field.value}
-                    onCheckedChange={(checked) => field.onChange(!!checked)}
-                  />
-                </FormControl>
-                <div className="space-y-1 leading-none">
-                  <FormLabel>Zur Trainingsgruppe hinzufügen</FormLabel>
-                  <FormDescription>{`${anrede} wird direkt als Mitglied dieser Trainingsgruppe hinzugefügt.`}</FormDescription>
-                </div>
-              </FormItem>
-            );
-          }}
-        />
+        {!!trainingGroupId && (
+          <FormField
+            control={form.control}
+            name="addToTrainingGroup"
+            render={({ field }) => {
+              const anrede =
+                form.watch("gender") === "FEMALE"
+                  ? "Die Athletin"
+                  : "Der Athlet";
+              return (
+                <FormItem className="flex flex-row items-start space-x-3 space-y-0 rounded-md border p-4 shadow">
+                  <FormControl>
+                    <Checkbox
+                      checked={!!field.value}
+                      onCheckedChange={(checked) => field.onChange(!!checked)}
+                    />
+                  </FormControl>
+                  <div className="space-y-1 leading-none">
+                    <FormLabel>Zur Trainingsgruppe hinzufügen</FormLabel>
+                    <FormDescription>{`${anrede} wird direkt als Mitglied dieser Trainingsgruppe hinzugefügt.`}</FormDescription>
+                  </div>
+                </FormItem>
+              );
+            }}
+          />
+        )}
       </StyledForm>
     </Form>
   );

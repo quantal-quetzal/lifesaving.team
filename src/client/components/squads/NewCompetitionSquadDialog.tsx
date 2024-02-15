@@ -41,7 +41,8 @@ const NewCompetitionSquadDialog = ({}: {}) => {
             const target = e.target as HTMLFormElement;
             const formData = new FormData(target);
             const name = formData.get("name") as string;
-            await createCompetitionSquad({ name });
+            const year = Number(formData.get("year"));
+            await createCompetitionSquad({ name, year });
             modal.remove();
           }}
         >
@@ -51,6 +52,15 @@ const NewCompetitionSquadDialog = ({}: {}) => {
               name="name"
               className="w-full"
               defaultValue={"Wettkampfkaderliste"}
+            />
+          </Label>
+          <Label>
+            {`Wettkampfjahr`}
+            <Input
+              name="year"
+              className="w-full"
+              type="number"
+              defaultValue={new Date().getFullYear()}
             />
           </Label>
         </StyledForm>
@@ -72,5 +82,5 @@ const NewCompetitionSquadDialog = ({}: {}) => {
 };
 
 export const NiceNewCompetitionSquadDialog = NiceModal.create(
-  NewCompetitionSquadDialog
+  NewCompetitionSquadDialog,
 );

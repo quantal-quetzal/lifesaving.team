@@ -1,5 +1,6 @@
 import { prisma } from "@/server/db";
 import { fetchAndStoreRss } from "@/server/rss/rss";
+import { getPresignedGetUrl } from "@/server/s3/s3";
 import { TRPCError } from "@trpc/server";
 import { z } from "zod";
 import { createTRPCRouter, organizationProcedure } from "../trpc";
@@ -45,11 +46,12 @@ export const competitionRouter = createTRPCRouter({
       });
     }),
   createCompetitionSquad: organizationProcedure
-    .input(z.object({ name: z.string() }))
+    .input(z.object({ name: z.string(), year: z.number() }))
     .mutation(async ({ input, ctx }) => {
       return await prisma.competitionSquad.create({
         data: {
           name: input.name,
+          year: input.year,
           organizationId: ctx.organizationId,
         },
       });
@@ -75,7 +77,7 @@ export const competitionRouter = createTRPCRouter({
         id: z.number(),
         name: z.string().optional(),
         athleteIds: z.array(z.number()).optional(),
-      })
+      }),
     )
     .mutation(async ({ input, ctx }) => {
       // First check if the competitionSquad and all athletes belong to the organization
@@ -131,6 +133,7 @@ export const competitionRouter = createTRPCRouter({
         select: {
           id: true,
           name: true,
+          year: true,
           athletes: {
             where: {
               athlete: { organizationId: ctx.organizationId },
@@ -141,12 +144,46 @@ export const competitionRouter = createTRPCRouter({
                   id: true,
                   name: true,
                   dateOfBirth: true,
+                  gender: true,
+                  passportPhotoKey: true,
+                  orgEntryDate: true,
+                  address: {
+                    select: {
+                      addressLine1: true,
+                      addressLine2: true,
+                      zipCode: true,
+                      city: true,
+                      country: true,
+                    },
+                  },
                 },
               },
             },
           },
         },
       });
-      return squad;
+
+      const result: Omit<typeof squad, "athletes"> & {
+        athletes: ((typeof squad)["athletes"][number]["athlete"] & {
+          passportPhotoGetUrl: string | null;
+          validHealthCertificate: boolean;
+          validRequiredCertificate: boolean;
+        })[];
+      } = { ...squad, athletes: [] };
+      for (const a of squad.athletes) {
+        const athlete = a.athlete;
+        result.athletes.push({
+          ...athlete,
+          passportPhotoGetUrl: athlete.passportPhotoKey
+            ? await getPresignedGetUrl({
+                key: athlete.passportPhotoKey,
+              })
+            : null,
+          validHealthCertificate: false,
+          validRequiredCertificate: false,
+        });
+      }
+
+      return result;
     }),
 });

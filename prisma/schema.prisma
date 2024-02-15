@@ -21,13 +21,14 @@ model Organization {
     activeUsers User[]
     invitations Invitation[]
 
-    dlrgGliederung      DLRGGliederung        @relation(fields: [dLRGGliederungId], references: [id])
-    dLRGGliederungId    Int
-    CertificateExaminer CertificateExaminer[]
-    Discipline          Discipline[]
-    Charts              Charts[]
-    Shop                Shop[]
-    competitionSquads   CompetitionSquad[]
+    dlrgGliederung        DLRGGliederung          @relation(fields: [dLRGGliederungId], references: [id])
+    dLRGGliederungId      Int
+    CertificateExaminer   CertificateExaminer[]
+    Discipline            Discipline[]
+    Charts                Charts[]
+    Shop                  Shop[]
+    competitionSquads     CompetitionSquad[]
+    athleteDocumentUpload AthleteDocumentUpload[]
 
     @@index([dLRGGliederungId])
 }
@@ -56,6 +57,7 @@ model Athlete {
     trainingGroup   TrainingGroup? @relation(fields: [trainingGroupId], references: [id])
     trainingGroupId Int?
     certificates    Certificate[]
+    orgEntryDate    DateTime?      @db.Date
 
     address     Address?      @relation(fields: [addressId], references: [id])
     addressId   Int?
@@ -67,6 +69,7 @@ model Athlete {
     emails Email[]
 
     competitionSquads AthleteCompetitionSquad[]
+    uploadedDocuments AthleteDocumentUpload[]
 
     @@index([organizationId])
     @@index([trainingGroupId])
@@ -203,6 +206,7 @@ model CompetitionSquad {
     organizationId Int
 
     name String
+    year Int
 
     athletes AthleteCompetitionSquad[]
 
@@ -267,6 +271,33 @@ model CertificateExaminer {
     Certificate           Certificate[]
 
     @@index([organizationId])
+}
+
+enum DocumentUploadType {
+    HEALTH_STATUS_SELF_CERTIFICATION
+}
+
+model AthleteDocumentUpload {
+    id Int @id @default(autoincrement())
+
+    organization   Organization @relation(fields: [organizationId], references: [id])
+    organizationId Int
+
+    type DocumentUploadType
+
+    uploaderEmail String
+    athleteName   String    @db.VarChar(255)
+    dateOfBirth   DateTime? @db.Date
+    s3Key         String
+    signatureDate DateTime  @db.Date
+
+    assignedAthlete Athlete? @relation(fields: [athleteId], references: [id])
+    athleteId       Int?
+
+    verified Boolean
+
+    @@index([organizationId])
+    @@index([athleteId])
 }
 
 model TrainingSession {
