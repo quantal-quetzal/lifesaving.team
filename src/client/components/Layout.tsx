@@ -86,7 +86,7 @@ const Navigation = ({ onLinkClick }: { onLinkClick?: () => void }) => {
       href: "/squad",
       icon: ListChecks,
       subEntries: squads?.map((squad) => ({
-        label: squad.name,
+        label: [squad.name, squad.year].join(" "),
         href: `/squad/${squad.id}`,
       })),
     },
@@ -161,7 +161,7 @@ const PersonalOrgTooltipContent = () => {
   });
   const { data: organizations } = api.organization.allOrganizations.useQuery(
     undefined,
-    { enabled: !!session?.user }
+    { enabled: !!session?.user },
   );
   return (
     <>
@@ -187,7 +187,7 @@ const AvatarUserSettings = () => {
   const { data: session } = useSession({ required: true });
   const { data: organization } = api.organization.getById.useQuery(
     { id: session?.user.membership?.organizationId! },
-    { enabled: !!session?.user?.membership?.organizationId }
+    { enabled: !!session?.user?.membership?.organizationId },
   );
 
   const username = session?.user?.name ?? session?.user.email ?? "";
@@ -234,7 +234,7 @@ const UserSettingsPopover = ({ children }: { children: ReactNode }) => {
     api.organization.setActive.useMutation();
   const { data: organizations } = api.organization.allOrganizations.useQuery(
     undefined,
-    { enabled: !!session?.user }
+    { enabled: !!session?.user },
   );
 
   return (
@@ -357,7 +357,7 @@ const Layout: React.FC<LayoutProps> = ({ children, title }) => {
               "fixed right-2.5 top-2.5 bg-white rounded-md p-2 border transition-colors duration-300",
               !isMenuOpen && scrollPosition
                 ? "bg-primary border-primary"
-                : "bg-white"
+                : "bg-white",
             )}
             onClick={() => setIsMenuOpen(!isMenuOpen)}
           >
@@ -367,7 +367,7 @@ const Layout: React.FC<LayoutProps> = ({ children, title }) => {
               <MenuIcon
                 className={cn(
                   "h-5",
-                  !scrollPosition ? "text-primary" : "text-white"
+                  !scrollPosition ? "text-primary" : "text-white",
                 )}
               />
             )}

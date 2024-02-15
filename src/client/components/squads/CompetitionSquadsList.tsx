@@ -23,7 +23,7 @@ import {
 export const CompetitionSquadsList = () => {
   const router = useRouter();
 
-  const utils = api.useContext();
+  const utils = api.useUtils();
   const { data: squads } = api.competition.getAllCompetitionSquads.useQuery();
   const { mutateAsync: deleteCompetitionSquad } =
     api.competition.deleteCompetitionSquad.useMutation({

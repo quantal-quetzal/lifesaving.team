@@ -20,7 +20,7 @@ import {
 export const athleteRouter = createTRPCRouter({
   allAthletes: organizationProcedure
     .input(
-      z.object({ includeArchived: z.boolean().default(false) }).default({})
+      z.object({ includeArchived: z.boolean().default(false) }).default({}),
     )
     .query(async ({ input, ctx }) => {
       const athletes = await prisma.athlete.findMany({
@@ -67,6 +67,7 @@ export const athleteRouter = createTRPCRouter({
           dateOfBirth: true,
           gender: true,
           passportPhotoKey: true,
+          orgEntryDate: true,
           address: {
             select: {
               id: true,
@@ -84,6 +85,7 @@ export const athleteRouter = createTRPCRouter({
       return {
         ...athlete,
         dateOfBirth: athlete.dateOfBirth?.toISOString().split("T")[0],
+        orgEntryDate: athlete.orgEntryDate?.toISOString().split("T")[0],
         passportPhotoGetUrl: athlete.passportPhotoKey
           ? await getPresignedGetUrl({
               key: athlete.passportPhotoKey,
@@ -138,7 +140,7 @@ export const athleteRouter = createTRPCRouter({
           phone: z.string().nullish(),
           email: z.string().nullish(),
         }),
-      })
+      }),
     )
     .mutation(async ({ input, ctx }) => {
       await prisma.athleteContact.create({
@@ -166,7 +168,7 @@ export const athleteRouter = createTRPCRouter({
         name: z.string().nullish(),
         phone: z.string().nullish(),
         email: z.string().nullish(),
-      })
+      }),
     )
     .mutation(async ({ input, ctx }) => {
       // TODO: Find a more elegant way than to delete and insert in two steps
@@ -210,7 +212,7 @@ export const athleteRouter = createTRPCRouter({
     }),
   printStartberechtigung: organizationProcedure
     .input(
-      z.object({ athleteId: z.number(), wettkampfjahr: z.string().optional() })
+      z.object({ athleteId: z.number(), wettkampfjahr: z.string().optional() }),
     )
     .mutation(async ({ input, ctx }) => {
       const athlete = await prisma.athlete.findUniqueOrThrow({
@@ -363,12 +365,12 @@ export const athleteRouter = createTRPCRouter({
             {
               message:
                 "Invalid date format. Date must be in ISO 8601 format (YYYY-MM-DD).",
-            }
+            },
           )
           .optional(),
         gender: z.nativeEnum(Gender),
         trainingGroupId: z.number().optional(),
-      })
+      }),
     )
     .mutation(async ({ input, ctx }) => {
       const athlete = await prisma.athlete.create({
@@ -414,7 +416,7 @@ export const athleteRouter = createTRPCRouter({
             {
               message:
                 "Invalid date format. Date must be in ISO 8601 format (YYYY-MM-DD).",
-            }
+            },
           )
           .optional(),
         gender: z.nativeEnum(Gender).optional(),
@@ -427,7 +429,20 @@ export const athleteRouter = createTRPCRouter({
             country: z.string().optional(),
           })
           .optional(),
-      })
+        orgEntryDate: z
+          .string()
+          .refine(
+            (value) => {
+              const regExp = /^(\d{4})-(\d{2})-(\d{2})$/;
+              return regExp.test(value);
+            },
+            {
+              message:
+                "Invalid date format. Date must be in ISO 8601 format (YYYY-MM-DD).",
+            },
+          )
+          .optional(),
+      }),
     )
     .mutation(async ({ input, ctx }) => {
       await prisma.athlete.update({
@@ -458,6 +473,9 @@ export const athleteRouter = createTRPCRouter({
                 }
               : undefined,
           },
+          orgEntryDate: input.orgEntryDate
+            ? new Date(input.orgEntryDate)
+            : undefined,
         },
       });
     }),
@@ -470,7 +488,7 @@ export const athleteRouter = createTRPCRouter({
         measuredValue: z.number().int().gt(0),
         location: z.string(),
         info: z.string(),
-      })
+      }),
     )
     .mutation(async ({ input, ctx }) => {
       await prisma.athlete.findFirstOrThrow({

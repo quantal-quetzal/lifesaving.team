@@ -2,6 +2,12 @@ import { api } from "@/utils/api";
 import Link from "next/link";
 import { useRouter } from "next/router";
 
+const all: Record<string, { label: string }> = {
+  trainingGroup: { label: "Trainingsgruppen" },
+  athlete: { label: "Athleten" },
+  squad: { label: "Kader" },
+};
+
 export const Breadcrumbs = ({}: {}) => {
   const { pathname, query } = useRouter();
 
@@ -17,15 +23,10 @@ export const Breadcrumbs = ({}: {}) => {
 
       return {
         label: allTrainingGroups?.find(
-          (group) => group.id === Number(query["trainingGroupId"])
+          (group) => group.id === Number(query["trainingGroupId"]),
         )?.name,
       };
     }
-
-    const all: Record<string, { label: string }> = {
-      trainingGroup: { label: "Trainingsgruppen" },
-      athlete: { label: "Athleten" },
-    };
 
     return all[crumb];
   };
@@ -36,13 +37,13 @@ export const Breadcrumbs = ({}: {}) => {
     <div className="flex flex-wrap text-xs gap-0.5">
       {crumbs
         .filter(
-          (crumb, index, arr) => Boolean(crumb) && index !== arr.length - 1
+          (crumb, index, arr) => Boolean(crumb) && index !== arr.length - 1,
         )
         .map((crumb, index, arr) => {
           const href = [...arr]
             .slice(0, index + 1)
             .map((crumb) =>
-              crumb.startsWith("[") ? query[crumb.slice(1, -1)] : crumb
+              crumb.startsWith("[") ? query[crumb.slice(1, -1)] : crumb,
             )
             .join("/");
 
