@@ -1,6 +1,7 @@
 import { createTRPCRouter } from "@/server/api/trpc";
 import { analyticsRouter } from "./routers/analytics.router";
 import { athleteRouter } from "./routers/athlete.router";
+import { athleteUploadRouter } from "./routers/athleteUpload.router";
 import { certificateRouter } from "./routers/certificate.router";
 import { competitionRouter } from "./routers/competition.router";
 import { disciplineRouter } from "./routers/discipline.router";
@@ -20,6 +21,7 @@ import { trainingSessionRouter } from "./routers/trainingSession.router";
  */
 export const appRouter = createTRPCRouter({
   athlete: athleteRouter,
+  athleteUpload: athleteUploadRouter,
   trainingSeries: trainingSeriesRouter,
   trainingSession: trainingSessionRouter,
   trainingGroup: trainingGroupRouter,
