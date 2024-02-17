@@ -128,6 +128,9 @@ export const competitionRouter = createTRPCRouter({
   getCompetitionSquadById: organizationProcedure
     .input(z.object({ id: z.number() }))
     .query(async ({ input, ctx }) => {
+      const getDec31TwoYearsAgo = (inputDate: Date): Date =>
+        new Date(inputDate.getFullYear() - 2, 11, 31);
+
       const squad = await prisma.competitionSquad.findUniqueOrThrow({
         where: { id: input.id, organizationId: ctx.organizationId },
         select: {
@@ -156,6 +159,13 @@ export const competitionRouter = createTRPCRouter({
                       country: true,
                     },
                   },
+                  uploadedDocuments: {
+                    where: {
+                      type: "HEALTH_STATUS_SELF_CERTIFICATION",
+                      verified: true,
+                      signatureDate: { gte: getDec31TwoYearsAgo(new Date()) },
+                    },
+                  },
                 },
               },
             },
@@ -179,7 +189,7 @@ export const competitionRouter = createTRPCRouter({
                 key: athlete.passportPhotoKey,
               })
             : null,
-          validHealthCertificate: false,
+          validHealthCertificate: !!athlete.uploadedDocuments.length,
           validRequiredCertificate: false,
         });
       }
