@@ -7,6 +7,7 @@ import {
   Cog,
   Contact,
   GraduationCap,
+  Home,
   Info,
   LineChart,
   ListChecks,
@@ -63,7 +64,7 @@ const Navigation = ({ onLinkClick }: { onLinkClick?: () => void }) => {
     icon: LucideIcon;
     subEntries?: { label: string; href: string }[];
   }[] = [
-    // { label: t.Navigation.Dashboard, href: "/dashboard", icon: Home },
+    { label: t.Navigation.Dashboard, href: "/dashboard", icon: Home },
     { label: t.Navigation.Athletes, href: "/athlete", icon: Contact },
     {
       label: t.Navigation.TrainingGroups,

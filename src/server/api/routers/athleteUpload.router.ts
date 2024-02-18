@@ -1,9 +1,13 @@
 import { prisma } from "@/server/db";
-import { getPresignedGetUrl, getPresignedPutUrl } from "@/server/s3/s3";
+import { getPresignedPutUrl } from "@/server/s3/s3";
 import { ContentType } from "@/utils/contentTypes";
 import { TRPCError } from "@trpc/server";
 import { z } from "zod";
-import { createTRPCRouter, publicProcedure } from "../trpc";
+import {
+  createTRPCRouter,
+  organizationAdminProcedure,
+  publicProcedure,
+} from "../trpc";
 
 export const athleteUploadRouter = createTRPCRouter({
   documentUploadForm: publicProcedure
@@ -57,6 +61,8 @@ export const athleteUploadRouter = createTRPCRouter({
   storeAthleteDocument: publicProcedure
     .input(
       z.object({
+        organizationId: z.number(),
+        uploadFormSlug: z.string(),
         uploaderEmail: z
           .string()
           .email("Bitte eine gültige E-Mail Adresse eingeben.")
@@ -69,7 +75,7 @@ export const athleteUploadRouter = createTRPCRouter({
           },
           {
             message:
-              "Ungültiges Datumsformat. Datum muss im ISO 8601 Format (TT.MM.JJJJ) sein.",
+              "Ungültiges Datumsformat. Datum muss im Format TT.MM.JJJJ sein.",
           },
         ),
         signatureDate: z.date({
@@ -79,9 +85,37 @@ export const athleteUploadRouter = createTRPCRouter({
       }),
     )
     .mutation(async ({ input }) => {
-      console.log({
-        input,
-        getUrl: await getPresignedGetUrl({ key: input.key }),
+      const uploadForm = await prisma.documentUploadForm.findUnique({
+        where: {
+          organizationId: input.organizationId,
+          slug: input.uploadFormSlug,
+          OR: [{ expiredAt: null }, { expiredAt: { gt: new Date() } }],
+        },
+      });
+      if (!uploadForm) throw new TRPCError({ code: "BAD_REQUEST" });
+
+      await prisma.athleteDocumentUpload.create({
+        data: {
+          organization: { connect: { id: input.organizationId } },
+          type: uploadForm.type,
+          uploaderEmail: input.uploaderEmail,
+          athleteName: input.athleteName,
+          dateOfBirth: input.dateOfBirth
+            ? new Date(input.dateOfBirth)
+            : undefined,
+          s3Key: input.key,
+          signatureDate: input.signatureDate,
+          verified: false,
+        },
       });
     }),
+  unassignedDocuments: organizationAdminProcedure.query(async ({ ctx }) => {
+    const documents = await prisma.athleteDocumentUpload.findMany({
+      where: {
+        organization: { id: ctx.organizationId },
+        assignedAthlete: null,
+      },
+    });
+    return documents;
+  }),
 });
