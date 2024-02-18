@@ -16,6 +16,7 @@ import {
   PopoverContent,
   PopoverTrigger,
 } from "@/client/components/ui/Popover";
+import { Separator } from "@/client/components/ui/Separator";
 import { Calendar } from "@/client/components/ui/calendar";
 import { cn } from "@/client/utils";
 import { api } from "@/utils/api";
@@ -39,12 +40,12 @@ const Step = ({
 }) => {
   return (
     <li className="contents text-start">
-      <div className="flex col-span-3 font-bold text-lg justify-center items-start">
+      <div className="flex col-span-2 font-bold text-lg justify-center items-start">
         <div className="flex rounded-full bg-black text-white p-2 w-7 h-7 justify-center items-center">
           {step}
         </div>
       </div>
-      <div className="col-span-9 flex flex-col items-start justify-start">
+      <div className="col-span-10 flex flex-col items-start justify-start">
         <span className="font-bold text-lg">{title}</span>
         <div>{children}</div>
       </div>
@@ -52,31 +53,48 @@ const Step = ({
   );
 };
 
+const footer = `Deutsche Lebens-Rettungs-Gesellschaft
+Ortsgruppe Neuenkirchen/Wettringen e. V.
+
+Felix Gehring, Leiter Rettungssport
+Schweringhook 18 | 48607 Ochtrup
+Tel.: +49 17680067017
+E-Mail: felix.gehring@neuenkirchen.dlrg.de | URL: neuenkirchen.dlrg.de
+
+Rechtsform: eingetragener Verein (e.V.) Amtsgericht Steinfurt VR 20642
+Vertretungsberechtigung gemäß § 26 BGB: Vorsitzender Günter Hemelt | stellv. Vorsitzender Michael van den Berg`;
+
 const schema = z.object({
   uploaderEmail: z
     .string()
     .email("Bitte eine gültige E-Mail Adresse eingeben.")
     .min(1, "Bitte eine gültige E-Mail Adresse eingeben."),
   athleteName: z.string().min(1, "Bitte den Namen angeben."),
-  dateOfBirth: z.string().refine(
-    (value) => {
-      const regExp = /^(\d{4})-(\d{2})-(\d{2})$/;
-      return regExp.test(value);
-    },
-    {
-      message:
-        "Ungültiges Datumsformat. Datum muss im ISO 8601 Format (TT.MM.JJJJ) sein.",
-    },
-  ),
+  dateOfBirth: z
+    .string()
+    .min(1, "Bitte das Geburtsdatum angeben.")
+    .refine(
+      (value) => {
+        const regExp = /^(\d{4})-(\d{2})-(\d{2})$/;
+        return regExp.test(value);
+      },
+      {
+        message:
+          "Ungültiges Datumsformat. Datum muss im Format TT.MM.JJJJ sein.",
+      },
+    ),
   signatureDate: z.date({
     required_error: "Wann wurde das Formular unterschrieben?",
   }),
+  document: z.string().min(1, "Bitte das Dokument angeben."),
 });
 
 const Page: NextPage = () => {
+  const router = useRouter();
   const {
+    basePath,
     query: { uploadFormSlug },
-  } = useRouter();
+  } = router;
 
   const {
     data: documentUploadForm,
@@ -98,6 +116,7 @@ const Page: NextPage = () => {
       athleteName: "",
       dateOfBirth: "",
       signatureDate: new Date(),
+      document: "",
     },
     resolver: zodResolver(schema),
   });
@@ -110,27 +129,26 @@ const Page: NextPage = () => {
     const files = event.target.files;
     if (files && files[0]) {
       setSelectedFile(files[0]);
+      form.setValue("document", files[0].name, { shouldValidate: true });
     } else {
       setSelectedFile(null);
+      form.setValue("document", "", { shouldValidate: true });
     }
   };
 
   const [isSubmitting, setIsSubmitting] = useState(false);
 
   const onSubmit = async (values: z.infer<typeof schema>) => {
-    console.log("submitting");
     setIsSubmitting(true);
 
     try {
       if (!documentUploadForm || !selectedFile) return;
-      console.log("form and file are fine");
 
       const { url, key } = await athleteDocumentUploadUrl({
         organizationId: documentUploadForm.organizationId,
         uploadFormSlug: documentUploadForm.slug,
         contentType: selectedFile.type,
       });
-      console.log({ url });
 
       const response = await fetch(url, {
         method: "PUT",
@@ -144,14 +162,18 @@ const Page: NextPage = () => {
       }
 
       await storeAthleteDocument({
+        organizationId: documentUploadForm.organizationId,
+        uploadFormSlug: documentUploadForm.slug,
         uploaderEmail: values.uploaderEmail,
         athleteName: values.athleteName,
         dateOfBirth: values.dateOfBirth,
         signatureDate: values.signatureDate,
         key,
       });
+
+      router.push(`${basePath}/upload/${uploadFormSlug}/success`);
     } catch (error) {
-      // Handle the error (show an error message, etc.)
+      router.push(`${basePath}/upload/${uploadFormSlug}/failure`);
     } finally {
       setIsSubmitting(false);
     }
@@ -195,7 +217,7 @@ const Page: NextPage = () => {
         <Step step={2} title="Ausfüllen und unterschreiben">
           Elektronisch oder auf Papier ausfüllen und{" "}
           <span className="font-bold">sowohl vom Teilnehmer</span> als auch ggf.
-          vom Sorgeberechtigten bestellten Betreuer unterschreiben lassen.
+          vom Sorgeberechtigten oder bestellten Betreuer unterschreiben lassen.
         </Step>
         <Step step={3} title="Einreichen">
           <span>
@@ -205,7 +227,7 @@ const Page: NextPage = () => {
             Personen zugänglich gemacht, wie es für die Veranstaltung notwendig
             ist.
             <br />
-            Das Formular kann in papierform oder hier elektronisch eingereicht
+            Das Formular kann in Papierform oder hier elektronisch eingereicht
             werden.
           </span>
           <Form {...form}>
@@ -213,19 +235,26 @@ const Page: NextPage = () => {
               className="space-y-4 mt-4"
               onSubmit={form.handleSubmit(onSubmit)}
             >
-              <FormItem>
-                <FormLabel>Bild oder Scan des ausgefüllten Dokuments</FormLabel>
-                <FormControl>
-                  <Input
-                    required
-                    onChange={handleFileChange}
-                    id="document"
-                    type="file"
-                  />
-                </FormControl>
-                <FormMessage />
-              </FormItem>
-
+              <FormField
+                control={form.control}
+                name="document"
+                render={() => (
+                  <FormItem>
+                    <FormLabel>
+                      Bild, Scan oder elektronisch unterschriebene PDF des
+                      ausgefüllten Dokuments
+                    </FormLabel>
+                    <FormControl>
+                      <Input
+                        onChange={handleFileChange}
+                        id="document"
+                        type="file"
+                      />
+                    </FormControl>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
               <FormField
                 control={form.control}
                 name="uploaderEmail"
@@ -267,7 +296,9 @@ const Page: NextPage = () => {
 
                   return (
                     <FormItem>
-                      <FormLabel>Geburtsdatum</FormLabel>
+                      <FormLabel>
+                        Geburtsdatum des Athleten/der Athletin
+                      </FormLabel>
                       <FormControl>
                         <Input
                           {...field}
@@ -342,6 +373,10 @@ const Page: NextPage = () => {
           </Form>
         </Step>
       </ul>
+      <Separator className="mt-4" />
+      <p className="font-mono text-xs text-start whitespace-pre-line">
+        {footer}
+      </p>
     </SpecialPurposeLayout>
   );
 };
