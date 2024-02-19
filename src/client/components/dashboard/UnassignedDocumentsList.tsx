@@ -14,9 +14,18 @@ import {
 } from "../ui/Table";
 import { NiceDocumentReviewModal } from "./DocumentReviewModal";
 
-const typeToString = ({ type }: { type: $Enums.DocumentUploadType }) => {
-  if (type === "HEALTH_STATUS_SELF_CERTIFICATION") return "Selbsterkl.";
-  else return "unbekannt";
+export const typeToString = ({
+  type,
+  short,
+}: {
+  type: $Enums.DocumentUploadType;
+  short?: boolean;
+}) => {
+  if (type === "HEALTH_STATUS_SELF_CERTIFICATION") {
+    return short ? "Selbsterkl." : "Selbsterklärung zum Gesundheitszustand";
+  } else {
+    return "unbekannt";
+  }
 };
 
 export const UnassignedDocumentsList = () => {
@@ -60,12 +69,18 @@ export const UnassignedDocumentsList = () => {
                   </span>
                 </div>
               </TableCell>
-              <TableCell>{typeToString({ type: document.type })}</TableCell>
+              <TableCell>
+                {typeToString({ type: document.type, short: true })}
+              </TableCell>
               <TableCell>
                 <IconButton
                   icon={BookOpenCheck}
                   title="Öffnen"
-                  onClick={() => NiceModal.show(NiceDocumentReviewModal, {})}
+                  onClick={() =>
+                    NiceModal.show(NiceDocumentReviewModal, {
+                      athleteDocumentId: document.id,
+                    })
+                  }
                 >
                   Öffnen
                 </IconButton>
