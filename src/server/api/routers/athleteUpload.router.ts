@@ -1,11 +1,16 @@
 import { prisma } from "@/server/db";
-import { getPresignedPutUrl } from "@/server/s3/s3";
+import {
+  deleteObject,
+  getPresignedGetUrl,
+  getPresignedPutUrl,
+} from "@/server/s3/s3";
 import { ContentType } from "@/utils/contentTypes";
 import { TRPCError } from "@trpc/server";
 import { z } from "zod";
 import {
   createTRPCRouter,
   organizationAdminProcedure,
+  organizationProcedure,
   publicProcedure,
 } from "../trpc";
 
@@ -118,4 +123,57 @@ export const athleteUploadRouter = createTRPCRouter({
     });
     return documents;
   }),
+  byId: organizationProcedure
+    .input(z.object({ id: z.number() }))
+    .query(async ({ input, ctx }) => {
+      const document = await prisma.athleteDocumentUpload.findUniqueOrThrow({
+        where: { id: input.id, organization: { id: ctx.organizationId } },
+      });
+
+      return {
+        ...document,
+        presignedGetUrl: await getPresignedGetUrl({ key: document.s3Key }),
+      };
+    }),
+  assignDocument: organizationAdminProcedure
+    .input(
+      z.object({
+        documentId: z.number(),
+        athleteId: z.number(),
+      }),
+    )
+    .mutation(async ({ ctx, input }) => {
+      await prisma.athleteDocumentUpload.update({
+        where: {
+          id: input.documentId,
+          organization: { id: ctx.organizationId },
+        },
+        data: {
+          assignedAthlete: {
+            connect: {
+              id: input.athleteId,
+              organization: { id: ctx.organizationId },
+            },
+          },
+          verified: true,
+        },
+      });
+    }),
+  deleteDocument: organizationAdminProcedure
+    .input(z.object({ documentId: z.number() }))
+    .mutation(async ({ ctx, input }) => {
+      const doc = await prisma.athleteDocumentUpload.findUniqueOrThrow({
+        where: {
+          id: input.documentId,
+          organization: { id: ctx.organizationId },
+        },
+      });
+      await deleteObject({ key: doc?.s3Key });
+      await prisma.athleteDocumentUpload.delete({
+        where: {
+          id: input.documentId,
+          organization: { id: ctx.organizationId },
+        },
+      });
+    }),
 });

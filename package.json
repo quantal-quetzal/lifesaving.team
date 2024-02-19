@@ -52,6 +52,7 @@
     "date-fns": "^2.30.0",
     "date-fns-tz": "^2.0.0",
     "exif-auto-rotate": "^0.3.5",
+    "fuse.js": "^7.0.0",
     "jimp": "^0.22.10",
     "jotai": "^2.6.4",
     "jotai-optics": "^0.3.2",
