@@ -1,5 +1,5 @@
 import { cn } from "@/client/utils/cn";
-import { api } from "@/utils/api";
+import { RouterOutputs, api } from "@/utils/api";
 import { format } from "date-fns";
 import {
   BookUser,
@@ -11,7 +11,7 @@ import {
   ShieldCheck,
 } from "lucide-react";
 import Link from "next/link";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { AthleteDropdownMenu } from "../athletes/AthleteDropdownMenu";
 import { genderString } from "../athletes/AthletesList";
 import { Lightbox } from "../general/Lightbox";
@@ -31,6 +31,18 @@ export const SquadAthletesList = ({ squadId }: { squadId: number }) => {
   const { data: squad } = api.competition.getCompetitionSquadById.useQuery({
     id: squadId,
   });
+
+  const [athletesSorted, setAthletesSorted] = useState<
+    RouterOutputs["competition"]["getCompetitionSquadById"]["athletes"]
+  >([]);
+  useEffect(() => {
+    if (squad) {
+      const sortedAthletes = [...squad.athletes].sort((a, b) =>
+        a.name.localeCompare(b.name),
+      );
+      setAthletesSorted(sortedAthletes);
+    }
+  }, [squad]);
 
   const [selected, setSelected] = useState<number[]>([]);
   const allSelected = squad?.athletes?.every((athlete) =>
@@ -75,7 +87,7 @@ export const SquadAthletesList = ({ squadId }: { squadId: number }) => {
           </TableRow>
         </TableHeader>
         <TableBody>
-          {squad?.athletes.map((athlete) => {
+          {athletesSorted.map((athlete) => {
             return (
               <TableRow key={`athlete_${athlete.id}`}>
                 <TableCell className="md:py-2"></TableCell>

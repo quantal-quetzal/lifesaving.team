@@ -50,9 +50,9 @@ export const requiredCertificatesForAthlete = ({
 
   const age = differenceInYears(startberechtigungValidAt, athlete.dateOfBirth);
 
-  if (age <= 10) return ["DSA Silber"];
-  if (age <= 12) return ["DSA Gold"];
-  if (age <= 15) return ["DRSA Bronze"];
+  if (age <= 10) return ["DSA Silber", "DSA Gold"];
+  if (age <= 12) return ["DSA Gold", "DRSA Bronze"];
+  if (age <= 15) return ["DRSA Bronze", "DRSA Silber"];
   if (age <= 49) return ["DRSA Silber", "DRSA Gold"];
   return ["DRSA Bronze", "DRSA Silber", "DRSA Gold"];
 };
@@ -83,7 +83,8 @@ export const certificateForStartberechtigung = ({
         (certificates.find(
           (certificate) =>
             certificate.type === type &&
-            differenceInMonths(startberechtigungValidAt, certificate.date) <= 12
+            differenceInMonths(startberechtigungValidAt, certificate.date) <=
+              12,
         ) as StartberechtigungCertificate) ?? null;
       if (!mainCertificate) {
         mainCertificate =
@@ -91,16 +92,16 @@ export const certificateForStartberechtigung = ({
             (certificate) =>
               certificate.type === type &&
               differenceInMonths(startberechtigungValidAt, certificate.date) <=
-                36
+                36,
           ) as StartberechtigungCertificate) ?? null;
         kombiCertificate =
           (certificates.find(
             (certificate) =>
               ["DRSA Silber Kombi", "DRSA Gold Kombi"].includes(
-                certificate.type
+                certificate.type,
               ) &&
               differenceInMonths(startberechtigungValidAt, certificate.date) <=
-                12
+                12,
           ) as KombiCertificate) ?? null;
         // Check if mainCertificate is younger than 36 months but kombiCertificate is older than 12 month
         if (mainCertificate && !kombiCertificate) {
@@ -111,7 +112,7 @@ export const certificateForStartberechtigung = ({
     } else {
       mainCertificate =
         (certificates.find(
-          (certificate) => certificate.type === type
+          (certificate) => certificate.type === type,
         ) as StartberechtigungCertificate) ?? null;
     }
 

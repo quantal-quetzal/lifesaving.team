@@ -223,6 +223,9 @@ export const athleteRouter = createTRPCRouter({
         include: {
           address: true,
           certificates: true,
+          uploadedDocuments: {
+            where: { verified: true },
+          },
         },
       });
 
@@ -234,6 +237,17 @@ export const athleteRouter = createTRPCRouter({
       });
 
       const abzeichen = certificateForStartberechtigung({ athlete });
+
+      const minSignatureDate = new Date();
+      minSignatureDate.setFullYear(new Date().getFullYear() - 2);
+
+      const latestHealthCertificate = athlete.uploadedDocuments
+        .filter(
+          (doc) =>
+            doc.type === "HEALTH_STATUS_SELF_CERTIFICATION" &&
+            doc.signatureDate > minSignatureDate,
+        )
+        .sort((a, b) => (a.signatureDate > b.signatureDate ? -1 : 1))[0];
 
       const pdfBytes: Uint8Array = await fillPdf({
         fieldValues: {
@@ -254,7 +268,9 @@ export const athleteRouter = createTRPCRouter({
           Ort: [athlete.address?.city, athlete.address?.country]
             .filter(Boolean)
             .join(", "),
-          Eintritt_af_date: format(new Date(), "dd.MM.yyyy"),
+          Eintritt_af_date: athlete.orgEntryDate
+            ? format(athlete.orgEntryDate, "dd.MM.yyyy")
+            : "",
           Abzeichen: abzeichen?.main.type,
           "abgelegt am_af_date": abzeichen?.main.date
             ? format(abzeichen.main.date, "dd.MM.yyyy")
@@ -262,7 +278,10 @@ export const athleteRouter = createTRPCRouter({
           "Kombinierte Übung am_af_date": abzeichen?.kombi?.date
             ? format(abzeichen.kombi.date, "dd.MM.yyyy")
             : undefined,
-          "Datum der Untersuchung / Erklärung_af_date": "",
+          "Datum der Untersuchung / Erklärung_af_date":
+            latestHealthCertificate?.signatureDate
+              ? format(latestHealthCertificate?.signatureDate, "dd.MM.yyyy")
+              : "",
           Tauglich: "ja",
           Foto_af_image: athlete.passportPhotoKey
             ? await getPresignedGetUrl({
