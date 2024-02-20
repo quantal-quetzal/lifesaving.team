@@ -1,6 +1,7 @@
 import { prisma } from "@/server/db";
 import { fetchAndStoreRss } from "@/server/rss/rss";
 import { getPresignedGetUrl } from "@/server/s3/s3";
+import { certificateForStartberechtigung } from "@/utils/athletes";
 import { TRPCError } from "@trpc/server";
 import { z } from "zod";
 import { createTRPCRouter, organizationProcedure } from "../trpc";
@@ -159,12 +160,9 @@ export const competitionRouter = createTRPCRouter({
                       country: true,
                     },
                   },
+                  certificates: true,
                   uploadedDocuments: {
-                    where: {
-                      type: "HEALTH_STATUS_SELF_CERTIFICATION",
-                      verified: true,
-                      signatureDate: { gte: getDec31TwoYearsAgo(new Date()) },
-                    },
+                    where: { verified: true },
                   },
                 },
               },
@@ -182,6 +180,12 @@ export const competitionRouter = createTRPCRouter({
       } = { ...squad, athletes: [] };
       for (const a of squad.athletes) {
         const athlete = a.athlete;
+
+        const abzeichen = certificateForStartberechtigung({
+          athlete,
+          startberechtigungValidAt: new Date(squad.year, 11, 31),
+        });
+
         result.athletes.push({
           ...athlete,
           passportPhotoGetUrl: athlete.passportPhotoKey
@@ -189,8 +193,12 @@ export const competitionRouter = createTRPCRouter({
                 key: athlete.passportPhotoKey,
               })
             : null,
-          validHealthCertificate: !!athlete.uploadedDocuments.length,
-          validRequiredCertificate: false,
+          validHealthCertificate: !!athlete.uploadedDocuments.filter(
+            (doc) =>
+              doc.type === "HEALTH_STATUS_SELF_CERTIFICATION" &&
+              doc.signatureDate > new Date(squad.year - 2, 11, 31),
+          ).length,
+          validRequiredCertificate: !!abzeichen,
         });
       }
 
