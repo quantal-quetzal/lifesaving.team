@@ -5,7 +5,10 @@ import {
   getPresignedGetUrl,
   getPresignedPutUrl,
 } from "@/server/s3/s3";
-import { certificateForStartberechtigung } from "@/utils/athletes";
+import {
+  certificateForStartberechtigung,
+  toLocalGermanDate,
+} from "@/utils/athletes";
 import { ContentType } from "@/utils/contentTypes";
 import { Landesverband } from "@/utils/landesverband";
 import { Gender } from "@prisma/client";
@@ -273,10 +276,10 @@ export const athleteRouter = createTRPCRouter({
             : "",
           Abzeichen: abzeichen?.main.type,
           "abgelegt am_af_date": abzeichen?.main.date
-            ? format(abzeichen.main.date, "dd.MM.yyyy")
+            ? format(toLocalGermanDate(abzeichen.main.date), "dd.MM.yyyy")
             : undefined,
           "Kombinierte Übung am_af_date": abzeichen?.kombi?.date
-            ? format(abzeichen.kombi.date, "dd.MM.yyyy")
+            ? format(toLocalGermanDate(abzeichen.kombi.date), "dd.MM.yyyy")
             : undefined,
           "Datum der Untersuchung / Erklärung_af_date":
             latestHealthCertificate?.signatureDate
