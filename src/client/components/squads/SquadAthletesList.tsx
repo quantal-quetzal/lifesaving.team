@@ -90,7 +90,26 @@ export const SquadAthletesList = ({ squadId }: { squadId: number }) => {
           {athletesSorted.map((athlete) => {
             return (
               <TableRow key={`athlete_${athlete.id}`}>
-                <TableCell className="md:py-2"></TableCell>
+                <TableCell className="w-[20px] ">
+                  <div className="flex justify-center items-center h-full">
+                    <Checkbox
+                      checked={selected.includes(athlete.id)}
+                      onClick={(e) => {
+                        e.stopPropagation();
+                      }}
+                      onCheckedChange={(checked) => {
+                        if (checked) {
+                          setSelected([...selected, athlete.id]);
+                        } else {
+                          setSelected(
+                            [...selected].filter((s) => s !== athlete.id),
+                          );
+                        }
+                      }}
+                      className=""
+                    />
+                  </div>
+                </TableCell>
                 <TableCell className="md:py-2 hidden md:table-cell">
                   <Avatar>
                     <AvatarImage
