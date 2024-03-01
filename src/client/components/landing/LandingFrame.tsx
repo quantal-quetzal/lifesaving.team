@@ -1,53 +1,39 @@
 import { IconButton } from "@/client/components/ui/Button";
+import { env } from "@/env.mjs";
 import { LogIn } from "lucide-react";
-import { signIn, useSession } from "next-auth/react";
-import Head from "next/head";
+import { getServerSession } from "next-auth";
 import Image from "next/image";
 import Link from "next/link";
-import { useRouter } from "next/router";
 import { ReactNode } from "react";
 
-const LogInButton = () => {
-  const session = useSession();
-  const router = useRouter();
+const LogInButton = async () => {
+  const session = await getServerSession();
+
+  const href = !!session
+    ? "/dashboard"
+    : `/auth/signIn?callbackUrl=${env.NEXTAUTH_URL}/dashboard`;
 
   return (
-    <IconButton
-      className="text-white"
-      variant={"outline"}
-      size={"sm"}
-      icon={LogIn}
-      onClick={() => {
-        if (session.status === "authenticated") {
-          router.push("/dashboard");
-        } else {
-          signIn(undefined, { callbackUrl: "/dashboard" });
-        }
-      }}
-      title={
-        session.status === "authenticated" ? "Go to your Dashboard" : "Sign in"
-      }
-    >
-      {session.status === "authenticated" ? "Go to your Dashboard" : "Sign in"}
-    </IconButton>
+    <Link href={href}>
+      <IconButton
+        className="text-white"
+        variant={"outline"}
+        size={"sm"}
+        icon={LogIn}
+        title={!!session ? "Go to your Dashboard" : "Sign in"}
+      >
+        {!!session ? "Go to your Dashboard" : "Sign in"}
+      </IconButton>
+    </Link>
   );
 };
 
 /**
  * Got the idea from here: https://unbounce.com/landing-page-templates/minimalist/
  */
-export const LandingFrame = ({
-  children,
-  title,
-}: {
-  children: ReactNode;
-  title: string;
-}) => {
+export const LandingFrame = async ({ children }: { children: ReactNode }) => {
   return (
     <div className="w-full">
-      <Head>
-        <title>Lifesaving Team - {title}</title>
-      </Head>
       <div className="relative h-screen flex flex-row justify-center bg-gradient-to-br from-[#1689cd] to-[#9a2ecc] overflow-hidden">
         <div className="flex flex-col w-[64rem] z-10">
           <nav className="p-5 flex flex-row justify-between items-center">
