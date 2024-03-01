@@ -1,14 +1,10 @@
 import { LandingFrame } from "@/client/components/landing/LandingFrame";
 import { H1 } from "@/client/components/typography/Typography";
-import { type NextPage } from "next";
 import Image from "next/image";
 
-/**
- * Got the idea from here: https://unbounce.com/landing-page-templates/minimalist/
- */
-const Home: NextPage = () => {
+const Home = () => {
   return (
-    <LandingFrame title="Index">
+    <LandingFrame>
       <div className="p-5 flex flex-col md:grid grid-cols-2 items-center gap-8">
         <div className="text-white flex flex-col gap-5">
           <H1>
