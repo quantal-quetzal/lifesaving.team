@@ -38,7 +38,7 @@ const IMAGE_WIDTH_PX = 300; //120;
 export const fillPdf = async ({
   fieldValues,
 }: {
-  fieldValues: PdfFieldValues;
+  fieldValues: PdfFieldValues | PdfFieldValues[];
 }) => {
   const url = await getPresignedGetUrl({
     key: "system/Auszug_aus_dem_Mitgliedsbuch.pdf",
@@ -46,6 +46,39 @@ export const fillPdf = async ({
   const file = await fetch(url, { method: "GET" });
   const buffer = await file.arrayBuffer();
 
+  if (Array.isArray(fieldValues)) {
+    const pdfDocs = await Promise.all(
+      fieldValues.map((singleFieldValue) =>
+        _fillPdf({
+          fieldValues: singleFieldValue,
+          buffer: buffer.slice(0), // Clone the buffer for each document
+        }),
+      ),
+    );
+
+    const mergedPdf = await PDFDocument.create();
+    for (const docBytes of pdfDocs) {
+      const doc = await PDFDocument.load(docBytes);
+      const copiedPages = await mergedPdf.copyPages(doc, doc.getPageIndices());
+      copiedPages.forEach((page) => mergedPdf.addPage(page));
+    }
+
+    return await mergedPdf.save();
+  } else {
+    return _fillPdf({
+      fieldValues,
+      buffer,
+    });
+  }
+};
+
+const _fillPdf = async ({
+  fieldValues,
+  buffer,
+}: {
+  fieldValues: PdfFieldValues;
+  buffer: ArrayBuffer;
+}) => {
   const pdfDoc = await PDFDocument.load(buffer);
   const form = pdfDoc.getForm();
 
@@ -84,7 +117,7 @@ export const fillPdf = async ({
       imageBytes = await scaleImage(
         Buffer.from(blob),
         IMAGE_WIDTH_PX,
-        IMAGE_HEIGHT_PX
+        IMAGE_HEIGHT_PX,
       );
     } else {
       // Load image from local file
@@ -129,7 +162,7 @@ export const fillPdf = async ({
 export const scaleImage = async (
   imageBuffer: Buffer,
   width: number,
-  height: number
+  height: number,
 ): Promise<Uint8Array> => {
   let image = await Jimp.read(imageBuffer);
 
