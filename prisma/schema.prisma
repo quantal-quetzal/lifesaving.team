@@ -4,15 +4,15 @@ generator client {
 }
 
 datasource db {
-    provider     = "mysql"
+    provider     = "cockroachdb"
     url          = env("DATABASE_URL")
     relationMode = "prisma"
 }
 
 model Organization {
-    id         Int      @id @default(autoincrement())
+    id         BigInt   @id @default(autoincrement())
     createdAt  DateTime @default(now())
-    name       String   @db.VarChar(255)
+    name       String   @db.String(255)
     isPersonal Boolean  @default(true)
 
     athletes    Athlete[]
@@ -22,7 +22,7 @@ model Organization {
     invitations Invitation[]
 
     dlrgGliederung        DLRGGliederung          @relation(fields: [dLRGGliederungId], references: [id])
-    dLRGGliederungId      Int
+    dLRGGliederungId      BigInt
     CertificateExaminer   CertificateExaminer[]
     Discipline            Discipline[]
     Charts                Charts[]
@@ -32,10 +32,11 @@ model Organization {
     documentUploadForm    DocumentUploadForm[]
 
     @@index([dLRGGliederungId])
+    @@map("organization")
 }
 
 model DLRGGliederung {
-    id            Int    @id @default(autoincrement())
+    id            BigInt @id @default(autoincrement())
     landesverband String
     bezirk        String
     name          String
@@ -44,24 +45,24 @@ model DLRGGliederung {
 }
 
 model Athlete {
-    id               Int          @id @default(autoincrement())
+    id               BigInt       @id @default(autoincrement())
     organization     Organization @relation(fields: [organizationId], references: [id])
-    organizationId   Int
-    name             String       @db.VarChar(255)
+    organizationId   BigInt
+    name             String       @db.String(255)
     dateOfBirth      DateTime?    @db.Date
     gender           Gender       @default(UNKNOWN)
-    passportPhotoKey String?      @db.VarChar(1024)
+    passportPhotoKey String?      @db.String(1024)
 
     archived Boolean @default(false)
 
     attendance      Attendance[]
     trainingGroup   TrainingGroup? @relation(fields: [trainingGroupId], references: [id])
-    trainingGroupId Int?
+    trainingGroupId BigInt?
     certificates    Certificate[]
     orgEntryDate    DateTime?      @db.Date
 
     address     Address?      @relation(fields: [addressId], references: [id])
-    addressId   Int?
+    addressId   BigInt?
     performance Performance[]
 
     contacts AthleteContact[]
@@ -78,62 +79,62 @@ model Athlete {
 }
 
 model AthleteContact {
-    id   Int     @id @default(autoincrement())
-    name String? @db.VarChar(255)
+    id   BigInt  @id @default(autoincrement())
+    name String? @db.String(255)
 
     phones Phone[]
     emails Email[]
 
     athlete   Athlete? @relation(fields: [athleteId], references: [id])
-    athleteId Int?
+    athleteId BigInt?
 
     @@index([athleteId])
 }
 
 model Phone {
-    id     Int    @id @default(autoincrement())
+    id     BigInt @id @default(autoincrement())
     number String
 
     athlete          Athlete?        @relation(fields: [athleteId], references: [id])
-    athleteId        Int?
+    athleteId        BigInt?
     athleteContact   AthleteContact? @relation(fields: [athleteContactId], references: [id])
-    athleteContactId Int?
+    athleteContactId BigInt?
 
     @@index([athleteId])
     @@index([athleteContactId])
 }
 
 model Email {
-    id    Int    @id @default(autoincrement())
+    id    BigInt @id @default(autoincrement())
     email String
 
     athlete          Athlete?        @relation(fields: [athleteId], references: [id])
-    athleteId        Int?
+    athleteId        BigInt?
     athleteContact   AthleteContact? @relation(fields: [athleteContactId], references: [id])
-    athleteContactId Int?
+    athleteContactId BigInt?
 
     @@index([athleteId])
     @@index([athleteContactId])
 }
 
 model Performance {
-    id            Int        @id @default(autoincrement())
+    id            BigInt     @id @default(autoincrement())
     measuredValue Int
     discipline    Discipline @relation(fields: [disciplineId], references: [id])
-    disciplineId  Int
+    disciplineId  BigInt
     dateTime      DateTime
     location      String
     info          String
 
     athlete   Athlete @relation(fields: [athleteId], references: [id])
-    athleteId Int
+    athleteId BigInt
 
     @@index([athleteId])
     @@index([disciplineId])
 }
 
 model Discipline {
-    id            Int     @id @default(autoincrement())
+    id            BigInt  @id @default(autoincrement())
     /// e.g. 50
     value         Int
     /// e.g. meters
@@ -152,18 +153,18 @@ model Discipline {
     performances Performance[]
 
     organization   Organization @relation(fields: [organizationId], references: [id])
-    organizationId Int
+    organizationId BigInt
 
     @@index([organizationId])
 }
 
 model Address {
-    id           Int    @id @default(autoincrement())
-    addressLine1 String @db.VarChar(255)
-    addressLine2 String @db.VarChar(255)
-    zipCode      String @db.VarChar(255)
-    city         String @db.VarChar(255)
-    country      String @db.VarChar(255)
+    id           BigInt @id @default(autoincrement())
+    addressLine1 String @db.String(255)
+    addressLine2 String @db.String(255)
+    zipCode      String @db.String(255)
+    city         String @db.String(255)
+    country      String @db.String(255)
 
     athlete Athlete[]
 }
@@ -176,9 +177,9 @@ enum Gender {
 }
 
 model TrainingGroup {
-    id               Int               @id @default(autoincrement())
+    id               BigInt            @id @default(autoincrement())
     organization     Organization      @relation(fields: [organizationId], references: [id])
-    organizationId   Int
+    organizationId   BigInt
     name             String
     description      String
     athletes         Athlete[]
@@ -189,22 +190,22 @@ model TrainingGroup {
 }
 
 model AthleteCompetitionSquad {
-    id Int @id @default(autoincrement())
+    id BigInt @id @default(autoincrement())
 
     athlete   Athlete @relation(fields: [athleteId], references: [id])
-    athleteId Int
+    athleteId BigInt
 
     competitionSquad   CompetitionSquad? @relation(fields: [competitionSquadId], references: [id])
-    competitionSquadId Int?
+    competitionSquadId BigInt?
 
     @@index([athleteId])
     @@index([competitionSquadId])
 }
 
 model CompetitionSquad {
-    id             Int          @id @default(autoincrement())
+    id             BigInt       @id @default(autoincrement())
     organization   Organization @relation(fields: [organizationId], references: [id])
-    organizationId Int
+    organizationId BigInt
 
     name String
     year Int
@@ -221,11 +222,11 @@ enum MembershipRole {
 }
 
 model Membership {
-    id        Int            @id @default(autoincrement())
+    id        BigInt         @id @default(autoincrement())
     createdAt DateTime       @default(now())
     role      MembershipRole
 
-    organizationId Int
+    organizationId BigInt
     organization   Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
     userId         String
     user           User         @relation(fields: [userId], references: [id])
@@ -236,49 +237,49 @@ model Membership {
 }
 
 model Attendance {
-    id                Int             @id @default(autoincrement())
+    id                BigInt          @id @default(autoincrement())
     athlete           Athlete         @relation(fields: [athleteId], references: [id])
     trainingSession   TrainingSession @relation(fields: [trainingSessionId], references: [id])
-    athleteId         Int
-    trainingSessionId Int
+    athleteId         BigInt
+    trainingSessionId BigInt
 
     @@index([athleteId])
     @@index([trainingSessionId])
 }
 
 model Certificate {
-    id           Int                  @id @default(autoincrement())
+    id           BigInt               @id @default(autoincrement())
     type         String
     date         DateTime
-    examLocation String?              @db.VarChar(255)
+    examLocation String?              @db.String(255)
     examiner     CertificateExaminer? @relation(fields: [examinerId], references: [id])
-    examinerId   Int?
+    examinerId   BigInt?
 
     Athlete   Athlete? @relation(fields: [athleteId], references: [id])
-    athleteId Int?
+    athleteId BigInt?
 
     @@index([athleteId])
     @@index([examinerId])
 }
 
 model CertificateExaminer {
-    id Int @id @default(autoincrement())
+    id BigInt @id @default(autoincrement())
 
     organization   Organization @relation(fields: [organizationId], references: [id])
-    organizationId Int
+    organizationId BigInt
 
-    examinerName          String        @db.VarChar(255)
-    examinerLicenseNumber String        @db.VarChar(255)
+    examinerName          String        @db.String(255)
+    examinerLicenseNumber String        @db.String(255)
     Certificate           Certificate[]
 
     @@index([organizationId])
 }
 
 model DocumentUploadForm {
-    id Int @id @default(autoincrement())
+    id BigInt @id @default(autoincrement())
 
     organization   Organization @relation(fields: [organizationId], references: [id])
-    organizationId Int
+    organizationId BigInt
     createdAt      DateTime     @default(now())
     expiredAt      DateTime?
 
@@ -295,21 +296,21 @@ enum DocumentUploadType {
 }
 
 model AthleteDocumentUpload {
-    id Int @id @default(autoincrement())
+    id BigInt @id @default(autoincrement())
 
     organization   Organization @relation(fields: [organizationId], references: [id])
-    organizationId Int
+    organizationId BigInt
 
     type DocumentUploadType
 
     uploaderEmail String
-    athleteName   String    @db.VarChar(255)
+    athleteName   String    @db.String(255)
     dateOfBirth   DateTime? @db.Date
     s3Key         String
     signatureDate DateTime  @db.Date
 
     assignedAthlete Athlete? @relation(fields: [athleteId], references: [id])
-    athleteId       Int?
+    athleteId       BigInt?
 
     verified Boolean
 
@@ -318,7 +319,7 @@ model AthleteDocumentUpload {
 }
 
 model TrainingSession {
-    id              Int          @id @default(autoincrement())
+    id              BigInt       @id @default(autoincrement())
     name            String?
     location        String?
     originalStart   DateTime     @db.Timestamp(0)
@@ -327,12 +328,12 @@ model TrainingSession {
     attendance      Attendance[]
 
     series           TrainingSeries? @relation(fields: [trainingSeriesId], references: [id], onDelete: SetNull)
-    trainingSeriesId Int?
+    trainingSeriesId BigInt?
     trainingGroup    TrainingGroup?  @relation(fields: [trainingGroupId], references: [id])
-    trainingGroupId  Int?
+    trainingGroupId  BigInt?
 
-    plan   Plan? @relation(fields: [planId], references: [id])
-    planId Int?
+    plan   Plan?   @relation(fields: [planId], references: [id])
+    planId BigInt?
 
     @@index([trainingSeriesId])
     @@index([trainingGroupId])
@@ -340,33 +341,33 @@ model TrainingSession {
 }
 
 model Plan {
-    id                  Int     @id @default(autoincrement())
-    plan                String? @db.Text
-    planMarkdown        String? @db.Text
+    id                  BigInt  @id @default(autoincrement())
+    plan                String?
+    planMarkdown        String?
     totalDistanceMeters Int?
 
     TrainingSession TrainingSession[]
 }
 
 model TrainingSeries {
-    id              Int               @id @default(autoincrement())
+    id              BigInt            @id @default(autoincrement())
     location        String?
     name            String?
     start           DateTime          @db.Timestamp(0)
     end             DateTime?
     durationMinutes Int
     recurring       Recurring         @relation(fields: [recurringId], references: [id])
-    recurringId     Int
+    recurringId     BigInt
     trainingSession TrainingSession[]
     trainingGroup   TrainingGroup?    @relation(fields: [trainingGroupId], references: [id])
-    trainingGroupId Int?
+    trainingGroupId BigInt?
 
     @@index([recurringId])
     @@index([trainingGroupId])
 }
 
 model Recurring {
-    id               Int               @id @default(autoincrement())
+    id               BigInt            @id @default(autoincrement())
     everyNumber      Int               @default(1)
     every            RecursEvery
     daysOfWeek       Int
@@ -387,7 +388,7 @@ enum MonthlyRecurring {
 }
 
 model RssChannel {
-    id            Int       @id @default(autoincrement())
+    id            BigInt    @id @default(autoincrement())
     title         String
     link          String    @unique
     description   String?
@@ -404,15 +405,15 @@ model RssChannel {
 }
 
 model RssItem {
-    id          Int        @id @default(autoincrement())
+    id          BigInt     @id @default(autoincrement())
     guid        String     @unique
-    channelId   Int
+    channelId   BigInt
     title       String
     link        String
     creator     String?
     pubDate     DateTime?
     description String?
-    content     String     @db.Text // Store HTML content
+    content     String // Store HTML content
     eventDate   DateTime?  @db.Timestamp(0)
     createdAt   DateTime   @default(now())
     updatedAt   DateTime   @updatedAt
@@ -422,12 +423,12 @@ model RssItem {
 }
 
 model Invitation {
-    id             Int          @id @default(autoincrement())
+    id             BigInt       @id @default(autoincrement())
     token          String       @unique
     createdAt      DateTime     @default(now())
     expiredAt      DateTime
     organization   Organization @relation(fields: [organizationId], references: [id])
-    organizationId Int
+    organizationId BigInt
     createdBy      User         @relation(fields: [userId], references: [id])
     userId         String
 
@@ -436,24 +437,24 @@ model Invitation {
 }
 
 model Charts {
-    id     Int    @id @default(autoincrement())
-    model  String @db.VarChar(255)
+    id     BigInt @id @default(autoincrement())
+    model  String @db.String(255)
     config Json
     rank   Int
 
     user           User         @relation(fields: [userId], references: [id])
     userId         String
     organization   Organization @relation(fields: [organizationId], references: [id])
-    organizationId Int
+    organizationId BigInt
 
     @@index([userId])
     @@index([organizationId])
 }
 
 model Shop {
-    id             Int          @id @default(autoincrement())
+    id             BigInt       @id @default(autoincrement())
     organization   Organization @relation(fields: [organizationId], references: [id])
-    organizationId Int
+    organizationId BigInt
     slug           String       @unique
     name           String
 
@@ -470,14 +471,14 @@ model Shop {
 }
 
 model BulkSale {
-    id          Int      @id @default(autoincrement())
+    id          BigInt   @id @default(autoincrement())
     name        String
     description String?
     start       DateTime
     end         DateTime
 
-    shop   Shop @relation(fields: [shopId], references: [id])
-    shopId Int
+    shop   Shop   @relation(fields: [shopId], references: [id])
+    shopId BigInt
 
     items ItemBulkSale[]
 
@@ -486,8 +487,8 @@ model BulkSale {
 }
 
 model ItemBulkSale {
-    itemId     Int
-    bulkSaleId Int
+    itemId     BigInt
+    bulkSaleId BigInt
 
     item     Item     @relation(fields: [itemId], references: [id])
     bulkSale BulkSale @relation(fields: [bulkSaleId], references: [id])
@@ -498,22 +499,22 @@ model ItemBulkSale {
 }
 
 model ItemImage {
-    id                Int              @id @default(autoincrement())
+    id                BigInt           @id @default(autoincrement())
     src               String
     alt               String?
     width             Int?
     height            Int?
     Item              Item?            @relation(fields: [itemId], references: [id])
-    itemId            Int?
+    itemId            BigInt?
     ItemCombination   ItemCombination? @relation(fields: [itemCombinationId], references: [id])
-    itemCombinationId Int?
+    itemCombinationId BigInt?
 
     @@index([itemId])
     @@index([itemCombinationId])
 }
 
 model CustomerAddress {
-    id Int @id @default(autoincrement())
+    id BigInt @id @default(autoincrement())
 
     fullName     String
     addressLine1 String
@@ -527,7 +528,7 @@ model CustomerAddress {
 }
 
 model ShopCustomer {
-    id         Int     @id @default(autoincrement())
+    id         BigInt  @id @default(autoincrement())
     externalId String?
     firstName  String
     lastName   String
@@ -541,8 +542,8 @@ model ShopCustomer {
     invoiceAddress  CustomerAddress @relation(name: "InvoiceAddressRelation", fields: [invoiceAddressId], references: [id])
     shippingAddress CustomerAddress @relation(name: "ShippingAddressRelation", fields: [shippingAddressId], references: [id])
 
-    invoiceAddressId  Int
-    shippingAddressId Int
+    invoiceAddressId  BigInt
+    shippingAddressId BigInt
 
     termsAndConditionsAccepted DateTime?
     privacyPolicyAccepted      DateTime?
@@ -558,16 +559,16 @@ enum ShopOrderStatus {
 }
 
 model ShopOrder {
-    id Int @id @default(autoincrement())
+    id BigInt @id @default(autoincrement())
 
     externalId String?         @unique
     status     ShopOrderStatus
     date       DateTime
 
     customer   ShopCustomer? @relation(fields: [customerId], references: [id])
-    customerId Int?
+    customerId BigInt?
     shop       Shop          @relation(fields: [shopId], references: [id])
-    shopId     Int
+    shopId     BigInt
 
     orderedItems OrderedItem[]
 
@@ -578,22 +579,22 @@ model ShopOrder {
 }
 
 model OrderedItem {
-    id             Int            @id @default(autoincrement())
+    id             BigInt         @id @default(autoincrement())
     price          Float
     shippingMethod ShippingMethod
 
-    item   Item @relation(fields: [itemId], references: [id])
-    itemId Int
+    item   Item   @relation(fields: [itemId], references: [id])
+    itemId BigInt
 
     itemCombination   ItemCombination @relation(fields: [itemCombinationId], references: [id])
-    itemCombinationId Int
+    itemCombinationId BigInt
 
     variant       ItemVariant @relation(fields: [itemVariantId], references: [id])
-    itemVariantId Int
+    itemVariantId BigInt
     size          ItemSize    @relation(fields: [itemSizeId], references: [id])
-    itemSizeId    Int
+    itemSizeId    BigInt
     order         ShopOrder?  @relation(fields: [orderId], references: [id])
-    orderId       Int?
+    orderId       BigInt?
 
     @@index([itemId])
     @@index([itemVariantId])
@@ -608,12 +609,12 @@ enum ShippingMethod {
 }
 
 model Item {
-    id             Int               @id @default(autoincrement())
+    id             BigInt            @id @default(autoincrement())
     name           String
-    description    String            @db.Text
+    description    String
     combinations   ItemCombination[]
     Shop           Shop?             @relation(fields: [shopId], references: [id])
-    shopId         Int?
+    shopId         BigInt?
     images         ItemImage[]
     shippingMethod ShippingMethod    @default(PICKUP)
 
@@ -629,12 +630,12 @@ model Item {
 }
 
 model ItemSize {
-    id           Int               @id @default(autoincrement())
+    id           BigInt            @id @default(autoincrement())
     label        String
     combinations ItemCombination[]
 
-    shop   Shop @relation(fields: [shopId], references: [id])
-    shopId Int
+    shop   Shop   @relation(fields: [shopId], references: [id])
+    shopId BigInt
 
     orderedItem OrderedItem[]
 
@@ -642,12 +643,12 @@ model ItemSize {
 }
 
 model ItemVariant {
-    id           Int               @id @default(autoincrement())
+    id           BigInt            @id @default(autoincrement())
     label        String
     combinations ItemCombination[]
 
-    shop   Shop @relation(fields: [shopId], references: [id])
-    shopId Int
+    shop   Shop   @relation(fields: [shopId], references: [id])
+    shopId BigInt
 
     orderedItem OrderedItem[]
 
@@ -655,41 +656,43 @@ model ItemVariant {
 }
 
 model ItemCombination {
-    id          Int           @id @default(autoincrement())
-    sizeId      Int
-    variantId   Int
+    id          BigInt        @id @default(autoincrement())
+    sizeId      BigInt
+    variantId   BigInt
     price       Float
     stock       Int? // Null represents unlimited stock
     size        ItemSize      @relation(fields: [sizeId], references: [id])
     variant     ItemVariant   @relation(fields: [variantId], references: [id])
     item        Item          @relation(fields: [itemId], references: [id])
-    itemId      Int
+    itemId      BigInt
     images      ItemImage[]
     OrderedItem OrderedItem[]
 
     @@unique([sizeId, variantId, itemId])
     @@index([variantId])
     @@index([itemId])
+    @@map("itemcombination")
 }
 
 // Necessary for Next auth
 model Account {
     id                String  @id @default(cuid())
-    userId            String
+    userId            String  @map("userid")
     type              String
     provider          String
-    providerAccountId String
-    refresh_token     String? @db.VarChar(2048)
-    access_token      String? @db.VarChar(2048)
+    providerAccountId String  @map("provideraccountid")
+    refresh_token     String? @db.String(2048)
+    access_token      String? @db.String(2048)
     expires_at        Int?
     token_type        String?
     scope             String?
-    id_token          String? @db.VarChar(2048)
+    id_token          String? @db.String(2048)
     session_state     String?
     user              User    @relation(fields: [userId], references: [id], onDelete: Cascade)
 
     @@unique([provider, providerAccountId])
     @@index([userId])
+    @@map("account")
 }
 
 model Session {
@@ -700,24 +703,26 @@ model Session {
     user         User     @relation(fields: [userId], references: [id], onDelete: Cascade)
 
     @@index([userId])
+    @@map("session")
 }
 
 model User {
     id            String    @id @default(cuid())
     name          String?
     email         String?   @unique
-    emailVerified DateTime?
+    emailVerified DateTime? @map("emailverified")
     image         String?
     accounts      Account[]
     sessions      Session[]
 
     membership           Membership[]
     activeOrganization   Organization? @relation(fields: [activeOrganizationId], references: [id])
-    activeOrganizationId Int?
+    activeOrganizationId BigInt?       @map("activeorganizationid")
     invitationsCreated   Invitation[]
     Charts               Charts[]
 
     @@index([activeOrganizationId])
+    @@map("user")
 }
 
 model VerificationToken {
@@ -726,4 +731,5 @@ model VerificationToken {
     expires    DateTime
 
     @@unique([identifier, token])
+    @@map("verificationtoken")
 }
