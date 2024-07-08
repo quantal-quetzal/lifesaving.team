@@ -21,8 +21,8 @@ import {
 } from "../ui/Select";
 
 const schema = z.object({
-  sizeId: z.number(),
-  variantId: z.number(),
+  sizeId: z.bigint(),
+  variantId: z.bigint(),
   price: z.number().nonnegative(),
   stock: z.number().int().nullable(),
 });
@@ -33,15 +33,15 @@ export const NewItemCombinationForm = ({
   afterSubmit,
   afterSuccessfulSubmit,
 }: {
-  itemId: number;
+  itemId: bigint;
   beforeSubmit?: () => void;
   afterSubmit?: () => void;
   afterSuccessfulSubmit?: () => void;
 }) => {
   const form = useForm<z.infer<typeof schema>>({
     defaultValues: {
-      sizeId: -1,
-      variantId: -1,
+      sizeId: BigInt(-1),
+      variantId: BigInt(-1),
       price: 0,
       stock: null,
     },
@@ -54,11 +54,11 @@ export const NewItemCombinationForm = ({
   // Assuming you have the following queries for sizes and variants
   const { data: sizes } = api.shopSettings.allItemSizes.useQuery(
     { shopId: item?.shopId! },
-    { enabled: !!item?.shopId }
+    { enabled: !!item?.shopId },
   );
   const { data: variants } = api.shopSettings.allItemVariants.useQuery(
     { shopId: item?.shopId! },
-    { enabled: !!item?.shopId }
+    { enabled: !!item?.shopId },
   );
 
   const { mutateAsync: createItemCombination } =

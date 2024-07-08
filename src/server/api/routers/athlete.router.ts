@@ -60,7 +60,7 @@ export const athleteRouter = createTRPCRouter({
       return result;
     }),
   getById: organizationProcedure
-    .input(z.object({ id: z.number() }))
+    .input(z.object({ id: z.bigint() }))
     .query(async ({ input, ctx }) => {
       const athlete = await prisma.athlete.findUnique({
         select: {
@@ -97,7 +97,7 @@ export const athleteRouter = createTRPCRouter({
       };
     }),
   getContactsByAthleteId: organizationProcedure
-    .input(z.object({ athleteId: z.number() }))
+    .input(z.object({ athleteId: z.bigint() }))
     .query(async ({ input, ctx }) => {
       const contacts = await prisma.athleteContact.findMany({
         where: {
@@ -116,7 +116,7 @@ export const athleteRouter = createTRPCRouter({
       return contacts;
     }),
   getContactId: organizationProcedure
-    .input(z.object({ athleteContactId: z.number() }))
+    .input(z.object({ athleteContactId: z.bigint() }))
     .query(async ({ input, ctx }) => {
       const contact = await prisma.athleteContact.findUniqueOrThrow({
         where: {
@@ -137,7 +137,7 @@ export const athleteRouter = createTRPCRouter({
   createAthleteContact: organizationProcedure
     .input(
       z.object({
-        athleteId: z.number(),
+        athleteId: z.bigint(),
         contact: z.object({
           name: z.string().nullish(),
           phone: z.string().nullish(),
@@ -167,7 +167,7 @@ export const athleteRouter = createTRPCRouter({
   updateAthleteContact: organizationProcedure
     .input(
       z.object({
-        athleteContactId: z.number(),
+        athleteContactId: z.bigint(),
         name: z.string().nullish(),
         phone: z.string().nullish(),
         email: z.string().nullish(),
@@ -204,7 +204,7 @@ export const athleteRouter = createTRPCRouter({
       ]);
     }),
   deleteAthleteContact: organizationProcedure
-    .input(z.object({ athleteContactId: z.number() }))
+    .input(z.object({ athleteContactId: z.bigint() }))
     .mutation(async ({ input, ctx }) => {
       await prisma.athleteContact.delete({
         where: {
@@ -215,7 +215,7 @@ export const athleteRouter = createTRPCRouter({
     }),
   printStartberechtigung: organizationProcedure
     .input(
-      z.object({ athleteId: z.number(), wettkampfjahr: z.string().optional() }),
+      z.object({ athleteId: z.bigint(), wettkampfjahr: z.string().optional() }),
     )
     .mutation(async ({ input, ctx }) => {
       const athlete = await prisma.athlete.findUniqueOrThrow({
@@ -317,7 +317,7 @@ export const athleteRouter = createTRPCRouter({
       return { downloadUrl };
     }),
   getPassportPhotoGetUrl: organizationProcedure
-    .input(z.object({ athleteId: z.number() }))
+    .input(z.object({ athleteId: z.bigint() }))
     .query(async ({ input, ctx }) => {
       const athlete = await prisma.athlete.findUnique({
         select: {
@@ -337,7 +337,7 @@ export const athleteRouter = createTRPCRouter({
         : null;
     }),
   getPassportPhotoPutUrl: organizationProcedure
-    .input(z.object({ athleteId: z.number(), contentType: z.string() }))
+    .input(z.object({ athleteId: z.bigint(), contentType: z.string() }))
     .mutation(async ({ input, ctx }) => {
       const athlete = await prisma.athlete.findUniqueOrThrow({
         select: { id: true, passportPhotoKey: true },
@@ -367,7 +367,7 @@ export const athleteRouter = createTRPCRouter({
       return url;
     }),
   delete: organizationAdminProcedure
-    .input(z.object({ id: z.number() }))
+    .input(z.object({ id: z.bigint() }))
     .mutation(async ({ input }) => {
       await prisma.athlete.delete({
         where: { id: input.id },
@@ -391,7 +391,7 @@ export const athleteRouter = createTRPCRouter({
           )
           .optional(),
         gender: z.nativeEnum(Gender),
-        trainingGroupId: z.number().optional(),
+        trainingGroupId: z.bigint().optional(),
       }),
     )
     .mutation(async ({ input, ctx }) => {
@@ -425,7 +425,7 @@ export const athleteRouter = createTRPCRouter({
   update: organizationProcedure
     .input(
       z.object({
-        id: z.number(),
+        id: z.bigint(),
         name: z.string().optional(),
         archived: z.boolean().optional(),
         dateOfBirth: z
@@ -504,9 +504,9 @@ export const athleteRouter = createTRPCRouter({
   createPerformance: organizationProcedure
     .input(
       z.object({
-        athleteId: z.number(),
+        athleteId: z.bigint(),
         dateTime: z.date(),
-        disciplineId: z.number(),
+        disciplineId: z.bigint(),
         measuredValue: z.number().int().gt(0),
         location: z.string(),
         info: z.string(),
@@ -534,7 +534,7 @@ export const athleteRouter = createTRPCRouter({
       });
     }),
   deletePerformance: organizationProcedure
-    .input(z.object({ id: z.number() }))
+    .input(z.object({ id: z.bigint() }))
     .mutation(async ({ input, ctx }) => {
       await prisma.performance.findFirstOrThrow({
         where: {

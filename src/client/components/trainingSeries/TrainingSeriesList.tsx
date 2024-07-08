@@ -16,7 +16,7 @@ import { TrainingSeriesDropdownMenu } from "./TrainingSeriesDropdownMenu";
 export const TrainingSeriesList = ({
   trainingGroupId,
 }: {
-  trainingGroupId: number;
+  trainingGroupId: bigint;
 }) => {
   const { data: trainingSeries } =
     api.trainingSeries.allTrainingSeries.useQuery({ trainingGroupId });

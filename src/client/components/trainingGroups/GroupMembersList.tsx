@@ -13,13 +13,13 @@ import {
 export const GroupMembersList = ({
   trainingGroupId,
 }: {
-  trainingGroupId: number | null;
+  trainingGroupId: bigint | null;
 }) => {
   const { data: trainingGroup } = api.trainingGroup.getById.useQuery(
     { id: trainingGroupId! },
     {
       enabled: !!trainingGroupId,
-    }
+    },
   );
 
   return (

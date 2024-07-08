@@ -68,7 +68,7 @@ export const AthleteDetailsForm = ({
   afterSubmit,
   afterSuccessfulSubmit,
 }: {
-  id: number;
+  id: bigint;
   beforeSubmit?: () => void;
   afterSubmit?: () => void;
   afterSuccessfulSubmit?: () => void;

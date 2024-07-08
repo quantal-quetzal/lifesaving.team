@@ -6,9 +6,9 @@ export const analyticsRouter = createTRPCRouter({
   performances: organizationProcedure
     .input(
       z.object({
-        athleteIds: z.array(z.number()),
-        disciplineId: z.number(),
-      })
+        athleteIds: z.array(z.bigint()),
+        disciplineId: z.bigint(),
+      }),
     )
     .query(async ({ input, ctx }) => {
       const performances = await prisma.performance.findMany({
@@ -81,8 +81,8 @@ export const analyticsRouter = createTRPCRouter({
   chartById: organizationProcedure
     .input(
       z.object({
-        id: z.number(),
-      })
+        id: z.bigint(),
+      }),
     )
     .query(async ({ input, ctx }) => {
       const chart = await prisma.charts.findUniqueOrThrow({
@@ -107,8 +107,8 @@ export const analyticsRouter = createTRPCRouter({
   deleteChart: organizationProcedure
     .input(
       z.object({
-        id: z.number(),
-      })
+        id: z.bigint(),
+      }),
     )
     .mutation(async ({ input, ctx }) => {
       await prisma.charts.delete({
@@ -122,9 +122,9 @@ export const analyticsRouter = createTRPCRouter({
   updateChart: organizationProcedure
     .input(
       z.object({
-        id: z.number(),
+        id: z.bigint(),
         config: chartConfigSchema,
-      })
+      }),
     )
     .mutation(async ({ input, ctx }) => {
       await prisma.charts.update({
@@ -144,7 +144,7 @@ export const analyticsRouter = createTRPCRouter({
       z.object({
         model: z.enum(ChartModels),
         config: chartConfigSchema,
-      })
+      }),
     )
     .mutation(async ({ input, ctx }) => {
       await prisma.charts.create({

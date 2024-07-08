@@ -3,6 +3,7 @@ import { SquadAthletesList } from "@/client/components/squads/SquadAthletesList"
 import { NiceSquadMembersDialog } from "@/client/components/squads/SquadMembersDialog";
 import { IconButton } from "@/client/components/ui/Button";
 import { api } from "@/utils/api";
+import { bigIntStringSchema } from "@/utils/queryParams";
 import NiceModal from "@ebay/nice-modal-react";
 import { Pen } from "lucide-react";
 import { type NextPage } from "next";
@@ -10,7 +11,7 @@ import { useRouter } from "next/router";
 
 const Page: NextPage = () => {
   const router = useRouter();
-  const squadId = Number(router.query.squadId);
+  const squadId = bigIntStringSchema.parse(router.query.squadId);
   const { data: squad } = api.competition.getCompetitionSquadById.useQuery({
     id: squadId,
   });

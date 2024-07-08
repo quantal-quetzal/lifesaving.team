@@ -16,10 +16,10 @@ const displayType = (type: string) => {
   return type;
 };
 
-export const CertificatesList = ({ athleteId }: { athleteId?: number }) => {
+export const CertificatesList = ({ athleteId }: { athleteId?: bigint }) => {
   const { data: certificates } = api.certificate.allForAthlete.useQuery(
     { athleteId: athleteId! },
-    { enabled: !!athleteId }
+    { enabled: !!athleteId },
   );
 
   return (

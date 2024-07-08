@@ -23,13 +23,13 @@ import {
 export const OrganizationMembersList = ({
   organizationId,
 }: {
-  organizationId?: number;
+  organizationId?: bigint;
 }) => {
   const roles = useRole();
 
   const { data: organization } = api.organization.getById.useQuery(
     { id: organizationId! },
-    { enabled: !!organizationId }
+    { enabled: !!organizationId },
   );
 
   return (

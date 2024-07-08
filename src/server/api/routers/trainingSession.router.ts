@@ -6,7 +6,7 @@ import { createTRPCRouter, organizationProcedure } from "../trpc";
 
 export const trainingSessionRouter = createTRPCRouter({
   getById: organizationProcedure
-    .input(z.object({ id: z.number() }))
+    .input(z.object({ id: z.bigint() }))
     .query(async ({ input, ctx }) => {
       return prisma.trainingSession.findUnique({
         where: { id: input.id },
@@ -27,9 +27,9 @@ export const trainingSessionRouter = createTRPCRouter({
         name: z.string().nullable().optional(),
         location: z.string().nullable().optional(),
         durationMinutes: z.number().int(),
-        trainingSeriesId: z.number().int().nullable().optional(),
-        trainingGroupId: z.number().int(),
-      })
+        trainingSeriesId: z.bigint().nullable().optional(),
+        trainingGroupId: z.bigint(),
+      }),
     )
     .mutation(async ({ input, ctx }) => {
       // First, try to find a matching session in the database to avoid double-creation
@@ -68,7 +68,7 @@ export const trainingSessionRouter = createTRPCRouter({
   update: organizationProcedure
     .input(
       z.object({
-        id: z.number().int(),
+        id: z.bigint(),
         start: z.date().optional(),
         name: z.string().nullable().optional(),
         location: z.string().nullable().optional(),
@@ -80,8 +80,8 @@ export const trainingSessionRouter = createTRPCRouter({
             totalDistanceMeters: z.number().int().optional().nullable(),
           })
           .optional(),
-        attendingAthleteIds: z.array(z.number()).optional(),
-      })
+        attendingAthleteIds: z.array(z.bigint()).optional(),
+      }),
     )
     .mutation(async ({ input, ctx }) => {
       const transactions: Prisma.PrismaPromise<any>[] = [
@@ -125,14 +125,14 @@ export const trainingSessionRouter = createTRPCRouter({
         });
 
         const currentAttendingAthleteIds = currentAttendances.map(
-          (attendance) => attendance.athleteId
+          (attendance) => attendance.athleteId,
         );
 
         const idsToRemove = currentAttendingAthleteIds.filter(
-          (id) => !attendingAthleteIds.includes(id)
+          (id) => !attendingAthleteIds.includes(id),
         );
         const idsToAdd = attendingAthleteIds.filter(
-          (id) => !currentAttendingAthleteIds.includes(id)
+          (id) => !currentAttendingAthleteIds.includes(id),
         );
 
         // Deletion transactions
@@ -143,8 +143,8 @@ export const trainingSessionRouter = createTRPCRouter({
                 trainingSessionId: input.id,
                 athleteId: id,
               },
-            })
-          )
+            }),
+          ),
         );
 
         // Creation transactions
@@ -155,8 +155,8 @@ export const trainingSessionRouter = createTRPCRouter({
                 trainingSessionId: input.id,
                 athleteId: id,
               },
-            })
-          )
+            }),
+          ),
         );
       }
 
@@ -167,8 +167,8 @@ export const trainingSessionRouter = createTRPCRouter({
       z.object({
         pastDays: z.number().default(8),
         max: z.number().int(),
-        trainingGroupId: z.number().int(),
-      })
+        trainingGroupId: z.bigint(),
+      }),
     )
     .query(async ({ input, ctx }) => {
       const series = await prisma.trainingSeries.findMany({
@@ -187,7 +187,7 @@ export const trainingSessionRouter = createTRPCRouter({
       });
 
       const generatedTrainingSessions = series.flatMap((s) =>
-        generateTrainingSessionsFormSeries({ series: s, maxEvents: input.max })
+        generateTrainingSessionsFormSeries({ series: s, maxEvents: input.max }),
       );
 
       const lastGeneratedTrainingSessionStart = generatedTrainingSessions
@@ -242,7 +242,7 @@ export const trainingSessionRouter = createTRPCRouter({
                 trainingSession.trainingSeriesId === current.trainingSeriesId &&
                 trainingSession.trainingGroupId === current.trainingGroupId
               );
-            }
+            },
           );
 
           // If a corresponding session exists in the database, use that; otherwise, use the generated practice
@@ -255,7 +255,7 @@ export const trainingSessionRouter = createTRPCRouter({
                     current.originalStart.getTime() &&
                   trainingSession.trainingSeriesId ===
                     dbTrainingSession.trainingSeriesId &&
-                  trainingSession.trainingGroupId === current.trainingGroupId
+                  trainingSession.trainingGroupId === current.trainingGroupId,
               )
             ) {
               accum.push(dbTrainingSession);
@@ -266,12 +266,12 @@ export const trainingSessionRouter = createTRPCRouter({
 
           return accum;
         },
-        [...trainingSessionsFromDatabase]
+        [...trainingSessionsFromDatabase],
       ); // Start with trainingSessionsFromDatabase as initial value of accumulator
 
       // Sort by the start attribute in ascending order
       mergedTrainingSessions.sort(
-        (a, b) => a.start.getTime() - b.start.getTime()
+        (a, b) => a.start.getTime() - b.start.getTime(),
       );
 
       return mergedTrainingSessions;

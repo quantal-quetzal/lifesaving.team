@@ -24,12 +24,12 @@ export const PerformanceList = ({
   athleteId,
   filter,
 }: {
-  athleteId?: number;
+  athleteId?: bigint;
   filter?: string;
 }) => {
   const { data: performances } = api.performance.allForAthlete.useQuery(
     { athleteId: athleteId!! },
-    { enabled: !!athleteId }
+    { enabled: !!athleteId },
   );
 
   const utils = api.useContext();
@@ -38,7 +38,7 @@ export const PerformanceList = ({
       onSettled: () => {
         utils.performance.allForAthlete.invalidate({ athleteId });
       },
-    }
+    },
   );
 
   return (
@@ -60,7 +60,7 @@ export const PerformanceList = ({
                   format(performance.dateTime, "dd.MM.yyyy") +
                   " " +
                   disciplineTitleString({ discipline: performance.discipline })
-                ).includes(filter)
+                ).includes(filter),
             )
             .map((performance) => {
               return (
@@ -80,7 +80,7 @@ export const PerformanceList = ({
                       <span>
                         {format(
                           new Date(performance.measuredValue * 10),
-                          "mm:ss:SS"
+                          "mm:ss:SS",
                         )}{" "}
                         Min
                       </span>

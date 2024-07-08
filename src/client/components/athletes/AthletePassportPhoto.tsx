@@ -7,10 +7,10 @@ import Dropzone from "react-dropzone";
 import { Lightbox } from "../general/Lightbox";
 import { Avatar, AvatarFallback, AvatarImage } from "../ui/Avatar";
 
-export const AthletePassportPhoto = ({ id }: { id?: number }) => {
+export const AthletePassportPhoto = ({ id }: { id?: bigint }) => {
   const { data: athlete } = api.athlete.getById.useQuery(
     { id: id! },
-    { enabled: !!id }
+    { enabled: !!id },
   );
 
   const utils = api.useContext();
@@ -105,7 +105,7 @@ export const AthletePassportPhoto = ({ id }: { id?: number }) => {
 export const scaleImage = async (
   file: Blob,
   targetWidth: number,
-  targetHeight: number
+  targetHeight: number,
 ): Promise<Uint8Array> => {
   return new Promise((resolve, reject) => {
     let img = new Image();
@@ -145,7 +145,7 @@ export const scaleImage = async (
         0,
         0,
         targetWidth,
-        targetHeight
+        targetHeight,
       );
 
       // Convert the canvas data to a blob, then to an array buffer, and finally to a Uint8Array

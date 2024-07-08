@@ -30,7 +30,7 @@ const formValuesAtom = atomWithStorage<z.infer<typeof schema>>(
     steuerschluessel: "",
     kostenstelle: "",
     auswertungskennziffer: "",
-  }
+  },
 );
 
 // Define the validation schema using zod
@@ -52,7 +52,7 @@ export const PrintInvoicesCSVForm = ({
   afterSubmit,
   afterSuccessfulSubmit,
 }: {
-  orderIds: number[];
+  orderIds: bigint[];
   beforeSubmit?: () => void;
   afterSubmit?: () => void;
   afterSuccessfulSubmit?: () => void;

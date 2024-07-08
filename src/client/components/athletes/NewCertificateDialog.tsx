@@ -19,7 +19,7 @@ export const NewCertificateDialog = ({
 }: {
   open: boolean;
   setOpen: (open: boolean) => void;
-  athleteId: number;
+  athleteId: bigint;
 }) => {
   const [disabled, setDisabled] = useState(false);
   return (

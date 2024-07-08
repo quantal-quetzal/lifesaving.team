@@ -18,7 +18,7 @@ export const GroupMembersDialog = ({
   trainingGroupId,
   children,
 }: {
-  trainingGroupId: number;
+  trainingGroupId: bigint;
   children: React.ReactNode;
 }) => {
   const [open, setOpen] = useState(false);

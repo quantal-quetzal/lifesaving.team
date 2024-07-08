@@ -1,4 +1,5 @@
 import { api } from "@/utils/api";
+import { bigIntStringSchema } from "@/utils/queryParams";
 import Link from "next/link";
 import { useRouter } from "next/router";
 
@@ -23,7 +24,8 @@ export const Breadcrumbs = ({}: {}) => {
 
       return {
         label: allTrainingGroups?.find(
-          (group) => group.id === Number(query["trainingGroupId"]),
+          (group) =>
+            group.id === bigIntStringSchema.parse(query["trainingGroupId"]),
         )?.name,
       };
     }
