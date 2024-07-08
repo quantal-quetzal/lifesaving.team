@@ -6,7 +6,7 @@ import { Badge } from "./Badge";
 import { Command, CommandGroup, CommandItem } from "./Command";
 
 export type ItemType = {
-  value: string | number;
+  value: string | number | bigint;
   label: string;
 };
 
@@ -46,7 +46,7 @@ export function FancyMultiSelect<T extends ItemType>({
         }
       }
     },
-    []
+    [],
   );
 
   const selectables = items.filter((item) => !selected.includes(item));

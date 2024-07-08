@@ -39,8 +39,8 @@ export const Diagrams = () => {
               title="25m Freistil (über Zeit)"
             >
               <DisciplineOverTime
-                athleteIds={chart.config.athleteIds}
-                disciplineId={chart.config.disciplineId}
+                athleteIds={chart.config.athleteIds.map(BigInt)}
+                disciplineId={BigInt(chart.config.disciplineId)}
               />
             </DiagramContainer>
           );
@@ -54,8 +54,8 @@ export const Diagrams = () => {
               title="25m Freistil (über Alter)"
             >
               <DisciplineOverAge
-                athleteIds={chart.config.athleteIds}
-                disciplineId={chart.config.disciplineId}
+                athleteIds={chart.config.athleteIds.map(BigInt)}
+                disciplineId={BigInt(chart.config.disciplineId)}
               />
             </DiagramContainer>
           );

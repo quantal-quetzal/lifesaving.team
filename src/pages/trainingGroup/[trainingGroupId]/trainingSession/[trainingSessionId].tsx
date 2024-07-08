@@ -19,17 +19,20 @@ import {
   TabsTrigger,
 } from "@/client/components/ui/Tabs";
 import { api } from "@/utils/api";
+import { bigIntStringSchema } from "@/utils/queryParams";
 import { Pen } from "lucide-react";
 import { type NextPage } from "next";
 import { useRouter } from "next/router";
 
 const Home: NextPage = () => {
   const router = useRouter();
-  const trainingSessionId = Number(router.query.trainingSessionId);
+  const trainingSessionId = bigIntStringSchema.parse(
+    router.query.trainingSessionId,
+  );
 
   const { data: trainingSession } = api.trainingSession.getById.useQuery(
     { id: trainingSessionId! },
-    { enabled: !!trainingSessionId }
+    { enabled: !!trainingSessionId },
   );
 
   const title = trainingSession?.name ?? "Einheit";

@@ -30,7 +30,7 @@ export const disciplineRouter = createTRPCRouter({
         laneLengthMeters: z
           .number()
           .refine((meters) => [25, 50].includes(meters)),
-      })
+      }),
     )
     .mutation(async ({ input, ctx }) => {
       prisma.discipline.create({
@@ -47,7 +47,7 @@ export const disciplineRouter = createTRPCRouter({
       });
     }),
   delete: organizationProcedure
-    .input(z.object({ id: z.number() }))
+    .input(z.object({ id: z.bigint() }))
     .mutation(async ({ input, ctx }) => {
       const discipline = await prisma.discipline.findFirstOrThrow({
         where: { id: input.id, organizationId: ctx.organizationId },
@@ -56,7 +56,7 @@ export const disciplineRouter = createTRPCRouter({
 
       if (discipline.performances.length) {
         throw new Error(
-          "Cannot delete discipline, there are existing performances."
+          "Cannot delete discipline, there are existing performances.",
         );
       }
 
@@ -65,7 +65,7 @@ export const disciplineRouter = createTRPCRouter({
       });
     }),
   archive: organizationProcedure
-    .input(z.object({ id: z.number(), archive: z.boolean() }))
+    .input(z.object({ id: z.bigint(), archive: z.boolean() }))
     .mutation(async ({ input, ctx }) => {
       await prisma.discipline.findFirstOrThrow({
         where: { id: input.id, organizationId: ctx.organizationId },

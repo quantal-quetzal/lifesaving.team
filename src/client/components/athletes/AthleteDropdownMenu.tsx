@@ -23,7 +23,7 @@ export const AthleteDropdownMenu = ({
   children,
   athleteId,
 }: {
-  athleteId?: number;
+  athleteId?: bigint;
   children: ReactNode;
 }) => {
   const utils = api.useContext();
@@ -32,7 +32,7 @@ export const AthleteDropdownMenu = ({
 
   const { data: athlete } = api.athlete.getById.useQuery(
     { id: athleteId! },
-    { enabled: !!athleteId }
+    { enabled: !!athleteId },
   );
   const { mutateAsync: updateAthlete } = api.athlete.update.useMutation({
     onSettled: () => utils.athlete.invalidate(),
@@ -50,7 +50,7 @@ export const AthleteDropdownMenu = ({
     link.href = downloadUrl;
     link.target = "_blank";
     link.download = `startberechtigung-${makeFilenameFriendly(
-      athlete?.name
+      athlete?.name,
     )}.pdf`;
     document.body.appendChild(link);
     link.click();

@@ -34,8 +34,8 @@ export const shopRouter = createTRPCRouter({
   getItemById: publicProcedure
     .input(
       z.object({
-        itemId: z.number(),
-      })
+        itemId: z.bigint(),
+      }),
     )
     .query(async ({ input }) => {
       const item = await prisma.item.findUniqueOrThrow({
@@ -97,7 +97,7 @@ export const shopRouter = createTRPCRouter({
         cart: z.object({
           items: z.array(cartItemSchema),
         }),
-      })
+      }),
     )
     .mutation(async ({ input }) => {
       try {
@@ -115,7 +115,7 @@ export const shopRouter = createTRPCRouter({
         const res = await createOrder({
           purchaseItems: enrichedAndCheckedItems.map((item) => ({
             name: item.combinationFromDb.item.name,
-            sku: item.combinationFromDb.id,
+            sku: Number(item.combinationFromDb.id),
             description: item.combinationFromDb.item.description,
             quantity: 1,
             price: item.combinationFromDb.price,
@@ -270,7 +270,7 @@ export const shopRouter = createTRPCRouter({
             })),
             totalAmount: orderedItems.reduce(
               (prev, curr) => prev + curr.price,
-              0
+              0,
             ),
           });
           await transport.sendMail({
@@ -280,7 +280,7 @@ export const shopRouter = createTRPCRouter({
             html,
           });
           console.log(
-            `Order complete mail for order "paypal_${input.orderID}" successfully sent to ${customer.email}.`
+            `Order complete mail for order "paypal_${input.orderID}" successfully sent to ${customer.email}.`,
           );
 
           return true;
@@ -310,19 +310,19 @@ export const shopRouter = createTRPCRouter({
             .boolean()
             .refine(
               (value) => value === true,
-              "Die AGBs müssen akzeptiert werden."
+              "Die AGBs müssen akzeptiert werden.",
             ),
           privacyAccepted: z
             .boolean()
             .refine(
               (value) => value === true,
-              "Die Datenschutzbestimmungen müssen akzeptiert werden."
+              "Die Datenschutzbestimmungen müssen akzeptiert werden.",
             ),
         }),
         cart: z.object({
           items: z.array(cartItemSchema),
         }),
-      })
+      }),
     )
     .mutation(async ({ input }) => {
       if (!input.customer.termsAccepted || !input.customer.privacyAccepted) {
@@ -339,7 +339,7 @@ export const shopRouter = createTRPCRouter({
       });
 
       const enrichedAndCheckedItems = await enrichAndCheckCartWithDbInformation(
-        { shopId, items: input.cart.items }
+        { shopId, items: input.cart.items },
       );
 
       const order = await prisma.shopOrder.create({
@@ -419,7 +419,7 @@ export const shopRouter = createTRPCRouter({
         })),
         totalAmount: enrichedAndCheckedItems.reduce(
           (prev, curr) => prev + curr.combinationFromDb.price,
-          0
+          0,
         ),
       });
       await transport.sendMail({
@@ -483,7 +483,7 @@ export const shopRouter = createTRPCRouter({
           })),
           totalAmount: updatedOrder.orderedItems.reduce(
             (prev, curr) => prev + curr.price,
-            0
+            0,
           ),
         });
         await transport.sendMail({

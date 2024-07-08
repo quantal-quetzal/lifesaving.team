@@ -3,6 +3,7 @@ import { NiceNewItemDialog } from "@/client/components/shopSettings/NewItemDialo
 import StockTable from "@/client/components/shopSettings/StockTable";
 import { IconButton } from "@/client/components/ui/Button";
 import { useAppTranslations } from "@/i18n/app.translations";
+import { bigIntStringSchema } from "@/utils/queryParams";
 import NiceModal from "@ebay/nice-modal-react";
 import { Plus } from "lucide-react";
 import { type NextPage } from "next";
@@ -10,7 +11,7 @@ import { useRouter } from "next/router";
 
 const Home: NextPage = () => {
   const router = useRouter();
-  const shopId = Number(router.query.shopId);
+  const shopId = bigIntStringSchema.parse(router.query.shopId);
 
   const t = useAppTranslations();
 

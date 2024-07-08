@@ -21,6 +21,7 @@ import {
 } from "@/client/components/ui/Tabs";
 import { useStringQueryParam } from "@/client/hooks/useRouterQueryParam";
 import { api } from "@/utils/api";
+import { bigIntStringSchema } from "@/utils/queryParams";
 import { Tabs } from "@radix-ui/react-tabs";
 import { Pen, Plus } from "lucide-react";
 import { type NextPage } from "next";
@@ -28,11 +29,13 @@ import { useRouter } from "next/router";
 
 const Page: NextPage = () => {
   const router = useRouter();
-  const trainingGroupId = Number(router.query.trainingGroupId);
+  const trainingGroupId = bigIntStringSchema.parse(
+    router.query.trainingGroupId,
+  );
 
   const { data: trainingGroup } = api.trainingGroup.getById.useQuery(
     { id: trainingGroupId! },
-    { enabled: !!trainingGroupId }
+    { enabled: !!trainingGroupId },
   );
 
   const { getValue: getTab, setValue: setTab } = useStringQueryParam("tab");

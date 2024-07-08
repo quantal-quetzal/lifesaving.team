@@ -14,7 +14,7 @@ export const TrainingSessionDropdownMenu = ({
   children,
   trainingSeriesId,
 }: {
-  trainingSeriesId?: number;
+  trainingSeriesId?: bigint;
   children: ReactNode;
 }) => {
   const utils = api.useContext();

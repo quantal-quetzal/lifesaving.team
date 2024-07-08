@@ -17,19 +17,20 @@ import {
 } from "@/client/components/ui/Tabs";
 import { useStringQueryParam } from "@/client/hooks/useRouterQueryParam";
 import { api } from "@/utils/api";
+import { bigIntStringSchema } from "@/utils/queryParams";
 import { MoreVertical } from "lucide-react";
 import { type NextPage } from "next";
 import { useRouter } from "next/router";
 
 const Home: NextPage = () => {
   const router = useRouter();
-  const athleteId = Number(router.query.athleteId);
+  const athleteId = bigIntStringSchema.parse(router.query.athleteId);
   const tab = useStringQueryParam("tab");
   const filter = useStringQueryParam("filter");
 
   const { data: athlete } = api.athlete.getById.useQuery(
     { id: athleteId! },
-    { enabled: !!athleteId }
+    { enabled: !!athleteId },
   );
 
   return (

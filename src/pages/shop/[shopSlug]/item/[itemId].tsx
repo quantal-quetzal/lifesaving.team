@@ -14,6 +14,7 @@ import { useToast } from "@/client/components/ui/useToast";
 import { useShopPathname } from "@/client/hooks/useShopPathname";
 import { api } from "@/utils/api";
 import { priceFormatter } from "@/utils/price";
+import { bigIntStringSchema } from "@/utils/queryParams";
 import { createId as cuid } from "@paralleldrive/cuid2";
 import { ChevronLeft } from "lucide-react";
 import { NextPage } from "next";
@@ -29,50 +30,49 @@ const Page: NextPage = () => {
     query: { itemId, variantId, sizeId },
   } = router;
 
+  const parsedItemId = bigIntStringSchema.parse(itemId);
+  const parsedVariantId = bigIntStringSchema.parse(variantId);
+  const parsedSizeId = bigIntStringSchema.parse(sizeId);
+
   const { data: item, isLoading: itemIsLoading } =
     api.shop.getItemById.useQuery(
-      { itemId: parseInt(itemId as string) },
-      { enabled: !isNaN(parseInt(itemId as string)) }
+      { itemId: parsedItemId },
+      { enabled: parsedItemId >= 0 },
     );
 
   const cart = useCart();
   const pathname = useShopPathname();
 
-  const [combinationId, setCombinationId] = useState<number | null>(null);
+  const [combinationId, setCombinationId] = useState<bigint | null>(null);
   const selectedCombination =
     item?.combinations.find(
-      (combination) => combination.id === combinationId
+      (combination) => combination.id === combinationId,
     ) ?? item?.combinations[0];
 
   const availableVariants =
     item?.combinations
       .map((combination) => combination.variant)
       .filter(
-        (value, index, arr) => arr.map((i) => i.id).indexOf(value.id) === index
+        (value, index, arr) => arr.map((i) => i.id).indexOf(value.id) === index,
       )
-      .sort((a, b) => a.id - b.id) ?? [];
+      .sort((a, b) => Number(a.id - b.id)) ?? [];
   const availableSizes =
     item?.combinations
       .filter(
         (combination) =>
-          combination.variant.id === selectedCombination?.variant.id
+          combination.variant.id === selectedCombination?.variant.id,
       )
       .map((combination) => combination.size)
       .filter(
-        (value, index, arr) => arr.map((i) => i.id).indexOf(value.id) === index
+        (value, index, arr) => arr.map((i) => i.id).indexOf(value.id) === index,
       )
-      .sort((a, b) => a.id - b.id) ?? [];
+      .sort((a, b) => Number(a.id - b.id)) ?? [];
 
   useEffect(() => {
-    if (
-      typeof variantId === "string" &&
-      !isNaN(parseInt(variantId)) &&
-      typeof sizeId === "string" &&
-      !isNaN(parseInt(sizeId))
-    ) {
+    if (parsedVariantId >= 0 && parsedSizeId >= 0) {
       const selectedFromQueryParams = item?.combinations
-        .filter((c) => c.variant.id === parseInt(variantId))
-        .find((c) => c.size.id === parseInt(sizeId))?.id;
+        .filter((c) => c.variant.id === parsedVariantId)
+        .find((c) => c.size.id === parsedSizeId)?.id;
       if (selectedFromQueryParams) {
         setCombinationId(selectedFromQueryParams);
       }
@@ -125,28 +125,30 @@ const Page: NextPage = () => {
                   <div>
                     <Label className="text-muted-foreground">Variante</Label>
                     <Select
-                      value={selectedCombination?.variant.id + "" ?? undefined}
+                      value={
+                        selectedCombination?.variant.id.toString() ?? undefined
+                      }
                       onValueChange={(variant) => {
-                        const variantId = parseInt(variant);
+                        const variantId = BigInt(variant);
 
                         const combinationsWithThisVariant =
                           item?.combinations.filter(
                             (combination) =>
-                              combination.variant.id === variantId
+                              combination.variant.id === variantId,
                           );
 
                         const selectedSize = selectedCombination?.size.id;
                         const matchingCombination =
                           combinationsWithThisVariant?.find(
                             (combination) =>
-                              combination.size.id === selectedSize
+                              combination.size.id === selectedSize,
                           );
 
                         if (matchingCombination) {
                           setCombinationId(matchingCombination.id);
                         } else {
                           setCombinationId(
-                            combinationsWithThisVariant?.[0]?.id ?? null
+                            combinationsWithThisVariant?.[0]?.id ?? null,
                           );
                         }
                       }}
@@ -175,27 +177,29 @@ const Page: NextPage = () => {
                   <div>
                     <Label className="text-muted-foreground">Größe</Label>
                     <Select
-                      value={selectedCombination?.size.id + "" ?? undefined}
+                      value={
+                        selectedCombination?.size.id.toString() ?? undefined
+                      }
                       onValueChange={(size) => {
-                        const sizeId = parseInt(size);
+                        const sizeId = BigInt(size);
 
                         const combinationsWithThisSize =
                           item?.combinations.filter(
-                            (combination) => combination.size.id === sizeId
+                            (combination) => combination.size.id === sizeId,
                           );
 
                         const selectedVariant = selectedCombination?.variant.id;
                         const matchingCombination =
                           combinationsWithThisSize?.find(
                             (combination) =>
-                              combination.variant.id === selectedVariant
+                              combination.variant.id === selectedVariant,
                           );
 
                         if (matchingCombination) {
                           setCombinationId(matchingCombination.id);
                         } else {
                           setCombinationId(
-                            combinationsWithThisSize?.[0]?.id ?? null
+                            combinationsWithThisSize?.[0]?.id ?? null,
                           );
                         }
                       }}

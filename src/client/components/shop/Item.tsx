@@ -12,7 +12,7 @@ export const Item = ({
   bulkSaleName,
 }: {
   item?: {
-    id: number;
+    id: bigint;
     name: string;
     description: string;
     combinations: Array<{
@@ -41,7 +41,7 @@ export const Item = ({
         });
       setPrice(lowestPrice);
       setDifferentPrices(
-        item.combinations.some((c) => c.price !== lowestPrice)
+        item.combinations.some((c) => c.price !== lowestPrice),
       );
     } else {
       setPrice(null);

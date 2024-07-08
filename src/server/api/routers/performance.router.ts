@@ -6,13 +6,13 @@ export const performanceRouter = createTRPCRouter({
   create: organizationProcedure
     .input(
       z.object({
-        athleteId: z.number(),
+        athleteId: z.bigint(),
         dateTime: z.date(),
-        disciplineId: z.number(),
+        disciplineId: z.bigint(),
         measuredValue: z.number().int().gt(0),
         location: z.string(),
         info: z.string(),
-      })
+      }),
     )
     .mutation(async ({ input, ctx }) => {
       await prisma.athlete.findFirstOrThrow({
@@ -36,7 +36,7 @@ export const performanceRouter = createTRPCRouter({
       });
     }),
   delete: organizationProcedure
-    .input(z.object({ id: z.number() }))
+    .input(z.object({ id: z.bigint() }))
     .mutation(async ({ input, ctx }) => {
       await prisma.performance.findFirstOrThrow({
         where: {
@@ -47,7 +47,7 @@ export const performanceRouter = createTRPCRouter({
       await prisma.performance.delete({ where: { id: input.id } });
     }),
   allForAthlete: organizationProcedure
-    .input(z.object({ athleteId: z.number() }))
+    .input(z.object({ athleteId: z.bigint() }))
     .query(async ({ input, ctx }) => {
       await prisma.athlete.findUniqueOrThrow({
         where: { id: input.athleteId, organizationId: ctx.organizationId },

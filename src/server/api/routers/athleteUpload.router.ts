@@ -40,7 +40,7 @@ export const athleteUploadRouter = createTRPCRouter({
   athleteDocumentUploadUrl: publicProcedure
     .input(
       z.object({
-        organizationId: z.number(),
+        organizationId: z.bigint(),
         uploadFormSlug: z.string(),
         contentType: z.string(),
       }),
@@ -66,7 +66,7 @@ export const athleteUploadRouter = createTRPCRouter({
   storeAthleteDocument: publicProcedure
     .input(
       z.object({
-        organizationId: z.number(),
+        organizationId: z.bigint(),
         uploadFormSlug: z.string(),
         uploaderEmail: z
           .string()
@@ -124,7 +124,7 @@ export const athleteUploadRouter = createTRPCRouter({
     return documents;
   }),
   byId: organizationProcedure
-    .input(z.object({ id: z.number() }))
+    .input(z.object({ id: z.bigint() }))
     .query(async ({ input, ctx }) => {
       const document = await prisma.athleteDocumentUpload.findUniqueOrThrow({
         where: { id: input.id, organization: { id: ctx.organizationId } },
@@ -138,8 +138,8 @@ export const athleteUploadRouter = createTRPCRouter({
   assignDocument: organizationAdminProcedure
     .input(
       z.object({
-        documentId: z.number(),
-        athleteId: z.number(),
+        documentId: z.bigint(),
+        athleteId: z.bigint(),
       }),
     )
     .mutation(async ({ ctx, input }) => {
@@ -160,7 +160,7 @@ export const athleteUploadRouter = createTRPCRouter({
       });
     }),
   deleteDocument: organizationAdminProcedure
-    .input(z.object({ documentId: z.number() }))
+    .input(z.object({ documentId: z.bigint() }))
     .mutation(async ({ ctx, input }) => {
       const doc = await prisma.athleteDocumentUpload.findUniqueOrThrow({
         where: {

@@ -33,14 +33,14 @@ export const TrainingSessionDetailsForm = ({
   afterSubmit,
   afterSuccessfulSubmit,
 }: {
-  id: number;
+  id: bigint;
   beforeSubmit?: () => void;
   afterSubmit?: () => void;
   afterSuccessfulSubmit?: () => void;
 }) => {
   const { data: trainingSessionDetails } = api.trainingSession.getById.useQuery(
     { id: id! },
-    { enabled: !!id }
+    { enabled: !!id },
   );
 
   const utils = api.useContext();
@@ -133,7 +133,7 @@ export const TrainingSessionDetailsForm = ({
                       variant={"outline"}
                       className={cn(
                         "w-[240px] pl-3 text-left font-normal",
-                        !field.value && "text-muted-foreground"
+                        !field.value && "text-muted-foreground",
                       )}
                     >
                       {field.value ? (

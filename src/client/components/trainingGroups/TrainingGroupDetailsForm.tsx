@@ -29,7 +29,7 @@ export const TrainingGroupDetailsForm = ({
   afterSubmit,
   afterSuccessfulSubmit,
 }: {
-  trainingGroupId: number;
+  trainingGroupId: bigint;
   beforeSubmit?: () => void;
   afterSubmit?: () => void;
   afterSuccessfulSubmit?: () => void;

@@ -31,15 +31,15 @@ const getTime = (date: Date): "past" | "today" | "future" => {
   return givenDateString < todayDateString
     ? "past"
     : givenDateString > todayDateString
-    ? "future"
-    : "today";
+      ? "future"
+      : "today";
 };
 
 const nextUp = <T extends { start: Date }>(date: T, all: T[]): boolean => {
   const today = new Date();
   // Sort the events by their start dates
   const sortedEvents = [...all].sort(
-    (a, b) => a.start.getTime() - b.start.getTime()
+    (a, b) => a.start.getTime() - b.start.getTime(),
   );
   // Find the first future event
   const nextItem = sortedEvents.find((item) => item.start > today);
@@ -51,7 +51,7 @@ const lastOne = <T extends { start: Date }>(date: T, all: T[]): boolean => {
   const today = new Date();
   // Sort the events by their start dates in reverse order
   const sortedEvents = [...all].sort(
-    (a, b) => b.start.getTime() - a.start.getTime()
+    (a, b) => b.start.getTime() - a.start.getTime(),
   );
   // Find the first past event
   const lastItem = sortedEvents.find((item) => item.start < today);
@@ -62,11 +62,11 @@ const lastOne = <T extends { start: Date }>(date: T, all: T[]): boolean => {
 export const TrainingSessionsList = ({
   trainingGroupId,
 }: {
-  trainingGroupId: number | null;
+  trainingGroupId: bigint | null;
 }) => {
   const router = useRouter();
   const [showSessionsForPastDays, setShowSessionsForPastDays] = useAtom(
-    showSessionsForPastDaysAtom
+    showSessionsForPastDaysAtom,
   );
 
   const { data: trainingSessions } =
@@ -76,7 +76,7 @@ export const TrainingSessionsList = ({
         trainingGroupId: trainingGroupId!,
         pastDays: showSessionsForPastDays,
       },
-      { enabled: !!trainingGroupId }
+      { enabled: !!trainingGroupId },
     );
 
   const context = api.useContext();
@@ -93,7 +93,7 @@ export const TrainingSessionsList = ({
 
   const clickOnNewTainingSession =
     (
-      trainingSession: TrainingSession
+      trainingSession: TrainingSession,
     ): MouseEventHandler<HTMLTableRowElement> =>
     async () => {
       if (trainingGroupId) {
@@ -102,7 +102,7 @@ export const TrainingSessionsList = ({
           trainingGroupId,
         });
         router.push(
-          `/trainingGroup/${trainingGroupId}/trainingSession/${createdTrainingSession.id}`
+          `/trainingGroup/${trainingGroupId}/trainingSession/${createdTrainingSession.id}`,
         );
       }
     };
@@ -161,7 +161,7 @@ export const TrainingSessionsList = ({
                       {trainingSession.start
                         ? format(
                             new Date(trainingSession.start),
-                            "eee, dd.MM.yyyy, HH:mm"
+                            "eee, dd.MM.yyyy, HH:mm",
                           ) + " Uhr"
                         : ""}
                     </span>
@@ -192,7 +192,7 @@ export const TrainingSessionsList = ({
                   {trainingSession.start
                     ? format(
                         new Date(trainingSession.start),
-                        "eee, dd.MM.yyyy, HH:mm"
+                        "eee, dd.MM.yyyy, HH:mm",
                       ) + " Uhr"
                     : ""}
                   <br />

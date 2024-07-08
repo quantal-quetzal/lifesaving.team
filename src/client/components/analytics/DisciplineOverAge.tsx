@@ -41,8 +41,8 @@ const hundredthsOfASecondFormatter = (value: number) => {
 };
 
 export const DisciplineOverAge: FC<{
-  athleteIds: number[];
-  disciplineId: number;
+  athleteIds: bigint[];
+  disciplineId: bigint;
 }> = ({ athleteIds, disciplineId }) => {
   const { data } = api.analytics.performances.useQuery({
     athleteIds,
@@ -50,7 +50,7 @@ export const DisciplineOverAge: FC<{
   });
 
   const athletes = new Map(
-    data?.athletes.map((athlete) => [athlete.id, athlete])
+    data?.athletes.map((athlete) => [athlete.id, athlete]),
   );
 
   const chartDataAge = useMemo(() => {
@@ -117,7 +117,7 @@ export const DisciplineOverAge: FC<{
         dateTime: dateTime.getTime(),
       };
       performancesOnThatDay.forEach((p) => {
-        e[p.athleteId] = p.measuredValue;
+        e[p.athleteId.toString()] = p.measuredValue;
       });
 
       if (Object.keys(e).length > 1) result.push(e);

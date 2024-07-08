@@ -27,7 +27,7 @@ export const UpdateItemForm = ({
   afterSubmit,
   afterSuccessfulSubmit,
 }: {
-  itemId: number;
+  itemId: bigint;
   beforeSubmit?: () => void;
   afterSubmit?: () => void;
   afterSuccessfulSubmit?: () => void;

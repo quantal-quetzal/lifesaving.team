@@ -9,7 +9,7 @@ import { utcToZonedTime, zonedTimeToUtc } from "date-fns-tz";
 
 const advanceDate = (
   date: Date,
-  recurring: Pick<Recurring, "every" | "everyNumber">
+  recurring: Pick<Recurring, "every" | "everyNumber">,
 ): Date => {
   const timeZone = "Europe/Berlin";
   let zonedDate = utcToZonedTime(date, timeZone);
@@ -72,7 +72,7 @@ export const generateTrainingSessionsFormSeries = ({
     }
 
     sessions.push({
-      id: -eventCount - 1,
+      id: BigInt(-eventCount - 1),
       trainingSeriesId: series.id,
       name: series.name,
       location: series.location,

@@ -17,7 +17,7 @@ import { priceFormatter } from "@/utils/price";
 import { ChevronDown, MoreVertical } from "lucide-react";
 import { ItemDropdownMenu } from "./ItemDropdownMenu";
 
-const StockTable = ({ shopId }: { shopId: number }) => {
+const StockTable = ({ shopId }: { shopId: bigint }) => {
   const { data: items } = api.shopSettings.getItems.useQuery({ shopId });
 
   return (
@@ -40,7 +40,7 @@ const StockTable = ({ shopId }: { shopId: number }) => {
             <>
               <CollapsibleTrigger className="cursor-pointer" asChild>
                 <TableRow>
-                  <TableCell>{item.id}</TableCell>
+                  <TableCell>{item.id.toString()}</TableCell>
                   <TableCell>{item.name}</TableCell>
                   <TableCell>{item.combinations.length} Combinations</TableCell>
                   <TableCell colSpan={4}>
@@ -64,7 +64,7 @@ const StockTable = ({ shopId }: { shopId: number }) => {
                     <TableRow key={`item-${item.id}-comb-${combination.id}`}>
                       <TableCell></TableCell>
                       <TableCell>{item.name}</TableCell>
-                      <TableCell>{combination.id}</TableCell>
+                      <TableCell>{combination.id.toString()}</TableCell>
                       <TableCell>{combination.variant.label}</TableCell>
                       <TableCell>{combination.size.label}</TableCell>
                       <TableCell>

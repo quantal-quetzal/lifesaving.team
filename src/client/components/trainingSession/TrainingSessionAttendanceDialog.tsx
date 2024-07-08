@@ -19,7 +19,7 @@ export const TrainingSessionAttendanceDialog = ({
   trainingSessionId,
   children,
 }: {
-  trainingSessionId: number;
+  trainingSessionId: bigint;
   children: React.ReactNode;
 }) => {
   const [open, setOpen] = useState(false);

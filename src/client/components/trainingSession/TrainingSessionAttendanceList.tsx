@@ -13,11 +13,11 @@ import {
 export const TrainingSessionAttendanceList = ({
   trainingSessionId,
 }: {
-  trainingSessionId: number | null;
+  trainingSessionId: bigint | null;
 }) => {
   const { data: trainingSession } = api.trainingSession.getById.useQuery(
     { id: trainingSessionId! },
-    { enabled: !!trainingSessionId, staleTime: Infinity }
+    { enabled: !!trainingSessionId, staleTime: Infinity },
   );
 
   return (
@@ -38,7 +38,7 @@ export const TrainingSessionAttendanceList = ({
                 {attendance.athlete.dateOfBirth
                   ? format(
                       new Date(attendance.athlete.dateOfBirth),
-                      "dd.MM.yyyy"
+                      "dd.MM.yyyy",
                     )
                   : ""}
               </TableCell>
