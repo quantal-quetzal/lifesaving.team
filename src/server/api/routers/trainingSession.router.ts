@@ -6,7 +6,7 @@ import { createTRPCRouter, organizationProcedure } from "../trpc";
 
 export const trainingSessionRouter = createTRPCRouter({
   getById: organizationProcedure
-    .input(z.object({ id: z.bigint() }))
+    .input(z.object({ id: z.string() }))
     .query(async ({ input, ctx }) => {
       return prisma.trainingSession.findUnique({
         where: { id: input.id },
@@ -27,8 +27,8 @@ export const trainingSessionRouter = createTRPCRouter({
         name: z.string().nullable().optional(),
         location: z.string().nullable().optional(),
         durationMinutes: z.number().int(),
-        trainingSeriesId: z.bigint().nullable().optional(),
-        trainingGroupId: z.bigint(),
+        trainingSeriesId: z.string().nullable().optional(),
+        trainingGroupId: z.string(),
       }),
     )
     .mutation(async ({ input, ctx }) => {
@@ -68,7 +68,7 @@ export const trainingSessionRouter = createTRPCRouter({
   update: organizationProcedure
     .input(
       z.object({
-        id: z.bigint(),
+        id: z.string(),
         start: z.date().optional(),
         name: z.string().nullable().optional(),
         location: z.string().nullable().optional(),
@@ -80,7 +80,7 @@ export const trainingSessionRouter = createTRPCRouter({
             totalDistanceMeters: z.number().int().optional().nullable(),
           })
           .optional(),
-        attendingAthleteIds: z.array(z.bigint()).optional(),
+        attendingAthleteIds: z.array(z.string()).optional(),
       }),
     )
     .mutation(async ({ input, ctx }) => {
@@ -167,7 +167,7 @@ export const trainingSessionRouter = createTRPCRouter({
       z.object({
         pastDays: z.number().default(8),
         max: z.number().int(),
-        trainingGroupId: z.bigint(),
+        trainingGroupId: z.string(),
       }),
     )
     .query(async ({ input, ctx }) => {

@@ -13,7 +13,7 @@ import {
 export const GroupMembersList = ({
   trainingGroupId,
 }: {
-  trainingGroupId: bigint | null;
+  trainingGroupId: string | null;
 }) => {
   const { data: trainingGroup } = api.trainingGroup.getById.useQuery(
     { id: trainingGroupId! },
@@ -31,7 +31,8 @@ export const GroupMembersList = ({
         </TableRow>
       </TableHeader>
       <TableBody>
-        {trainingGroup?.athletes.map((athlete) => {
+        {trainingGroup?.athletes.map((a) => {
+          const athlete = a.athlete;
           return (
             <TableRow>
               <TableCell>{athlete.name}</TableCell>

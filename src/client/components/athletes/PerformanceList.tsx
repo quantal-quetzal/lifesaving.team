@@ -24,7 +24,7 @@ export const PerformanceList = ({
   athleteId,
   filter,
 }: {
-  athleteId?: bigint;
+  athleteId?: string;
   filter?: string;
 }) => {
   const { data: performances } = api.performance.allForAthlete.useQuery(

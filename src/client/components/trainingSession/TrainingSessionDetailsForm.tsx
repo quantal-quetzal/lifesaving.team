@@ -33,7 +33,7 @@ export const TrainingSessionDetailsForm = ({
   afterSubmit,
   afterSuccessfulSubmit,
 }: {
-  id: bigint;
+  id: string;
   beforeSubmit?: () => void;
   afterSubmit?: () => void;
   afterSuccessfulSubmit?: () => void;

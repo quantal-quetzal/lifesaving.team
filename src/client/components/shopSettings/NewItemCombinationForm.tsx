@@ -21,8 +21,8 @@ import {
 } from "../ui/Select";
 
 const schema = z.object({
-  sizeId: z.bigint(),
-  variantId: z.bigint(),
+  sizeId: z.string().min(1),
+  variantId: z.string().min(1),
   price: z.number().nonnegative(),
   stock: z.number().int().nullable(),
 });
@@ -33,15 +33,15 @@ export const NewItemCombinationForm = ({
   afterSubmit,
   afterSuccessfulSubmit,
 }: {
-  itemId: bigint;
+  itemId: string;
   beforeSubmit?: () => void;
   afterSubmit?: () => void;
   afterSuccessfulSubmit?: () => void;
 }) => {
   const form = useForm<z.infer<typeof schema>>({
     defaultValues: {
-      sizeId: BigInt(-1),
-      variantId: BigInt(-1),
+      sizeId: "",
+      variantId: "",
       price: 0,
       stock: null,
     },

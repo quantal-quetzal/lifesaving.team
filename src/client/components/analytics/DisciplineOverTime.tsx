@@ -40,8 +40,8 @@ const hundredthsOfASecondFormatter = (value: number) => {
 };
 
 export const DisciplineOverTime: FC<{
-  athleteIds: bigint[];
-  disciplineId: bigint;
+  athleteIds: string[];
+  disciplineId: string;
 }> = ({ athleteIds, disciplineId }) => {
   const { data } = api.analytics.performances.useQuery({
     athleteIds,

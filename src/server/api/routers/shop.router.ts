@@ -34,7 +34,7 @@ export const shopRouter = createTRPCRouter({
   getItemById: publicProcedure
     .input(
       z.object({
-        itemId: z.bigint(),
+        itemId: z.string(),
       }),
     )
     .query(async ({ input }) => {
@@ -443,7 +443,7 @@ export const shopRouter = createTRPCRouter({
 
       if (validationResponse.success) {
         const existingOrder = await prisma.shopOrder.findUnique({
-          where: { id: Number(validationResponse.data.id), status: "CREATED" },
+          where: { id: validationResponse.data.id, status: "CREATED" },
           select: { id: true },
         });
         if (!existingOrder) return false;

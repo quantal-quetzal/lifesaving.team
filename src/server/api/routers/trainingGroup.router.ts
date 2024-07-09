@@ -15,7 +15,7 @@ export const trainingGroupRouter = createTRPCRouter({
     });
   }),
   getById: organizationProcedure
-    .input(z.object({ id: z.bigint() }))
+    .input(z.object({ id: z.string() }))
     .query(({ input }) => {
       return prisma.trainingGroup.findUnique({
         where: { id: input.id },
@@ -26,9 +26,14 @@ export const trainingGroupRouter = createTRPCRouter({
           athletes: {
             select: {
               id: true,
-              name: true,
-              dateOfBirth: true,
-              gender: true,
+              athlete: {
+                select: {
+                  id: true,
+                  name: true,
+                  dateOfBirth: true,
+                  gender: true,
+                },
+              },
             },
           },
         },
@@ -50,10 +55,10 @@ export const trainingGroupRouter = createTRPCRouter({
   update: organizationProcedure
     .input(
       z.object({
-        id: z.bigint(),
+        id: z.string(),
         name: z.string().optional(),
         description: z.string().optional(),
-        athleteIds: z.array(z.bigint()).optional(),
+        athleteIds: z.array(z.string()).optional(),
       }),
     )
     .mutation(async ({ input }) => {

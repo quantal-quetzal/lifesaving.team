@@ -19,7 +19,7 @@ const MitgliedsnummerDialog = ({
   customerName,
 }: {
   preset?: string | null;
-  customerId: bigint;
+  customerId: string;
   customerName: string;
 }) => {
   const modal = useModal();

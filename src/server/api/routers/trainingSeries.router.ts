@@ -6,7 +6,7 @@ import { createTRPCRouter, organizationProcedure } from "../trpc";
 
 export const trainingSeriesRouter = createTRPCRouter({
   allTrainingSeries: organizationProcedure
-    .input(z.object({ trainingGroupId: z.bigint() }))
+    .input(z.object({ trainingGroupId: z.string() }))
     .query(async ({ input, ctx: { organizationId } }) => {
       return prisma.trainingSeries.findMany({
         where: {
@@ -26,7 +26,7 @@ export const trainingSeriesRouter = createTRPCRouter({
   create: organizationProcedure
     .input(
       z.object({
-        trainingGroupId: z.bigint(),
+        trainingGroupId: z.string(),
         name: z.string(),
         location: z.string().optional(),
         durationMinutes: z.number(),
@@ -61,7 +61,7 @@ export const trainingSeriesRouter = createTRPCRouter({
   delete: organizationProcedure
     .input(
       z.object({
-        trainingSeriesId: z.bigint(),
+        trainingSeriesId: z.string(),
       }),
     )
     .mutation(async ({ input, ctx }) => {

@@ -13,7 +13,7 @@ import {
 } from "../ui/Dialog";
 import { SquadMembersForm } from "./SquadMembersForm";
 
-const SquadMembersDialog = ({ squadId }: { squadId: bigint }) => {
+const SquadMembersDialog = ({ squadId }: { squadId: string }) => {
   const modal = useModal();
 
   const [disabled, setDisabled] = useState(false);

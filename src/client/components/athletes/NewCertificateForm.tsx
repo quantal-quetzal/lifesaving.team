@@ -30,7 +30,7 @@ const schema = z
   .object({
     date: z.date(),
     type: z.enum(certificateTypeArray),
-    examinerId: z.bigint().nullish(),
+    examinerId: z.string().nullish(),
     examLocation: z.string(),
   })
   .refine(
@@ -64,7 +64,7 @@ export const NewCertificateForm = ({
   afterSubmit,
   afterSuccessfulSubmit,
 }: {
-  athleteId: bigint;
+  athleteId: string;
   beforeSubmit?: () => void;
   afterSubmit?: () => void;
   afterSuccessfulSubmit?: () => void;

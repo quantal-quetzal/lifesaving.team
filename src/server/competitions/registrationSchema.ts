@@ -1,14 +1,14 @@
 import { z } from "zod";
 
 const disziplinAnmeldungSchema = z.object({
-  disziplinid: z.bigint(),
+  disziplinid: z.string(),
   disziplinName: z.string().optional(), // Optional and only for better readability
   meldezeitMs: z.number().optional(),
 });
 
 const teilnehmerSchema = z.object({
   name: z.string(),
-  wertungsklasseid: z.bigint(),
+  wertungsklasseid: z.string(),
   geschlecht: z.enum(["weiblich", "männlich", "divers", "mixed"]),
   disziplinen: z.array(disziplinAnmeldungSchema),
 });

@@ -23,7 +23,7 @@ import {
 export const OrganizationMembersList = ({
   organizationId,
 }: {
-  organizationId?: bigint;
+  organizationId?: string;
 }) => {
   const roles = useRole();
 

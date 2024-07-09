@@ -21,7 +21,7 @@ export const shopSettingsRouter = createTRPCRouter({
     });
   }),
   getShopById: organizationOwnerProcedure
-    .input(z.object({ id: z.bigint() }))
+    .input(z.object({ id: z.string() }))
     .query(async ({ input, ctx }) => {
       return await prisma.shop.findUniqueOrThrow({
         where: { id: input.id, organizationId: ctx.organizationId },
@@ -36,7 +36,7 @@ export const shopSettingsRouter = createTRPCRouter({
   getOrders: organizationOwnerProcedure
     .input(
       z.object({
-        shopId: z.bigint(),
+        shopId: z.string(),
         filter: z
           .object({
             status: z.array(z.nativeEnum(ShopOrderStatus)).optional(),
@@ -91,7 +91,7 @@ export const shopSettingsRouter = createTRPCRouter({
   getItemById: organizationOwnerProcedure
     .input(
       z.object({
-        itemId: z.bigint(),
+        itemId: z.string(),
       }),
     )
     .query(async ({ input, ctx }) => {
@@ -111,7 +111,7 @@ export const shopSettingsRouter = createTRPCRouter({
   getItems: organizationOwnerProcedure
     .input(
       z.object({
-        shopId: z.bigint(),
+        shopId: z.string(),
         filter: z.object({}).optional(),
       }),
     )
@@ -128,7 +128,7 @@ export const shopSettingsRouter = createTRPCRouter({
       });
     }),
   allItemVariants: organizationOwnerProcedure
-    .input(z.object({ shopId: z.bigint() }))
+    .input(z.object({ shopId: z.string() }))
     .query(async ({ input, ctx }) => {
       return await prisma.itemVariant.findMany({
         where: {
@@ -137,7 +137,7 @@ export const shopSettingsRouter = createTRPCRouter({
       });
     }),
   allItemSizes: organizationOwnerProcedure
-    .input(z.object({ shopId: z.bigint() }))
+    .input(z.object({ shopId: z.string() }))
     .query(async ({ input, ctx }) => {
       return await prisma.itemSize.findMany({
         where: {
@@ -148,9 +148,9 @@ export const shopSettingsRouter = createTRPCRouter({
   createItemCombination: organizationOwnerProcedure
     .input(
       z.object({
-        itemId: z.bigint(),
-        sizeId: z.bigint(),
-        variantId: z.bigint(),
+        itemId: z.string(),
+        sizeId: z.string(),
+        variantId: z.string(),
         price: z.number().nonnegative(),
         stock: z.union([z.number().int(), z.literal(null)]),
       }),
@@ -187,7 +187,7 @@ export const shopSettingsRouter = createTRPCRouter({
   createItem: organizationOwnerProcedure
     .input(
       z.object({
-        shopId: z.bigint(),
+        shopId: z.string(),
         name: z.string().nonempty(),
         description: z.string().nonempty(),
         imageUrl: z.string(),
@@ -215,7 +215,7 @@ export const shopSettingsRouter = createTRPCRouter({
   updateItem: organizationOwnerProcedure
     .input(
       z.object({
-        itemId: z.bigint(),
+        itemId: z.string(),
         name: z.string().nonempty(),
         description: z.string().nonempty(),
         imageUrl: z.string(),
@@ -239,7 +239,7 @@ export const shopSettingsRouter = createTRPCRouter({
       return updatedItem;
     }),
   allBulkSales: organizationOwnerProcedure
-    .input(z.object({ shopId: z.bigint() }))
+    .input(z.object({ shopId: z.string() }))
     .query(async ({ input, ctx }) => {
       const bulkSales = await prisma.bulkSale.findMany({
         where: {
@@ -259,7 +259,7 @@ export const shopSettingsRouter = createTRPCRouter({
   setCustomerDlrgManagerMembershipNumber: organizationOwnerProcedure
     .input(
       z.object({
-        customerId: z.bigint(),
+        customerId: z.string(),
         dlrgManagerMembershipNumber: z.string(),
       }),
     )
@@ -275,7 +275,7 @@ export const shopSettingsRouter = createTRPCRouter({
       });
     }),
   customersByOrderIds: organizationOwnerProcedure
-    .input(z.object({ orderIds: z.array(z.number()) }))
+    .input(z.object({ orderIds: z.array(z.string()) }))
     .query(async ({ input, ctx }) => {
       const orders = await prisma.shopOrder.findMany({
         where: {
@@ -299,7 +299,7 @@ export const shopSettingsRouter = createTRPCRouter({
     }),
   export: createTRPCRouter({
     artikelliste: organizationOwnerProcedure
-      .input(z.object({ orderIds: z.array(z.bigint()) }))
+      .input(z.object({ orderIds: z.array(z.string()) }))
       .mutation(async ({ input, ctx }) => {
         const orders = await prisma.shopOrder.findMany({
           where: {
@@ -395,7 +395,7 @@ export const shopSettingsRouter = createTRPCRouter({
     invoicesCsv: organizationOwnerProcedure
       .input(
         z.object({
-          orderIds: z.array(z.bigint()),
+          orderIds: z.array(z.string()),
           rechnung: z.object({
             bezeichnung: z.string(),
             datum: z.date(),
@@ -587,7 +587,7 @@ export const shopSettingsRouter = createTRPCRouter({
         return url;
       }),
     deliveryNotes: organizationOwnerProcedure
-      .input(z.object({ orderIds: z.array(z.bigint()) }))
+      .input(z.object({ orderIds: z.array(z.string()) }))
       .mutation(async ({ input, ctx }) => {
         const orders = await prisma.shopOrder.findMany({
           where: {

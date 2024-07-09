@@ -11,7 +11,7 @@ import { api } from "@/utils/api";
 import { format } from "date-fns";
 import { MoreVertical } from "lucide-react";
 
-const BulkSalesTable = ({ shopId }: { shopId: bigint }) => {
+const BulkSalesTable = ({ shopId }: { shopId: string }) => {
   const { data: bulkSales } = api.shopSettings.allBulkSales.useQuery({
     shopId,
   });

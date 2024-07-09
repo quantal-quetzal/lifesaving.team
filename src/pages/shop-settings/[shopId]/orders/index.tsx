@@ -24,13 +24,13 @@ import { cn } from "@/client/utils";
 import { useAppTranslations } from "@/i18n/app.translations";
 import { RouterOutputs, api } from "@/utils/api";
 import { priceFormatter } from "@/utils/price";
-import { bigIntStringSchema } from "@/utils/queryParams";
 import NiceModal from "@ebay/nice-modal-react";
 import { format } from "date-fns";
 import { ChevronDown, MoreVertical, XCircle } from "lucide-react";
 import { type NextPage } from "next";
 import { useRouter } from "next/router";
 import { useEffect, useState } from "react";
+import { z } from "zod";
 
 const Expanded = ({
   order,
@@ -99,18 +99,21 @@ const Expanded = ({
 
 const Page: NextPage = () => {
   const router = useRouter();
-  const shopId = bigIntStringSchema.parse(router.query.shopId);
+  const shopId = z.string().nullish().parse(router.query.shopId);
 
   const [fromDate, setFromDate] = useState<Date | undefined>();
   const [untilDate, setUntilDate] = useState<Date | undefined>();
 
   const t = useAppTranslations();
-  const { data: orders } = api.shopSettings.getOrders.useQuery({
-    shopId,
-    filter: { status: ["COMPLETED", "CREATED"], fromDate, untilDate },
-  });
+  const { data: orders } = api.shopSettings.getOrders.useQuery(
+    {
+      shopId: shopId!,
+      filter: { status: ["COMPLETED", "CREATED"], fromDate, untilDate },
+    },
+    { enabled: !!shopId },
+  );
 
-  const [selected, setSelected] = useState<bigint[]>([]);
+  const [selected, setSelected] = useState<string[]>([]);
   useEffect(() => {
     if (orders) {
       const allOrderIds = orders?.map((o) => o.id) ?? [];

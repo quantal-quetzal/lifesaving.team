@@ -62,7 +62,7 @@ const lastOne = <T extends { start: Date }>(date: T, all: T[]): boolean => {
 export const TrainingSessionsList = ({
   trainingGroupId,
 }: {
-  trainingGroupId: bigint | null;
+  trainingGroupId: string | null;
 }) => {
   const router = useRouter();
   const [showSessionsForPastDays, setShowSessionsForPastDays] = useAtom(

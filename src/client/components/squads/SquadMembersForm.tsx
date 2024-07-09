@@ -16,7 +16,7 @@ import {
 } from "../ui/Table";
 
 const formSchema = z.object({
-  selectedAthleteIds: z.array(z.bigint()),
+  selectedAthleteIds: z.array(z.string()),
 });
 
 export const SquadMembersForm = ({
@@ -25,7 +25,7 @@ export const SquadMembersForm = ({
   afterSubmit,
   afterSuccessfulSubmit,
 }: {
-  squadId: bigint | null;
+  squadId: string | null;
   beforeSubmit?: () => void;
   afterSubmit?: () => void;
   afterSuccessfulSubmit?: () => void;

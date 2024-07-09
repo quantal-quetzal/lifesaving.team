@@ -7,7 +7,7 @@ import Dropzone from "react-dropzone";
 import { Lightbox } from "../general/Lightbox";
 import { Avatar, AvatarFallback, AvatarImage } from "../ui/Avatar";
 
-export const AthletePassportPhoto = ({ id }: { id?: bigint }) => {
+export const AthletePassportPhoto = ({ id }: { id?: string }) => {
   const { data: athlete } = api.athlete.getById.useQuery(
     { id: id! },
     { enabled: !!id },
@@ -18,8 +18,6 @@ export const AthletePassportPhoto = ({ id }: { id?: bigint }) => {
     api.athlete.getPassportPhotoPutUrl.useMutation();
 
   const resizeAndUploadImage = async (file: File) => {
-    console.log({ id });
-
     if (!id) return;
 
     let rotatedFile;
@@ -37,7 +35,6 @@ export const AthletePassportPhoto = ({ id }: { id?: bigint }) => {
       athleteId: id,
       contentType: file.type,
     });
-    console.log({ url });
 
     const response = await fetch(url, {
       method: "PUT",

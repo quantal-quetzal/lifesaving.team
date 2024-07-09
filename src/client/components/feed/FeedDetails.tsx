@@ -2,7 +2,7 @@ import { api } from "@/utils/api";
 import Link from "next/link";
 import { useEffect } from "react";
 
-export const FeedDetails = ({ itemId }: { itemId: bigint | null }) => {
+export const FeedDetails = ({ itemId }: { itemId: string | null }) => {
   const { data: competition } =
     api.competition.competitionFeedItemById.useQuery(
       { id: itemId! },

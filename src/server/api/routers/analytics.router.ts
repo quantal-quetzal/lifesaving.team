@@ -6,8 +6,8 @@ export const analyticsRouter = createTRPCRouter({
   performances: organizationProcedure
     .input(
       z.object({
-        athleteIds: z.array(z.bigint()),
-        disciplineId: z.bigint(),
+        athleteIds: z.array(z.string()),
+        disciplineId: z.string(),
       }),
     )
     .query(async ({ input, ctx }) => {
@@ -81,7 +81,7 @@ export const analyticsRouter = createTRPCRouter({
   chartById: organizationProcedure
     .input(
       z.object({
-        id: z.bigint(),
+        id: z.string(),
       }),
     )
     .query(async ({ input, ctx }) => {
@@ -107,7 +107,7 @@ export const analyticsRouter = createTRPCRouter({
   deleteChart: organizationProcedure
     .input(
       z.object({
-        id: z.bigint(),
+        id: z.string(),
       }),
     )
     .mutation(async ({ input, ctx }) => {
@@ -122,7 +122,7 @@ export const analyticsRouter = createTRPCRouter({
   updateChart: organizationProcedure
     .input(
       z.object({
-        id: z.bigint(),
+        id: z.string(),
         config: chartConfigSchema,
       }),
     )

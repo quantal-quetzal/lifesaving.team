@@ -12,7 +12,7 @@ import {
 } from "../ui/Dialog";
 import { NewContactForm } from "./NewContactForm";
 
-const NewContactDialog = ({ athleteId }: { athleteId?: bigint }) => {
+const NewContactDialog = ({ athleteId }: { athleteId?: string }) => {
   const modal = useModal();
 
   const [disabled, setDisabled] = useState(false);

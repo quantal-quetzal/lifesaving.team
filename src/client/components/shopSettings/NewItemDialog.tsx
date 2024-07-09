@@ -12,7 +12,7 @@ import {
 } from "../ui/Dialog";
 import { NewItemForm } from "./NewItemForm";
 
-const NewItemDialog = ({ shopId }: { shopId: bigint }) => {
+const NewItemDialog = ({ shopId }: { shopId: string }) => {
   const modal = useModal();
 
   const [disabled, setDisabled] = useState(false);

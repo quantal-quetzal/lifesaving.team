@@ -28,7 +28,7 @@ export const DiagramContainer = ({
   title,
   children,
 }: {
-  chartId: bigint;
+  chartId: string;
   title: string;
   children: ReactElement<any, string | JSXElementConstructor<any>>;
 }) => {

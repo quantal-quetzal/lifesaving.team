@@ -12,7 +12,7 @@ import {
 } from "../ui/Dialog";
 import { PrintInvoicesCSVForm } from "./PrintInvoicesCSVForm";
 
-const PrintInvoicesCSVDialog = ({ orderIds }: { orderIds: bigint[] }) => {
+const PrintInvoicesCSVDialog = ({ orderIds }: { orderIds: string[] }) => {
   const modal = useModal();
 
   const [disabled, setDisabled] = useState(false);

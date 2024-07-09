@@ -123,7 +123,7 @@ const formSchema = z.object({
   plan: z.string().optional(),
 });
 
-export const TrainingSessionPlanForm = ({ id }: { id: bigint | null }) => {
+export const TrainingSessionPlanForm = ({ id }: { id: string | null }) => {
   const { mutateAsync: enhance } = api.plan.enhance.useMutation();
   const { mutateAsync: trainingSessionUpdate } =
     api.trainingSession.update.useMutation();
