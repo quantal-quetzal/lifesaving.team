@@ -11,7 +11,7 @@ import {
 
 export const organizationRouter = createTRPCRouter({
   setActive: authenticatedProcedure
-    .input(z.object({ organizationId: z.bigint() }))
+    .input(z.object({ organizationId: z.string() }))
     .mutation(async ({ input, ctx }) => {
       const membership = await prisma.membership.findFirstOrThrow({
         where: {
@@ -69,7 +69,7 @@ export const organizationRouter = createTRPCRouter({
       });
     }),
   getById: authenticatedProcedure
-    .input(z.object({ id: z.bigint() }))
+    .input(z.object({ id: z.string() }))
     .query(async ({ input, ctx }) => {
       return await prisma.organization.findFirstOrThrow({
         select: {
@@ -136,7 +136,7 @@ export const organizationRouter = createTRPCRouter({
     });
   }),
   deleteInvitation: organizationAdminProcedure
-    .input(z.object({ id: z.bigint() }))
+    .input(z.object({ id: z.string() }))
     .mutation(async ({ input, ctx }) => {
       await prisma.invitation.deleteMany({
         where: { id: input.id, organizationId: ctx.organizationId },

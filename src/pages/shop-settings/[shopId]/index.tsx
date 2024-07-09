@@ -13,7 +13,6 @@ import { Skeleton } from "@/client/components/ui/Skeleton";
 import { useRole } from "@/client/hooks/useRole";
 import { useAppTranslations } from "@/i18n/app.translations";
 import { api } from "@/utils/api";
-import { bigIntStringSchema } from "@/utils/queryParams";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { type NextPage } from "next";
 import { useRouter } from "next/router";
@@ -28,7 +27,7 @@ const shopDetailsFormSchema = z.object({
 
 const Home: NextPage = () => {
   const router = useRouter();
-  const shopId = bigIntStringSchema.parse(router.query.shopId);
+  const shopId = z.string().nullish().parse(router.query.shopId);
 
   const t = useAppTranslations();
   const role = useRole();
@@ -40,8 +39,8 @@ const Home: NextPage = () => {
 
   const { data: shop, isLoading: shopLoading } =
     api.shopSettings.getShopById.useQuery(
-      { id: shopId },
-      { enabled: role.isOwner },
+      { id: shopId! },
+      { enabled: !!shopId && role.isOwner },
     );
   useEffect(() => {
     if (shop) {

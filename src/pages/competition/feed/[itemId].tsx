@@ -2,13 +2,13 @@ import Layout, { StandardContentLayout } from "@/client/components/Layout";
 import { FeedDetails } from "@/client/components/feed/FeedDetails";
 import { ActionTitleBar } from "@/client/components/general/ActionTitleBar";
 import { api } from "@/utils/api";
-import { bigIntStringSchema } from "@/utils/queryParams";
 import { type NextPage } from "next";
 import { useRouter } from "next/router";
+import { z } from "zod";
 
 const Home: NextPage = () => {
   const router = useRouter();
-  const itemId = bigIntStringSchema.parse(router.query.itemId);
+  const itemId = z.string().nullish().parse(router.query.itemId);
 
   const { data: competition } =
     api.competition.competitionFeedItemById.useQuery(
@@ -20,7 +20,7 @@ const Home: NextPage = () => {
     <Layout title={competition?.title ?? "Competition"}>
       <StandardContentLayout title="Competition">
         <ActionTitleBar title={competition?.title}></ActionTitleBar>
-        <FeedDetails itemId={itemId} />
+        {!!itemId && <FeedDetails itemId={itemId} />}
       </StandardContentLayout>
     </Layout>
   );

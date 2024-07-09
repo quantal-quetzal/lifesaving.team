@@ -13,7 +13,7 @@ import {
 export const TrainingSessionAttendanceList = ({
   trainingSessionId,
 }: {
-  trainingSessionId: bigint | null;
+  trainingSessionId: string | null;
 }) => {
   const { data: trainingSession } = api.trainingSession.getById.useQuery(
     { id: trainingSessionId! },

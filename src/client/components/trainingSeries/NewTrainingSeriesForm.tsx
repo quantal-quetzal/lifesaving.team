@@ -50,7 +50,7 @@ export const NewTrainingSeriesForm = ({
   afterSubmit,
   afterSuccessfulSubmit,
 }: {
-  trainingGroupId: bigint;
+  trainingGroupId: string;
   beforeSubmit?: () => void;
   afterSubmit?: () => void;
   afterSuccessfulSubmit?: () => void;

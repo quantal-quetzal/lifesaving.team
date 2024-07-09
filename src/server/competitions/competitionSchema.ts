@@ -59,19 +59,19 @@ const kampfrichterSchema = z.array(
 );
 
 const disziplinSchema = z.object({
-  id: z.bigint(), // Assuming each discipline has a unique ID
+  id: z.string(), // Assuming each discipline has a unique ID
   strecke: z.string(),
   name: z.string(),
   beschreibung: z.string().optional(),
 });
 
 const disziplinReferenzSchema = z.object({
-  disziplinId: z.bigint(), // Reference to the discipline by ID
+  disziplinId: z.string(), // Reference to the discipline by ID
   pflichtzeitMs: z.number().optional(), // Mandatory time for the discipline reference
 });
 
 const wertungsklasseSchema = z.object({
-  id: z.bigint(),
+  id: z.string(),
   name: z.string(),
   geschlechtergetrennt: z.enum(["m/w", "mixed", "nicht getrennt"]),
   minAnzahlStarts: z.number(),

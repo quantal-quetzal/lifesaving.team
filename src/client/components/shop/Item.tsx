@@ -12,7 +12,7 @@ export const Item = ({
   bulkSaleName,
 }: {
   item?: {
-    id: bigint;
+    id: string;
     name: string;
     description: string;
     combinations: Array<{

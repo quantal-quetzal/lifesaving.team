@@ -57,11 +57,9 @@ model Athlete {
 
     archived Boolean @default(false)
 
-    attendance      Attendance[]
-    trainingGroup   TrainingGroup? @relation(fields: [trainingGroupId], references: [id])
-    trainingGroupId String?        @map("training_group_id")
-    certificates    Certificate[]
-    orgEntryDate    DateTime?      @map("org_entry_date") @db.Date
+    attendance   Attendance[]
+    certificates Certificate[]
+    orgEntryDate DateTime?     @map("org_entry_date") @db.Date
 
     address     Address?      @relation(fields: [addressId], references: [id])
     addressId   String?       @map("address_id")
@@ -74,9 +72,9 @@ model Athlete {
 
     competitionSquads AthleteCompetitionSquad[]
     uploadedDocuments AthleteDocumentUpload[]
+    trainingGroup     AthleteTrainingGroup[]
 
     @@index([organizationId])
-    @@index([trainingGroupId])
     @@index([addressId])
     @@map("athlete")
 }
@@ -188,15 +186,27 @@ enum Gender {
     @@map("gender")
 }
 
+model AthleteTrainingGroup {
+    id              String        @id @default(cuid()) @db.String(36)
+    athlete         Athlete       @relation(fields: [athleteId], references: [id])
+    trainingGroup   TrainingGroup @relation(fields: [trainingGroupId], references: [id])
+    athleteId       String        @db.String(36)
+    trainingGroupId String        @db.String(36)
+
+    @@unique([trainingGroupId, athleteId])
+    @@index([trainingGroupId])
+    @@index([athleteId])
+}
+
 model TrainingGroup {
-    id               String            @id @default(cuid()) @db.String(36)
-    organization     Organization      @relation(fields: [organizationId], references: [id])
-    organizationId   String            @map("organization_id")
+    id               String                 @id @default(cuid()) @db.String(36)
+    organization     Organization           @relation(fields: [organizationId], references: [id])
+    organizationId   String                 @map("organization_id")
     name             String
     description      String
-    athletes         Athlete[]
     trainingSeries   TrainingSeries[]
     trainingSessions TrainingSession[]
+    athletes         AthleteTrainingGroup[]
 
     @@index([organizationId])
     @@map("training_group")

@@ -30,7 +30,7 @@ const formSchema = z.object({
   config: chartConfigSchema,
 });
 
-export const EditDiagramForm = ({ chartId }: { chartId: bigint }) => {
+export const EditDiagramForm = ({ chartId }: { chartId: string }) => {
   const utils = api.useContext();
   const { mutateAsync: updateChart } = api.analytics.updateChart.useMutation({
     onSettled: () => utils.analytics.charts.invalidate(),

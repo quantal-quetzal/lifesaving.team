@@ -108,7 +108,7 @@ export const enrichAndCheckCartWithDbInformation = async ({
   shopId,
   items,
 }: {
-  shopId: BigInt;
+  shopId: string;
   items: CartItem[];
 }) => {
   const combinationsFromDb = await prisma.itemCombination.findMany({

@@ -47,7 +47,7 @@ export const disciplineRouter = createTRPCRouter({
       });
     }),
   delete: organizationProcedure
-    .input(z.object({ id: z.bigint() }))
+    .input(z.object({ id: z.string() }))
     .mutation(async ({ input, ctx }) => {
       const discipline = await prisma.discipline.findFirstOrThrow({
         where: { id: input.id, organizationId: ctx.organizationId },
@@ -65,7 +65,7 @@ export const disciplineRouter = createTRPCRouter({
       });
     }),
   archive: organizationProcedure
-    .input(z.object({ id: z.bigint(), archive: z.boolean() }))
+    .input(z.object({ id: z.string(), archive: z.boolean() }))
     .mutation(async ({ input, ctx }) => {
       await prisma.discipline.findFirstOrThrow({
         where: { id: input.id, organizationId: ctx.organizationId },

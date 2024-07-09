@@ -20,7 +20,7 @@ import {
 } from "../ui/Table";
 import { NiceUpdateContactDialog } from "./UpdateContactDialog";
 
-export const AthleteContactList = ({ athleteId }: { athleteId?: bigint }) => {
+export const AthleteContactList = ({ athleteId }: { athleteId?: string }) => {
   const utils = api.useContext();
   const { data: contacts } = api.athlete.getContactsByAthleteId.useQuery(
     { athleteId: athleteId!! },

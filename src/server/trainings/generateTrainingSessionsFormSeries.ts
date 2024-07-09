@@ -72,7 +72,7 @@ export const generateTrainingSessionsFormSeries = ({
     }
 
     sessions.push({
-      id: BigInt(-eventCount - 1),
+      id: -eventCount - 1 + "",
       trainingSeriesId: series.id,
       name: series.name,
       location: series.location,

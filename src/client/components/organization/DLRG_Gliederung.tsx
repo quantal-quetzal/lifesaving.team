@@ -25,7 +25,7 @@ const schema = z.object({
 export const DLRG_Gliederung = ({
   organizationId,
 }: {
-  organizationId?: bigint;
+  organizationId?: string;
 }) => {
   const roles = useRole();
 
@@ -71,10 +71,6 @@ export const DLRG_Gliederung = ({
       setIsSubmitting(false);
     }
   };
-
-  useEffect(() => {
-    console.log(roles.isAdmin);
-  }, []);
 
   return (
     <Form {...form}>

@@ -14,13 +14,13 @@ import { useToast } from "@/client/components/ui/useToast";
 import { useShopPathname } from "@/client/hooks/useShopPathname";
 import { api } from "@/utils/api";
 import { priceFormatter } from "@/utils/price";
-import { bigIntStringSchema } from "@/utils/queryParams";
 import { createId as cuid } from "@paralleldrive/cuid2";
 import { ChevronLeft } from "lucide-react";
 import { NextPage } from "next";
 import Link from "next/link";
 import { useRouter } from "next/router";
 import { useEffect, useState } from "react";
+import { z } from "zod";
 import { useCart } from "../../../../client/hooks/useCart";
 
 const Page: NextPage = () => {
@@ -30,20 +30,20 @@ const Page: NextPage = () => {
     query: { itemId, variantId, sizeId },
   } = router;
 
-  const parsedItemId = bigIntStringSchema.parse(itemId);
-  const parsedVariantId = bigIntStringSchema.parse(variantId);
-  const parsedSizeId = bigIntStringSchema.parse(sizeId);
+  const parsedItemId = z.string().nullish().parse(itemId);
+  const parsedVariantId = z.string().nullish().parse(variantId);
+  const parsedSizeId = z.string().nullish().parse(sizeId);
 
   const { data: item, isLoading: itemIsLoading } =
     api.shop.getItemById.useQuery(
-      { itemId: parsedItemId },
-      { enabled: parsedItemId >= 0 },
+      { itemId: parsedItemId!! },
+      { enabled: !!parsedItemId },
     );
 
   const cart = useCart();
   const pathname = useShopPathname();
 
-  const [combinationId, setCombinationId] = useState<bigint | null>(null);
+  const [combinationId, setCombinationId] = useState<string | null>(null);
   const selectedCombination =
     item?.combinations.find(
       (combination) => combination.id === combinationId,
@@ -55,7 +55,7 @@ const Page: NextPage = () => {
       .filter(
         (value, index, arr) => arr.map((i) => i.id).indexOf(value.id) === index,
       )
-      .sort((a, b) => Number(a.id - b.id)) ?? [];
+      .sort((a, b) => a.id.localeCompare(b.id)) ?? [];
   const availableSizes =
     item?.combinations
       .filter(
@@ -66,10 +66,10 @@ const Page: NextPage = () => {
       .filter(
         (value, index, arr) => arr.map((i) => i.id).indexOf(value.id) === index,
       )
-      .sort((a, b) => Number(a.id - b.id)) ?? [];
+      .sort((a, b) => a.id.localeCompare(b.id)) ?? [];
 
   useEffect(() => {
-    if (parsedVariantId >= 0 && parsedSizeId >= 0) {
+    if (!!parsedVariantId && !!parsedSizeId) {
       const selectedFromQueryParams = item?.combinations
         .filter((c) => c.variant.id === parsedVariantId)
         .find((c) => c.size.id === parsedSizeId)?.id;
@@ -129,7 +129,7 @@ const Page: NextPage = () => {
                         selectedCombination?.variant.id.toString() ?? undefined
                       }
                       onValueChange={(variant) => {
-                        const variantId = BigInt(variant);
+                        const variantId = variant;
 
                         const combinationsWithThisVariant =
                           item?.combinations.filter(
@@ -181,7 +181,7 @@ const Page: NextPage = () => {
                         selectedCombination?.size.id.toString() ?? undefined
                       }
                       onValueChange={(size) => {
-                        const sizeId = BigInt(size);
+                        const sizeId = size;
 
                         const combinationsWithThisSize =
                           item?.combinations.filter(

@@ -41,8 +41,8 @@ const hundredthsOfASecondFormatter = (value: number) => {
 };
 
 export const DisciplineOverAge: FC<{
-  athleteIds: bigint[];
-  disciplineId: bigint;
+  athleteIds: string[];
+  disciplineId: string;
 }> = ({ athleteIds, disciplineId }) => {
   const { data } = api.analytics.performances.useQuery({
     athleteIds,
@@ -122,7 +122,6 @@ export const DisciplineOverAge: FC<{
 
       if (Object.keys(e).length > 1) result.push(e);
     }
-    console.log({ result });
     return result;
   }, [data]);
 

@@ -6,7 +6,7 @@ import { Badge } from "./Badge";
 import { Command, CommandGroup, CommandItem } from "./Command";
 
 export type ItemType = {
-  value: string | number | bigint;
+  value: string | number;
   label: string;
 };
 

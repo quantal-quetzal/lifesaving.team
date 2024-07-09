@@ -88,7 +88,7 @@ export const fetchAndStoreRss = async ({ url }: { url: string }) => {
     where: { link: channel.link },
   });
 
-  const upsertItems = async ({ channelId }: { channelId: bigint }) => {
+  const upsertItems = async ({ channelId }: { channelId: string }) => {
     const promises = items.map(async (item) => {
       try {
         const link = item.link;

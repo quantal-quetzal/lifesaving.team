@@ -27,7 +27,7 @@ import {
   TableRow,
 } from "../ui/Table";
 
-export const SquadAthletesList = ({ squadId }: { squadId: bigint }) => {
+export const SquadAthletesList = ({ squadId }: { squadId: string }) => {
   const { data: squad } = api.competition.getCompetitionSquadById.useQuery({
     id: squadId,
   });
@@ -44,7 +44,7 @@ export const SquadAthletesList = ({ squadId }: { squadId: bigint }) => {
     }
   }, [squad]);
 
-  const [selected, setSelected] = useState<bigint[]>([]);
+  const [selected, setSelected] = useState<string[]>([]);
   const allSelected = squad?.athletes?.every((athlete) =>
     selected.includes(athlete.id),
   );

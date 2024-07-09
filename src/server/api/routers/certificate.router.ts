@@ -5,7 +5,7 @@ import { createTRPCRouter, organizationProcedure } from "../trpc";
 
 export const certificateRouter = createTRPCRouter({
   allForAthlete: organizationProcedure
-    .input(z.object({ athleteId: z.bigint() }))
+    .input(z.object({ athleteId: z.string() }))
     .query(async ({ input, ctx }) => {
       const athlete = await prisma.athlete.findUniqueOrThrow({
         where: {
@@ -25,10 +25,10 @@ export const certificateRouter = createTRPCRouter({
     .input(
       z
         .object({
-          athleteId: z.bigint(),
+          athleteId: z.string(),
           date: z.date(),
           type: z.enum(certificateTypeArray),
-          examinerId: z.bigint().nullish(),
+          examinerId: z.string().nullish(),
           examLocation: z.string().nullish(),
         })
         .refine(

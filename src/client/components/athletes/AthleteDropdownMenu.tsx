@@ -23,7 +23,7 @@ export const AthleteDropdownMenu = ({
   children,
   athleteId,
 }: {
-  athleteId?: bigint;
+  athleteId?: string;
   children: ReactNode;
 }) => {
   const utils = api.useContext();

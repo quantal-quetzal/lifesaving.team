@@ -8,8 +8,8 @@ import { z } from "zod";
  */
 export const cartItemSchema = z.object({
   uid: z.string(),
-  itemId: z.bigint(),
-  itemCombinationId: z.bigint(),
+  itemId: z.string(),
+  itemCombinationId: z.string(),
   originalSelection: z.object({
     images: z
       .array(
@@ -23,11 +23,11 @@ export const cartItemSchema = z.object({
     description: z.string(),
     price: z.number(),
     size: z.object({
-      id: z.bigint(),
+      id: z.string(),
       label: z.string(),
     }),
     variant: z.object({
-      id: z.bigint(),
+      id: z.string(),
       label: z.string(),
     }),
   }),

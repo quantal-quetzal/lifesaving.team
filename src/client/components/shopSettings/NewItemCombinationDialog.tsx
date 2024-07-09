@@ -12,7 +12,7 @@ import {
 } from "../ui/Dialog";
 import { NewItemCombinationForm } from "./NewItemCombinationForm";
 
-const NewItemCombinationDialog = ({ itemId }: { itemId: bigint }) => {
+const NewItemCombinationDialog = ({ itemId }: { itemId: string }) => {
   const modal = useModal();
 
   const [disabled, setDisabled] = useState(false);

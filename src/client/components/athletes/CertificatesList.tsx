@@ -16,7 +16,7 @@ const displayType = (type: string) => {
   return type;
 };
 
-export const CertificatesList = ({ athleteId }: { athleteId?: bigint }) => {
+export const CertificatesList = ({ athleteId }: { athleteId?: string }) => {
   const { data: certificates } = api.certificate.allForAthlete.useQuery(
     { athleteId: athleteId! },
     { enabled: !!athleteId },

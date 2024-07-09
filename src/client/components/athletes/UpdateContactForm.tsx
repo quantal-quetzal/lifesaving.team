@@ -22,8 +22,8 @@ const formSchema = z.object({
 });
 
 interface UpdateContactFormProps {
-  contactId: bigint;
-  athleteId?: bigint;
+  contactId: string;
+  athleteId?: string;
   beforeSubmit?: () => void;
   afterSubmit?: () => void;
   afterSuccessfulSubmit?: () => void;

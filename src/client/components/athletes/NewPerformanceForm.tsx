@@ -30,7 +30,7 @@ import {
 
 const schema = z.object({
   dateTime: z.date(),
-  disciplineId: z.bigint(),
+  disciplineId: z.string(),
   measuredValue: z.number().int().gt(0),
   location: z.string(),
   info: z.string(),
@@ -42,7 +42,7 @@ export const NewPerformanceForm = ({
   afterSubmit,
   afterSuccessfulSubmit,
 }: {
-  athleteId: bigint;
+  athleteId: string;
   beforeSubmit?: () => void;
   afterSubmit?: () => void;
   afterSuccessfulSubmit?: () => void;
@@ -147,7 +147,6 @@ export const NewPerformanceForm = ({
           control={form.control}
           name="measuredValue"
           render={({ field }) => {
-            console.log({ v: field.value });
             return (
               <FormItem>
                 <FormLabel>Measured Value</FormLabel>

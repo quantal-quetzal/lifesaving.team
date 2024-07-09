@@ -17,7 +17,7 @@ import { priceFormatter } from "@/utils/price";
 import { ChevronDown, MoreVertical } from "lucide-react";
 import { ItemDropdownMenu } from "./ItemDropdownMenu";
 
-const StockTable = ({ shopId }: { shopId: bigint }) => {
+const StockTable = ({ shopId }: { shopId: string }) => {
   const { data: items } = api.shopSettings.getItems.useQuery({ shopId });
 
   return (

@@ -52,7 +52,7 @@ export const PrintInvoicesCSVForm = ({
   afterSubmit,
   afterSuccessfulSubmit,
 }: {
-  orderIds: bigint[];
+  orderIds: string[];
   beforeSubmit?: () => void;
   afterSubmit?: () => void;
   afterSuccessfulSubmit?: () => void;

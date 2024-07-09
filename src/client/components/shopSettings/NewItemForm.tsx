@@ -26,7 +26,7 @@ export const NewItemForm = ({
   afterSubmit,
   afterSuccessfulSubmit,
 }: {
-  shopId: bigint;
+  shopId: string;
   beforeSubmit?: () => void;
   afterSubmit?: () => void;
   afterSuccessfulSubmit?: () => void;
