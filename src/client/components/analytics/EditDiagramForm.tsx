@@ -30,7 +30,7 @@ const formSchema = z.object({
   config: chartConfigSchema,
 });
 
-export const EditDiagramForm = ({ chartId }: { chartId: number }) => {
+export const EditDiagramForm = ({ chartId }: { chartId: string }) => {
   const utils = api.useContext();
   const { mutateAsync: updateChart } = api.analytics.updateChart.useMutation({
     onSettled: () => utils.analytics.charts.invalidate(),
@@ -50,7 +50,7 @@ export const EditDiagramForm = ({ chartId }: { chartId: number }) => {
         form.setValue("model", chart.model as (typeof ChartModels)[number]);
         form.setValue("config", chart.config);
       },
-    }
+    },
   );
 
   const selectedModel = form.watch("model");
@@ -156,14 +156,16 @@ export const EditDiagramForm = ({ chartId }: { chartId: number }) => {
                       }
                       selected={
                         athletes
-                          ?.filter((a) => field.value?.includes(a.id))
+                          ?.filter((a) =>
+                            field.value?.includes(a.id.toString()),
+                          )
                           .map((a) => ({
                             value: a.id,
                             label: a.name,
                           })) ?? []
                       }
                       setSelected={(values) =>
-                        field.onChange(values.map((v) => v.value))
+                        field.onChange(values.map((v) => v.value.toString()))
                       }
                       placeholder="Select the athletes"
                     />

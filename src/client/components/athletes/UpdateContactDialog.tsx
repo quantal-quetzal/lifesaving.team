@@ -14,8 +14,8 @@ import {
 import { UpdateContactForm } from "./UpdateContactForm";
 
 interface UpdateContactDialogProps {
-  contactId: number;
-  athleteId?: number;
+  contactId: string;
+  athleteId?: string;
 }
 
 const UpdateContactDialog = ({

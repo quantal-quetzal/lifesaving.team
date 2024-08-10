@@ -13,7 +13,7 @@ export const ItemDropdownMenu = ({
   children,
   itemId,
 }: {
-  itemId?: number;
+  itemId?: string;
   children: ReactNode;
 }) => {
   if (!itemId) return null;

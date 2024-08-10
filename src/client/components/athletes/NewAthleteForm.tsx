@@ -114,7 +114,7 @@ export const NewAthleteForm = ({
   afterSubmit,
   afterSuccessfulSubmit,
 }: {
-  trainingGroupId?: number;
+  trainingGroupId?: string;
   beforeSubmit?: () => void;
   afterSubmit?: () => void;
   afterSuccessfulSubmit?: () => void;

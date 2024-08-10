@@ -123,7 +123,7 @@ const formSchema = z.object({
   plan: z.string().optional(),
 });
 
-export const TrainingSessionPlanForm = ({ id }: { id: number | null }) => {
+export const TrainingSessionPlanForm = ({ id }: { id: string | null }) => {
   const { mutateAsync: enhance } = api.plan.enhance.useMutation();
   const { mutateAsync: trainingSessionUpdate } =
     api.trainingSession.update.useMutation();
@@ -140,7 +140,7 @@ export const TrainingSessionPlanForm = ({ id }: { id: number | null }) => {
         form.setValue("plan", data?.plan?.plan ?? "");
       },
       staleTime: Infinity,
-    }
+    },
   );
 
   const [isSubmitting, setIsSubmitting] = useState(false);
@@ -224,7 +224,7 @@ export const TrainingSessionPlanForm = ({ id }: { id: number | null }) => {
                   if (printWindow) {
                     printWindow.document.open();
                     printWindow.document.write(
-                      `<html><head><title>Print Plan</title><style>${planCss}</style></head><body><div class="plan_markdown">${html}</div></body></html>`
+                      `<html><head><title>Print Plan</title><style>${planCss}</style></head><body><div class="plan_markdown">${html}</div></body></html>`,
                     );
                     printWindow.document.close();
 

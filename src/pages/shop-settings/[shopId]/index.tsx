@@ -27,7 +27,7 @@ const shopDetailsFormSchema = z.object({
 
 const Home: NextPage = () => {
   const router = useRouter();
-  const shopId = Number(router.query.shopId);
+  const shopId = z.string().nullish().parse(router.query.shopId);
 
   const t = useAppTranslations();
   const role = useRole();
@@ -39,8 +39,8 @@ const Home: NextPage = () => {
 
   const { data: shop, isLoading: shopLoading } =
     api.shopSettings.getShopById.useQuery(
-      { id: shopId },
-      { enabled: role.isOwner }
+      { id: shopId! },
+      { enabled: !!shopId && role.isOwner },
     );
   useEffect(() => {
     if (shop) {

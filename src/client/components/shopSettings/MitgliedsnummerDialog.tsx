@@ -19,7 +19,7 @@ const MitgliedsnummerDialog = ({
   customerName,
 }: {
   preset?: string | null;
-  customerId: number;
+  customerId: string;
   customerName: string;
 }) => {
   const modal = useModal();
@@ -80,5 +80,5 @@ const MitgliedsnummerDialog = ({
 };
 
 export const NiceMitgliedsnummerDialog = NiceModal.create(
-  MitgliedsnummerDialog
+  MitgliedsnummerDialog,
 );

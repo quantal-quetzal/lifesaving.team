@@ -15,7 +15,7 @@ import { NewAthleteForm } from "./NewAthleteForm";
 const NewAthleteDialog = ({
   trainingGroupId,
 }: {
-  trainingGroupId?: number;
+  trainingGroupId?: string;
 }) => {
   const modal = useModal();
 

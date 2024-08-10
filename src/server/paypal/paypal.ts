@@ -24,7 +24,7 @@ const generateAccessToken = async () => {
       throw new Error("MISSING_API_CREDENTIALS");
     }
     const auth = Buffer.from(
-      env.NEXT_PUBLIC_PAYPAL_CLIENT_ID + ":" + env.PAYPAL_CLIENT_SECRET
+      env.NEXT_PUBLIC_PAYPAL_CLIENT_ID + ":" + env.PAYPAL_CLIENT_SECRET,
     ).toString("base64");
 
     const response = await fetch(`${env.PAYPAL_URL}/v1/oauth2/token`, {
@@ -53,7 +53,7 @@ export const createOrder = async ({
   const CURRENCY_EUR = "EUR";
   const itemValueTotal = purchaseItems.reduce(
     (prev, curr) => prev + curr.price,
-    0
+    0,
   );
   const purchase_unit: PurchaseUnit = {
     shipping: {
@@ -108,7 +108,7 @@ export const enrichAndCheckCartWithDbInformation = async ({
   shopId,
   items,
 }: {
-  shopId: number;
+  shopId: string;
   items: CartItem[];
 }) => {
   const combinationsFromDb = await prisma.itemCombination.findMany({
@@ -119,7 +119,7 @@ export const enrichAndCheckCartWithDbInformation = async ({
   const enrichedItems = items.map((item) => ({
     ...item,
     combinationFromDb: combinationsFromDb.find(
-      (c) => c.id === item.itemCombinationId
+      (c) => c.id === item.itemCombinationId,
     ),
   }));
 
@@ -148,7 +148,7 @@ export const enrichAndCheckCartWithDbInformation = async ({
         id: combinationFromDb.id,
         db_stock: combinationFromDb.stock,
         in_cart: items.filter(
-          (i) => i.itemCombinationId === combinationFromDb.id
+          (i) => i.itemCombinationId === combinationFromDb.id,
         ).length,
       });
 
@@ -208,7 +208,7 @@ export const captureOrder = async (orderID: string) => {
   } else if (httpStatusCode >= 200 && httpStatusCode < 300) {
     console.error(
       "order payment captured but response could not be parsed",
-      jsonResponse
+      jsonResponse,
     );
     return "response_did_not_match_schema";
   } else {

@@ -15,7 +15,7 @@ export const OrdersDropdownMenu = ({
   disabled,
   orderIds,
 }: {
-  orderIds: number[];
+  orderIds: string[];
   disabled?: boolean;
   children: ReactNode;
 }) => {

@@ -12,7 +12,7 @@ import {
 } from "../ui/Dialog";
 import { PrintInvoicesCSVForm } from "./PrintInvoicesCSVForm";
 
-const PrintInvoicesCSVDialog = ({ orderIds }: { orderIds: number[] }) => {
+const PrintInvoicesCSVDialog = ({ orderIds }: { orderIds: string[] }) => {
   const modal = useModal();
 
   const [disabled, setDisabled] = useState(false);
@@ -53,5 +53,5 @@ const PrintInvoicesCSVDialog = ({ orderIds }: { orderIds: number[] }) => {
 };
 
 export const NicePrintInvoicesCSVDialog = NiceModal.create(
-  PrintInvoicesCSVDialog
+  PrintInvoicesCSVDialog,
 );

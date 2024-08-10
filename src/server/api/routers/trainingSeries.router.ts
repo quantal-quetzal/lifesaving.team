@@ -6,7 +6,7 @@ import { createTRPCRouter, organizationProcedure } from "../trpc";
 
 export const trainingSeriesRouter = createTRPCRouter({
   allTrainingSeries: organizationProcedure
-    .input(z.object({ trainingGroupId: z.number() }))
+    .input(z.object({ trainingGroupId: z.string() }))
     .query(async ({ input, ctx: { organizationId } }) => {
       return prisma.trainingSeries.findMany({
         where: {
@@ -26,7 +26,7 @@ export const trainingSeriesRouter = createTRPCRouter({
   create: organizationProcedure
     .input(
       z.object({
-        trainingGroupId: z.number(),
+        trainingGroupId: z.string(),
         name: z.string(),
         location: z.string().optional(),
         durationMinutes: z.number(),
@@ -36,7 +36,7 @@ export const trainingSeriesRouter = createTRPCRouter({
         every: z.nativeEnum(RecursEvery),
         daysOfWeek: z.array(z.nativeEnum(Weekday)),
         monthlyRecurring: z.nativeEnum(MonthlyRecurring).optional(),
-      })
+      }),
     )
     .mutation(({ input, ctx: { organizationId } }) => {
       return prisma.trainingSeries.create({
@@ -61,8 +61,8 @@ export const trainingSeriesRouter = createTRPCRouter({
   delete: organizationProcedure
     .input(
       z.object({
-        trainingSeriesId: z.number(),
-      })
+        trainingSeriesId: z.string(),
+      }),
     )
     .mutation(async ({ input, ctx }) => {
       const trainingSeries = await prisma.trainingSeries.findUniqueOrThrow({

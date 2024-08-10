@@ -12,7 +12,7 @@ import {
 } from "../ui/Dialog";
 import { NewItemCombinationForm } from "./NewItemCombinationForm";
 
-const NewItemCombinationDialog = ({ itemId }: { itemId: number }) => {
+const NewItemCombinationDialog = ({ itemId }: { itemId: string }) => {
   const modal = useModal();
 
   const [disabled, setDisabled] = useState(false);
@@ -53,5 +53,5 @@ const NewItemCombinationDialog = ({ itemId }: { itemId: number }) => {
 };
 
 export const NiceNewItemCombinationDialog = NiceModal.create(
-  NewItemCombinationDialog
+  NewItemCombinationDialog,
 );

@@ -16,7 +16,7 @@ import {
 } from "../ui/Table";
 
 const formSchema = z.object({
-  selectedAthleteIds: z.array(z.number()),
+  selectedAthleteIds: z.array(z.string()),
 });
 
 export const GroupMembersDialogForm = ({
@@ -25,7 +25,7 @@ export const GroupMembersDialogForm = ({
   afterSubmit,
   afterSuccessfulSubmit,
 }: {
-  trainingGroupId: number | null;
+  trainingGroupId: string | null;
   beforeSubmit?: () => void;
   afterSubmit?: () => void;
   afterSuccessfulSubmit?: () => void;
@@ -41,7 +41,7 @@ export const GroupMembersDialogForm = ({
 
   const { data: trainingGroup } = api.trainingGroup.getById.useQuery(
     { id: trainingGroupId! },
-    { enabled: !!trainingGroupId, staleTime: Infinity }
+    { enabled: !!trainingGroupId, staleTime: Infinity },
   );
   const { data: allAthletes } = api.athlete.allAthletes.useQuery();
 
@@ -112,8 +112,8 @@ export const GroupMembersDialogForm = ({
                             onClick={() =>
                               field.onChange(
                                 selectedAthleteIds.filter(
-                                  (id) => id !== athlete.id
-                                )
+                                  (id) => id !== athlete.id,
+                                ),
                               )
                             }
                           />
@@ -124,7 +124,7 @@ export const GroupMembersDialogForm = ({
                           {athlete.dateOfBirth
                             ? format(
                                 new Date(athlete.dateOfBirth),
-                                "dd.MM.yyyy"
+                                "dd.MM.yyyy",
                               )
                             : ""}
                         </TableCell>
@@ -161,7 +161,7 @@ export const GroupMembersDialogForm = ({
                           {athlete.dateOfBirth
                             ? format(
                                 new Date(athlete.dateOfBirth),
-                                "dd.MM.yyyy"
+                                "dd.MM.yyyy",
                               )
                             : ""}
                         </TableCell>

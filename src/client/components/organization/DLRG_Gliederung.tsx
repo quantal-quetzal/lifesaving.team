@@ -25,7 +25,7 @@ const schema = z.object({
 export const DLRG_Gliederung = ({
   organizationId,
 }: {
-  organizationId?: number;
+  organizationId?: string;
 }) => {
   const roles = useRole();
 
@@ -40,7 +40,7 @@ export const DLRG_Gliederung = ({
   const utils = api.useContext();
   const { data: organization } = api.organization.getById.useQuery(
     { id: organizationId! },
-    { enabled: !!organizationId }
+    { enabled: !!organizationId },
   );
 
   const { mutateAsync: updateOrganization } =
@@ -71,10 +71,6 @@ export const DLRG_Gliederung = ({
       setIsSubmitting(false);
     }
   };
-
-  useEffect(() => {
-    console.log(roles.isAdmin);
-  }, []);
 
   return (
     <Form {...form}>

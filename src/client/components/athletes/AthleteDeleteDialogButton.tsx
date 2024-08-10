@@ -17,7 +17,7 @@ import { IconButton } from "../ui/Button";
 export const AthleteDeleteDialogButton = ({
   athleteId,
 }: {
-  athleteId?: number;
+  athleteId?: string;
 }) => {
   const utils = api.useContext();
   const { mutateAsync: deleteAthlete, isLoading } =

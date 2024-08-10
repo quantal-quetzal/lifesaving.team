@@ -147,14 +147,16 @@ export const NewDiagramForm = () => {
                       }
                       selected={
                         athletes
-                          ?.filter((a) => field.value?.includes(a.id))
+                          ?.filter((a) =>
+                            field.value?.includes(a.id.toString()),
+                          )
                           .map((a) => ({
                             value: a.id,
                             label: a.name,
                           })) ?? []
                       }
                       setSelected={(values) =>
-                        field.onChange(values.map((v) => v.value))
+                        field.onChange(values.map((v) => v.value.toString()))
                       }
                       placeholder="Select the athletes"
                     />
