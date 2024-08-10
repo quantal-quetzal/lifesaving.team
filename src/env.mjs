@@ -35,9 +35,6 @@ export const env = createEnv({
 
     PAYPAL_CLIENT_SECRET: z.string().min(1),
     PAYPAL_URL: z.string().min(1),
-
-    TURSO_DATABASE_URL: z.string().min(1),
-    TURSO_AUTH_TOKEN: z.string().min(1),
   },
 
   /**
@@ -82,8 +79,6 @@ export const env = createEnv({
     NEXT_PUBLIC_PAYPAL_CLIENT_ID: process.env.NEXT_PUBLIC_PAYPAL_CLIENT_ID,
     PAYPAL_CLIENT_SECRET: process.env.PAYPAL_CLIENT_SECRET,
     PAYPAL_URL: process.env.PAYPAL_URL,
-    TURSO_DATABASE_URL: process.env.TURSO_DATABASE_URL,
-    TURSO_AUTH_TOKEN: process.env.TURSO_AUTH_TOKEN,
   },
   /**
    * Run `build` or `dev` with `SKIP_ENV_VALIDATION` to skip env validation.
