@@ -30,6 +30,7 @@ import { ChevronDown, MoreVertical, XCircle } from "lucide-react";
 import { type NextPage } from "next";
 import { useRouter } from "next/router";
 import { useEffect, useState } from "react";
+import { z } from "zod";
 
 const Expanded = ({
   order,
@@ -66,7 +67,7 @@ const Expanded = ({
                   >
                     <div className="flex gap-2">
                       <span className="text-muted-foreground">
-                        Art.Nr. {orderedItem.itemCombinationId}
+                        Art.Nr. {orderedItem.itemCombinationId.toString()}
                       </span>
                       <span>{`${orderedItem.item.name}, Gr. ${orderedItem.size.label}, ${orderedItem.variant.label}`}</span>
                     </div>
@@ -83,8 +84,8 @@ const Expanded = ({
                   {priceFormatter.format(
                     order.orderedItems.reduce(
                       (prev, curr) => prev + curr.price,
-                      0
-                    ) ?? 0
+                      0,
+                    ) ?? 0,
                   )}
                 </span>
               </li>
@@ -98,23 +99,26 @@ const Expanded = ({
 
 const Page: NextPage = () => {
   const router = useRouter();
-  const shopId = Number(router.query.shopId);
+  const shopId = z.string().nullish().parse(router.query.shopId);
 
   const [fromDate, setFromDate] = useState<Date | undefined>();
   const [untilDate, setUntilDate] = useState<Date | undefined>();
 
   const t = useAppTranslations();
-  const { data: orders } = api.shopSettings.getOrders.useQuery({
-    shopId,
-    filter: { status: ["COMPLETED", "CREATED"], fromDate, untilDate },
-  });
+  const { data: orders } = api.shopSettings.getOrders.useQuery(
+    {
+      shopId: shopId!,
+      filter: { status: ["COMPLETED", "CREATED"], fromDate, untilDate },
+    },
+    { enabled: !!shopId },
+  );
 
-  const [selected, setSelected] = useState<number[]>([]);
+  const [selected, setSelected] = useState<string[]>([]);
   useEffect(() => {
     if (orders) {
       const allOrderIds = orders?.map((o) => o.id) ?? [];
       setSelected(
-        selected.filter((selected) => allOrderIds.includes(selected))
+        selected.filter((selected) => allOrderIds.includes(selected)),
       );
     }
   }, [orders]);
@@ -204,7 +208,7 @@ const Page: NextPage = () => {
                                   setSelected([...selected, order.id]);
                                 } else {
                                   setSelected(
-                                    [...selected].filter((s) => s !== order.id)
+                                    [...selected].filter((s) => s !== order.id),
                                   );
                                 }
                               }}
@@ -213,7 +217,9 @@ const Page: NextPage = () => {
                           </div>
                         </TableCell>
                         <TableCell className="md:w-[80px]">
-                          <Badge variant={"secondary"}>{order.id}</Badge>
+                          <Badge variant={"secondary"}>
+                            {order.id.toString()}
+                          </Badge>
                         </TableCell>
                         <TableCell>
                           <div className="flex flex-col">
@@ -237,7 +243,7 @@ const Page: NextPage = () => {
                                     "flex items-center",
                                     order.customer?.dlrgManagerMembershipNumber
                                       ? "text-blue-600/60"
-                                      : "text-orange-600/60"
+                                      : "text-orange-600/60",
                                   )}
                                   onClick={(e) => {
                                     e.stopPropagation();
@@ -255,7 +261,7 @@ const Page: NextPage = () => {
                                           ]
                                             .filter(Boolean)
                                             .join(" "),
-                                        }
+                                        },
                                       );
                                     }
                                   }}
@@ -288,8 +294,8 @@ const Page: NextPage = () => {
                           {priceFormatter.format(
                             order.orderedItems.reduce(
                               (prev, curr) => curr.price + prev,
-                              0
-                            )
+                              0,
+                            ),
                           )}
                         </TableCell>
                       </TableRow>

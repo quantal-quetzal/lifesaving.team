@@ -4,7 +4,7 @@ export const isItemAvailable = async ({
   itemId,
   date = new Date(),
 }: {
-  itemId: number;
+  itemId: string;
   date?: Date;
 }): Promise<false | "BULK" | "GENERAL"> => {
   // Fetch the item with the provided itemId from the database.

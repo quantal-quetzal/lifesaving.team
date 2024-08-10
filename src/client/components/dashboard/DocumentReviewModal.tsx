@@ -35,14 +35,14 @@ import { typeToString } from "./UnassignedDocumentsList";
 type Athlete = RouterOutputs["athlete"]["allAthletes"][number];
 
 const formSchema = z.object({
-  documentId: z.number().positive(),
-  athleteId: z.number().positive(),
+  documentId: z.string().min(1),
+  athleteId: z.string().min(1),
 });
 
 const DocumentReviewModal = ({
   athleteDocumentId,
 }: {
-  athleteDocumentId: number;
+  athleteDocumentId: string;
 }) => {
   const modal = useModal();
   const toast = useToast();
@@ -73,8 +73,8 @@ const DocumentReviewModal = ({
 
   const form = useForm<z.infer<typeof formSchema>>({
     defaultValues: {
-      documentId: -1,
-      athleteId: -1,
+      documentId: "",
+      athleteId: "",
     },
     resolver: zodResolver(formSchema),
   });

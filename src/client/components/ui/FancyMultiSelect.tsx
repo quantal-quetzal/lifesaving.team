@@ -46,7 +46,7 @@ export function FancyMultiSelect<T extends ItemType>({
         }
       }
     },
-    []
+    [],
   );
 
   const selectables = items.filter((item) => !selected.includes(item));

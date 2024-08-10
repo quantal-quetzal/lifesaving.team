@@ -65,7 +65,7 @@ export const getPresignedPutUrl = async ({
   folder,
   mime,
 }: {
-  organizationId: number;
+  organizationId: string;
   folder: string;
   mime: ContentType;
 }) => {

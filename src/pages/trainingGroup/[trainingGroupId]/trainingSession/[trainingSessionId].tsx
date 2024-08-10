@@ -22,14 +22,18 @@ import { api } from "@/utils/api";
 import { Pen } from "lucide-react";
 import { type NextPage } from "next";
 import { useRouter } from "next/router";
+import { z } from "zod";
 
 const Home: NextPage = () => {
   const router = useRouter();
-  const trainingSessionId = Number(router.query.trainingSessionId);
+  const trainingSessionId = z
+    .string()
+    .nullish()
+    .parse(router.query.trainingSessionId);
 
   const { data: trainingSession } = api.trainingSession.getById.useQuery(
     { id: trainingSessionId! },
-    { enabled: !!trainingSessionId }
+    { enabled: !!trainingSessionId },
   );
 
   const title = trainingSession?.name ?? "Einheit";
@@ -37,55 +41,57 @@ const Home: NextPage = () => {
   return (
     <Layout title={title}>
       <StandardContentLayout title={title}>
-        <Tabs defaultValue="attendance">
-          <TabsList className="grid w-full grid-cols-3">
-            <TabsTrigger value="details">Details</TabsTrigger>
-            <TabsTrigger value="plan">Plan</TabsTrigger>
-            <TabsTrigger value="attendance">Anwesenheit</TabsTrigger>
-          </TabsList>
-          <TabsContent value="details">
-            <Card>
-              <CardHeader>
-                <CardTitle>Plan</CardTitle>
-                <CardDescription></CardDescription>
-              </CardHeader>
-              <CardContent>
-                <TrainingSessionDetailsForm id={trainingSessionId} />
-              </CardContent>
-            </Card>
-          </TabsContent>
-          <TabsContent value="plan">
-            <Card>
-              <CardHeader>
-                <CardTitle>Plan</CardTitle>
-                <CardDescription></CardDescription>
-              </CardHeader>
-              <CardContent>
-                <TrainingSessionPlanForm id={trainingSessionId} />
-              </CardContent>
-            </Card>
-          </TabsContent>
-          <TabsContent value="attendance">
-            <Card>
-              <CardHeader>
-                <ActionTitleBar title={"Anwesenheit"}>
-                  <TrainingSessionAttendanceDialog
+        {!!trainingSessionId && (
+          <Tabs defaultValue="attendance">
+            <TabsList className="grid w-full grid-cols-3">
+              <TabsTrigger value="details">Details</TabsTrigger>
+              <TabsTrigger value="plan">Plan</TabsTrigger>
+              <TabsTrigger value="attendance">Anwesenheit</TabsTrigger>
+            </TabsList>
+            <TabsContent value="details">
+              <Card>
+                <CardHeader>
+                  <CardTitle>Plan</CardTitle>
+                  <CardDescription></CardDescription>
+                </CardHeader>
+                <CardContent>
+                  <TrainingSessionDetailsForm id={trainingSessionId} />
+                </CardContent>
+              </Card>
+            </TabsContent>
+            <TabsContent value="plan">
+              <Card>
+                <CardHeader>
+                  <CardTitle>Plan</CardTitle>
+                  <CardDescription></CardDescription>
+                </CardHeader>
+                <CardContent>
+                  <TrainingSessionPlanForm id={trainingSessionId} />
+                </CardContent>
+              </Card>
+            </TabsContent>
+            <TabsContent value="attendance">
+              <Card>
+                <CardHeader>
+                  <ActionTitleBar title={"Anwesenheit"}>
+                    <TrainingSessionAttendanceDialog
+                      trainingSessionId={trainingSessionId}
+                    >
+                      <IconButton icon={Pen} title="Update">
+                        Hinzu/Ändern
+                      </IconButton>
+                    </TrainingSessionAttendanceDialog>
+                  </ActionTitleBar>
+                </CardHeader>
+                <CardContent>
+                  <TrainingSessionAttendanceList
                     trainingSessionId={trainingSessionId}
-                  >
-                    <IconButton icon={Pen} title="Update">
-                      Hinzu/Ändern
-                    </IconButton>
-                  </TrainingSessionAttendanceDialog>
-                </ActionTitleBar>
-              </CardHeader>
-              <CardContent>
-                <TrainingSessionAttendanceList
-                  trainingSessionId={trainingSessionId}
-                ></TrainingSessionAttendanceList>
-              </CardContent>
-            </Card>
-          </TabsContent>
-        </Tabs>
+                  ></TrainingSessionAttendanceList>
+                </CardContent>
+              </Card>
+            </TabsContent>
+          </Tabs>
+        )}
       </StandardContentLayout>
     </Layout>
   );

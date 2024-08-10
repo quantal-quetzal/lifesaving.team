@@ -18,12 +18,9 @@ export const Breadcrumbs = ({}: {}) => {
 
   const mapping = ({ crumb }: { crumb: string }) => {
     if (crumb === "[trainingGroupId]") {
-      console.log({ crumb });
-      console.log({ id: Number(query[crumb]) });
-
       return {
         label: allTrainingGroups?.find(
-          (group) => group.id === Number(query["trainingGroupId"]),
+          (group) => group.id === query["trainingGroupId"],
         )?.name,
       };
     }

@@ -4,22 +4,23 @@ import { ActionTitleBar } from "@/client/components/general/ActionTitleBar";
 import { api } from "@/utils/api";
 import { type NextPage } from "next";
 import { useRouter } from "next/router";
+import { z } from "zod";
 
 const Home: NextPage = () => {
   const router = useRouter();
-  const itemId = Number(router.query.itemId);
+  const itemId = z.string().nullish().parse(router.query.itemId);
 
   const { data: competition } =
     api.competition.competitionFeedItemById.useQuery(
       { id: itemId! },
-      { enabled: !!itemId }
+      { enabled: !!itemId },
     );
 
   return (
     <Layout title={competition?.title ?? "Competition"}>
       <StandardContentLayout title="Competition">
         <ActionTitleBar title={competition?.title}></ActionTitleBar>
-        <FeedDetails itemId={itemId} />
+        {!!itemId && <FeedDetails itemId={itemId} />}
       </StandardContentLayout>
     </Layout>
   );

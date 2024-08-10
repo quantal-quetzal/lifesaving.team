@@ -31,7 +31,7 @@ export const competitionRouter = createTRPCRouter({
       });
     }),
   competitionFeedItemById: organizationProcedure
-    .input(z.object({ id: z.number() }))
+    .input(z.object({ id: z.string() }))
     .query(async ({ input }) => {
       return prisma.rssItem.findUnique({
         where: { id: input.id },
@@ -58,7 +58,7 @@ export const competitionRouter = createTRPCRouter({
       });
     }),
   deleteCompetitionSquad: organizationProcedure
-    .input(z.object({ id: z.number() }))
+    .input(z.object({ id: z.string() }))
     .mutation(async ({ input, ctx }) => {
       await prisma.$transaction([
         prisma.athleteCompetitionSquad.deleteMany({
@@ -75,9 +75,9 @@ export const competitionRouter = createTRPCRouter({
   updateCompetitionSquad: organizationProcedure
     .input(
       z.object({
-        id: z.number(),
+        id: z.string(),
         name: z.string().optional(),
-        athleteIds: z.array(z.number()).optional(),
+        athleteIds: z.array(z.string()).optional(),
       }),
     )
     .mutation(async ({ input, ctx }) => {
@@ -127,7 +127,7 @@ export const competitionRouter = createTRPCRouter({
     });
   }),
   getCompetitionSquadById: organizationProcedure
-    .input(z.object({ id: z.number() }))
+    .input(z.object({ id: z.string() }))
     .query(async ({ input, ctx }) => {
       const getDec31TwoYearsAgo = (inputDate: Date): Date =>
         new Date(inputDate.getFullYear() - 2, 11, 31);

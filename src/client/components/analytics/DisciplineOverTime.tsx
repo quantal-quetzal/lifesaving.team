@@ -40,8 +40,8 @@ const hundredthsOfASecondFormatter = (value: number) => {
 };
 
 export const DisciplineOverTime: FC<{
-  athleteIds: number[];
-  disciplineId: number;
+  athleteIds: string[];
+  disciplineId: string;
 }> = ({ athleteIds, disciplineId }) => {
   const { data } = api.analytics.performances.useQuery({
     athleteIds,
@@ -52,7 +52,7 @@ export const DisciplineOverTime: FC<{
     if (!data) return null;
     const performanceDatesSet = new Set<number>();
     data.performances.forEach((p) =>
-      performanceDatesSet.add(p.dateTime.getTime())
+      performanceDatesSet.add(p.dateTime.getTime()),
     );
 
     const performanceDatesArray = Array.from(performanceDatesSet);
@@ -64,9 +64,9 @@ export const DisciplineOverTime: FC<{
       };
       data.athletes.forEach((a) => {
         const performance = data.performances.find(
-          (p) => p.athleteId === a.id && p.dateTime.getTime() === date
+          (p) => p.athleteId === a.id && p.dateTime.getTime() === date,
         );
-        result[a.id] = performance?.measuredValue;
+        result[a.id.toString()] = performance?.measuredValue;
       });
       return result;
     });

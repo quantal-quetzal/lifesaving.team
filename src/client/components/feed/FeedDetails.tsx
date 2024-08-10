@@ -2,11 +2,11 @@ import { api } from "@/utils/api";
 import Link from "next/link";
 import { useEffect } from "react";
 
-export const FeedDetails = ({ itemId }: { itemId: number | null }) => {
+export const FeedDetails = ({ itemId }: { itemId: string | null }) => {
   const { data: competition } =
     api.competition.competitionFeedItemById.useQuery(
       { id: itemId! },
-      { enabled: !!itemId, staleTime: Infinity }
+      { enabled: !!itemId, staleTime: Infinity },
     );
 
   useEffect(() => {

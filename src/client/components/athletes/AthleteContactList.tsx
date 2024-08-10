@@ -20,11 +20,11 @@ import {
 } from "../ui/Table";
 import { NiceUpdateContactDialog } from "./UpdateContactDialog";
 
-export const AthleteContactList = ({ athleteId }: { athleteId?: number }) => {
+export const AthleteContactList = ({ athleteId }: { athleteId?: string }) => {
   const utils = api.useContext();
   const { data: contacts } = api.athlete.getContactsByAthleteId.useQuery(
     { athleteId: athleteId!! },
-    { enabled: !!athleteId }
+    { enabled: !!athleteId },
   );
   const { mutateAsync: deleteAthleteContact } =
     api.athlete.deleteAthleteContact.useMutation({

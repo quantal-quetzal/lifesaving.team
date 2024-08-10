@@ -19,7 +19,7 @@ export const NewPerformanceDialog = ({
 }: {
   open: boolean;
   setOpen: (open: boolean) => void;
-  athleteId: number;
+  athleteId: string;
 }) => {
   const [disabled, setDisabled] = useState(false);
   return (

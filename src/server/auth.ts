@@ -29,8 +29,8 @@ declare module "next-auth" {
       id: string;
       membership?: {
         role: MembershipRole;
-        organizationId: number;
-        organization: { id: number; isPersonal: boolean };
+        organizationId: string;
+        organization: { id: string; isPersonal: boolean };
       };
     } & DefaultSession["user"];
   }

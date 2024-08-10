@@ -7,10 +7,11 @@ import NiceModal from "@ebay/nice-modal-react";
 import { Plus } from "lucide-react";
 import { type NextPage } from "next";
 import { useRouter } from "next/router";
+import { z } from "zod";
 
 const Home: NextPage = () => {
   const router = useRouter();
-  const shopId = Number(router.query.shopId);
+  const shopId = z.string().nullish().parse(router.query.shopId);
 
   const t = useAppTranslations();
 
@@ -19,18 +20,20 @@ const Home: NextPage = () => {
       <StandardContentLayout
         title={t.ShopPage.ItemsTitle}
         actions={[
-          <IconButton
-            key="item_create"
-            icon={Plus}
-            title="Add"
-            onClick={() => NiceModal.show(NiceNewItemDialog, { shopId })}
-          >
-            Add
-          </IconButton>,
-        ]}
+          !!shopId ? (
+            <IconButton
+              key="item_create"
+              icon={Plus}
+              title="Add"
+              onClick={() => NiceModal.show(NiceNewItemDialog, { shopId })}
+            >
+              Add
+            </IconButton>
+          ) : null,
+        ].flatMap((e) => (e ? [e] : []))}
       >
         <div className="flex flex-col gap-5">
-          <StockTable shopId={shopId} />
+          {!!shopId && <StockTable shopId={shopId} />}
         </div>
       </StandardContentLayout>
     </Layout>

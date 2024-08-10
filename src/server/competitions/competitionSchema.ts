@@ -55,23 +55,23 @@ const kampfrichterProTeilnehmerSchema = z.object({
 });
 
 const kampfrichterSchema = z.array(
-  kampfrichterPauschalSchema.or(kampfrichterProTeilnehmerSchema)
+  kampfrichterPauschalSchema.or(kampfrichterProTeilnehmerSchema),
 );
 
 const disziplinSchema = z.object({
-  id: z.number(), // Assuming each discipline has a unique ID
+  id: z.string(), // Assuming each discipline has a unique ID
   strecke: z.string(),
   name: z.string(),
   beschreibung: z.string().optional(),
 });
 
 const disziplinReferenzSchema = z.object({
-  disziplinId: z.number(), // Reference to the discipline by ID
+  disziplinId: z.string(), // Reference to the discipline by ID
   pflichtzeitMs: z.number().optional(), // Mandatory time for the discipline reference
 });
 
 const wertungsklasseSchema = z.object({
-  id: z.number(),
+  id: z.string(),
   name: z.string(),
   geschlechtergetrennt: z.enum(["m/w", "mixed", "nicht getrennt"]),
   minAnzahlStarts: z.number(),
@@ -152,8 +152,8 @@ const validateDisziplinReferences = (wettkampf: Wettkampf): boolean => {
 
   return wettkampf.wertungsklassen.every((wertungsklasse) =>
     wertungsklasse.disziplinen.every((dRef) =>
-      disziplinIds.has(dRef.disziplinId)
-    )
+      disziplinIds.has(dRef.disziplinId),
+    ),
   );
 };
 
@@ -161,7 +161,7 @@ export const parseWettkampfData = (data: unknown): Wettkampf => {
   const parsedWettkampf = wettkampfSchema.parse(data);
   if (!validateDisziplinReferences(parsedWettkampf)) {
     throw new Error(
-      "Referenced discipline IDs do not match any existing disciplines."
+      "Referenced discipline IDs do not match any existing disciplines.",
     );
   }
   return parsedWettkampf;

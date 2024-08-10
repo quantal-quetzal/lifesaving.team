@@ -27,7 +27,7 @@ export const NewContactForm = ({
   afterSubmit,
   afterSuccessfulSubmit,
 }: {
-  athleteId?: number;
+  athleteId?: string;
   beforeSubmit?: () => void;
   afterSubmit?: () => void;
   afterSuccessfulSubmit?: () => void;

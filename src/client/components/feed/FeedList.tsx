@@ -2,7 +2,6 @@ import { api } from "@/utils/api";
 import { format } from "date-fns";
 import Link from "next/link";
 import { useRouter } from "next/router";
-import { useEffect } from "react";
 import { Spinner } from "../general/Spinner";
 import {
   Table,
@@ -26,12 +25,8 @@ export const FeedList = () => {
       {
         cacheTime: Infinity,
         staleTime: Infinity,
-      }
+      },
     );
-
-  useEffect(() => {
-    console.log({ isLoading });
-  }, [isLoading]);
 
   return (
     <Table>
@@ -87,7 +82,7 @@ export const FeedList = () => {
                 {competition.pubDate
                   ? format(
                       new Date(competition.pubDate),
-                      "eee, dd.MM.yyyy HH:mm"
+                      "eee, dd.MM.yyyy HH:mm",
                     ) + " Uhr"
                   : ""}{" "}
                 <br />

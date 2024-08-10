@@ -20,16 +20,17 @@ import { api } from "@/utils/api";
 import { MoreVertical } from "lucide-react";
 import { type NextPage } from "next";
 import { useRouter } from "next/router";
+import { z } from "zod";
 
 const Home: NextPage = () => {
   const router = useRouter();
-  const athleteId = Number(router.query.athleteId);
+  const athleteId = z.string().nullish().parse(router.query.athleteId);
   const tab = useStringQueryParam("tab");
   const filter = useStringQueryParam("filter");
 
   const { data: athlete } = api.athlete.getById.useQuery(
     { id: athleteId! },
-    { enabled: !!athleteId }
+    { enabled: !!athleteId },
   );
 
   return (
@@ -37,7 +38,10 @@ const Home: NextPage = () => {
       <StandardContentLayout
         title={athlete?.name}
         actions={[
-          <AthleteDropdownMenu athleteId={athleteId}>
+          <AthleteDropdownMenu
+            athleteId={athleteId ?? undefined}
+            key={athleteId}
+          >
             <IconButton
               variant={"outline"}
               icon={MoreVertical}
@@ -47,73 +51,75 @@ const Home: NextPage = () => {
           </AthleteDropdownMenu>,
         ]}
       >
-        <Tabs defaultValue="details" value={tab.getValue()}>
-          <TabsList className="grid w-full grid-cols-3">
-            <TabsTrigger
-              value="details"
-              onClick={(e) => {
-                tab.setValue("details");
-              }}
-            >
-              Details
-            </TabsTrigger>
-            <TabsTrigger
-              value="contact"
-              onClick={(e) => {
-                tab.setValue("contact");
-              }}
-            >
-              Kontakte
-            </TabsTrigger>
-            <TabsTrigger
-              value="performances"
-              onClick={(e) => {
-                tab.setValue("performances");
-              }}
-            >
-              Performances
-            </TabsTrigger>
-          </TabsList>
-          <TabsContent value="details">
-            <Card>
-              <CardContent>
-                <div className="flex flex-col md:grid md:grid-cols-2 gap-5">
-                  <div className="flex flex-col">
-                    <div className="self-center">
-                      <AthletePassportPhoto id={athleteId} />
+        {!!athleteId && (
+          <Tabs defaultValue="details" value={tab.getValue()}>
+            <TabsList className="grid w-full grid-cols-3">
+              <TabsTrigger
+                value="details"
+                onClick={(e) => {
+                  tab.setValue("details");
+                }}
+              >
+                Details
+              </TabsTrigger>
+              <TabsTrigger
+                value="contact"
+                onClick={(e) => {
+                  tab.setValue("contact");
+                }}
+              >
+                Kontakte
+              </TabsTrigger>
+              <TabsTrigger
+                value="performances"
+                onClick={(e) => {
+                  tab.setValue("performances");
+                }}
+              >
+                Performances
+              </TabsTrigger>
+            </TabsList>
+            <TabsContent value="details">
+              <Card>
+                <CardContent>
+                  <div className="flex flex-col md:grid md:grid-cols-2 gap-5">
+                    <div className="flex flex-col">
+                      <div className="self-center">
+                        <AthletePassportPhoto id={athleteId} />
+                      </div>
+                      <AthleteDetailsForm id={athleteId} />
                     </div>
-                    <AthleteDetailsForm id={athleteId} />
+                    <Separator className="md:hidden" />
+                    <CertificatesList athleteId={athleteId} />
                   </div>
-                  <Separator className="md:hidden" />
-                  <CertificatesList athleteId={athleteId} />
-                </div>
-              </CardContent>
-            </Card>
-          </TabsContent>
-          <TabsContent value="contact">
-            <Card>
-              <CardContent>
-                <AthleteContactList athleteId={athleteId} />
-              </CardContent>
-            </Card>
-          </TabsContent>
-          <TabsContent value="performances">
-            <Card>
-              <CardContent>
-                <Input
-                  type="search"
-                  placeholder="Suchen"
-                  value={filter.getValue()}
-                  onChange={(e) => filter.setValue(e.currentTarget.value)}
-                />
-                <PerformanceList
-                  filter={filter.getValue()}
-                  athleteId={athleteId}
-                />
-              </CardContent>
-            </Card>
-          </TabsContent>
-        </Tabs>
+                </CardContent>
+              </Card>
+            </TabsContent>
+            <TabsContent value="contact">
+              <Card>
+                <CardContent>
+                  <AthleteContactList athleteId={athleteId} />
+                </CardContent>
+              </Card>
+            </TabsContent>
+            <TabsContent value="performances">
+              <Card>
+                <CardContent>
+                  <Input
+                    type="search"
+                    placeholder="Suchen"
+                    value={filter.getValue()}
+                    onChange={(e) => filter.setValue(e.currentTarget.value)}
+                  />
+                  <PerformanceList
+                    filter={filter.getValue()}
+                    athleteId={athleteId}
+                  />
+                </CardContent>
+              </Card>
+            </TabsContent>
+          </Tabs>
+        )}
       </StandardContentLayout>
     </Layout>
   );

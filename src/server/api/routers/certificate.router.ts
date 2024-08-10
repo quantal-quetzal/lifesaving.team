@@ -5,7 +5,7 @@ import { createTRPCRouter, organizationProcedure } from "../trpc";
 
 export const certificateRouter = createTRPCRouter({
   allForAthlete: organizationProcedure
-    .input(z.object({ athleteId: z.number() }))
+    .input(z.object({ athleteId: z.string() }))
     .query(async ({ input, ctx }) => {
       const athlete = await prisma.athlete.findUniqueOrThrow({
         where: {
@@ -25,10 +25,10 @@ export const certificateRouter = createTRPCRouter({
     .input(
       z
         .object({
-          athleteId: z.number(),
+          athleteId: z.string(),
           date: z.date(),
           type: z.enum(certificateTypeArray),
-          examinerId: z.number().nullish(),
+          examinerId: z.string().nullish(),
           examLocation: z.string().nullish(),
         })
         .refine(
@@ -43,8 +43,8 @@ export const certificateRouter = createTRPCRouter({
           {
             message: "Examiner and Location are required for DRSA.",
             path: ["examinerId", "examLocation"], // fields that this message will be associated with
-          }
-        )
+          },
+        ),
     )
     .mutation(async ({ input, ctx }) => {
       await prisma.athlete.findUniqueOrThrow({
@@ -76,7 +76,7 @@ export const certificateRouter = createTRPCRouter({
       z.object({
         name: z.string(),
         licenseNumber: z.string(),
-      })
+      }),
     )
     .mutation(async ({ input, ctx }) => {
       return await prisma.certificateExaminer.create({

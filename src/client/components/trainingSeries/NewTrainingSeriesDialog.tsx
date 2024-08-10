@@ -16,7 +16,7 @@ export const NewTrainingSeriesDialog = ({
   trainingGroupId,
   children,
 }: {
-  trainingGroupId: number;
+  trainingGroupId: string;
   children: React.ReactNode;
 }) => {
   const [open, setOpen] = useState(false);

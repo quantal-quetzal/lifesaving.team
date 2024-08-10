@@ -30,7 +30,7 @@ const schema = z
   .object({
     date: z.date(),
     type: z.enum(certificateTypeArray),
-    examinerId: z.number().nullish(),
+    examinerId: z.string().nullish(),
     examLocation: z.string(),
   })
   .refine(
@@ -43,7 +43,7 @@ const schema = z
     {
       message: "Examiner is required for DRSA.",
       path: ["examinerId"], // fields that this message will be associated with
-    }
+    },
   )
   .refine(
     (data) => {
@@ -55,7 +55,7 @@ const schema = z
     {
       message: "Location is required for DRSA.",
       path: ["examLocation"], // fields that this message will be associated with
-    }
+    },
   );
 
 export const NewCertificateForm = ({
@@ -64,7 +64,7 @@ export const NewCertificateForm = ({
   afterSubmit,
   afterSuccessfulSubmit,
 }: {
-  athleteId: number;
+  athleteId: string;
   beforeSubmit?: () => void;
   afterSubmit?: () => void;
   afterSuccessfulSubmit?: () => void;
@@ -84,7 +84,7 @@ export const NewCertificateForm = ({
   const { mutateAsync: createCertificate } = api.certificate.create.useMutation(
     {
       onSettled: () => utils.athlete.invalidate(),
-    }
+    },
   );
 
   const onSubmit = async (values: z.infer<typeof schema>) => {
@@ -102,7 +102,7 @@ export const NewCertificateForm = ({
   const isExaminerWithoutLicenseNumber = () => {
     const examinerId = form.getValues("examinerId");
     return examiners?.some(
-      (e) => e.id === examinerId && !e.examinerLicenseNumber.trim()
+      (e) => e.id === examinerId && !e.examinerLicenseNumber.trim(),
     );
   };
 
