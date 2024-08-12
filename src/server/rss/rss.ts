@@ -99,8 +99,7 @@ export const fetchAndStoreRss = async ({ url }: { url: string }) => {
 
           let eventDate: Date | undefined = undefined;
           if (article?.content) {
-            const { message } = await openAiFetch({
-              model: "gpt-3.5-turbo-0613",
+            const { text } = await openAiFetch({
               messages: [
                 {
                   role: "system",
@@ -111,7 +110,7 @@ export const fetchAndStoreRss = async ({ url }: { url: string }) => {
               ],
             });
 
-            const parsedDate = new Date(message.content);
+            const parsedDate = new Date(text);
             if (parsedDate.toString() !== "Invalid Date") {
               eventDate = parsedDate;
             }

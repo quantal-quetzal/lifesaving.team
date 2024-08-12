@@ -1,79 +1,40 @@
-import { Configuration, OpenAIApi } from "openai";
-import { z } from "zod";
+import { openai } from "@ai-sdk/openai";
+import { CoreMessage, generateObject, generateText } from "ai";
+import { ZodType, ZodTypeDef } from "zod";
 
-const configuration = new Configuration({
-  apiKey: process.env.OPENAI_API_KEY,
-});
-const openAIClient = new OpenAIApi(configuration);
+// Define the models
+export type OpenAIModel = "gpt-4o-mini";
 
-export const openAIModels = [
-  "gpt-4",
-  "gpt-3.5-turbo",
-  "gpt-3.5-turbo-0613",
-] as const;
-export const openAIModelEnum = z.enum(openAIModels);
-
-export type OpenAIModel = z.infer<typeof openAIModelEnum>;
-
-export const openAIRoles = ["user", "system", "assistant"] as const;
-export const openAIRoleEnum = z.enum(openAIRoles);
-
-export const messageSchema = z.object({
-  role: openAIRoleEnum,
-  content: z.string(),
-});
-
-export const usageSchema = z.object({
-  prompt_tokens: z.number(),
-  // Is omitted if OpenAI responds without any tokens
-  completion_tokens: z.number().default(0),
-  total_tokens: z.number(),
-});
-
-export const messagesSchema = messageSchema.array();
-
-export type OpenAIMessage = z.infer<typeof messageSchema>;
-
+// Function to interact with OpenAI using Vercel AI SDK
 export const openAiFetch = async ({
   messages,
-  model = "gpt-3.5-turbo",
-  signal,
-  stop,
+  model = "gpt-4o-mini",
 }: {
-  messages: OpenAIMessage[];
+  messages: CoreMessage[];
   model?: OpenAIModel;
-  signal?: AbortSignal;
-  stop?: string;
 }) => {
-  const { data, status, statusText } = await openAIClient.createChatCompletion(
-    {
-      stop,
-      model,
-      messages: messages
-        .filter((message) => openAIRoles.includes(message.role))
-        .map((message) => ({
-          role: message.role,
-          content: message.content,
-        })),
-    },
-    {
-      signal,
-    }
-  );
+  const res = await generateText({
+    model: openai(model),
+    messages,
+  });
 
-  if (status !== 200) {
-    console.log("AI error", statusText);
-    throw new Error(statusText);
-  }
+  return res;
+};
 
-  console.log("AI data", data);
+export const openAiStructured = async <T>({
+  messages,
+  model = "gpt-4o-mini",
+  schema,
+}: {
+  messages: CoreMessage[];
+  model?: OpenAIModel;
+  schema: ZodType<T, ZodTypeDef, any>;
+}) => {
+  const res = await generateObject({
+    model: openai(model),
+    messages,
+    schema,
+  });
 
-  const message = messageSchema.parse(data.choices[0]?.message);
-
-  const usage = usageSchema.parse(data.usage);
-
-  return {
-    message,
-    usage,
-  };
+  return res;
 };

@@ -1,6 +1,6 @@
 import type { Certificate } from "@prisma/client";
 import { differenceInMonths, differenceInYears } from "date-fns";
-import { format, utcToZonedTime, zonedTimeToUtc } from "date-fns-tz";
+import * as tz from "date-fns-tz";
 
 export const startberechtigungCertificateTypeArray = [
   "DSA Silber",
@@ -128,11 +128,11 @@ export const toLocalGermanDate = (date: Date): Date => {
   // Define the German timezone
   const timeZone = "Europe/Berlin";
   // Convert the UTC date to the German timezone
-  const dateInGermanTimeZone = utcToZonedTime(date, timeZone);
+  const dateInGermanTimeZone = tz.toZonedTime(date, timeZone);
   // Format the date to ensure it's at midnight in the German timezone, ignoring the original time component
   const formattedDate =
-    format(dateInGermanTimeZone, "yyyy-MM-dd", { timeZone }) + "T00:00:00";
+    tz.format(dateInGermanTimeZone, "yyyy-MM-dd", { timeZone }) + "T00:00:00";
   // Convert this date back to a UTC Date object, which represents midnight in the German timezone
-  const germanMidnightUtc = zonedTimeToUtc(formattedDate, timeZone);
+  const germanMidnightUtc = tz.fromZonedTime(formattedDate, timeZone);
   return germanMidnightUtc;
 };
