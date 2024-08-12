@@ -151,7 +151,6 @@ export const TrainingSessionDetailsForm = ({
                     mode="single"
                     selected={field.value}
                     onSelect={(e) => e && field.onChange(e)}
-                    initialFocus
                   />
                 </PopoverContent>
               </Popover>

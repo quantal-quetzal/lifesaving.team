@@ -1,5 +1,5 @@
 import { prisma } from "@/server/db";
-import { openAiFetch } from "@/server/openai/openai";
+import { openAiStructured } from "@/server/openai/openai";
 import { z } from "zod";
 import { createTRPCRouter, organizationProcedure } from "../trpc";
 
@@ -76,17 +76,17 @@ export const trainingGroupRouter = createTRPCRouter({
   groupNameRecommendations: organizationProcedure
     .input(z.object({ description: z.string() }))
     .mutation(async ({ input }) => {
-      const systemPrompt = `Provide a list of suitable group names for a given group of lifesaving swimmers. Make the group name match the ambitions, but give them a bad connotation. Not so good group names should be a bit more playful and lighthearted. Use the language the user uses. Remember to adapt the language. You can mix in English parts if suitable. Provide exactly 3 group names, only the group names and nothing else. Do not include anything else but the names. Don't put them in quotes either. Put them on one line, separate the names my a semicolon such that I can parse and split them easily. Today is ${new Date()
+      const systemPrompt = `Provide a list of suitable group names for a given group of lifesaving swimmers. Make the group name match their ambitions, but don't give them a bad connotation. Not so good group names should be a bit more playful and lighthearted. Use the language the user uses. Remember to adapt the language. You can mix in English parts if suitable. Provide exactly 3 group names, only the group names and nothing else.Today is ${new Date()
         .toISOString()
         .slice(0, 10)}.`;
 
-      const recommendations = await openAiFetch({
-        model: "gpt-3.5-turbo-0613",
+      const recommendations = await openAiStructured({
         messages: [
           { role: "system", content: systemPrompt },
           { role: "user", content: input.description },
         ],
+        schema: z.object({ groupNames: z.array(z.string().length(3)) }),
       });
-      return recommendations.message.content.split(";").slice(0, 3);
+      return recommendations.object.groupNames;
     }),
 });

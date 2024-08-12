@@ -21,7 +21,7 @@ export const DatePickerPopover = ({
           variant={"outline"}
           className={cn(
             "flex w-[180px] pl-3 text-left font-normal",
-            !field.value && "text-muted-foreground"
+            !field.value && "text-muted-foreground",
           )}
         >
           {field.value ? (
@@ -39,7 +39,6 @@ export const DatePickerPopover = ({
           onSelect={(e) => {
             if (e) field.onChange(e);
           }}
-          initialFocus
         />
       </PopoverContent>
     </Popover>

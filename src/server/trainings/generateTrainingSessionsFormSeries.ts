@@ -5,14 +5,14 @@ import {
   TrainingSession,
 } from "@prisma/client";
 import { addDays, addMonths, addWeeks } from "date-fns";
-import { utcToZonedTime, zonedTimeToUtc } from "date-fns-tz";
+import * as tz from "date-fns-tz";
 
 const advanceDate = (
   date: Date,
   recurring: Pick<Recurring, "every" | "everyNumber">,
 ): Date => {
   const timeZone = "Europe/Berlin";
-  let zonedDate = utcToZonedTime(date, timeZone);
+  let zonedDate = tz.toZonedTime(date, timeZone);
 
   if (recurring.every === RecursEvery.DAY) {
     zonedDate = addDays(zonedDate, recurring.everyNumber);
@@ -23,7 +23,7 @@ const advanceDate = (
   }
 
   // Convert back to UTC (if needed)
-  return zonedTimeToUtc(zonedDate, timeZone);
+  return tz.fromZonedTime(zonedDate, timeZone);
 };
 
 export type TrainingSessionReturnType = TrainingSession & {
