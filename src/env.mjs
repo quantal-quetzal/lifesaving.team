@@ -35,6 +35,8 @@ export const env = createEnv({
 
     PAYPAL_CLIENT_SECRET: z.string().min(1),
     PAYPAL_URL: z.string().min(1),
+
+    OPENAI_API_KEY: z.string().min(1),
   },
 
   /**
@@ -79,6 +81,7 @@ export const env = createEnv({
     NEXT_PUBLIC_PAYPAL_CLIENT_ID: process.env.NEXT_PUBLIC_PAYPAL_CLIENT_ID,
     PAYPAL_CLIENT_SECRET: process.env.PAYPAL_CLIENT_SECRET,
     PAYPAL_URL: process.env.PAYPAL_URL,
+    OPENAI_API_KEY: process.env.OPENAI_API_KEY,
   },
   /**
    * Run `build` or `dev` with `SKIP_ENV_VALIDATION` to skip env validation.
