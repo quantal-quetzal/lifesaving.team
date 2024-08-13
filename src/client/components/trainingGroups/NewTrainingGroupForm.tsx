@@ -58,8 +58,9 @@ export const NewTrainingGroupForm = ({
 
   const debouncedDescriptionValue = useDebounce(
     form.getValues().description,
-    3000
+    3000,
   );
+
   useEffect(() => {
     if (debouncedDescriptionValue) {
       getGroupNameRecommendations({

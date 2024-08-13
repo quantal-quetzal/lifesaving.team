@@ -81,12 +81,16 @@ export const trainingGroupRouter = createTRPCRouter({
         .slice(0, 10)}.`;
 
       const recommendations = await openAiStructured({
+        model: "gpt-4o-mini",
         messages: [
           { role: "system", content: systemPrompt },
           { role: "user", content: input.description },
         ],
-        schema: z.object({ groupNames: z.array(z.string().length(3)) }),
+        schema: z.object({ groupNames: z.array(z.string()) }),
+        schemaName: "groupNameRecommendations",
+        schemaDescription: "generate three matching group name suggestions",
       });
+
       return recommendations.object.groupNames;
     }),
 });
