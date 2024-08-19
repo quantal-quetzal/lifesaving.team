@@ -5,6 +5,7 @@ import { athleteUploadRouter } from "./routers/athleteUpload.router";
 import { certificateRouter } from "./routers/certificate.router";
 import { competitionRouter } from "./routers/competition.router";
 import { disciplineRouter } from "./routers/discipline.router";
+import { meetRouter } from "./routers/meet.router";
 import { organizationRouter } from "./routers/organization.router";
 import { performanceRouter } from "./routers/performance.router";
 import { planRouter } from "./routers/plan.router";
@@ -34,6 +35,7 @@ export const appRouter = createTRPCRouter({
   performance: performanceRouter,
   shop: shopRouter,
   shopSettings: shopSettingsRouter,
+  meet: meetRouter,
 });
 
 // export type definition of API
