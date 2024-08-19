@@ -1,3 +1,5 @@
+"use client";
+
 import { useAppTranslations } from "@/i18n/app.translations";
 import { api } from "@/utils/api";
 import NiceModal from "@ebay/nice-modal-react";
@@ -26,7 +28,6 @@ import Link from "next/link";
 import React, { ReactElement, ReactNode, useState } from "react";
 import { useRole } from "../hooks/useRole";
 import { cn } from "../utils";
-import { Breadcrumbs } from "./general/Breadcrumbs";
 import { NiceCreateNewOrganizationModal } from "./general/modals/CreateNewOrganizationModal";
 import { H2 } from "./typography/Typography";
 import { Avatar, AvatarFallback, AvatarImage } from "./ui/Avatar";
@@ -46,7 +47,7 @@ import { Popover, PopoverContent, PopoverTrigger } from "./ui/Popover";
 
 interface LayoutProps {
   children: ReactNode;
-  title: string;
+  title?: string;
 }
 
 const Navigation = ({ onLinkClick }: { onLinkClick?: () => void }) => {
@@ -315,9 +316,11 @@ const Layout: React.FC<LayoutProps> = ({ children, title }) => {
 
   return (
     <div>
-      <Head>
-        <title>Lifesaving Team - {title}</title>
-      </Head>
+      {!!title && (
+        <Head>
+          <title>Lifesaving Team - {title}</title>
+        </Head>
+      )}
       <div className="flex flex-row items-center justify-center bg-orange-200">
         {session?.user.membership?.organization.isPersonal && (
           <Popover>
@@ -340,7 +343,7 @@ const Layout: React.FC<LayoutProps> = ({ children, title }) => {
         <div className="flex justify-center">
           <div className="w-full max-w-7xl">
             <main className="w-full p-2 lg:p-6">
-              <Breadcrumbs />
+              {/* <Breadcrumbs /> */}
               {children}
             </main>
           </div>

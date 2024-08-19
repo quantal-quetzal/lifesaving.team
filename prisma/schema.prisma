@@ -30,6 +30,7 @@ model Organization {
     competitionSquads     CompetitionSquad[]
     athleteDocumentUpload AthleteDocumentUpload[]
     documentUploadForm    DocumentUploadForm[]
+    HostedMeet            HostedMeet[]
 
     @@index([dLRGGliederungId])
     @@map("organization")
@@ -351,6 +352,21 @@ model AthleteDocumentUpload {
     @@index([organizationId])
     @@index([athleteId])
     @@map("athlete_document_upload")
+}
+
+model HostedMeet {
+    id             String       @id @default(cuid()) @db.String(36)
+    organizationId String       @map("organization_id") @db.String(36)
+    organization   Organization @relation(fields: [organizationId], references: [id])
+
+    uid  String
+    json Json   @db.JsonB
+
+    createdAt DateTime @default(now()) @map("created_at")
+    updatedAt DateTime @updatedAt @map("updated_at")
+
+    @@index([organizationId])
+    @@map("hosted_meet")
 }
 
 model TrainingSession {

@@ -1,0 +1,114 @@
+import {
+  parseWettkampfData,
+  validateWettkampfData,
+  Wettkampf,
+  wettkampfSchema,
+} from "@/server/competitions/competitionSchema";
+import { prisma } from "@/server/db";
+import { customAlphabet } from "nanoid";
+import { z } from "zod";
+import { createTRPCRouter, organizationOwnerProcedure } from "../trpc";
+
+const alphabet =
+  "0123456789ABCDFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz";
+const nanoid = customAlphabet(alphabet, 10);
+
+export const meetRouter = createTRPCRouter({
+  getAllHostedMeets: organizationOwnerProcedure.query(async ({ ctx }) => {
+    const hostedMeetsFromDatabase = await prisma.hostedMeet.findMany({
+      where: { organizationId: ctx.organizationId },
+    });
+    const hostedMeets: {
+      id: string;
+      wettkampf: Wettkampf;
+    }[] = hostedMeetsFromDatabase.map((m) => ({
+      ...m,
+      wettkampf: parseWettkampfData(m.json),
+    }));
+
+    const sortedHostedMeets = [...hostedMeets].sort(
+      (m1, m2) => +m1.wettkampf.startDatum - +m2.wettkampf.startDatum,
+    );
+
+    return sortedHostedMeets;
+  }),
+  getHostedMeetById: organizationOwnerProcedure
+    .input(z.object({ id: z.string() }))
+    .query(async ({ input, ctx }) => {
+      const hostedMeet = await prisma.hostedMeet.findUniqueOrThrow({
+        where: { organizationId: ctx.organizationId, id: input.id },
+      });
+
+      return {
+        ...hostedMeet,
+        wettkampf: parseWettkampfData(hostedMeet.json),
+      };
+    }),
+  createHostedMeet: organizationOwnerProcedure
+    .input(
+      z.object({
+        name: z.string(),
+        startDatum: z.date(),
+      }),
+    )
+    .mutation(async ({ input, ctx }) => {
+      const now = new Date();
+      const uid = nanoid();
+      const json: Wettkampf = {
+        uid,
+        version: "1",
+        name: input.name,
+        startDatum: input.startDatum,
+        meta: {
+          schema: "lifesaving-meet",
+          schemaVersion: "1",
+          authorEmail: ctx.session.user.email ?? "",
+          authorName: ctx.session.user.name ?? "",
+          software: "lifesaving.team",
+          createdAt: now,
+          updatedAt: now,
+        },
+      };
+
+      const created = await prisma.hostedMeet.create({
+        data: {
+          organization: { connect: { id: ctx.organizationId } },
+          uid,
+          json,
+          createdAt: now,
+          updatedAt: now,
+        },
+      });
+      return created.id;
+    }),
+  updateHostedMeet: organizationOwnerProcedure
+    .input(
+      z.object({
+        id: z.string(),
+        json: wettkampfSchema.partial(),
+      }),
+    )
+    .mutation(async ({ input, ctx }) => {
+      const original = await prisma.hostedMeet.findUniqueOrThrow({
+        where: { organizationId: ctx.organizationId, id: input.id },
+      });
+
+      const originalJson = parseWettkampfData(original.json);
+
+      const newJson: Wettkampf = {
+        ...originalJson,
+        ...input.json,
+      };
+
+      if (!validateWettkampfData(newJson))
+        throw new Error("Invalid meet data.");
+
+      await prisma.hostedMeet.update({
+        where: { organizationId: ctx.organizationId, id: input.id },
+        data: {
+          json: newJson,
+          updatedAt: new Date(),
+        },
+      });
+    }),
+});

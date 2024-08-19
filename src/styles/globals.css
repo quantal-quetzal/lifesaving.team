@@ -35,6 +35,9 @@
     --destructive: 0 100% 50%;
     --destructive-foreground: 210 40% 98%;
 
+    --success: 120 61% 50%; /* A green hue */
+    --success-foreground: 120 40% 98%; /* Light text for contrast */
+
     --ring: 215 20.2% 65.1%;
 
     --radius: 0.5rem;
@@ -68,6 +71,9 @@
     --destructive: 0 63% 31%;
     --destructive-foreground: 210 40% 98%;
 
+    --success: 120 61% 30%; /* A darker green hue for dark mode */
+    --success-foreground: 210 40% 98%; /* Light text for contrast */
+
     --ring: 216 34% 17%;
 
     --radius: 0.5rem;
@@ -80,7 +86,9 @@
   }
   body {
     @apply bg-background text-foreground;
-    font-feature-settings: "rlig" 1, "calt" 1;
+    font-feature-settings:
+      "rlig" 1,
+      "calt" 1;
   }
 
   /* Column styling */
