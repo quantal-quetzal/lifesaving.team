@@ -48,6 +48,7 @@ const wertungsklasseSchema = z.object({
   geschlechtergetrennt: z.enum(["m/w", "mixed", "nicht getrennt"]),
   minAnzahlStarts: z.number(),
   maxAnzahlStarts: z.number(),
+  form: z.enum(["Mehrkampf", "Einzel", "andere"]),
   disziplinen: z.array(disziplinReferenzSchema), // Array of discipline references
 });
 

@@ -3,11 +3,12 @@
 import { APP_MEET_HOST_EDIT } from "@/app/app/paths";
 import { trpc } from "@/utils/api";
 import { format } from "date-fns";
-import { MoreVertical } from "lucide-react";
+import { ExternalLink, MoreVertical } from "lucide-react";
 import Link from "next/link";
 import { Spinner } from "../general/Spinner";
 import { H4 } from "../typography/Typography";
 import { IconButton } from "../ui/Button";
+
 import {
   Table,
   TableBody,
@@ -21,6 +22,8 @@ export const HostedMeetsList = () => {
   const { data: hostedMeets, isLoading } =
     trpc.meet.getAllHostedMeets.useQuery();
 
+  const now = new Date();
+
   return (
     <div className="flex flex-col">
       <H4>Eigene Veranstaltungen</H4>
@@ -29,6 +32,7 @@ export const HostedMeetsList = () => {
           <TableRow>
             <TableHead>Datum und Ort</TableHead>
             <TableHead>Name</TableHead>
+            <TableHead>Veröffentlicht</TableHead>
             <TableHead></TableHead>
           </TableRow>
         </TableHeader>
@@ -49,7 +53,7 @@ export const HostedMeetsList = () => {
           )}
           {hostedMeets && hostedMeets.length === 0 && (
             <TableRow>
-              <TableCell colSpan={3}>
+              <TableCell colSpan={4}>
                 <div className="w-full flex flex-col gap-2 items-center justify-center">
                   <span className="text-muted-foreground">
                     Noch keine Veranstaltungen
@@ -66,31 +70,38 @@ export const HostedMeetsList = () => {
                     <span>
                       {format(meet.wettkampf.startDatum, "dd.MM.yyyy")}
                     </span>
-                    {/* <span className="text-xs text-muted-foreground">
-                        in {cert.examLocation}
-                      </span> */}
                   </div>
                 </TableCell>
                 <TableCell>
                   <div className="flex flex-col">
                     <Link
-                      className="text-blue-500"
-                      href={`${APP_MEET_HOST_EDIT}/${meet.id}`}
+                      href={`/meet/${meet.slug}`}
+                      target="_blank"
+                      className="text-blue-500 flex items-center gap-1"
                     >
                       <span>{meet.wettkampf.name}</span>
+                      <ExternalLink size="12px" className="inline" />
                     </Link>
-                    {/* <span className="text-xs text-muted-foreground">
-                        {cert.examiner?.examinerName}
-                      </span> */}
                   </div>
                 </TableCell>
                 <TableCell>
-                  <IconButton
-                    variant={"outline"}
-                    size={"xs"}
-                    icon={MoreVertical}
-                    title="Optionen"
-                  />
+                  <div>
+                    <p>
+                      {meet.publishedAt
+                        ? `${meet.publishedAt > now ? "ab" : "seit"} ${format(meet.publishedAt, "dd.MM.yyyy")}`
+                        : "nie"}
+                    </p>
+                  </div>
+                </TableCell>
+                <TableCell>
+                  <Link href={`${APP_MEET_HOST_EDIT}/${meet.id}`}>
+                    <IconButton
+                      variant={"outline"}
+                      size={"xs"}
+                      icon={MoreVertical}
+                      title="Optionen"
+                    />
+                  </Link>
                 </TableCell>
               </TableRow>
             );
