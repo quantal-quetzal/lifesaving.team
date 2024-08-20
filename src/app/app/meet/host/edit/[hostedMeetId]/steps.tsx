@@ -110,6 +110,7 @@ export const StepBasicInfo = ({
     await updateHostedMeet({
       id: hostedMeet.id,
       json: values,
+      startDate: values.startDatum,
     });
 
     toastSuccess();

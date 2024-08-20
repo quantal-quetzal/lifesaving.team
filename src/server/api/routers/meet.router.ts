@@ -5,7 +5,9 @@ import {
   wettkampfSchema,
 } from "@/server/competitions/competitionSchema";
 import { prisma } from "@/server/db";
+import { HostedMeet } from "@prisma/client";
 import { customAlphabet } from "nanoid";
+import slugify from "slugify";
 import { z } from "zod";
 import { createTRPCRouter, organizationOwnerProcedure } from "../trpc";
 
@@ -18,10 +20,9 @@ export const meetRouter = createTRPCRouter({
     const hostedMeetsFromDatabase = await prisma.hostedMeet.findMany({
       where: { organizationId: ctx.organizationId },
     });
-    const hostedMeets: {
-      id: string;
+    const hostedMeets: (HostedMeet & {
       wettkampf: Wettkampf;
-    }[] = hostedMeetsFromDatabase.map((m) => ({
+    })[] = hostedMeetsFromDatabase.map((m) => ({
       ...m,
       wettkampf: parseWettkampfData(m.json),
     }));
@@ -70,11 +71,15 @@ export const meetRouter = createTRPCRouter({
         },
       };
 
+      const slug = slugify(`${uid}-${input.name}`);
+
       const created = await prisma.hostedMeet.create({
         data: {
           organization: { connect: { id: ctx.organizationId } },
           uid,
           json,
+          startDate: input.startDatum,
+          slug,
           createdAt: now,
           updatedAt: now,
         },
@@ -86,6 +91,7 @@ export const meetRouter = createTRPCRouter({
       z.object({
         id: z.string(),
         json: wettkampfSchema.partial(),
+        startDate: z.date().optional(),
       }),
     )
     .mutation(async ({ input, ctx }) => {
@@ -108,6 +114,7 @@ export const meetRouter = createTRPCRouter({
         data: {
           json: newJson,
           updatedAt: new Date(),
+          startDate: input.startDate,
         },
       });
     }),
