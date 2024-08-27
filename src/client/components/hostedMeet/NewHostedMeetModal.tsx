@@ -1,6 +1,5 @@
 "use client";
 
-import { APP_MEET } from "@/app/app/paths";
 import { StyledForm } from "@/client/components/general/StyledForm";
 import { IconButton } from "@/client/components/ui/Button";
 import {
@@ -12,16 +11,18 @@ import {
 } from "@/client/components/ui/Dialog";
 import { Input } from "@/client/components/ui/Input";
 import { Label } from "@/client/components/ui/Label";
+import { Wettkampf } from "@/server/competitions/competitionSchema";
 import { trpc } from "@/utils/api";
 import NiceModal, { useModal } from "@ebay/nice-modal-react";
 import { Pen } from "lucide-react";
-import { revalidatePath } from "next/cache";
 import { useState } from "react";
 import { DateInput } from "../DateInput";
 
 const NewHostedMeetModal = ({
+  template,
   onCreated,
 }: {
+  template?: Wettkampf;
   onCreated: (createdId: string) => void;
 }) => {
   const modal = useModal();
@@ -36,7 +37,6 @@ const NewHostedMeetModal = ({
   } = trpc.meet.createHostedMeet.useMutation({
     onSettled: () => {
       utils.meet.invalidate();
-      revalidatePath(APP_MEET);
     },
   });
 
@@ -57,7 +57,11 @@ const NewHostedMeetModal = ({
           id={`createHostedMeet`}
           onSubmit={async (e) => {
             e.preventDefault();
-            const createdId = await createHostedMeet({ name, startDatum });
+            const createdId = await createHostedMeet({
+              name,
+              startDatum,
+              template,
+            });
             modal.remove();
             onCreated(createdId);
           }}

@@ -6,13 +6,12 @@ import {
 import { prisma } from "@/server/db";
 import { HostedMeet } from "@prisma/client";
 
-export type ParsedHostedMeet = {
-  id: string;
+export type ParsedHostedMeet = HostedMeet & {
   wettkampf: Wettkampf;
 };
 
 const parseAndMapMeet = (m: HostedMeet): ParsedHostedMeet => ({
-  id: m.id,
+  ...m,
   wettkampf: parseWettkampfData(m.json),
 });
 
