@@ -80,7 +80,7 @@ const Navigation = ({ onLinkClick }: { onLinkClick?: () => void }) => {
     { label: t.Navigation.Analytics, href: "/analytics", icon: LineChart },
     {
       label: t.Navigation.Competitions,
-      href: "/competition/feed",
+      href: "/app/meet",
       icon: Medal,
     },
     {

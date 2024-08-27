@@ -1,7 +1,9 @@
+"use client";
+
 import { api } from "@/utils/api";
 import { format } from "date-fns";
 import Link from "next/link";
-import { useRouter } from "next/router";
+import { useRouter } from "next/navigation";
 import { Spinner } from "../general/Spinner";
 import {
   Table,

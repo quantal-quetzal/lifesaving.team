@@ -51,7 +51,7 @@ import {
 } from "react";
 import { SubmitHandler, useForm } from "react-hook-form";
 import { z } from "zod";
-import { ParsedHostedMeet } from "../../hostedMeetUtils";
+import { ParsedHostedMeet } from "../../../app/app/meet/host/hostedMeetUtils";
 
 const toastSuccess = () => toast({ title: "Gespeichert", variant: "success" });
 
@@ -153,7 +153,9 @@ export const StepBasicInfo = ({
                 <SelectContent>
                   <SelectGroup>
                     {["Einzel", "Staffel", "sonstiger"].map((v) => (
-                      <SelectItem value={v}>{v}</SelectItem>
+                      <SelectItem key={v} value={v}>
+                        {v}
+                      </SelectItem>
                     ))}
                   </SelectGroup>
                 </SelectContent>
@@ -269,7 +271,9 @@ export const StepEquipment = ({
                       "50m",
                       "andere",
                     ].map((v) => (
-                      <SelectItem value={v}>{v}</SelectItem>
+                      <SelectItem key={v} value={v}>
+                        {v}
+                      </SelectItem>
                     ))}
                   </SelectGroup>
                 </SelectContent>
@@ -294,7 +298,9 @@ export const StepEquipment = ({
                 <SelectContent>
                   <SelectGroup>
                     {["Handzeit", "Automatisch", "Halbautomatisch"].map((v) => (
-                      <SelectItem value={v}>{v}</SelectItem>
+                      <SelectItem key={v} value={v}>
+                        {v}
+                      </SelectItem>
                     ))}
                   </SelectGroup>
                 </SelectContent>
@@ -751,7 +757,9 @@ export const StepTeilnahmegebuehr = ({
                         },
                         { label: "pro Start", value: "gebuehrProStart" },
                       ].map((v) => (
-                        <SelectItem value={v.value}>{v.label}</SelectItem>
+                        <SelectItem key={v.value} value={v.value}>
+                          {v.label}
+                        </SelectItem>
                       ))}
                     </SelectGroup>
                   </SelectContent>
@@ -886,7 +894,7 @@ export const StepVolunteers = ({
       <Table>
         <TableHeader>
           <TableRow>
-            <TableHead>Qualifikation</TableHead>
+            <TableHead>Qualifi&shy;kation</TableHead>
             <TableHead>Grundanz./Pauschal</TableHead>
             <TableHead>
               Zus. je Anzahl{" "}

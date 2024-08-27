@@ -10,7 +10,7 @@ import {
 } from "@/client/components/ui/stepper";
 import { trpc } from "@/utils/api";
 import { ReactNode } from "react";
-import { ParsedHostedMeet } from "../../hostedMeetUtils";
+import { ParsedHostedMeet } from "../../../app/app/meet/host/hostedMeetUtils";
 import {
   StepBasicInfo,
   StepEquipment,

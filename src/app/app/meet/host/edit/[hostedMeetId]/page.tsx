@@ -1,8 +1,8 @@
 import { StandardContentLayout } from "@/client/components/Layout";
 import { notFound } from "next/navigation";
 import { z } from "zod";
+import { HostedMeetStepper } from "../../../../../../client/components/hostedMeet/HostedMeetStepper";
 import { getSafeHostedMeetById } from "../../hostedMeetUtils";
-import { HostedMeetStepper } from "./HostedMeetStepper";
 
 const paramsSchema = z.object({
   hostedMeetId: z.string(),

@@ -9,7 +9,11 @@ import { HostedMeet } from "@prisma/client";
 import { customAlphabet } from "nanoid";
 import slugify from "slugify";
 import { z } from "zod";
-import { createTRPCRouter, organizationOwnerProcedure } from "../trpc";
+import {
+  createTRPCRouter,
+  organizationOwnerProcedure,
+  publicProcedure,
+} from "../trpc";
 
 const alphabet =
   "0123456789ABCDFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz";
@@ -19,6 +23,28 @@ export const meetRouter = createTRPCRouter({
   getAllHostedMeets: organizationOwnerProcedure.query(async ({ ctx }) => {
     const hostedMeetsFromDatabase = await prisma.hostedMeet.findMany({
       where: { organizationId: ctx.organizationId },
+    });
+    const hostedMeets: (HostedMeet & {
+      wettkampf: Wettkampf;
+    })[] = hostedMeetsFromDatabase.map((m) => ({
+      ...m,
+      wettkampf: parseWettkampfData(m.json),
+    }));
+
+    const sortedHostedMeets = [...hostedMeets].sort(
+      (m1, m2) => +m1.wettkampf.startDatum - +m2.wettkampf.startDatum,
+    );
+
+    return sortedHostedMeets;
+  }),
+  getAllPubliclyListedMeets: publicProcedure.query(async ({ ctx }) => {
+    const now = new Date();
+    const hostedMeetsFromDatabase = await prisma.hostedMeet.findMany({
+      where: {
+        publiclyListed: true,
+        publishedAt: { lte: now },
+        startDate: { gte: now },
+      },
     });
     const hostedMeets: (HostedMeet & {
       wettkampf: Wettkampf;
@@ -50,12 +76,14 @@ export const meetRouter = createTRPCRouter({
       z.object({
         name: z.string(),
         startDatum: z.date(),
+        template: wettkampfSchema.optional(),
       }),
     )
     .mutation(async ({ input, ctx }) => {
       const now = new Date();
       const uid = nanoid();
       const json: Wettkampf = {
+        ...(input.template ?? {}),
         uid,
         version: "1",
         name: input.name,
@@ -86,12 +114,21 @@ export const meetRouter = createTRPCRouter({
       });
       return created.id;
     }),
+  deleteHostedMeet: organizationOwnerProcedure
+    .input(z.object({ id: z.string() }))
+    .mutation(async ({ input, ctx }) => {
+      await prisma.hostedMeet.delete({
+        where: { id: input.id, organizationId: ctx.organizationId },
+      });
+    }),
   updateHostedMeet: organizationOwnerProcedure
     .input(
       z.object({
         id: z.string(),
-        json: wettkampfSchema.partial(),
+        json: wettkampfSchema.partial().optional(),
         startDate: z.date().optional(),
+        publishedAt: z.date().nullable().optional(),
+        publiclyListed: z.boolean().optional(),
       }),
     )
     .mutation(async ({ input, ctx }) => {
@@ -103,7 +140,7 @@ export const meetRouter = createTRPCRouter({
 
       const newJson: Wettkampf = {
         ...originalJson,
-        ...input.json,
+        ...(input.json ?? {}),
       };
 
       if (!validateWettkampfData(newJson))
@@ -115,6 +152,8 @@ export const meetRouter = createTRPCRouter({
           json: newJson,
           updatedAt: new Date(),
           startDate: input.startDate,
+          publiclyListed: input.publiclyListed,
+          publishedAt: input.publishedAt,
         },
       });
     }),
