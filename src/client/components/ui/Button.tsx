@@ -23,6 +23,7 @@ const buttonVariants = cva(
       },
       size: {
         default: "h-8 md:h-10 py-2 px-4",
+        xxs: "h-5 p-1 rounded-md text-xs",
         xs: "h-7 p-2 rounded-md text-xs",
         sm: "h-9 px-3 rounded-md",
         lg: "h-11 px-8 rounded-md",
@@ -32,7 +33,7 @@ const buttonVariants = cva(
       variant: "default",
       size: "default",
     },
-  }
+  },
 );
 
 export interface ButtonProps
@@ -51,7 +52,7 @@ const Button = React.forwardRef<HTMLButtonElement, ButtonProps>(
         {...props}
       />
     );
-  }
+  },
 );
 Button.displayName = "Button";
 
@@ -70,7 +71,7 @@ export const IconButton = React.forwardRef<
       asChild = false,
       ...props
     },
-    ref
+    ref,
   ) => {
     const Comp = asChild ? Slot : "button";
     const IconComp = icon;
@@ -78,7 +79,7 @@ export const IconButton = React.forwardRef<
       <Comp
         className={cn(
           buttonVariants({ variant, size, className }),
-          "flex flex-row gap-2"
+          "flex flex-row gap-2",
         )}
         ref={ref}
         title={title}
@@ -94,7 +95,7 @@ export const IconButton = React.forwardRef<
         )}
       </Comp>
     );
-  }
+  },
 );
 
 export { Button, buttonVariants };
