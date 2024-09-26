@@ -169,7 +169,7 @@ const DocumentReviewModal = ({
                   <FormLabel>Diesem Athlet zuordnen</FormLabel>
                   <FormControl>
                     <Select
-                      onValueChange={(v) => field.onChange(Number(v))}
+                      onValueChange={(v) => field.onChange(v)}
                       value={field.value + ""}
                     >
                       <SelectTrigger className="w-full">

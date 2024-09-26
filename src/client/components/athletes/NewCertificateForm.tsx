@@ -171,7 +171,7 @@ export const NewCertificateForm = ({
                 <FormControl>
                   <Select
                     value={field.value + ""}
-                    onValueChange={(v) => field.onChange(Number(v))}
+                    onValueChange={(v) => field.onChange(v)}
                   >
                     <SelectTrigger className="w-[240px]">
                       <SelectValue />
