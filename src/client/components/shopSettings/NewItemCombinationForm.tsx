@@ -94,7 +94,7 @@ export const NewItemCombinationForm = ({
               <FormControl>
                 <Select
                   value={field.value + ""}
-                  onValueChange={(v) => field.onChange(Number(v))}
+                  onValueChange={(v) => field.onChange(v)}
                 >
                   <SelectTrigger className="w-full">
                     <SelectValue />
@@ -125,7 +125,7 @@ export const NewItemCombinationForm = ({
               <FormControl>
                 <Select
                   value={field.value + ""}
-                  onValueChange={(v) => field.onChange(Number(v))}
+                  onValueChange={(v) => field.onChange(v)}
                 >
                   <SelectTrigger className="w-full">
                     <SelectValue />

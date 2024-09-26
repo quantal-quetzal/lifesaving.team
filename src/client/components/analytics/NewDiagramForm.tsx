@@ -105,7 +105,7 @@ export const NewDiagramForm = () => {
                   <FormControl>
                     <Select
                       value={field.value + ""}
-                      onValueChange={(v) => field.onChange(Number(v))}
+                      onValueChange={(v) => field.onChange(v)}
                     >
                       <SelectTrigger className="w-full">
                         <SelectValue />
