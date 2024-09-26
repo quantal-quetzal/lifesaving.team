@@ -30,9 +30,9 @@ const volunteerSchema = z.object({
   anzahl: z.array(volunteerAnzahlSchema),
 });
 
-const disziplinSchema = z.object({
+export const disziplinSchema = z.object({
   id: z.string(), // Assuming each discipline has a unique ID
-  strecke: z.string(),
+  strecke: z.string().nullish(),
   name: z.string(),
   beschreibung: z.string().nullish(),
 });
@@ -42,14 +42,20 @@ const disziplinReferenzSchema = z.object({
   pflichtzeitMs: z.number().nullish(), // Mandatory time for the discipline reference
 });
 
-const wertungsklasseSchema = z.object({
+export const wertungsklasseSchema = z.object({
   id: z.string(),
   name: z.string(),
   geschlechtergetrennt: z.enum(["m/w", "mixed", "nicht getrennt"]),
-  minAnzahlStarts: z.number(),
-  maxAnzahlStarts: z.number(),
-  form: z.enum(["Mehrkampf", "Einzel", "andere"]),
+  anzahlStarts: z
+    .object({
+      min: z.number().positive(),
+      max: z.number().positive(),
+    })
+    .nullish(),
+  form: z.enum(["Mehrkampf", "Disziplinenwertung", "andere"]),
   disziplinen: z.array(disziplinReferenzSchema), // Array of discipline references
+  juensterGeburtsjahrgang: z.number().nullish(),
+  aeltesterGeburtsjahrgang: z.number().nullish(),
 });
 
 const abschnittSchema = z.object({

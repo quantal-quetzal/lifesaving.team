@@ -13,12 +13,14 @@ import { ReactNode } from "react";
 import { ParsedHostedMeet } from "../../../app/app/meet/host/hostedMeetUtils";
 import {
   StepBasicInfo,
+  StepDisziplinen,
   StepEquipment,
   StepMeldung,
   StepTeilnahmegebuehr,
   StepVeranstalter,
   StepVeranstaltungsort,
   StepVolunteers,
+  StepWertungsklassen,
 } from "./steps";
 
 const steps = [
@@ -62,6 +64,18 @@ const steps = [
     label: "Volunteers",
     render: (hostedMeet: ParsedHostedMeet) => (
       <StepVolunteers hostedMeet={hostedMeet} />
+    ),
+  },
+  {
+    label: "Disziplinen",
+    render: (hostedMeet: ParsedHostedMeet) => (
+      <StepDisziplinen hostedMeet={hostedMeet} />
+    ),
+  },
+  {
+    label: "Wertungsklassen",
+    render: (hostedMeet: ParsedHostedMeet) => (
+      <StepWertungsklassen hostedMeet={hostedMeet} />
     ),
   },
 ] satisfies (StepItem & {

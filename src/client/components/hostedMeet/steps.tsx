@@ -42,7 +42,7 @@ import {
 } from "@/client/components/ui/Table";
 import { trpc } from "@/utils/api";
 import NiceModal from "@ebay/nice-modal-react";
-import { ArrowRight, Plus, Save, Trash } from "lucide-react";
+import { ArrowRight, Pen, Plus, Save, Trash } from "lucide-react";
 import {
   BaseSyntheticEvent,
   MouseEventHandler,
@@ -52,6 +52,8 @@ import {
 import { SubmitHandler, useForm } from "react-hook-form";
 import { z } from "zod";
 import { ParsedHostedMeet } from "../../../app/app/meet/host/hostedMeetUtils";
+import { DisziplinenModal } from "./DisziplinenModal";
+import { WertungsklassenModal } from "./WertungsklassenModal";
 
 const toastSuccess = () => toast({ title: "Gespeichert", variant: "success" });
 
@@ -916,7 +918,7 @@ export const StepVolunteers = ({
                   variant={"ghost"}
                   size={"xs"}
                   icon={Trash}
-                  title="Optionen"
+                  title="Löschen"
                   className="text-destructive hover:text-destructive"
                   onClick={() => {
                     setSelectedVolunteers(
@@ -940,6 +942,329 @@ export const StepVolunteers = ({
                       staffel: hostedMeet.wettkampf.typ === "Staffel",
                       onVolunteerAdded: (v) =>
                         setSelectedVolunteers([...selectedVolunteers, v]),
+                    });
+                  }}
+                >
+                  Hinzufügen
+                </IconButton>
+              </div>
+            </TableCell>
+          </TableRow>
+        </TableBody>
+      </Table>
+      <div className="h-2"></div>
+      <SaveAndNextButtonFooter isLoading={isLoading} onClick={save} />
+    </div>
+  );
+};
+
+const disziplinenSchema = wettkampfSchema.pick({
+  disziplinen: true,
+});
+
+export const StepDisziplinen = ({
+  hostedMeet,
+}: {
+  hostedMeet: ParsedHostedMeet;
+}) => {
+  const {
+    wettkampf: { disziplinen },
+  } = hostedMeet;
+
+  const { nextStep } = useStepper();
+  const schema = disziplinenSchema;
+  type FormSchema = z.infer<typeof schema>;
+
+  const utils = trpc.useUtils();
+  const { mutateAsync: updateHostedMeet, isLoading } =
+    trpc.meet.updateHostedMeet.useMutation({
+      onSettled: () => utils.meet.invalidate(),
+    });
+
+  const [selectedDisziplinen, setSelectedDisziplinen] = useState<
+    NonNullable<FormSchema["disziplinen"]>
+  >(disziplinen ?? []);
+
+  const save = async (event: BaseSyntheticEvent) => {
+    await updateHostedMeet({
+      id: hostedMeet.id,
+      json: {
+        disziplinen: selectedDisziplinen,
+      },
+    });
+
+    toastSuccess();
+    conditionallyGoToNextStep({ event, nextStep });
+  };
+
+  return (
+    <div>
+      <Table>
+        <TableHeader>
+          <TableRow>
+            <TableHead>Strecke</TableHead>
+            <TableHead>Name</TableHead>
+            <TableHead className="hidden lg:table-cell ">
+              Beschreibung
+            </TableHead>
+            <TableHead></TableHead>
+          </TableRow>
+        </TableHeader>
+        <TableBody>
+          {selectedDisziplinen.map((v) => (
+            <TableRow key={`v_${v.id}`}>
+              <TableCell className="w-16">
+                <span
+                  className="block truncate whitespace-nowrap"
+                  title={v.strecke ?? undefined}
+                >
+                  {v.strecke}
+                </span>
+              </TableCell>
+              <TableCell className="max-w-48 lg:max-w-[24rem]">
+                <span
+                  className="block truncate whitespace-nowrap"
+                  title={v.name}
+                >
+                  {v.name}
+                </span>
+              </TableCell>
+              <TableCell className="hidden lg:table-cell max-w-[24rem]">
+                <span
+                  className="block truncate whitespace-nowrap"
+                  title={v.beschreibung ?? undefined}
+                >
+                  {v.beschreibung}
+                </span>
+              </TableCell>
+              <TableCell>
+                <div className="flex gap-1">
+                  <IconButton
+                    variant={"ghost"}
+                    size={"xs"}
+                    icon={Pen}
+                    title="Bearbeiten"
+                    className=""
+                    onClick={() => {
+                      NiceModal.show(DisziplinenModal, {
+                        onDisziplinAdded: (v) => {
+                          const index = selectedDisziplinen.findIndex(
+                            (e) => e.id === v.id,
+                          );
+                          const newSelectedDisziplinen = [
+                            ...selectedDisziplinen,
+                          ];
+                          if (index !== -1) newSelectedDisziplinen[index] = v;
+                          else newSelectedDisziplinen.push(v);
+                          setSelectedDisziplinen(newSelectedDisziplinen);
+                        },
+                        wettkampf: hostedMeet.wettkampf,
+                        edit: v,
+                      });
+                    }}
+                  />
+                  <IconButton
+                    variant={"ghost"}
+                    size={"xs"}
+                    icon={Trash}
+                    title="Löschen"
+                    className="text-destructive hover:text-destructive"
+                    onClick={() => {
+                      setSelectedDisziplinen(
+                        selectedDisziplinen.filter((e) => e.id !== v.id),
+                      );
+                    }}
+                  />
+                </div>
+              </TableCell>
+            </TableRow>
+          ))}
+
+          <TableRow>
+            <TableCell colSpan={4} className="table-cell">
+              <div className="w-full flex flex-col gap-2 items-center justify-center">
+                <IconButton
+                  icon={Plus}
+                  title="Hinzufügen"
+                  variant="outline"
+                  onClick={() => {
+                    NiceModal.show(DisziplinenModal, {
+                      onDisziplinAdded: (v) =>
+                        setSelectedDisziplinen([...selectedDisziplinen, v]),
+                      wettkampf: hostedMeet.wettkampf,
+                    });
+                  }}
+                >
+                  Hinzufügen
+                </IconButton>
+              </div>
+            </TableCell>
+          </TableRow>
+        </TableBody>
+      </Table>
+      <div className="h-2"></div>
+      <SaveAndNextButtonFooter isLoading={isLoading} onClick={save} />
+    </div>
+  );
+};
+
+const wertungsklassenSchema = wettkampfSchema.pick({
+  wertungsklassen: true,
+});
+
+export const StepWertungsklassen = ({
+  hostedMeet,
+}: {
+  hostedMeet: ParsedHostedMeet;
+}) => {
+  const {
+    wettkampf: { wertungsklassen },
+  } = hostedMeet;
+
+  const { nextStep } = useStepper();
+  const schema = wertungsklassenSchema;
+  type FormSchema = z.infer<typeof schema>;
+
+  const utils = trpc.useUtils();
+  const { mutateAsync: updateHostedMeet, isLoading } =
+    trpc.meet.updateHostedMeet.useMutation({
+      onSettled: () => utils.meet.invalidate(),
+    });
+
+  const [selectedWertungsklassen, setSelectedWertungsklassen] = useState<
+    NonNullable<FormSchema["wertungsklassen"]>
+  >(wertungsklassen ?? []);
+
+  const save = async (event: BaseSyntheticEvent) => {
+    await updateHostedMeet({
+      id: hostedMeet.id,
+      json: {
+        wertungsklassen: selectedWertungsklassen,
+      },
+    });
+
+    toastSuccess();
+    conditionallyGoToNextStep({ event, nextStep });
+  };
+
+  return (
+    <div>
+      <Table>
+        <TableHeader>
+          <TableRow>
+            <TableHead>Name</TableHead>
+            <TableHead className="hidden lg:table-cell ">
+              Ge&shy;schlech&shy;ter
+            </TableHead>
+            <TableHead>Form</TableHead>
+            <TableHead>Jahr&shy;gänge (einschl.)</TableHead>
+            <TableHead></TableHead>
+          </TableRow>
+        </TableHeader>
+        <TableBody>
+          {selectedWertungsklassen.map((v) => {
+            const jahrgaenge = [
+              v.juensterGeburtsjahrgang,
+              v.aeltesterGeburtsjahrgang,
+            ]
+              .filter(Boolean)
+              .join(" bis ");
+            return (
+              <TableRow key={`v_${v.id}`}>
+                <TableCell className="max-w-48 lg:max-w-[24rem]">
+                  <span
+                    className="block truncate whitespace-nowrap"
+                    title={v.name}
+                  >
+                    {v.name}
+                  </span>
+                </TableCell>
+                <TableCell className="hidden lg:table-cell max-w-[24rem]">
+                  <span
+                    className="block truncate whitespace-nowrap"
+                    title={v.geschlechtergetrennt ?? undefined}
+                  >
+                    {v.geschlechtergetrennt}
+                  </span>
+                </TableCell>
+                <TableCell className="hidden lg:table-cell max-w-[24rem]">
+                  <span
+                    className="block truncate whitespace-nowrap"
+                    title={v.form ?? undefined}
+                  >
+                    {v.form}
+                  </span>
+                </TableCell>
+                <TableCell className="hidden lg:table-cell max-w-[24rem]">
+                  <span
+                    className="block truncate whitespace-nowrap"
+                    title={jahrgaenge}
+                  >
+                    {jahrgaenge}
+                  </span>
+                </TableCell>
+                <TableCell>
+                  <div className="flex gap-1">
+                    <IconButton
+                      variant={"ghost"}
+                      size={"xs"}
+                      icon={Pen}
+                      title="Bearbeiten"
+                      className=""
+                      onClick={() => {
+                        NiceModal.show(WertungsklassenModal, {
+                          onWertungsklasseAdded: (v) => {
+                            const index = selectedWertungsklassen.findIndex(
+                              (e) => e.id === v.id,
+                            );
+                            const newSelectedWertungsklassen = [
+                              ...selectedWertungsklassen,
+                            ];
+                            if (index !== -1)
+                              newSelectedWertungsklassen[index] = v;
+                            else newSelectedWertungsklassen.push(v);
+                            setSelectedWertungsklassen(
+                              newSelectedWertungsklassen,
+                            );
+                          },
+                          wettkampf: hostedMeet.wettkampf,
+                          edit: v,
+                        });
+                      }}
+                    />
+                    <IconButton
+                      variant={"ghost"}
+                      size={"xs"}
+                      icon={Trash}
+                      title="Löschen"
+                      className="text-destructive hover:text-destructive"
+                      onClick={() => {
+                        setSelectedWertungsklassen(
+                          selectedWertungsklassen.filter((e) => e.id !== v.id),
+                        );
+                      }}
+                    />
+                  </div>
+                </TableCell>
+              </TableRow>
+            );
+          })}
+
+          <TableRow>
+            <TableCell colSpan={4} className="table-cell">
+              <div className="w-full flex flex-col gap-2 items-center justify-center">
+                <IconButton
+                  icon={Plus}
+                  title="Hinzufügen"
+                  variant="outline"
+                  onClick={() => {
+                    NiceModal.show(WertungsklassenModal, {
+                      onWertungsklasseAdded: (v) =>
+                        setSelectedWertungsklassen([
+                          ...selectedWertungsklassen,
+                          v,
+                        ]),
+                      wettkampf: hostedMeet.wettkampf,
                     });
                   }}
                 >
