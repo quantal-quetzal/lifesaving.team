@@ -293,7 +293,7 @@ const Page = async ({ params }: { params: unknown }) => {
                   </TableHeader>
                   <TableBody>
                     {wettkampf.volunteers.anzahl?.map((v, i) => (
-                      <TableRow key={`v_${isEmptyObject}`}>
+                      <TableRow key={`vi_${isEmptyObject}`}>
                         <TableCell>
                           {mapVolunteerQualification[v.qualifikation]}
                         </TableCell>
