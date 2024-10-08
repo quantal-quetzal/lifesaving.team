@@ -16,6 +16,7 @@ import {
 import {
   Form,
   FormControl,
+  FormDescription,
   FormField,
   FormItem,
   FormLabel,
@@ -49,6 +50,7 @@ export const VolunteerModal = NiceModal.create(
         qualifikation: "kampfrichter_f1",
         grundanzahl_pauschal: 0,
         zusaetzlichJeAnzahlTeilnehmer: 0,
+        min: 0,
       },
       resolver: zodResolver(schema),
     });
@@ -100,7 +102,9 @@ export const VolunteerModal = NiceModal.create(
                             { label: "KaRi E3", value: "kampfrichter_e3" },
                             { label: "KaRi D3", value: "kampfrichter_d3" },
                           ].map((v) => (
-                            <SelectItem value={v.value}>{v.label}</SelectItem>
+                            <SelectItem key={v.value} value={v.value}>
+                              {v.label}
+                            </SelectItem>
                           ))}
                         </SelectGroup>
                       </SelectContent>
@@ -111,10 +115,10 @@ export const VolunteerModal = NiceModal.create(
               />
               <FormField
                 control={form.control}
-                name="grundanzahl_pauschal"
+                name="min"
                 render={({ field }) => (
                   <FormItem className="flex-1">
-                    <FormLabel>Grundanzahl/Pauschal</FormLabel>
+                    <FormLabel>Mindestanzahl</FormLabel>
                     <FormControl>
                       <Input
                         {...field}
@@ -125,6 +129,33 @@ export const VolunteerModal = NiceModal.create(
                       />
                     </FormControl>
                     <FormMessage />
+                    <FormDescription>
+                      Es müssen mindestens so viele Volunteers wie hier
+                      angegeben gestellt werden.
+                    </FormDescription>
+                  </FormItem>
+                )}
+              />
+              <FormField
+                control={form.control}
+                name="grundanzahl_pauschal"
+                render={({ field }) => (
+                  <FormItem className="flex-1">
+                    <FormLabel>Grundanzahl</FormLabel>
+                    <FormControl>
+                      <Input
+                        {...field}
+                        {...numberFieldProps({
+                          field,
+                          displayZeroAsEmptyString: false,
+                        })}
+                      />
+                    </FormControl>
+                    <FormMessage />
+                    <FormDescription>
+                      Die Grundanzahl wird unabhängig von der Anzahl der{" "}
+                      {staffel ? "Staffeln" : "Starter"} hinzuaddiert.
+                    </FormDescription>
                   </FormItem>
                 )}
               />
@@ -137,15 +168,23 @@ export const VolunteerModal = NiceModal.create(
                       Zusätzliche je Anzahl {staffel ? "Staffeln" : "Starter"}
                     </FormLabel>
                     <FormControl>
-                      <Input
-                        {...field}
-                        {...numberFieldProps({
-                          field,
-                          displayZeroAsEmptyString: false,
-                        })}
-                      />
+                      <Input {...field} {...numberFieldProps({ field })} />
                     </FormControl>
                     <FormMessage />
+                    {field.value === 1 && (
+                      <FormDescription>
+                        Je {staffel ? "Staffeln" : "Starter"} muss ein Volunteer
+                        mit der oben genannten Qualifikation gestellt werden.
+                      </FormDescription>
+                    )}
+                    {field.value > 1 && (
+                      <FormDescription>
+                        Je angefangene {field.value}{" "}
+                        {staffel ? "Staffeln" : "Starter"} muss ein weiterer
+                        Volunteer mit der oben genannten Qualifikation gestellt
+                        werden.
+                      </FormDescription>
+                    )}
                   </FormItem>
                 )}
               />

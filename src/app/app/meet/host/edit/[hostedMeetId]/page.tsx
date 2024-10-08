@@ -18,7 +18,7 @@ const Page = async ({ params }: { params: unknown }) => {
   if (!hostedMeet) notFound();
 
   return (
-    <StandardContentLayout title="Veranstaltung planen">
+    <StandardContentLayout title={`${hostedMeet.wettkampf.name}`}>
       <p>
         Gib hier Schritt für Schritt die Informationen zu der von dir geplanten
         Veranstaltung an.

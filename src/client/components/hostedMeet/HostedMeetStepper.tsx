@@ -12,6 +12,9 @@ import { trpc } from "@/utils/api";
 import { ReactNode } from "react";
 import { ParsedHostedMeet } from "../../../app/app/meet/host/hostedMeetUtils";
 import {
+  StepAbfragen,
+  StepAbschnitte,
+  StepAusrichter,
   StepBasicInfo,
   StepDisziplinen,
   StepEquipment,
@@ -37,9 +40,21 @@ const steps = [
     ),
   },
   {
+    label: "Ausrichter",
+    render: (hostedMeet: ParsedHostedMeet) => (
+      <StepAusrichter hostedMeet={hostedMeet} />
+    ),
+  },
+  {
     label: "Veranstaltungsort",
     render: (hostedMeet: ParsedHostedMeet) => (
       <StepVeranstaltungsort hostedMeet={hostedMeet} />
+    ),
+  },
+  {
+    label: "Abschnitte",
+    render: (hostedMeet: ParsedHostedMeet) => (
+      <StepAbschnitte hostedMeet={hostedMeet} />
     ),
   },
   {
@@ -76,6 +91,12 @@ const steps = [
     label: "Wertungsklassen",
     render: (hostedMeet: ParsedHostedMeet) => (
       <StepWertungsklassen hostedMeet={hostedMeet} />
+    ),
+  },
+  {
+    label: "Abfragen",
+    render: (hostedMeet: ParsedHostedMeet) => (
+      <StepAbfragen hostedMeet={hostedMeet} />
     ),
   },
 ] satisfies (StepItem & {

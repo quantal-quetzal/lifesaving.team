@@ -1,7 +1,15 @@
-import { H1 } from "@/client/components/typography/Typography";
+import { H1, H2 } from "@/client/components/typography/Typography";
+import {
+  Card,
+  CardContent,
+  CardHeader,
+  CardTitle,
+} from "@/client/components/ui/Card";
 import { getServerRole } from "@/client/utils/getServerRole";
 import { parseWettkampfData } from "@/server/competitions/competitionSchema";
 import { prisma } from "@/server/db";
+import { format } from "date-fns";
+import { de } from "date-fns/locale";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { z } from "zod";
@@ -16,9 +24,12 @@ export const generateMetadata: (p: {
   const parsedParams = paramsSchema.safeParse(params);
   if (!parsedParams.success) return { title: "" };
 
+  const uid = parsedParams.data.slug.split("-")[0];
+
   const meet = await prisma.hostedMeet.findUnique({
-    where: { slug: parsedParams.data.slug },
+    where: { uid },
   });
+
   if (!meet) return { title: "" };
 
   const now = new Date();
@@ -46,8 +57,10 @@ const Page = async ({ params }: { params: unknown }) => {
   const parsedParams = paramsSchema.safeParse(params);
   if (!parsedParams.success) notFound();
 
+  const uid = parsedParams.data.slug.split("-")[0];
+
   const meet = await prisma.hostedMeet.findUnique({
-    where: { slug: parsedParams.data.slug },
+    where: { uid },
   });
   if (!meet) notFound();
 
@@ -70,13 +83,107 @@ const Page = async ({ params }: { params: unknown }) => {
           </div>
         </div>
       )}
+
       <div className="flex w-full justify-center p-4">
         <div className="max-w-2xl w-full">
-          <H1>{wettkampf.name}</H1>
+          <H1 className="mb-4">{wettkampf.name}</H1>
+          <H2 className="!font-normal">
+            {format(wettkampf.startDatum, "eeee, dd.MM.yyyy", { locale: de })}{" "}
+            in{" "}
+            {[
+              wettkampf.veranstaltungsort?.plz,
+              wettkampf.veranstaltungsort?.ort,
+            ]
+              .filter(Boolean)
+              .join(" ")}
+          </H2>
+          <div className="flex flex-col gap-4">
+            <p className="whitespace-pre-wrap leading-relaxed my-4">
+              {wettkampf.info}
+            </p>
+            {!isEmptyObject(wettkampf.ausrichter) && (
+              <Card>
+                <CardHeader>
+                  <CardTitle>Ausrichter</CardTitle>
+                </CardHeader>
+                <CardContent>
+                  {[
+                    wettkampf.ausrichter.name,
+                    wettkampf.ausrichter.ansprechpartner.name,
+                    wettkampf.ausrichter.ansprechpartner.email,
+                    wettkampf.ausrichter.ansprechpartner.tel,
+                  ]
+                    .filter(Boolean)
+                    .map((part) => (
+                      <p>{part}</p>
+                    ))}
+                </CardContent>
+              </Card>
+            )}
+            {!isEmptyObject(wettkampf.veranstalter) && (
+              <Card>
+                <CardHeader>
+                  <CardTitle>Veranstalter</CardTitle>
+                </CardHeader>
+                <CardContent>
+                  {[
+                    wettkampf.veranstalter.name,
+                    wettkampf.veranstalter.ansprechpartner.name,
+                    wettkampf.veranstalter.ansprechpartner.email,
+                    wettkampf.veranstalter.ansprechpartner.tel,
+                  ]
+                    .filter(Boolean)
+                    .map((part) => (
+                      <p>{part}</p>
+                    ))}
+                </CardContent>
+              </Card>
+            )}
+            {!isEmptyObject(wettkampf.veranstaltungsort) && (
+              <Card>
+                <CardHeader>
+                  <CardTitle>Veranstaltungsort</CardTitle>
+                </CardHeader>
+                <CardContent>
+                  <p>{wettkampf.veranstaltungsort.name}</p>
+                  <p>{wettkampf.veranstaltungsort.adressZeile1}</p>
+                  <p>{wettkampf.veranstaltungsort.adressZeile2}</p>
+                  <p>
+                    {wettkampf.veranstaltungsort.plz}{" "}
+                    {wettkampf.veranstaltungsort.ort}
+                  </p>
+                </CardContent>
+              </Card>
+            )}
+
+            {wettkampf.disziplinen && (
+              <Card>
+                <CardHeader>
+                  <CardTitle>Disziplinen</CardTitle>
+                </CardHeader>
+                <CardContent className="space-y-2">
+                  {wettkampf.disziplinen.map((disziplin) => (
+                    <div key={disziplin.id} className="space-y-1">
+                      <p>{disziplin.name}</p>
+                      <p>{disziplin.beschreibung}</p>
+                    </div>
+                  ))}
+                </CardContent>
+              </Card>
+            )}
+          </div>
         </div>
       </div>
     </div>
   );
 };
+
+function isEmptyObject(obj: any): obj is null | undefined {
+  if (obj == null) return true; // Handles null and undefined
+  if (typeof obj !== "object") return !obj; // For non-objects, return true if falsy
+  if (Array.isArray(obj)) return obj.length === 0; // Check if array is empty
+
+  return Object.values(obj).every((value) => isEmptyObject(value)); // Recursively check nested objects
+}
 
 export default Page;

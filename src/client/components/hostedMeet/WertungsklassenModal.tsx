@@ -63,9 +63,11 @@ export const WertungsklassenModal = NiceModal.create(
         geschlechtergetrennt: edit?.geschlechtergetrennt ?? "m/w",
         anzahlStarts: edit?.anzahlStarts ?? null,
         form: edit?.form ?? "Mehrkampf",
-        juensterGeburtsjahrgang: edit?.juensterGeburtsjahrgang ?? 2013,
-        aeltesterGeburtsjahrgang: edit?.aeltesterGeburtsjahrgang ?? 2010,
+        juensterGeburtsjahrgang: edit?.juensterGeburtsjahrgang ?? 0,
+        aeltesterGeburtsjahrgang: edit?.aeltesterGeburtsjahrgang ?? 0,
         disziplinen: edit?.disziplinen ?? [],
+        anzahlGewerteteStartsImMehrkampf:
+          edit?.anzahlGewerteteStartsImMehrkampf ?? 3,
       },
       resolver: zodResolver(schema),
     });
@@ -133,39 +135,96 @@ export const WertungsklassenModal = NiceModal.create(
                   )}
                 />
               </div>
-              <FormField
-                control={form.control}
-                name="form"
-                render={({ field }) => (
-                  <FormItem>
-                    <FormLabel>Form</FormLabel>
-                    <Select
-                      onValueChange={(v) => field.onChange(v as any)}
-                      defaultValue={field.value ?? undefined}
-                    >
-                      <SelectTrigger>
-                        <SelectValue />
-                      </SelectTrigger>
-                      <SelectContent>
-                        <SelectGroup>
-                          {["Mehrkampf", "Disziplinenwertung", "andere"].map(
-                            (v) => (
-                              <SelectItem key={v} value={v}>
-                                {v}
-                              </SelectItem>
-                            ),
-                          )}
-                        </SelectGroup>
-                      </SelectContent>
-                    </Select>
-                    <FormMessage />
-                  </FormItem>
+              <div className="flex gap-4 items-end">
+                <FormField
+                  control={form.control}
+                  name="juensterGeburtsjahrgang"
+                  render={({ field }) => (
+                    <FormItem className="flex-1">
+                      <FormLabel>
+                        jüngster
+                        <br />
+                        Geburtsjahrgang
+                      </FormLabel>
+                      <Input {...numberFieldProps({ field })} min={0} />
+                      <FormMessage />
+                    </FormItem>
+                  )}
+                />
+                <FormField
+                  control={form.control}
+                  name="aeltesterGeburtsjahrgang"
+                  render={({ field }) => (
+                    <FormItem className="flex-1">
+                      <FormLabel>
+                        ältester
+                        <br />
+                        Geburtsjahrgang
+                      </FormLabel>
+                      <Input {...numberFieldProps({ field })} min={0} />
+                      <FormMessage />
+                    </FormItem>
+                  )}
+                />
+              </div>
+              <div className="flex gap-4 items-end">
+                <FormField
+                  control={form.control}
+                  name="form"
+                  render={({ field }) => (
+                    <FormItem className="flex-1">
+                      <FormLabel>Form</FormLabel>
+                      <Select
+                        onValueChange={(v) => field.onChange(v as any)}
+                        defaultValue={field.value ?? undefined}
+                      >
+                        <SelectTrigger>
+                          <SelectValue />
+                        </SelectTrigger>
+                        <SelectContent>
+                          <SelectGroup>
+                            {["Mehrkampf", "Disziplinenwertung", "andere"].map(
+                              (v) => (
+                                <SelectItem key={v} value={v}>
+                                  {v}
+                                </SelectItem>
+                              ),
+                            )}
+                          </SelectGroup>
+                        </SelectContent>
+                      </Select>
+                      <FormMessage />
+                    </FormItem>
+                  )}
+                />
+                {form.watch("form") === "Mehrkampf" && (
+                  <FormField
+                    control={form.control}
+                    name="anzahlGewerteteStartsImMehrkampf"
+                    render={({ field }) => (
+                      <FormItem className="w-40">
+                        <FormLabel>
+                          Anzahl
+                          <br />
+                          gewertete Starts
+                        </FormLabel>
+                        <Input
+                          {...numberFieldProps({
+                            field,
+                            displayZeroAsEmptyString: false,
+                          })}
+                          min={1}
+                        />
+                        <FormMessage />
+                      </FormItem>
+                    )}
+                  />
                 )}
-              />
+              </div>
               <div className="gap-4 border rounded-md p-4">
                 <div className="flex flex-col gap-4">
                   <FormItem className="flex-1">
-                    <Label className="flex gap-2">
+                    <Label className="flex gap-2 items-center">
                       <Checkbox
                         checked={!!form.watch("anzahlStarts")}
                         onCheckedChange={(e) =>
@@ -280,7 +339,9 @@ const generateUniqueWertungsklassenId = (wettkampf: Wettkampf) => {
   let id = "";
   while (!foundUnique) {
     id = nanoid();
-    foundUnique = !wettkampf.wertungsklassen?.some((d) => d.id === id);
+    foundUnique = !wettkampf.wertungsklassen?.wertungsklassen?.some(
+      (d) => d.id === id,
+    );
   }
   return id;
 };

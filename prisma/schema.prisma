@@ -359,14 +359,14 @@ model HostedMeet {
     organizationId String       @map("organization_id") @db.String(36)
     organization   Organization @relation(fields: [organizationId], references: [id])
 
-    uid       String
+    uid       String   @unique
     startDate DateTime @map("start_date") @db.Date
     json      Json     @db.JsonB
 
-    slug           String    @unique
-    publishedAt    DateTime? @map("published_at")
+    publishedAt      DateTime? @map("published_at")
     /// Does the meet appear in public competitions, for everyone to register; or shall it only be accessible with a direct link?
-    publiclyListed Boolean   @default(false) @map("publicly_listed")
+    publiclyListed   Boolean   @default(false) @map("publicly_listed")
+    registrationOpen Boolean   @default(false) @map("registration_open")
 
     createdAt DateTime @default(now()) @map("created_at")
     updatedAt DateTime @updatedAt @map("updated_at")

@@ -9,7 +9,7 @@ export const DateInput = ({
   onChange,
   ...attributes
 }: {
-  value: Date;
+  value?: Date;
   onChange: (date: Date | undefined) => void;
 } & Omit<React.InputHTMLAttributes<HTMLInputElement>, "value" | "onChange"> &
   RefAttributes<HTMLInputElement>) => {

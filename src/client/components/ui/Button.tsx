@@ -86,12 +86,14 @@ export const IconButton = React.forwardRef<
         {...props}
       >
         {loading ? (
-          <Spinner className="h-4 w-4 flex-shrink-0 flex-grow-0" />
+          <Spinner className="h-4 w-4 flex-shrink-0 flex-grow-0 pointer-events-none" />
         ) : (
-          <IconComp className="h-4 w-4 flex-shrink-0 flex-grow-0" />
+          <IconComp className="h-4 w-4 flex-shrink-0 flex-grow-0 pointer-events-none" />
         )}
         {!!props.children && (
-          <div className="inline-block">{props.children}</div>
+          <div className="inline-block pointer-events-none">
+            {props.children}
+          </div>
         )}
       </Comp>
     );

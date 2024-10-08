@@ -16,6 +16,7 @@ import { Input, numberFieldProps } from "@/client/components/ui/Input";
 import { useStepper } from "@/client/components/ui/stepper";
 import { toast } from "@/client/components/ui/useToast";
 import {
+  requiredVolunteersCount,
   volunteerAnzahlSchema,
   wettkampfSchema,
 } from "@/server/competitions/competitionSchema";
@@ -42,6 +43,7 @@ import {
 } from "@/client/components/ui/Table";
 import { trpc } from "@/utils/api";
 import NiceModal from "@ebay/nice-modal-react";
+import { format } from "date-fns";
 import { ArrowRight, Pen, Plus, Save, Trash } from "lucide-react";
 import {
   BaseSyntheticEvent,
@@ -52,6 +54,11 @@ import {
 import { SubmitHandler, useForm } from "react-hook-form";
 import { z } from "zod";
 import { ParsedHostedMeet } from "../../../app/app/meet/host/hostedMeetUtils";
+import { H6 } from "../typography/Typography";
+import { Badge } from "../ui/Badge";
+import { Textarea } from "../ui/Textarea";
+import { AbfrageModal } from "./AbfrageModal";
+import { AbschnittModal, formatTime } from "./AbschnittModal";
 import { DisziplinenModal } from "./DisziplinenModal";
 import { WertungsklassenModal } from "./WertungsklassenModal";
 
@@ -65,8 +72,17 @@ const conditionallyGoToNextStep = ({
   nextStep: () => void;
 }) => {
   const nativeEvent = event?.nativeEvent;
-  if (nativeEvent && "submitter" in nativeEvent) {
-    const submitter = nativeEvent.submitter as HTMLButtonElement | undefined;
+  let submitter: HTMLButtonElement | undefined = undefined;
+
+  console.log({ nativeEvent });
+
+  if (nativeEvent) {
+    if ("submitter" in nativeEvent) {
+      submitter = nativeEvent.submitter as HTMLButtonElement | undefined;
+    } else if ("target" in nativeEvent) {
+      submitter = nativeEvent.target as HTMLButtonElement | undefined;
+    }
+
     if (submitter?.name === "next") {
       nextStep();
     }
@@ -75,6 +91,7 @@ const conditionallyGoToNextStep = ({
 
 const basicInfoSchema = z.object({
   name: z.string().min(1, "Bitte einen Namen für die Veranstaltung eingeben."),
+  info: z.string(),
   website: z.string(),
   startDatum: z.date(),
   endeDatum: z.date().nullish(),
@@ -91,6 +108,7 @@ export const StepBasicInfo = ({
   const form = useForm<z.infer<typeof basicInfoSchema>>({
     defaultValues: {
       name: hostedMeet.wettkampf.name,
+      info: hostedMeet.wettkampf.info ?? "",
       website: hostedMeet.wettkampf.website ?? "",
       startDatum: hostedMeet.wettkampf.startDatum,
       endeDatum: hostedMeet.wettkampf.endeDatum ?? null,
@@ -134,6 +152,23 @@ export const StepBasicInfo = ({
               <FormLabel>Name der Veranstaltung</FormLabel>
               <FormControl>
                 <Input {...field} />
+              </FormControl>
+              <FormMessage />
+            </FormItem>
+          )}
+        />
+        <FormField
+          control={form.control}
+          name="info"
+          render={({ field }) => (
+            <FormItem>
+              <FormLabel>Infotext</FormLabel>
+              <FormDescription>
+                Die Information des Wettkampfes so wie sie zu Beginn der
+                Ausschreibung stehen soll.
+              </FormDescription>
+              <FormControl>
+                <Textarea {...field} />
               </FormControl>
               <FormMessage />
             </FormItem>
@@ -314,6 +349,203 @@ export const StepEquipment = ({
         <SaveAndNextButtonFooter isLoading={isLoading} />
       </StyledForm>
     </Form>
+  );
+};
+
+const abschnitteSchema = wettkampfSchema.pick({
+  abschnitte: true,
+});
+
+export const StepAbschnitte = ({
+  hostedMeet,
+}: {
+  hostedMeet: ParsedHostedMeet;
+}) => {
+  const {
+    wettkampf: { abschnitte },
+  } = hostedMeet;
+
+  const { nextStep } = useStepper();
+  const schema = abschnitteSchema;
+  type FormSchema = z.infer<typeof schema>;
+
+  const utils = trpc.useUtils();
+  const { mutateAsync: updateHostedMeet, isLoading } =
+    trpc.meet.updateHostedMeet.useMutation({
+      onSettled: () => utils.meet.invalidate(),
+    });
+
+  const [info, setInfo] = useState(abschnitte?.info ?? "");
+
+  type T = NonNullable<NonNullable<FormSchema["abschnitte"]>["abschnitte"]>;
+  const [selectedAbschnitte, setSelectedAbschnitte] = useState<T>(
+    abschnitte?.abschnitte ?? [],
+  );
+
+  const save = async (event: BaseSyntheticEvent) => {
+    await updateHostedMeet({
+      id: hostedMeet.id,
+      json: {
+        abschnitte: {
+          info,
+          abschnitte: selectedAbschnitte,
+        },
+      },
+    });
+
+    toastSuccess();
+    conditionallyGoToNextStep({ event, nextStep });
+  };
+
+  return (
+    <div>
+      <div className="space-y-8">
+        <div className="flex flex-col">
+          <Label htmlFor="textarea-info" className="mb-3">
+            Info
+          </Label>
+          <p className="text-sm text-muted-foreground mb-2">
+            Informationtext zu den Abschnitten
+          </p>
+          <Textarea
+            id="textarea-info"
+            className="space-y-2"
+            value={info}
+            onChange={(e) => setInfo(e.currentTarget.value)}
+          />
+        </div>
+        <Table>
+          <TableHeader>
+            <TableRow>
+              <TableHead>Datum</TableHead>
+              <TableHead>Einlass</TableHead>
+              <TableHead>
+                Kampfrichter
+                <br />
+                Besprechung
+              </TableHead>
+              <TableHead>
+                Team Manager
+                <br />
+                Besprechung
+              </TableHead>
+              <TableHead>Beginn</TableHead>
+              <TableHead></TableHead>
+            </TableRow>
+          </TableHeader>
+          <TableBody>
+            {selectedAbschnitte.map((v, index) => {
+              const datum = v.datum ? format(v.datum, "dd.MM.yyyy") : "";
+              return (
+                <TableRow key={`v_${index}`}>
+                  <TableCell className="max-w-48 lg:max-w-[24rem]">
+                    <span
+                      className="block truncate whitespace-nowrap"
+                      title={datum}
+                    >
+                      {datum}
+                    </span>
+                  </TableCell>
+                  <TableCell className="max-w-[24rem]">
+                    <span
+                      className="block truncate whitespace-nowrap"
+                      title={formatTime(v.einlass)}
+                    >
+                      {formatTime(v.einlass)}
+                    </span>
+                  </TableCell>
+                  <TableCell className="max-w-[24rem]">
+                    <span
+                      className="block truncate whitespace-nowrap"
+                      title={formatTime(v.kampfrichterbesprechung)}
+                    >
+                      {formatTime(v.kampfrichterbesprechung)}
+                    </span>
+                  </TableCell>
+                  <TableCell className="max-w-[24rem]">
+                    <span
+                      className="block truncate whitespace-nowrap"
+                      title={formatTime(v.teammanagerbesprechung)}
+                    >
+                      {formatTime(v.teammanagerbesprechung)}
+                    </span>
+                  </TableCell>
+                  <TableCell className="max-w-[24rem]">
+                    <span
+                      className="block truncate whitespace-nowrap"
+                      title={formatTime(v.beginn)}
+                    >
+                      {formatTime(v.beginn)}
+                    </span>
+                  </TableCell>
+                  <TableCell>
+                    <div className="flex gap-1">
+                      <IconButton
+                        variant={"ghost"}
+                        size={"xs"}
+                        icon={Pen}
+                        title="Bearbeiten"
+                        className=""
+                        onClick={() => {
+                          NiceModal.show(AbschnittModal, {
+                            onAbschnittAdded: (v) => {
+                              const newSelectedWertungsklassen = [
+                                ...selectedAbschnitte,
+                              ];
+                              if (index !== -1)
+                                newSelectedWertungsklassen[index] = v;
+                              else newSelectedWertungsklassen.push(v);
+                              setSelectedAbschnitte(newSelectedWertungsklassen);
+                            },
+                            wettkampf: hostedMeet.wettkampf,
+                            edit: v,
+                          });
+                        }}
+                      />
+                      <IconButton
+                        variant={"ghost"}
+                        size={"xs"}
+                        icon={Trash}
+                        title="Löschen"
+                        className="text-destructive hover:text-destructive"
+                        onClick={() => {
+                          setSelectedAbschnitte(
+                            selectedAbschnitte.filter((e, i) => i !== index),
+                          );
+                        }}
+                      />
+                    </div>
+                  </TableCell>
+                </TableRow>
+              );
+            })}
+
+            <TableRow>
+              <TableCell colSpan={6} className="table-cell">
+                <div className="w-full flex flex-col gap-2 items-center justify-center">
+                  <IconButton
+                    icon={Plus}
+                    title="Hinzufügen"
+                    variant="outline"
+                    onClick={() => {
+                      NiceModal.show(AbschnittModal, {
+                        onAbschnittAdded: (v) =>
+                          setSelectedAbschnitte([...selectedAbschnitte, v]),
+                        wettkampf: hostedMeet.wettkampf,
+                      });
+                    }}
+                  >
+                    Hinzufügen
+                  </IconButton>
+                </div>
+              </TableCell>
+            </TableRow>
+          </TableBody>
+        </Table>
+      </div>
+      <div className="h-2"></div>
+      <SaveAndNextButtonFooter isLoading={isLoading} onClick={save} />
+    </div>
   );
 };
 
@@ -564,6 +796,120 @@ export const StepVeranstalter = ({
   );
 };
 
+const ausrichterSchema = wettkampfSchema.pick({
+  ausrichter: true,
+});
+
+export const StepAusrichter = ({
+  hostedMeet,
+}: {
+  hostedMeet: ParsedHostedMeet;
+}) => {
+  const {
+    wettkampf: { ausrichter },
+  } = hostedMeet;
+
+  const { nextStep } = useStepper();
+  const schema = ausrichterSchema;
+  type FormSchema = z.infer<typeof schema>;
+
+  const form = useForm<FormSchema>({
+    defaultValues: {
+      ausrichter: {
+        name: ausrichter?.name ?? "",
+        ansprechpartner: {
+          name: ausrichter?.ansprechpartner.name ?? "",
+          email: ausrichter?.ansprechpartner.name ?? "",
+          tel: ausrichter?.ansprechpartner.name ?? "",
+        },
+      },
+    },
+    resolver: zodResolver(schema),
+  });
+
+  const utils = trpc.useUtils();
+  const { mutateAsync: updateHostedMeet, isLoading } =
+    trpc.meet.updateHostedMeet.useMutation({
+      onSettled: () => utils.meet.invalidate(),
+    });
+
+  const onSubmit: SubmitHandler<FormSchema> = async (values, event) => {
+    await updateHostedMeet({
+      id: hostedMeet.id,
+      json: values,
+    });
+
+    toastSuccess();
+    conditionallyGoToNextStep({ event, nextStep });
+  };
+
+  return (
+    <Form {...form}>
+      <StyledForm
+        id="BasicInfoForm"
+        onSubmit={form.handleSubmit(onSubmit)}
+        className="w-full max-w-lg"
+      >
+        <FormField
+          control={form.control}
+          name="ausrichter.name"
+          render={({ field }) => (
+            <FormItem>
+              <FormLabel>
+                Name der veranstaltenden Person oder Organisation
+              </FormLabel>
+              <FormControl>
+                <Input {...field} />
+              </FormControl>
+              <FormMessage />
+            </FormItem>
+          )}
+        />
+        <FormField
+          control={form.control}
+          name="ausrichter.ansprechpartner.name"
+          render={({ field }) => (
+            <FormItem>
+              <FormLabel>Name des Ansprechpartners</FormLabel>
+              <FormControl>
+                <Input {...field} value={field.value ?? ""} />
+              </FormControl>
+              <FormMessage />
+            </FormItem>
+          )}
+        />
+        <FormField
+          control={form.control}
+          name="ausrichter.ansprechpartner.email"
+          render={({ field }) => (
+            <FormItem>
+              <FormLabel>E-Mail-Adresse des Ansprechpartners</FormLabel>
+              <FormControl>
+                <Input {...field} value={field.value ?? ""} />
+              </FormControl>
+              <FormMessage />
+            </FormItem>
+          )}
+        />
+        <FormField
+          control={form.control}
+          name="ausrichter.ansprechpartner.tel"
+          render={({ field }) => (
+            <FormItem>
+              <FormLabel>Telefonnummer des Ansprechpartners</FormLabel>
+              <FormControl>
+                <Input {...field} value={field.value ?? ""} />
+              </FormControl>
+              <FormMessage />
+            </FormItem>
+          )}
+        />
+        <SaveAndNextButtonFooter isLoading={isLoading} />
+      </StyledForm>
+    </Form>
+  );
+};
+
 const meldungSchema = wettkampfSchema.pick({
   meldung: true,
 });
@@ -666,6 +1012,7 @@ export const StepTeilnahmegebuehr = ({
   const form = useForm<FormSchema>({
     defaultValues: {
       teilnahmegebuehr: {
+        info: teilnahmegebuehr?.info ?? "",
         typ: teilnahmegebuehr?.typ ?? "gebuehrProTeilnehmer",
         gebuehr: teilnahmegebuehr?.gebuehr ?? 0,
         grundgebuehr: teilnahmegebuehr?.grundgebuehr ?? 0,
@@ -714,6 +1061,24 @@ export const StepTeilnahmegebuehr = ({
         onSubmit={form.handleSubmit(onSubmit)}
         className="w-full max-w-lg"
       >
+        <FormField
+          control={form.control}
+          name="teilnahmegebuehr.info"
+          render={({ field }) => {
+            return (
+              <FormItem className="flex-1">
+                <FormLabel>Info</FormLabel>
+                <FormDescription>
+                  Informationen zu Teilnahmegebühren
+                </FormDescription>
+                <FormControl>
+                  <Textarea {...field} value={field.value ?? undefined} />
+                </FormControl>
+                <FormMessage />
+              </FormItem>
+            );
+          }}
+        />
         <div className="flex gap-4">
           <FormField
             control={form.control}
@@ -877,11 +1242,16 @@ export const StepVolunteers = ({
     NonNullable<FormSchema["volunteers"]>["anzahl"]
   >(volunteers?.anzahl ?? []);
 
+  const [info, setInfo] = useState(volunteers?.info ?? "");
+
+  const [exampleCalculatorValue, setExampleCalculatorValue] = useState(8);
+
   const save = async (event: BaseSyntheticEvent) => {
     await updateHostedMeet({
       id: hostedMeet.id,
       json: {
         volunteers: {
+          info,
           anzahl: selectedVolunteers,
         },
       },
@@ -893,65 +1263,116 @@ export const StepVolunteers = ({
 
   return (
     <div>
-      <Table>
-        <TableHeader>
-          <TableRow>
-            <TableHead>Qualifi&shy;kation</TableHead>
-            <TableHead>Grundanz./Pauschal</TableHead>
-            <TableHead>
-              Zus. je Anzahl{" "}
-              {hostedMeet.wettkampf.typ === "Staffel" ? "Staffeln" : "Starter"}
-            </TableHead>
-            <TableHead></TableHead>
-          </TableRow>
-        </TableHeader>
-        <TableBody>
-          {selectedVolunteers.map((v, index) => (
-            <TableRow key={`v_${index}`}>
-              <TableCell>
-                {mapVolunteerQualification[v.qualifikation]}
-              </TableCell>
-              <TableCell>{v.grundanzahl_pauschal}</TableCell>
-              <TableCell>{v.zusaetzlichJeAnzahlTeilnehmer}</TableCell>
-              <TableCell>
-                <IconButton
-                  variant={"ghost"}
-                  size={"xs"}
-                  icon={Trash}
-                  title="Löschen"
-                  className="text-destructive hover:text-destructive"
-                  onClick={() => {
-                    setSelectedVolunteers(
-                      selectedVolunteers.filter((_, i) => i !== index),
-                    );
-                  }}
-                />
+      <div className="space-y-8">
+        <div className="flex flex-col">
+          <Label htmlFor="textarea-info" className="mb-3">
+            Info
+          </Label>
+          <p className="text-sm text-muted-foreground mb-2">
+            Informationtext zu den Volunteers
+          </p>
+          <Textarea
+            id="textarea-info"
+            className="space-y-2"
+            value={info}
+            onChange={(e) => setInfo(e.currentTarget.value)}
+          />
+        </div>
+        <Table>
+          <TableHeader>
+            <TableRow>
+              <TableHead>Qualifi&shy;kation</TableHead>
+              <TableHead>Mindestanz.</TableHead>
+              <TableHead>Grundanz./Pauschal</TableHead>
+              <TableHead>
+                Zus. je Anzahl{" "}
+                {hostedMeet.wettkampf.typ === "Staffel"
+                  ? "Staffeln"
+                  : "Starter"}
+              </TableHead>
+              <TableHead></TableHead>
+            </TableRow>
+          </TableHeader>
+          <TableBody>
+            {selectedVolunteers.map((v, index) => (
+              <TableRow key={`v_${index}`}>
+                <TableCell>
+                  {mapVolunteerQualification[v.qualifikation]}
+                </TableCell>
+                <TableCell>{v.min}</TableCell>
+                <TableCell>{v.grundanzahl_pauschal}</TableCell>
+                <TableCell>{v.zusaetzlichJeAnzahlTeilnehmer}</TableCell>
+                <TableCell>
+                  <IconButton
+                    variant={"ghost"}
+                    size={"xs"}
+                    icon={Trash}
+                    title="Löschen"
+                    className="text-destructive hover:text-destructive"
+                    onClick={() => {
+                      setSelectedVolunteers(
+                        selectedVolunteers.filter((_, i) => i !== index),
+                      );
+                    }}
+                  />
+                </TableCell>
+              </TableRow>
+            ))}
+
+            <TableRow>
+              <TableCell colSpan={5} className="table-cell">
+                <div className="w-full flex flex-col gap-2 items-center justify-center">
+                  <IconButton
+                    icon={Plus}
+                    title="Hinzufügen"
+                    variant="outline"
+                    onClick={() => {
+                      NiceModal.show(VolunteerModal, {
+                        staffel: hostedMeet.wettkampf.typ === "Staffel",
+                        onVolunteerAdded: (v) =>
+                          setSelectedVolunteers([...selectedVolunteers, v]),
+                      });
+                    }}
+                  >
+                    Hinzufügen
+                  </IconButton>
+                </div>
               </TableCell>
             </TableRow>
+          </TableBody>
+        </Table>
+      </div>
+      <div className="my-2">
+        <H6>Beispiel-Rechner</H6>
+        <div className="flex gap-2 items-baseline">
+          <span className="text-sm">
+            Anzahl{" "}
+            {hostedMeet.wettkampf.typ === "Staffel" ? "Staffeln" : "Starter"}:
+          </span>
+          <Input
+            className="inline w-20 text-center h-6"
+            value={exampleCalculatorValue}
+            onChange={(e) => {
+              const output = parseInt(e.target.value, 10);
+              const num = isNaN(output) ? 0 : output;
+              setExampleCalculatorValue(num);
+            }}
+            min={0}
+            type="number"
+          />
+        </div>
+        <div className="block text-sm my-2">
+          {requiredVolunteersCount({
+            volunteers: { anzahl: selectedVolunteers },
+            anzahlTeilnehmer: exampleCalculatorValue,
+          }).map((v) => (
+            <p>
+              {v.requiredVolunteersCount}&times;{" "}
+              {mapVolunteerQualification[v.qualification]}
+            </p>
           ))}
-
-          <TableRow>
-            <TableCell colSpan={4} className="table-cell">
-              <div className="w-full flex flex-col gap-2 items-center justify-center">
-                <IconButton
-                  icon={Plus}
-                  title="Hinzufügen"
-                  variant="outline"
-                  onClick={() => {
-                    NiceModal.show(VolunteerModal, {
-                      staffel: hostedMeet.wettkampf.typ === "Staffel",
-                      onVolunteerAdded: (v) =>
-                        setSelectedVolunteers([...selectedVolunteers, v]),
-                    });
-                  }}
-                >
-                  Hinzufügen
-                </IconButton>
-              </div>
-            </TableCell>
-          </TableRow>
-        </TableBody>
-      </Table>
+        </div>
+      </div>
       <div className="h-2"></div>
       <SaveAndNextButtonFooter isLoading={isLoading} onClick={save} />
     </div>
@@ -1108,6 +1529,160 @@ export const StepDisziplinen = ({
   );
 };
 
+const abfragenSchema = wettkampfSchema.pick({
+  abfragen: true,
+});
+
+export const StepAbfragen = ({
+  hostedMeet,
+}: {
+  hostedMeet: ParsedHostedMeet;
+}) => {
+  const {
+    wettkampf: { abfragen },
+  } = hostedMeet;
+
+  const { nextStep } = useStepper();
+  const schema = abfragenSchema;
+  type FormSchema = z.infer<typeof schema>;
+
+  const utils = trpc.useUtils();
+  const { mutateAsync: updateHostedMeet, isLoading } =
+    trpc.meet.updateHostedMeet.useMutation({
+      onSettled: () => utils.meet.invalidate(),
+    });
+
+  const [selectedAbfragen, setSelectedAbfragen] = useState<
+    NonNullable<NonNullable<FormSchema["abfragen"]>["abfragen"]>
+  >(abfragen?.abfragen ?? []);
+
+  const save = async (event: BaseSyntheticEvent) => {
+    await updateHostedMeet({
+      id: hostedMeet.id,
+      json: {
+        abfragen: {
+          abfragen: selectedAbfragen,
+        },
+      },
+    });
+
+    toastSuccess();
+    conditionallyGoToNextStep({ event, nextStep });
+  };
+
+  const typesMap = (type: string) => {
+    switch (type) {
+      case "text":
+        return "Text";
+      case "number":
+        return "Zahl";
+      case "boolean":
+        return "Boolean";
+      default:
+        return type;
+    }
+  };
+
+  return (
+    <div>
+      <Table>
+        <TableHeader>
+          <TableRow>
+            <TableHead>Abfrage</TableHead>
+            <TableHead>Typ</TableHead>
+            <TableHead></TableHead>
+          </TableRow>
+        </TableHeader>
+        <TableBody>
+          {selectedAbfragen.map((v) => (
+            <TableRow key={`v_${v.id}`}>
+              <TableCell className="w-16">
+                <span
+                  className="block truncate whitespace-nowrap"
+                  title={v.abfrage ?? undefined}
+                >
+                  {v.abfrage}
+                </span>
+              </TableCell>
+              <TableCell className="max-w-48 lg:max-w-[24rem]">
+                <span
+                  className="block truncate whitespace-nowrap"
+                  title={v.type}
+                >
+                  <Badge variant={"secondary"}>
+                    {v.type ? typesMap(v.type) : ""}
+                  </Badge>
+                </span>
+              </TableCell>
+              <TableCell>
+                <div className="flex gap-1">
+                  <IconButton
+                    variant={"ghost"}
+                    size={"xs"}
+                    icon={Pen}
+                    title="Bearbeiten"
+                    className=""
+                    onClick={() => {
+                      NiceModal.show(AbfrageModal, {
+                        onAbfrageAdded: (v) => {
+                          const index = selectedAbfragen.findIndex(
+                            (e) => e.id === v.id,
+                          );
+                          const newSelectedAbfragen = [...selectedAbfragen];
+                          if (index !== -1) newSelectedAbfragen[index] = v;
+                          else newSelectedAbfragen.push(v);
+                          setSelectedAbfragen(newSelectedAbfragen);
+                        },
+                        wettkampf: hostedMeet.wettkampf,
+                        edit: v,
+                      });
+                    }}
+                  />
+                  <IconButton
+                    variant={"ghost"}
+                    size={"xs"}
+                    icon={Trash}
+                    title="Löschen"
+                    className="text-destructive hover:text-destructive"
+                    onClick={() => {
+                      setSelectedAbfragen(
+                        selectedAbfragen.filter((e) => e.id !== v.id),
+                      );
+                    }}
+                  />
+                </div>
+              </TableCell>
+            </TableRow>
+          ))}
+
+          <TableRow>
+            <TableCell colSpan={4} className="table-cell">
+              <div className="w-full flex flex-col gap-2 items-center justify-center">
+                <IconButton
+                  icon={Plus}
+                  title="Hinzufügen"
+                  variant="outline"
+                  onClick={() => {
+                    NiceModal.show(AbfrageModal, {
+                      onAbfrageAdded: (v) =>
+                        setSelectedAbfragen([...selectedAbfragen, v]),
+                      wettkampf: hostedMeet.wettkampf,
+                    });
+                  }}
+                >
+                  Hinzufügen
+                </IconButton>
+              </div>
+            </TableCell>
+          </TableRow>
+        </TableBody>
+      </Table>
+      <div className="h-2"></div>
+      <SaveAndNextButtonFooter isLoading={isLoading} onClick={save} />
+    </div>
+  );
+};
+
 const wertungsklassenSchema = wettkampfSchema.pick({
   wertungsklassen: true,
 });
@@ -1131,15 +1706,23 @@ export const StepWertungsklassen = ({
       onSettled: () => utils.meet.invalidate(),
     });
 
-  const [selectedWertungsklassen, setSelectedWertungsklassen] = useState<
-    NonNullable<FormSchema["wertungsklassen"]>
-  >(wertungsklassen ?? []);
+  const [info, setInfo] = useState(wertungsklassen?.info ?? "");
+
+  type T = NonNullable<
+    NonNullable<FormSchema["wertungsklassen"]>["wertungsklassen"]
+  >;
+  const [selectedWertungsklassen, setSelectedWertungsklassen] = useState<T>(
+    wertungsklassen?.wertungsklassen ?? [],
+  );
 
   const save = async (event: BaseSyntheticEvent) => {
     await updateHostedMeet({
       id: hostedMeet.id,
       json: {
-        wertungsklassen: selectedWertungsklassen,
+        wertungsklassen: {
+          info,
+          wertungsklassen: selectedWertungsklassen,
+        },
       },
     });
 
@@ -1149,132 +1732,152 @@ export const StepWertungsklassen = ({
 
   return (
     <div>
-      <Table>
-        <TableHeader>
-          <TableRow>
-            <TableHead>Name</TableHead>
-            <TableHead className="hidden lg:table-cell ">
-              Ge&shy;schlech&shy;ter
-            </TableHead>
-            <TableHead>Form</TableHead>
-            <TableHead>Jahr&shy;gänge (einschl.)</TableHead>
-            <TableHead></TableHead>
-          </TableRow>
-        </TableHeader>
-        <TableBody>
-          {selectedWertungsklassen.map((v) => {
-            const jahrgaenge = [
-              v.juensterGeburtsjahrgang,
-              v.aeltesterGeburtsjahrgang,
-            ]
-              .filter(Boolean)
-              .join(" bis ");
-            return (
-              <TableRow key={`v_${v.id}`}>
-                <TableCell className="max-w-48 lg:max-w-[24rem]">
-                  <span
-                    className="block truncate whitespace-nowrap"
-                    title={v.name}
-                  >
-                    {v.name}
-                  </span>
-                </TableCell>
-                <TableCell className="hidden lg:table-cell max-w-[24rem]">
-                  <span
-                    className="block truncate whitespace-nowrap"
-                    title={v.geschlechtergetrennt ?? undefined}
-                  >
-                    {v.geschlechtergetrennt}
-                  </span>
-                </TableCell>
-                <TableCell className="hidden lg:table-cell max-w-[24rem]">
-                  <span
-                    className="block truncate whitespace-nowrap"
-                    title={v.form ?? undefined}
-                  >
-                    {v.form}
-                  </span>
-                </TableCell>
-                <TableCell className="hidden lg:table-cell max-w-[24rem]">
-                  <span
-                    className="block truncate whitespace-nowrap"
-                    title={jahrgaenge}
-                  >
-                    {jahrgaenge}
-                  </span>
-                </TableCell>
-                <TableCell>
-                  <div className="flex gap-1">
-                    <IconButton
-                      variant={"ghost"}
-                      size={"xs"}
-                      icon={Pen}
-                      title="Bearbeiten"
-                      className=""
-                      onClick={() => {
-                        NiceModal.show(WertungsklassenModal, {
-                          onWertungsklasseAdded: (v) => {
-                            const index = selectedWertungsklassen.findIndex(
-                              (e) => e.id === v.id,
-                            );
-                            const newSelectedWertungsklassen = [
-                              ...selectedWertungsklassen,
-                            ];
-                            if (index !== -1)
-                              newSelectedWertungsklassen[index] = v;
-                            else newSelectedWertungsklassen.push(v);
-                            setSelectedWertungsklassen(
-                              newSelectedWertungsklassen,
-                            );
-                          },
-                          wettkampf: hostedMeet.wettkampf,
-                          edit: v,
-                        });
-                      }}
-                    />
-                    <IconButton
-                      variant={"ghost"}
-                      size={"xs"}
-                      icon={Trash}
-                      title="Löschen"
-                      className="text-destructive hover:text-destructive"
-                      onClick={() => {
-                        setSelectedWertungsklassen(
-                          selectedWertungsklassen.filter((e) => e.id !== v.id),
-                        );
-                      }}
-                    />
-                  </div>
-                </TableCell>
-              </TableRow>
-            );
-          })}
+      <div className="space-y-8">
+        <div className="flex flex-col">
+          <Label htmlFor="textarea-info" className="mb-3">
+            Info
+          </Label>
+          <p className="text-sm text-muted-foreground mb-2">
+            Informationtext zu den Wertungsklassen
+          </p>
+          <Textarea
+            id="textarea-info"
+            className="space-y-2"
+            value={info}
+            onChange={(e) => setInfo(e.currentTarget.value)}
+          />
+        </div>
+        <Table>
+          <TableHeader>
+            <TableRow>
+              <TableHead>Name</TableHead>
+              <TableHead className="hidden lg:table-cell ">
+                Ge&shy;schlech&shy;ter
+              </TableHead>
+              <TableHead>Form</TableHead>
+              <TableHead>Jahr&shy;gänge (einschl.)</TableHead>
+              <TableHead></TableHead>
+            </TableRow>
+          </TableHeader>
+          <TableBody>
+            {selectedWertungsklassen.map((v) => {
+              let jahrgaenge;
+              if (v.juensterGeburtsjahrgang && v.aeltesterGeburtsjahrgang) {
+                jahrgaenge = `${v.juensterGeburtsjahrgang} bis ${v.aeltesterGeburtsjahrgang}`;
+              } else if (v.juensterGeburtsjahrgang) {
+                jahrgaenge = `ab ${v.juensterGeburtsjahrgang}`;
+              } else if (v.aeltesterGeburtsjahrgang) {
+                jahrgaenge = `bis ${v.aeltesterGeburtsjahrgang}`;
+              }
+              return (
+                <TableRow key={`v_${v.id}`}>
+                  <TableCell className="max-w-48 lg:max-w-[24rem]">
+                    <span
+                      className="block truncate whitespace-nowrap"
+                      title={v.name}
+                    >
+                      {v.name}
+                    </span>
+                  </TableCell>
+                  <TableCell className="hidden lg:table-cell max-w-[24rem]">
+                    <span
+                      className="block truncate whitespace-nowrap"
+                      title={v.geschlechtergetrennt ?? undefined}
+                    >
+                      {v.geschlechtergetrennt}
+                    </span>
+                  </TableCell>
+                  <TableCell className="hidden lg:table-cell max-w-[24rem]">
+                    <span
+                      className="block truncate whitespace-nowrap"
+                      title={v.form ?? undefined}
+                    >
+                      {v.form}
+                    </span>
+                  </TableCell>
+                  <TableCell className="hidden lg:table-cell max-w-[24rem]">
+                    <span
+                      className="block truncate whitespace-nowrap"
+                      title={jahrgaenge}
+                    >
+                      {jahrgaenge}
+                    </span>
+                  </TableCell>
+                  <TableCell>
+                    <div className="flex gap-1">
+                      <IconButton
+                        variant={"ghost"}
+                        size={"xs"}
+                        icon={Pen}
+                        title="Bearbeiten"
+                        className=""
+                        onClick={() => {
+                          NiceModal.show(WertungsklassenModal, {
+                            onWertungsklasseAdded: (v) => {
+                              const index = selectedWertungsklassen.findIndex(
+                                (e) => e.id === v.id,
+                              );
+                              const newSelectedWertungsklassen = [
+                                ...selectedWertungsklassen,
+                              ];
+                              if (index !== -1)
+                                newSelectedWertungsklassen[index] = v;
+                              else newSelectedWertungsklassen.push(v);
+                              setSelectedWertungsklassen(
+                                newSelectedWertungsklassen,
+                              );
+                            },
+                            wettkampf: hostedMeet.wettkampf,
+                            edit: v,
+                          });
+                        }}
+                      />
+                      <IconButton
+                        variant={"ghost"}
+                        size={"xs"}
+                        icon={Trash}
+                        title="Löschen"
+                        className="text-destructive hover:text-destructive"
+                        onClick={() => {
+                          setSelectedWertungsklassen(
+                            selectedWertungsklassen.filter(
+                              (e) => e.id !== v.id,
+                            ),
+                          );
+                        }}
+                      />
+                    </div>
+                  </TableCell>
+                </TableRow>
+              );
+            })}
 
-          <TableRow>
-            <TableCell colSpan={4} className="table-cell">
-              <div className="w-full flex flex-col gap-2 items-center justify-center">
-                <IconButton
-                  icon={Plus}
-                  title="Hinzufügen"
-                  variant="outline"
-                  onClick={() => {
-                    NiceModal.show(WertungsklassenModal, {
-                      onWertungsklasseAdded: (v) =>
-                        setSelectedWertungsklassen([
-                          ...selectedWertungsklassen,
-                          v,
-                        ]),
-                      wettkampf: hostedMeet.wettkampf,
-                    });
-                  }}
-                >
-                  Hinzufügen
-                </IconButton>
-              </div>
-            </TableCell>
-          </TableRow>
-        </TableBody>
-      </Table>
+            <TableRow>
+              <TableCell colSpan={5} className="table-cell">
+                <div className="w-full flex flex-col gap-2 items-center justify-center">
+                  <IconButton
+                    icon={Plus}
+                    title="Hinzufügen"
+                    variant="outline"
+                    onClick={() => {
+                      NiceModal.show(WertungsklassenModal, {
+                        onWertungsklasseAdded: (v) =>
+                          setSelectedWertungsklassen([
+                            ...selectedWertungsklassen,
+                            v,
+                          ]),
+                        wettkampf: hostedMeet.wettkampf,
+                      });
+                    }}
+                  >
+                    Hinzufügen
+                  </IconButton>
+                </div>
+              </TableCell>
+            </TableRow>
+          </TableBody>
+        </Table>
+      </div>
       <div className="h-2"></div>
       <SaveAndNextButtonFooter isLoading={isLoading} onClick={save} />
     </div>
