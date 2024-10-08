@@ -1,13 +1,19 @@
-import { H1, H2 } from "@/client/components/typography/Typography";
+import { H1, H2, H4 } from "@/client/components/typography/Typography";
 import { Button } from "@/client/components/ui/Button";
+import { Separator } from "@/client/components/ui/Separator";
 import {
-  Card,
-  CardContent,
-  CardHeader,
-  CardTitle,
-} from "@/client/components/ui/Card";
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from "@/client/components/ui/Table";
 import { getServerRole } from "@/client/utils/getServerRole";
-import { parseWettkampfData } from "@/server/competitions/competitionSchema";
+import {
+  parseWettkampfData,
+  volunteerAnzahlSchema,
+} from "@/server/competitions/competitionSchema";
 import { prisma } from "@/server/db";
 import { format } from "date-fns";
 import { de } from "date-fns/locale";
@@ -68,6 +74,9 @@ const Page = async ({ params }: { params: unknown }) => {
   if (!meet) notFound();
 
   const now = new Date();
+  const today = new Date();
+  today.setHours(0, 0, 0, 0);
+
   const { organizationId: orgMember } = await getServerRole();
   let onlyVisibleForOrgMembers = false;
   if (meet.startDate <= now || !meet.publishedAt || meet.publishedAt >= now) {
@@ -100,92 +109,179 @@ const Page = async ({ params }: { params: unknown }) => {
               .filter(Boolean)
               .join(" ")}
           </H2>
-          <div className="flex flex-col gap-4">
-            {
-              <div className="w-full -m-4 p-4 pb-10 box-content">
-                <Link href={`./${parsedParams.data.slug}/register`}>
-                  {" "}
-                  <Button>
-                    <DoorOpen className="mr-2 h-4 w-4" /> Jetzt zum Wettkampf
-                    anmelden.
-                  </Button>
-                </Link>
-              </div>
-            }
+          <div className="flex flex-col gap-8">
+            {meet.registrationOpenAt &&
+              meet.registrationOpenAt < now &&
+              wettkampf.meldung?.meldeschluss &&
+              today <= wettkampf.meldung.meldeschluss && (
+                <div className="w-full -m-4 p-4 pb-10 box-content">
+                  <Link href={`./${parsedParams.data.slug}/register`}>
+                    <Button>
+                      <DoorOpen className="mr-2 h-4 w-4" /> Jetzt zum Wettkampf
+                      anmelden.
+                    </Button>
+                  </Link>
+                </div>
+              )}
             <p className="whitespace-pre-wrap leading-relaxed my-4">
               {wettkampf.info}
             </p>
-            {!isEmptyObject(wettkampf.ausrichter) && (
-              <Card>
-                <CardHeader>
-                  <CardTitle>Ausrichter</CardTitle>
-                </CardHeader>
-                <CardContent>
-                  {[
-                    wettkampf.ausrichter.name,
-                    wettkampf.ausrichter.ansprechpartner.name,
-                    wettkampf.ausrichter.ansprechpartner.email,
-                    wettkampf.ausrichter.ansprechpartner.tel,
-                  ]
-                    .filter(Boolean)
-                    .map((part) => (
-                      <p>{part}</p>
-                    ))}
-                </CardContent>
-              </Card>
-            )}
-            {!isEmptyObject(wettkampf.veranstalter) && (
-              <Card>
-                <CardHeader>
-                  <CardTitle>Veranstalter</CardTitle>
-                </CardHeader>
-                <CardContent>
-                  {[
-                    wettkampf.veranstalter.name,
-                    wettkampf.veranstalter.ansprechpartner.name,
-                    wettkampf.veranstalter.ansprechpartner.email,
-                    wettkampf.veranstalter.ansprechpartner.tel,
-                  ]
-                    .filter(Boolean)
-                    .map((part) => (
-                      <p>{part}</p>
-                    ))}
-                </CardContent>
-              </Card>
-            )}
-            {!isEmptyObject(wettkampf.veranstaltungsort) && (
-              <Card>
-                <CardHeader>
-                  <CardTitle>Veranstaltungsort</CardTitle>
-                </CardHeader>
-                <CardContent>
-                  <p>{wettkampf.veranstaltungsort.name}</p>
-                  <p>{wettkampf.veranstaltungsort.adressZeile1}</p>
-                  <p>{wettkampf.veranstaltungsort.adressZeile2}</p>
-                  <p>
-                    {wettkampf.veranstaltungsort.plz}{" "}
-                    {wettkampf.veranstaltungsort.ort}
+
+            <div className="grid gap-8 grid-cols-1 sm:grid-cols-2 md:grid-cols-3">
+              {!isEmptyObject(wettkampf.veranstalter) && (
+                <div className="">
+                  <H4>Veranstalter</H4>
+                  <p className="whitespace-pre-wrap">
+                    {[
+                      wettkampf.veranstalter.name,
+                      wettkampf.veranstalter.ansprechpartner.name,
+                      wettkampf.veranstalter.ansprechpartner.email,
+                      wettkampf.veranstalter.ansprechpartner.tel,
+                    ]
+                      .filter(Boolean)
+                      .join("\n")}
                   </p>
-                </CardContent>
-              </Card>
+                </div>
+              )}
+              {!isEmptyObject(wettkampf.ausrichter) && (
+                <div className="">
+                  <H4>Ausrichter</H4>
+                  <p className="whitespace-pre-wrap">
+                    {[
+                      wettkampf.ausrichter.name,
+                      wettkampf.ausrichter.ansprechpartner.name,
+                      wettkampf.ausrichter.ansprechpartner.email,
+                      wettkampf.ausrichter.ansprechpartner.tel,
+                    ]
+                      .filter(Boolean)
+                      .join("\n")}
+                  </p>
+                </div>
+              )}
+              {!isEmptyObject(wettkampf.veranstaltungsort) && (
+                <div className="">
+                  <H4>Veranstaltungsort</H4>
+                  <p className="whitespace-pre-wrap">
+                    {[
+                      wettkampf.veranstaltungsort.name,
+                      wettkampf.veranstaltungsort.adressZeile1,
+                      wettkampf.veranstaltungsort.adressZeile2,
+                      wettkampf.veranstaltungsort.plz +
+                        " " +
+                        wettkampf.veranstaltungsort.ort,
+                    ]
+                      .filter(Boolean)
+                      .join("\n")}
+                  </p>
+                </div>
+              )}
+              <div className="">
+                <H4>Info</H4>
+                <p className="whitespace-pre-wrap">
+                  {[
+                    wettkampf.meldung?.meldeschluss &&
+                      "Meldeschluss: " +
+                        format(
+                          wettkampf.meldung?.meldeschluss,
+                          "eee, dd.MM.yyyy",
+                          {
+                            locale: de,
+                          },
+                        ),
+                    "Datum: " +
+                      format(wettkampf.startDatum, "eee, dd.MM.yyyy", {
+                        locale: de,
+                      }),
+                    !!wettkampf.endeDatum &&
+                      wettkampf.startDatum.toISOString().slice(0, 10) !==
+                        wettkampf.endeDatum.toISOString().slice(0, 10) &&
+                      "bis " +
+                        format(wettkampf.endeDatum, "eee, dd.MM.yyyy", {
+                          locale: de,
+                        }),
+                    wettkampf.typ &&
+                      "Einzel- oder Staffelwettkampf: " + wettkampf.typ,
+                    wettkampf.bahnlaenge &&
+                      "Bahnenlänge: " + wettkampf.bahnlaenge,
+                    wettkampf.zeitmessung &&
+                      "Zeitmessung: " + wettkampf.zeitmessung,
+                  ]
+                    .filter(Boolean)
+                    .join("\n")}
+                </p>
+              </div>
+            </div>
+            <Separator />
+            {wettkampf.abschnitte && (
+              <div>
+                <H4>
+                  {(!wettkampf.abschnitte.abschnitte ||
+                    wettkampf.abschnitte.abschnitte?.length) === 1
+                    ? "Zeitplan"
+                    : "Abschnitte"}
+                </H4>
+                {wettkampf.abschnitte.info && (
+                  <p>{wettkampf.abschnitte.info}</p>
+                )}
+                {wettkampf.abschnitte.abschnitte?.map((abschnitt, i) => (
+                  <div key={`abschnitt-${i}`} className="grid grid-cols-2 mt-4">
+                    <span className="col-span-1">Einlass:</span>
+                    <span className="col-span-1 text-end md:text-start">
+                      {formatTime(abschnitt.einlass)}
+                    </span>
+                    <span className="col-span-1">Kampfrichterbesprechung:</span>
+                    <span className="col-span-1 text-end md:text-start">
+                      {formatTime(abschnitt.kampfrichterbesprechung)}
+                    </span>
+                    <span className="col-span-1">Teammanagerbesprechung:</span>
+                    <span className="col-span-1 text-end md:text-start">
+                      {formatTime(abschnitt.teammanagerbesprechung)}
+                    </span>
+                    <span className="col-span-1">Erster Start:</span>
+                    <span className="col-span-1 text-end md:text-start">
+                      {formatTime(abschnitt.beginn)}
+                    </span>
+                  </div>
+                ))}
+              </div>
             )}
 
-            {wettkampf.disziplinen && (
-              <Card>
-                <CardHeader>
-                  <CardTitle>Disziplinen</CardTitle>
-                </CardHeader>
-                <CardContent className="space-y-2">
-                  {wettkampf.disziplinen.map((disziplin) => (
-                    <div key={disziplin.id} className="space-y-1">
-                      <p>{disziplin.name}</p>
-                      <p>{disziplin.beschreibung}</p>
-                    </div>
-                  ))}
-                </CardContent>
-              </Card>
+            {wettkampf.volunteers && (
+              <div>
+                <H4>Helfer/Kampfrichter</H4>
+                {wettkampf.volunteers.info && (
+                  <p>{wettkampf.volunteers.info}</p>
+                )}
+                <Table>
+                  <TableHeader>
+                    <TableRow>
+                      <TableHead>Qualifikation</TableHead>
+                      <TableHead>Mindestanz.</TableHead>
+                      <TableHead>Grundanz./Pauschal</TableHead>
+                      <TableHead>
+                        Zus. je Anzahl{" "}
+                        {wettkampf.typ === "Staffel" ? "Staffeln" : "Starter"}
+                      </TableHead>
+                      <TableHead></TableHead>
+                    </TableRow>
+                  </TableHeader>
+                  <TableBody>
+                    {wettkampf.volunteers.anzahl?.map((v, i) => (
+                      <TableRow key={`v_${isEmptyObject}`}>
+                        <TableCell>
+                          {mapVolunteerQualification[v.qualifikation]}
+                        </TableCell>
+                        <TableCell>{v.min}</TableCell>
+                        <TableCell>{v.grundanzahl_pauschal}</TableCell>
+                        <TableCell>{v.zusaetzlichJeAnzahlTeilnehmer}</TableCell>
+                      </TableRow>
+                    ))}
+                  </TableBody>
+                </Table>
+              </div>
             )}
           </div>
+          <Separator className="mt-24" />
         </div>
       </div>
     </div>
@@ -199,5 +295,29 @@ function isEmptyObject(obj: any): obj is null | undefined {
 
   return Object.values(obj).every((value) => isEmptyObject(value)); // Recursively check nested objects
 }
+
+export const formatTime = (value: number | null | undefined): string => {
+  if (!value) return "";
+
+  // Extract hours and minutes using integer division and modulus
+  const hours = Math.floor(value / 100); // Integer division for hours (e.g., 930 -> 9)
+  const minutes = value % 100; // Modulus for minutes (e.g., 930 -> 30)
+
+  // Format as 'hh:mm', ensuring two digits for both hours and minutes
+  return `${hours}:${minutes.toString().padStart(2, "0")} Uhr`;
+};
+
+const mapVolunteerQualification: Record<
+  z.infer<typeof volunteerAnzahlSchema>["qualifikation"],
+  string
+> = {
+  helfer: "Helfer",
+  kampfrichter_beliebig: "KaRi bel.",
+  kampfrichter_f1: "KaRi F1",
+  kampfrichter_e1: "KaRi E1",
+  kampfrichter_d1: "KaRi D1",
+  kampfrichter_e3: "KaRi E3",
+  kampfrichter_d3: "KaRi D3",
+};
 
 export default Page;
