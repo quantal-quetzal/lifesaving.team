@@ -54,7 +54,7 @@ export const generateMetadata: (p: {
     title,
     openGraph: {
       title,
-      description: "Registriere dich jetzt online für die Veranstaltung.",
+      description: "Registriere dich jetzt online für diese Veranstaltung.",
       images: "https://lifesaving.team/og/meet.png",
       locale: "de_DE",
       type: "website",
