@@ -4,6 +4,7 @@ import { trpc } from "@/utils/api";
 import { format } from "date-fns";
 import { ExternalLink, MoreVertical } from "lucide-react";
 import Link from "next/link";
+import slugify from "slugify";
 import { Spinner } from "../general/Spinner";
 import { IconButton } from "../ui/Button";
 import {
@@ -53,12 +54,13 @@ export const PubliclyListedMeetsList = () => {
           </TableRow>
         )}
         {publiclyListedMeets?.map((meet) => {
+          const slug = slugify(`${meet.uid}-${meet.wettkampf.name}`);
           return (
             <TableRow key={`meet_${meet.id}`}>
               <TableCell>
                 <div className="flex flex-col">
                   <Link
-                    href={`/meet/${meet.slug}`}
+                    href={`/meet/${slug}`}
                     target="_blank"
                     className="text-blue-500 flex items-center gap-1"
                   >

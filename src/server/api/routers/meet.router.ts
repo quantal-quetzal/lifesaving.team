@@ -7,7 +7,6 @@ import {
 import { prisma } from "@/server/db";
 import { HostedMeet } from "@prisma/client";
 import { customAlphabet } from "nanoid";
-import slugify from "slugify";
 import { z } from "zod";
 import {
   createTRPCRouter,
@@ -99,15 +98,12 @@ export const meetRouter = createTRPCRouter({
         },
       };
 
-      const slug = slugify(`${uid}-${input.name}`);
-
       const created = await prisma.hostedMeet.create({
         data: {
           organization: { connect: { id: ctx.organizationId } },
           uid,
           json,
           startDate: input.startDatum,
-          slug,
           createdAt: now,
           updatedAt: now,
         },

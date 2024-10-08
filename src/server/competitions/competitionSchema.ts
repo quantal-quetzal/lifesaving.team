@@ -1,11 +1,13 @@
 import { z } from "zod";
 
 const bankverbindungSchema = z.object({
+  info: z.string().nullish(),
   kontoinhaber: z.string(),
   iban: z.string(),
 });
 
 const teilnahmegebuehrSchema = z.object({
+  info: z.string().nullish(),
   typ: z.enum(["gebuehrProTeilnehmer", "gebuehrProStart"]),
   grundgebuehr: z.number().nullish(),
   gebuehr: z.number(),
@@ -22,12 +24,25 @@ export const volunteerAnzahlSchema = z.object({
     "kampfrichter_e3",
     "kampfrichter_d3",
   ]),
+  min: z.number().nullish(),
   grundanzahl_pauschal: z.number(),
   zusaetzlichJeAnzahlTeilnehmer: z.number(),
 });
 
 const volunteerSchema = z.object({
+  info: z.string().nullish(),
   anzahl: z.array(volunteerAnzahlSchema),
+});
+
+export const abfrageSchema = z.object({
+  id: z.string(),
+  abfrage: z.string(),
+  info: z.string(),
+  type: z.enum(["text", "number", "boolean"]),
+});
+
+const abfragenSchema = z.object({
+  abfragen: z.array(abfrageSchema),
 });
 
 export const disziplinSchema = z.object({
@@ -53,20 +68,36 @@ export const wertungsklasseSchema = z.object({
     })
     .nullish(),
   form: z.enum(["Mehrkampf", "Disziplinenwertung", "andere"]),
+  anzahlGewerteteStartsImMehrkampf: z.number().nullish(),
   disziplinen: z.array(disziplinReferenzSchema), // Array of discipline references
   juensterGeburtsjahrgang: z.number().nullish(),
   aeltesterGeburtsjahrgang: z.number().nullish(),
 });
 
-const abschnittSchema = z.object({
-  datum: z.coerce.date(),
-  einlass: z.string(),
-  kampfrichterbesprechung: z.string(),
-  mannschaftsführerbesprechung: z.string(),
-  beginn: z.string(),
+export const wertungsklassenSchema = z.object({
+  info: z.string().nullish(),
+  wertungsklassen: z.array(wertungsklasseSchema).nullish(),
+});
+
+export const abschnittSchema = z.object({
+  datum: z.coerce.date().nullish(),
+  // Local time in military format (e.g., 900 for 9:00 AM, 1330 for 1:30 PM)
+  einlass: z.number().nullish(),
+  // Local time in military format (e.g., 900 for 9:00 AM, 1330 for 1:30 PM)
+  kampfrichterbesprechung: z.number().nullish(),
+  // Local time in military format (e.g., 900 for 9:00 AM, 1330 for 1:30 PM)
+  teammanagerbesprechung: z.number().nullish(),
+  // Local time in military format (e.g., 900 for 9:00 AM, 1330 for 1:30 PM)
+  beginn: z.number().nullish(),
+});
+
+export const abschnitteSchema = z.object({
+  info: z.string().nullish(),
+  abschnitte: z.array(abschnittSchema).nullish(),
 });
 
 const ausrichterSchema = z.object({
+  info: z.string().nullish(),
   name: z.string(),
   ansprechpartner: z.object({
     name: z.string(),
@@ -76,6 +107,7 @@ const ausrichterSchema = z.object({
 });
 
 const veranstalterSchema = z.object({
+  info: z.string().nullish(),
   name: z.string(),
   ansprechpartner: z.object({
     name: z.string(),
@@ -85,6 +117,7 @@ const veranstalterSchema = z.object({
 });
 
 const veranstaltungsortSchema = z.object({
+  info: z.string().nullish(),
   name: z.string(),
   adressZeile1: z.string().nullish(),
   adressZeile2: z.string().nullish(),
@@ -93,11 +126,13 @@ const veranstaltungsortSchema = z.object({
 });
 
 const meldungSchema = z.object({
+  info: z.string().nullish(),
   meldeschluss: z.coerce.date(),
   email: z.string(),
 });
 
 const pflichtzeitenSchema = z.object({
+  info: z.string().nullish(),
   nachweisVon: z.coerce.date(),
   nachweisBis: z.coerce.date().nullish(),
   bahnlänge: z.enum(["Freiwasser", "25m", "50m"]).nullish(),
@@ -117,6 +152,7 @@ export const wettkampfSchema = z.object({
   uid: z.string(),
   version: z.string(),
   name: z.string(),
+  info: z.string().nullish(),
   website: z.string().nullish(),
   meldung: meldungSchema.nullish(),
   ausrichter: ausrichterSchema.nullish(),
@@ -130,12 +166,13 @@ export const wettkampfSchema = z.object({
   zeitmessung: z.enum(["Handzeit", "Automatisch", "Halbautomatisch"]).nullish(),
   typ: z.enum(["Einzel", "Staffel", "sonstiger"]).nullish(),
   pflichtzeiten: pflichtzeitenSchema.nullish(),
-  wertungsklassen: z.array(wertungsklasseSchema).nullish(),
+  wertungsklassen: wertungsklassenSchema.nullish(),
   disziplinen: z.array(disziplinSchema).nullish(), // All available disciplines
-  abschnitte: z.array(abschnittSchema).nullish(),
+  abschnitte: abschnitteSchema.nullish(),
   teilnahmegebuehr: teilnahmegebuehrSchema.nullish(),
   bankverbindung: bankverbindungSchema.nullish(),
   volunteers: volunteerSchema.nullish(),
+  abfragen: abfragenSchema.nullish(),
   meta: metaSchema.nullish(),
 });
 
@@ -146,10 +183,12 @@ const validateDisziplinReferences = (wettkampf: Wettkampf): boolean => {
 
   const disziplinIds = new Set(wettkampf.disziplinen?.map((d) => d.id));
 
-  return wettkampf.wertungsklassen.every((wertungsklasse) =>
-    wertungsklasse.disziplinen.every((dRef) =>
-      disziplinIds.has(dRef.disziplinId),
-    ),
+  return (
+    wettkampf.wertungsklassen.wertungsklassen?.every((wertungsklasse) =>
+      wertungsklasse.disziplinen.every((dRef) =>
+        disziplinIds.has(dRef.disziplinId),
+      ),
+    ) ?? false
   );
 };
 
@@ -167,4 +206,34 @@ export const parseWettkampfData = (data: unknown): Wettkampf => {
     );
   }
   return parsedWettkampf;
+};
+
+export const requiredVolunteersCount = ({
+  volunteers,
+  anzahlTeilnehmer,
+}: {
+  volunteers: Wettkampf["volunteers"];
+  anzahlTeilnehmer: number;
+}) => {
+  const response: {
+    qualification: z.infer<typeof volunteerAnzahlSchema>["qualifikation"];
+    requiredVolunteersCount: number;
+  }[] = [];
+
+  for (const req of volunteers?.anzahl ?? []) {
+    const calc =
+      req.grundanzahl_pauschal +
+      (!!req.zusaetzlichJeAnzahlTeilnehmer
+        ? Math.ceil(anzahlTeilnehmer / req.zusaetzlichJeAnzahlTeilnehmer)
+        : 0);
+    response.push({
+      qualification: req.qualifikation,
+      requiredVolunteersCount: Math.max(
+        calc,
+        req.min ?? Number.MIN_SAFE_INTEGER,
+      ),
+    });
+  }
+
+  return response;
 };
