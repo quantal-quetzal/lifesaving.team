@@ -2,7 +2,14 @@
 
 import { trpc } from "@/utils/api";
 import { format } from "date-fns";
-import { ExternalLink, Eye, EyeOff, MoreVertical } from "lucide-react";
+import {
+  DoorClosed,
+  DoorOpen,
+  ExternalLink,
+  Eye,
+  EyeOff,
+  MoreVertical,
+} from "lucide-react";
 import Link from "next/link";
 import slugify from "slugify";
 import { Spinner } from "../general/Spinner";
@@ -23,13 +30,15 @@ export const HostedMeetsList = () => {
     trpc.meet.getAllHostedMeets.useQuery();
 
   const now = new Date();
+  const today = new Date();
+  today.setHours(0, 0, 0, 0);
 
   return (
     <Table>
       <TableHeader>
         <TableRow>
           <TableHead>Name und Datum</TableHead>
-          <TableHead>Veröffentlicht</TableHead>
+          <TableHead></TableHead>
           <TableHead></TableHead>
         </TableRow>
       </TableHeader>
@@ -77,7 +86,7 @@ export const HostedMeetsList = () => {
                 </div>
               </TableCell>
               <TableCell>
-                <div>
+                <div className="flex flex-wrap gap-1">
                   {/* <p>
                     {meet.publishedAt
                       ? `${meet.publishedAt > now ? "ab" : "seit"} ${format(meet.publishedAt, "dd.MM.yyyy")}`
@@ -95,6 +104,36 @@ export const HostedMeetsList = () => {
                       <EyeOff className="mr-2 h-4 w-4" /> nein
                     </Badge>
                   )}
+                  {!meet.wettkampf.meldung?.meldeschluss && (
+                    <Badge variant={"outline"}>
+                      <DoorClosed className="mr-2 h-4 w-4" /> kein Meldeschluss
+                      gesetzt
+                    </Badge>
+                  )}
+                  {!!meet.wettkampf.meldung?.meldeschluss &&
+                    today > meet.wettkampf.meldung.meldeschluss && (
+                      <Badge variant={"outline"}>
+                        <DoorClosed className="mr-2 h-4 w-4" /> Meldeschluss
+                        erreicht
+                      </Badge>
+                    )}
+                  {!!meet.wettkampf.meldung?.meldeschluss &&
+                    today <= meet.wettkampf.meldung.meldeschluss &&
+                    meet.registrationOpenAt &&
+                    meet.registrationOpenAt <= now && (
+                      <Badge variant={"outline"}>
+                        <DoorOpen className="mr-2 h-4 w-4" /> Meldung möglich
+                      </Badge>
+                    )}{" "}
+                  {!!meet.wettkampf.meldung?.meldeschluss &&
+                    today <= meet.wettkampf.meldung.meldeschluss &&
+                    (!meet.registrationOpenAt ||
+                      meet.registrationOpenAt > now) && (
+                      <Badge variant={"outline"}>
+                        <DoorClosed className="mr-2 h-4 w-4" /> Meldung
+                        geschlossen
+                      </Badge>
+                    )}
                 </div>
               </TableCell>
               <TableCell>

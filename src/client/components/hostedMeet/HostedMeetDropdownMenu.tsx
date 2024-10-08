@@ -12,7 +12,15 @@ import {
 import { toast } from "@/client/components/ui/useToast";
 import { trpc } from "@/utils/api";
 import NiceModal from "@ebay/nice-modal-react";
-import { Copy, Eye, EyeOff, Pen, Trash } from "lucide-react";
+import {
+  Copy,
+  DoorClosed,
+  DoorOpen,
+  Eye,
+  EyeOff,
+  Pen,
+  Trash,
+} from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import type { ReactNode } from "react";
@@ -55,6 +63,25 @@ export const HostedMeetDropdownMenu = ({
     return !!publishedAt;
   };
 
+  const openRegistration = async () => {
+    const registrationOpenAt = hostedMeet.registrationOpenAt
+      ? null
+      : new Date();
+    await updateHostedMeet({
+      id: hostedMeet.id,
+      registrationOpenAt,
+    });
+
+    toast({
+      title: !!registrationOpenAt ? "Meldung geöffnet" : "Meldung geschlossen",
+      description: !!registrationOpenAt
+        ? "Die Meldung zur Veranstaltung ist jetzt geöffnet."
+        : "Die Meldung zur Veranstaltung ist jetzt geschlossen.",
+    });
+
+    return !!registrationOpenAt;
+  };
+
   return (
     <DropdownMenu>
       <DropdownMenuTrigger asChild>{children}</DropdownMenuTrigger>
@@ -82,6 +109,25 @@ export const HostedMeetDropdownMenu = ({
           >
             <Eye className="mr-2 h-4 w-4" />
             Veröffentlichen
+          </DropdownMenuItem>
+        )}
+        {!!hostedMeet.registrationOpenAt ? (
+          <DropdownMenuItem
+            onClick={async () => {
+              await openRegistration();
+            }}
+          >
+            <DoorClosed className="mr-2 h-4 w-4" />
+            Meldung schließen
+          </DropdownMenuItem>
+        ) : (
+          <DropdownMenuItem
+            onClick={async () => {
+              await openRegistration();
+            }}
+          >
+            <DoorOpen className="mr-2 h-4 w-4" />
+            Meldung öffnen
           </DropdownMenuItem>
         )}
         <DropdownMenuItem
