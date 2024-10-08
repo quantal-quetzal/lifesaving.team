@@ -296,7 +296,7 @@ function isEmptyObject(obj: any): obj is null | undefined {
   return Object.values(obj).every((value) => isEmptyObject(value)); // Recursively check nested objects
 }
 
-export const formatTime = (value: number | null | undefined): string => {
+const formatTime = (value: number | null | undefined): string => {
   if (!value) return "";
 
   // Extract hours and minutes using integer division and modulus
