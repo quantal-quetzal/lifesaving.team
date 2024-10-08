@@ -1,5 +1,5 @@
 
-# Willkommen in Deinem NextJS-Projekt!
+# Willkommen
 
 Dieses Dokument wird dich durch den Prozess führen, das NextJS-Projekt auf deinem Windows-Computer einzurichten und auszuführen.
 
