@@ -17,7 +17,7 @@ import {
 import { prisma } from "@/server/db";
 import { format } from "date-fns";
 import { de } from "date-fns/locale";
-import { DoorOpen } from "lucide-react";
+import { DoorOpen, ExternalLink } from "lucide-react";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
@@ -85,6 +85,19 @@ const Page = async ({ params }: { params: unknown }) => {
   }
 
   const wettkampf = parseWettkampfData(meet.json);
+
+  const fullAddress = [
+    wettkampf.veranstaltungsort?.name,
+    wettkampf.veranstaltungsort?.adressZeile1,
+    wettkampf.veranstaltungsort?.adressZeile2,
+    [wettkampf.veranstaltungsort?.plz, wettkampf.veranstaltungsort?.ort]
+      .filter(Boolean)
+      .join(" "),
+  ]
+    .filter(Boolean)
+    .join(", ");
+
+  const googleMapsLink = `https://www.google.com/maps/search/?api=1&query=${fullAddress}`;
 
   return (
     <div className="w-full">
@@ -173,6 +186,19 @@ const Page = async ({ params }: { params: unknown }) => {
                       .filter(Boolean)
                       .join("\n")}
                   </p>
+                  <a
+                    href={googleMapsLink}
+                    target="_blank"
+                    className="align-middle text-blue-500"
+                  >
+                    <Button
+                      variant={"outline"}
+                      size={"xs"}
+                      className="flex gap-1 mt-1"
+                    >
+                      Google Maps <ExternalLink className="w-3 h-3 inline" />
+                    </Button>
+                  </a>
                 </div>
               )}
               <div className="">
