@@ -1,4 +1,5 @@
 import { H1, H2 } from "@/client/components/typography/Typography";
+import { Button } from "@/client/components/ui/Button";
 import {
   Card,
   CardContent,
@@ -10,7 +11,9 @@ import { parseWettkampfData } from "@/server/competitions/competitionSchema";
 import { prisma } from "@/server/db";
 import { format } from "date-fns";
 import { de } from "date-fns/locale";
+import { DoorOpen } from "lucide-react";
 import type { Metadata } from "next";
+import Link from "next/link";
 import { notFound } from "next/navigation";
 import { z } from "zod";
 
@@ -87,7 +90,7 @@ const Page = async ({ params }: { params: unknown }) => {
       <div className="flex w-full justify-center p-4">
         <div className="max-w-2xl w-full">
           <H1 className="mb-4">{wettkampf.name}</H1>
-          <H2 className="!font-normal">
+          <H2 className="!font-normal mb-4">
             {format(wettkampf.startDatum, "eeee, dd.MM.yyyy", { locale: de })}{" "}
             in{" "}
             {[
@@ -98,6 +101,17 @@ const Page = async ({ params }: { params: unknown }) => {
               .join(" ")}
           </H2>
           <div className="flex flex-col gap-4">
+            {
+              <div className="w-full -m-4 p-4 pb-10 box-content">
+                <Link href={`./${parsedParams.data.slug}/register`}>
+                  {" "}
+                  <Button>
+                    <DoorOpen className="mr-2 h-4 w-4" /> Jetzt zum Wettkampf
+                    anmelden.
+                  </Button>
+                </Link>
+              </div>
+            }
             <p className="whitespace-pre-wrap leading-relaxed my-4">
               {wettkampf.info}
             </p>

@@ -363,10 +363,10 @@ model HostedMeet {
     startDate DateTime @map("start_date") @db.Date
     json      Json     @db.JsonB
 
-    publishedAt      DateTime? @map("published_at")
+    publishedAt        DateTime? @map("published_at")
     /// Does the meet appear in public competitions, for everyone to register; or shall it only be accessible with a direct link?
-    publiclyListed   Boolean   @default(false) @map("publicly_listed")
-    registrationOpen Boolean   @default(false) @map("registration_open")
+    publiclyListed     Boolean   @default(false) @map("publicly_listed")
+    registrationOpenAt DateTime? @map("registration_open_at")
 
     createdAt DateTime @default(now()) @map("created_at")
     updatedAt DateTime @updatedAt @map("updated_at")

@@ -125,6 +125,7 @@ export const meetRouter = createTRPCRouter({
         startDate: z.date().optional(),
         publishedAt: z.date().nullable().optional(),
         publiclyListed: z.boolean().optional(),
+        registrationOpenAt: z.date().nullable().optional(),
       }),
     )
     .mutation(async ({ input, ctx }) => {
@@ -150,6 +151,7 @@ export const meetRouter = createTRPCRouter({
           startDate: input.startDate,
           publiclyListed: input.publiclyListed,
           publishedAt: input.publishedAt,
+          registrationOpenAt: input.registrationOpenAt,
         },
       });
     }),
