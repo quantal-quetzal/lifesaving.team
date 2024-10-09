@@ -1,4 +1,4 @@
-import { H1, H2, H4 } from "@/client/components/typography/Typography";
+import { H1, H2, H4, H6 } from "@/client/components/typography/Typography";
 import { Button } from "@/client/components/ui/Button";
 import { Separator } from "@/client/components/ui/Separator";
 import {
@@ -13,6 +13,7 @@ import { getServerRole } from "@/client/utils/getServerRole";
 import {
   parseWettkampfData,
   volunteerAnzahlSchema,
+  wertungsklasseSchema,
 } from "@/server/competitions/competitionSchema";
 import { prisma } from "@/server/db";
 import { format } from "date-fns";
@@ -99,6 +100,53 @@ const Page = async ({ params }: { params: unknown }) => {
     .join(", ");
 
   const googleMapsLink = `https://www.google.com/maps/search/?api=1&query=${fullAddress}`;
+
+  const jahrgaenge = (v: z.infer<typeof wertungsklasseSchema>) => {
+    let jahrgaenge;
+    if (v.juensterGeburtsjahrgang && v.aeltesterGeburtsjahrgang) {
+      jahrgaenge = `${v.juensterGeburtsjahrgang} bis ${v.aeltesterGeburtsjahrgang}`;
+    } else if (v.juensterGeburtsjahrgang) {
+      jahrgaenge = `ab ${v.juensterGeburtsjahrgang}`;
+    } else if (v.aeltesterGeburtsjahrgang) {
+      jahrgaenge = `bis ${v.aeltesterGeburtsjahrgang}`;
+    }
+    return jahrgaenge;
+  };
+
+  const anzahlStarts = (v: z.infer<typeof wertungsklasseSchema>) => {
+    let starts;
+    if (v.anzahlStarts?.min && v.anzahlStarts?.max) {
+      if (v.anzahlStarts.min === v.anzahlStarts.max) {
+        starts = `${v.anzahlStarts.min} Starts`; // min and max are equal
+      } else {
+        starts = `${v.anzahlStarts.min} bis ${v.anzahlStarts.max} Starts`;
+      }
+    } else if (v.anzahlStarts?.min) {
+      starts = `mindestens ${v.anzahlStarts.min} Starts`;
+    } else if (v.anzahlStarts?.max) {
+      starts = `höchstens ${v.anzahlStarts.max} Starts`;
+    }
+    return starts;
+  };
+
+  const formUndAnzahlGewerteteStarts = (
+    v: z.infer<typeof wertungsklasseSchema>,
+  ) => {
+    let result;
+    if (v.form === "Mehrkampf") {
+      if (v.anzahlGewerteteStartsImMehrkampf) {
+        result = `Mehrkampf mit ${v.anzahlGewerteteStartsImMehrkampf} gewerteten Starts`;
+      } else {
+        result = "Mehrkampf ohne festgelegte Anzahl gewerteter Starts";
+      }
+    } else if (v.form === "Disziplinenwertung") {
+      result = "Disziplinenwertung";
+    } else {
+      result = "andere Form";
+    }
+
+    return result;
+  };
 
   return (
     <div className="w-full">
@@ -226,7 +274,7 @@ const Page = async ({ params }: { params: unknown }) => {
               </div>
             </div>
             <Separator />
-            {wettkampf.abschnitte && (
+            {!isEmptyObject(wettkampf.abschnitte) && (
               <div>
                 <H4>
                   {(!wettkampf.abschnitte.abschnitte ||
@@ -260,7 +308,8 @@ const Page = async ({ params }: { params: unknown }) => {
               </div>
             )}
 
-            {wettkampf.volunteers && (
+            <Separator />
+            {!isEmptyObject(wettkampf.volunteers) && (
               <div>
                 <H4>Helfer/Kampfrichter</H4>
                 {wettkampf.volunteers.info && (
@@ -281,7 +330,7 @@ const Page = async ({ params }: { params: unknown }) => {
                   </TableHeader>
                   <TableBody>
                     {wettkampf.volunteers.anzahl?.map((v, i) => (
-                      <TableRow key={`vi_${isEmptyObject}`}>
+                      <TableRow key={`vi_${i}`}>
                         <TableCell>
                           {mapVolunteerQualification[v.qualifikation]}
                         </TableCell>
@@ -294,6 +343,60 @@ const Page = async ({ params }: { params: unknown }) => {
                 </Table>
               </div>
             )}
+
+            <Separator />
+            {!isEmptyObject(wettkampf.wertungsklassen) && (
+              <div>
+                <H4>Wertungsklassen</H4>
+                {wettkampf.wertungsklassen.info && (
+                  <p>{wettkampf.wertungsklassen.info}</p>
+                )}
+                <div className="mt-4">
+                  {wettkampf.wertungsklassen.wertungsklassen?.map((klasse) => (
+                    <div
+                      className="flex flex-col mt-2"
+                      key={`${klasse.name}_${klasse.geschlechtergetrennt}`}
+                    >
+                      <div>
+                        <H6 className="inline">
+                          {klasse.name} {klasse.geschlechtergetrennt}
+                        </H6>
+                        <p className="inline"> ({jahrgaenge(klasse)})</p>
+                      </div>
+                      <span className="text-sm">
+                        {formUndAnzahlGewerteteStarts(klasse)}
+                      </span>
+                      <span className="text-sm">{anzahlStarts(klasse)}</span>
+                      <ul>
+                        {klasse.disziplinen.map((d) => {
+                          const disziplin = wettkampf.disziplinen?.find(
+                            (e) => e.id === d.disziplinId,
+                          );
+                          if (!disziplin) return null;
+                          return (
+                            <li
+                              key={d.disziplinId}
+                              className="list-disc ml-6 pl-2"
+                            >
+                              <span className="font-bold">
+                                {disziplin.strecke}
+                              </span>{" "}
+                              <span>{disziplin.name}</span>
+                              <br />
+                              {!!disziplin.beschreibung && (
+                                <span className="text-muted-foreground text-sm">
+                                  {disziplin.beschreibung}
+                                </span>
+                              )}
+                            </li>
+                          );
+                        })}
+                      </ul>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            )}
           </div>
         </div>
       </div>
@@ -304,7 +407,7 @@ const Page = async ({ params }: { params: unknown }) => {
               meet.registrationOpenAt < now &&
               wettkampf.meldung?.meldeschluss &&
               today <= wettkampf.meldung.meldeschluss && (
-                <div className="flex justify-between items-center">
+                <div className="flex gap-2 justify-between items-center">
                   <H1 className="!text-sm truncate">{wettkampf.name}</H1>
                   <div className="flex gap-2 items-center">
                     <Link href={`./${parsedParams.data.slug}/register`}>
