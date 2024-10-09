@@ -17,11 +17,12 @@ import {
 import { prisma } from "@/server/db";
 import { format } from "date-fns";
 import { de } from "date-fns/locale";
-import { DoorOpen, ExternalLink } from "lucide-react";
+import { DoorOpen, ExternalLink, MoreVertical } from "lucide-react";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { z } from "zod";
+import { MeetDropdown } from "./MeetDropdown";
 
 const paramsSchema = z.object({
   slug: z.string(),
@@ -110,7 +111,7 @@ const Page = async ({ params }: { params: unknown }) => {
       )}
 
       <div className="flex w-full justify-center p-4">
-        <div className="max-w-2xl w-full">
+        <div className="max-w-2xl w-full mb-24">
           <H1 className="mb-4">{wettkampf.name}</H1>
           <H2 className="!font-normal mb-4">
             {format(wettkampf.startDatum, "eeee, dd.MM.yyyy", { locale: de })}{" "}
@@ -123,19 +124,6 @@ const Page = async ({ params }: { params: unknown }) => {
               .join(" ")}
           </H2>
           <div className="flex flex-col gap-8">
-            {meet.registrationOpenAt &&
-              meet.registrationOpenAt < now &&
-              wettkampf.meldung?.meldeschluss &&
-              today <= wettkampf.meldung.meldeschluss && (
-                <div className="w-full -m-4 p-4 pb-10 box-content">
-                  <Link href={`./${parsedParams.data.slug}/register`}>
-                    <Button>
-                      <DoorOpen className="mr-2 h-4 w-4" /> Jetzt zum Wettkampf
-                      anmelden.
-                    </Button>
-                  </Link>
-                </div>
-              )}
             <p className="whitespace-pre-wrap leading-relaxed my-4">
               {wettkampf.info}
             </p>
@@ -307,7 +295,43 @@ const Page = async ({ params }: { params: unknown }) => {
               </div>
             )}
           </div>
-          <Separator className="mt-24" />
+        </div>
+      </div>
+      <div className="fixed bottom-0 flex w-full justify-center p-4 bg-white border-t shadow-2xl shadow-slate-600">
+        <div className="max-w-2xl w-full">
+          <div className="">
+            {meet.registrationOpenAt &&
+              meet.registrationOpenAt < now &&
+              wettkampf.meldung?.meldeschluss &&
+              today <= wettkampf.meldung.meldeschluss && (
+                <div className="flex justify-between items-center">
+                  <H1 className="!text-sm truncate">{wettkampf.name}</H1>
+                  <div className="flex gap-2 items-center">
+                    <Link href={`./${parsedParams.data.slug}/register`}>
+                      <Button title="anmelden">
+                        <span className="hidden sm:contents text-nowrap">
+                          <DoorOpen className="h-4 w-4 mr-2" />
+                          Jetzt anmelden
+                        </span>
+                        <span className="contents sm:hidden text-nowrap">
+                          <DoorOpen className="h-4 w-4 mr-2" />
+                          Anmelden
+                        </span>
+                      </Button>
+                    </Link>
+                    <MeetDropdown>
+                      <Button
+                        title="mehr"
+                        variant={"outline"}
+                        className="px-2.5"
+                      >
+                        <MoreVertical className="h-4 w-4" />
+                      </Button>
+                    </MeetDropdown>
+                  </div>
+                </div>
+              )}
+          </div>
         </div>
       </div>
     </div>
