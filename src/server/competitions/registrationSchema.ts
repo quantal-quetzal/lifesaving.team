@@ -1,16 +1,37 @@
 import { z } from "zod";
 
-const disziplinAnmeldungSchema = z.object({
+const disziplinRegistrierungSchema = z.object({
   disziplinId: z.string(),
   disziplinName: z.string().optional(), // Optional and only for better readability
   meldezeitMs: z.number().optional(),
 });
 
-const teilnehmerSchema = z.object({
-  name: z.string(),
+const personSchema = z.object({
+  vorname: z.string(),
+  nachname: z.string(),
+  geburtsjahrgang: z.number().min(1900).max(2100),
+  geschlecht: z.enum(["weiblich", "männlich", "divers"]),
+});
+
+const starterSchema = z.object({
+  person: personSchema,
   wertungsklasseId: z.string(),
-  geschlecht: z.enum(["weiblich", "männlich", "divers", "mixed"]),
-  disziplinen: z.array(disziplinAnmeldungSchema),
+  disziplinen: z.array(disziplinRegistrierungSchema),
+  mehrkampfMeldepunkte: z.number().optional(),
+});
+
+const staffelSchema = z.object({
+  name: z.string(),
+  personen: z.array(personSchema),
+  wertungsklasseId: z.string(),
+  disziplinen: z.array(disziplinRegistrierungSchema),
+  geschlecht: z.enum(["weiblich", "männlich", "mixed"]),
+  mehrkampfMeldepunkte: z.number().optional(),
+});
+
+const teilnehmerSchema = z.object({
+  starter: z.array(starterSchema).nullish(),
+  staffeln: z.array(staffelSchema).nullish(),
 });
 
 export const gebuehrenSchema = z.object({
@@ -28,17 +49,17 @@ export const abfragenAntwortSchema = z.object({
   abfrageAntworten: z.array(abfrageAntwortSchema).nullish(),
 });
 
-export const anmeldungSchema = z.object({
-  wettkampfUuid: z.string(),
-  email: z.string().email(),
+export const registrierungSchema = z.object({
+  wettkampfUid: z.string(),
+  email: z.string(),
   gliederung: z.string(),
   ansprechpartner: z.object({
     name: z.string(),
     telefon: z.string(),
   }),
-  gebuehren: gebuehrenSchema.optional(),
-  teilnehmer: z.array(teilnehmerSchema),
+  gebuehren: gebuehrenSchema.nullish(),
+  teilnehmer: teilnehmerSchema,
   abfragenAntworten: abfragenAntwortSchema.nullish(),
 });
 
-export type Anmeldung = z.infer<typeof anmeldungSchema>;
+export type Registrierung = z.infer<typeof registrierungSchema>;

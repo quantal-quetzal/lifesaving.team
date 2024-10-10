@@ -25,9 +25,11 @@ Input.displayName = "Input";
 export const numberFieldProps = ({
   field,
   displayZeroAsEmptyString,
+  additionalOnChange,
 }: {
   field: any;
   displayZeroAsEmptyString?: boolean;
+  additionalOnChange?: (e: any) => void;
 }) => ({
   value:
     !field.value || isNaN(field.value) || field.value === 0
@@ -39,6 +41,7 @@ export const numberFieldProps = ({
     const output = parseInt(e.target.value, 10);
     const num = isNaN(output) ? 0 : output;
     field.onChange(num);
+    if (additionalOnChange) additionalOnChange(e);
   },
   type: "number",
   min: 0,

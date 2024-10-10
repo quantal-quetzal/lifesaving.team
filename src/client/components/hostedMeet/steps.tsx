@@ -95,7 +95,7 @@ const basicInfoSchema = z.object({
   website: z.string(),
   startDatum: z.date(),
   endeDatum: z.date().nullish(),
-  typ: z.enum(["Einzel", "Staffel", "sonstiger"]),
+  typ: z.enum(["Einzel", "Staffel"]),
 });
 
 export const StepBasicInfo = ({
