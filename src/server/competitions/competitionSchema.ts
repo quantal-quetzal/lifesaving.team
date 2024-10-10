@@ -164,7 +164,7 @@ export const wettkampfSchema = z.object({
     .enum(["Freiwasser", "16.66m", "20m", "25m", "33.33m", "50m", "andere"])
     .nullish(),
   zeitmessung: z.enum(["Handzeit", "Automatisch", "Halbautomatisch"]).nullish(),
-  typ: z.enum(["Einzel", "Staffel", "sonstiger"]).nullish(),
+  typ: z.enum(["Einzel", "Staffel"]).nullish(),
   pflichtzeiten: pflichtzeitenSchema.nullish(),
   wertungsklassen: wertungsklassenSchema.nullish(),
   disziplinen: z.array(disziplinSchema).nullish(), // All available disciplines

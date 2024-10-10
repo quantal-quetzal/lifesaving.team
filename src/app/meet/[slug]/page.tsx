@@ -465,7 +465,7 @@ const mapVolunteerQualification: Record<
   string
 > = {
   helfer: "Helfer",
-  kampfrichter_beliebig: "KaRi bel.",
+  kampfrichter_beliebig: "KaRi beliebig",
   kampfrichter_f1: "KaRi F1",
   kampfrichter_e1: "KaRi E1",
   kampfrichter_d1: "KaRi D1",
