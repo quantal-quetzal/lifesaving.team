@@ -1762,10 +1762,10 @@ export const StepWertungsklassen = ({
           <TableBody>
             {selectedWertungsklassen.map((v) => {
               let jahrgaenge;
-              if (v.juensterGeburtsjahrgang && v.aeltesterGeburtsjahrgang) {
-                jahrgaenge = `${v.juensterGeburtsjahrgang} bis ${v.aeltesterGeburtsjahrgang}`;
-              } else if (v.juensterGeburtsjahrgang) {
-                jahrgaenge = `ab ${v.juensterGeburtsjahrgang}`;
+              if (v.juengsterGeburtsjahrgang && v.aeltesterGeburtsjahrgang) {
+                jahrgaenge = `${v.juengsterGeburtsjahrgang} bis ${v.aeltesterGeburtsjahrgang}`;
+              } else if (v.juengsterGeburtsjahrgang) {
+                jahrgaenge = `ab ${v.juengsterGeburtsjahrgang}`;
               } else if (v.aeltesterGeburtsjahrgang) {
                 jahrgaenge = `bis ${v.aeltesterGeburtsjahrgang}`;
               }

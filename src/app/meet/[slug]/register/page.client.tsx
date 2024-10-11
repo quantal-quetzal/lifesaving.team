@@ -16,7 +16,7 @@ export const ClientRegistrierungPage = ({
   return (
     <div className="w-full">
       <div className="flex justify-center p-2">
-        <div className="max-w-2xl w-full mb-24">
+        <div className="max-w-4xl w-full mb-24">
           <H1>{wettkampf.name}</H1>
           <H2 className="!font-normal mb-4">
             {format(wettkampf.startDatum, "eeee, dd.MM.yyyy", { locale: de })}{" "}
@@ -32,7 +32,7 @@ export const ClientRegistrierungPage = ({
         </div>
       </div>
       <div className="fixed bottom-0 flex w-full justify-center p-4 bg-white border-t shadow-2xl shadow-slate-600">
-        <div className="max-w-2xl w-full">
+        <div className="max-w-4xl w-full">
           <div className="flex gap-2 justify-between items-center">
             <H1 className="!text-sm truncate">{wettkampf.name}</H1>
             <div className="flex gap-2 items-center">

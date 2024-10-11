@@ -70,7 +70,7 @@ export const wertungsklasseSchema = z.object({
   form: z.enum(["Mehrkampf", "Disziplinenwertung", "andere"]),
   anzahlGewerteteStartsImMehrkampf: z.number().nullish(),
   disziplinen: z.array(disziplinReferenzSchema), // Array of discipline references
-  juensterGeburtsjahrgang: z.number().nullish(),
+  juengsterGeburtsjahrgang: z.number().nullish(),
   aeltesterGeburtsjahrgang: z.number().nullish(),
 });
 

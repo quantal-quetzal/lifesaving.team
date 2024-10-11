@@ -1,3 +1,5 @@
+"use client";
+
 import { X } from "lucide-react";
 import * as React from "react";
 
@@ -18,8 +20,8 @@ export function FancyMultiSelect<T extends ItemType>({
 }: {
   placeholder?: string;
   items: T[];
-  selected: T[];
   setSelected: (values: T[]) => void;
+  selected: T[];
 }) {
   const inputRef = React.useRef<HTMLInputElement>(null);
   const [open, setOpen] = React.useState(false);
