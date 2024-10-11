@@ -63,7 +63,7 @@ export const WertungsklassenModal = NiceModal.create(
         geschlechtergetrennt: edit?.geschlechtergetrennt ?? "m/w",
         anzahlStarts: edit?.anzahlStarts ?? null,
         form: edit?.form ?? "Mehrkampf",
-        juensterGeburtsjahrgang: edit?.juensterGeburtsjahrgang ?? 0,
+        juengsterGeburtsjahrgang: edit?.juengsterGeburtsjahrgang ?? 0,
         aeltesterGeburtsjahrgang: edit?.aeltesterGeburtsjahrgang ?? 0,
         disziplinen: edit?.disziplinen ?? [],
         anzahlGewerteteStartsImMehrkampf:
@@ -138,7 +138,7 @@ export const WertungsklassenModal = NiceModal.create(
               <div className="flex gap-4 items-end">
                 <FormField
                   control={form.control}
-                  name="juensterGeburtsjahrgang"
+                  name="juengsterGeburtsjahrgang"
                   render={({ field }) => (
                     <FormItem className="flex-1">
                       <FormLabel>

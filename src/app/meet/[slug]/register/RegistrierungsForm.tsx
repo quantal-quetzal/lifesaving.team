@@ -24,6 +24,7 @@ import {
   FormMessage,
 } from "@/client/components/ui/Form";
 import { Input, numberFieldProps } from "@/client/components/ui/Input";
+import { MultiSelect } from "@/client/components/ui/multi-select";
 import {
   Select,
   SelectContent,
@@ -52,7 +53,13 @@ import { Plus, Trash } from "lucide-react";
 import { useFieldArray, useForm } from "react-hook-form";
 import { z } from "zod";
 
-const defaultRegistrierung = ({ uid }: { uid: string }) =>
+const defaultRegistrierung = ({
+  uid,
+  defaultWertungsklasseId,
+}: {
+  uid: string;
+  defaultWertungsklasseId: string;
+}) =>
   ({
     wettkampfUid: uid,
     gliederung: "",
@@ -65,12 +72,12 @@ const defaultRegistrierung = ({ uid }: { uid: string }) =>
       starter: [
         {
           person: {
-            vorname: "Felix",
-            nachname: "Gehring",
-            geburtsjahrgang: 1986,
-            geschlecht: "männlich",
+            vorname: "",
+            nachname: "",
+            geburtsjahrgang: 2010,
+            geschlecht: "weiblich",
           },
-          wertungsklasseId: "",
+          wertungsklasseId: defaultWertungsklasseId,
           disziplinen: [],
         },
       ],
@@ -80,10 +87,115 @@ const defaultRegistrierung = ({ uid }: { uid: string }) =>
 
 const formSchema = registrierungSchema;
 
+const bestMatchWertungsklasseId = ({
+  wettkampf,
+  jahrgang,
+}: {
+  wettkampf: Wettkampf;
+  jahrgang: number;
+}) => {
+  const jhg = jahrgang;
+
+  const bestMatchWertungsklasseId =
+    wettkampf.wertungsklassen?.wertungsklassen
+      ?.filter((klasse) => {
+        // Ensure the birth year falls within the defined range of the class
+        const minYear =
+          klasse.juengsterGeburtsjahrgang ?? Number.MIN_SAFE_INTEGER;
+        const maxYear =
+          klasse.aeltesterGeburtsjahrgang ?? Number.MAX_SAFE_INTEGER;
+
+        return jhg <= minYear && jhg >= maxYear;
+      })
+      ?.sort((klasseA, klasseB) => {
+        // Prioritize classes with tighter restrictions, meaning smaller year ranges
+        const rangeA =
+          (klasseA.aeltesterGeburtsjahrgang ?? Number.MAX_SAFE_INTEGER) -
+          (klasseA.juengsterGeburtsjahrgang ?? Number.MIN_SAFE_INTEGER);
+        const rangeB =
+          (klasseB.aeltesterGeburtsjahrgang ?? Number.MAX_SAFE_INTEGER) -
+          (klasseB.juengsterGeburtsjahrgang ?? Number.MIN_SAFE_INTEGER);
+
+        // The class with the tighter range (smaller difference) should come first
+        return rangeA - rangeB;
+      })
+      ?.map((klasse) => klasse.id) // Map to IDs
+      ?.shift() ?? // Get the first (best match)
+    wettkampf.wertungsklassen?.wertungsklassen?.[0]?.id ?? // Fallback to the first class
+    ""; // Final fallback if no class is found
+
+  return bestMatchWertungsklasseId;
+};
+
+const initialDisziplinenForWertungsklasse = ({
+  wettkampf,
+  wertungsklasseId,
+}: {
+  wettkampf: Wettkampf;
+  wertungsklasseId: string;
+}): string[] => {
+  // 1. Get the wertungsklasse from wettkampf by ID
+  const wertungsklasse = wettkampf.wertungsklassen?.wertungsklassen?.find(
+    (klasse) => klasse.id === wertungsklasseId,
+  );
+
+  if (!wertungsklasse) {
+    // If no matching wertungsklasse is found, return an empty array
+    return [];
+  }
+
+  // 2. Check the disziplinen array inside the wertungsklasse
+  const { disziplinen, anzahlGewerteteStartsImMehrkampf, anzahlStarts } =
+    wertungsklasse;
+
+  if (!disziplinen || disziplinen.length === 0) {
+    // If there are no disziplinen, return an empty array
+    return [];
+  }
+
+  // 3. Condition 1: If number of disziplinen and anzahlGewerteteStartsImMehrkampf is equal, return all disziplin ids
+  if (disziplinen.length === anzahlGewerteteStartsImMehrkampf) {
+    return disziplinen.map((disziplin) => disziplin.disziplinId);
+  }
+
+  // 4. Condition 2: If anzahlStarts.min and anzahlGewerteteStartsImMehrkampf is equal, return all disziplin ids
+  if (anzahlStarts?.min === anzahlGewerteteStartsImMehrkampf) {
+    return disziplinen.map((disziplin) => disziplin.disziplinId);
+  }
+
+  // 5. Otherwise, return an empty array because the user has to choose
+  return [];
+};
+
+const disziplinenForWertungklasse = ({
+  wettkampf,
+  wertungsklasseId,
+}: {
+  wettkampf: Wettkampf;
+  wertungsklasseId: string;
+}) => {
+  const wertungsklasse = wettkampf.wertungsklassen?.wertungsklassen?.find(
+    (klasse) => klasse.id === wertungsklasseId,
+  );
+
+  if (!wertungsklasse) {
+    // If no matching wertungsklasse is found, return an empty array
+    return [];
+  }
+
+  return wertungsklasse.disziplinen
+    .map((d) => wettkampf.disziplinen?.find((wkd) => wkd.id === d.disziplinId))
+    .flatMap((d) => (d ? [d] : []));
+};
+
 export const RegistrierungsForm = ({ wettkampf }: { wettkampf: Wettkampf }) => {
   const form = useForm<z.infer<typeof formSchema>>({
     resolver: zodResolver(formSchema),
-    defaultValues: defaultRegistrierung({ uid: wettkampf.uid }),
+    defaultValues: defaultRegistrierung({
+      uid: wettkampf.uid,
+      defaultWertungsklasseId:
+        wettkampf.wertungsklassen?.wertungsklassen?.[0]?.id ?? "",
+    }),
   });
 
   if (wettkampf.typ !== "Einzel")
@@ -198,13 +310,14 @@ export const RegistrierungsForm = ({ wettkampf }: { wettkampf: Wettkampf }) => {
           <Separator />
           <div className="space-y-4">
             <H4>Teilnehmer</H4>
-            <Table className="min-w-[500px]">
+            <Table className="min-w-full">
               <TableHeader>
                 <TableRow>
                   <TableHead className="tn !p-1">Vorname</TableHead>
                   <TableHead className="tn !p-1">Nachname</TableHead>
                   <TableHead className="tn !p-1">Geburtsjahr</TableHead>
                   <TableHead className="tn !p-1">Geschlecht</TableHead>
+                  <TableHead className="tn !p-1">Wertung</TableHead>
                   <TableHead className="tn !p-1"></TableHead>
                 </TableRow>
               </TableHeader>
@@ -216,26 +329,33 @@ export const RegistrierungsForm = ({ wettkampf }: { wettkampf: Wettkampf }) => {
 
                     return (
                       <>
-                        <TableRow key={field.id}>
-                          <TableCell className="tn !p-1">
+                        <TableRow
+                          key={field.id}
+                          className="border-b-0 hover:bg-transparent"
+                        >
+                          <TableCell className="tn !p-1 !pt-4">
                             <FormField
                               control={form.control}
                               name={`teilnehmer.starter.${index}.person.vorname`}
                               render={({ field }) => {
-                                return <Input className="w-28" {...field} />;
+                                return (
+                                  <Input className="min-w-28" {...field} />
+                                );
                               }}
                             />
                           </TableCell>
-                          <TableCell className="tn !p-1">
+                          <TableCell className="tn !p-1 !pt-4">
                             <FormField
                               control={form.control}
                               name={`teilnehmer.starter.${index}.person.nachname`}
                               render={({ field }) => {
-                                return <Input className="w-28" {...field} />;
+                                return (
+                                  <Input className="min-w-28" {...field} />
+                                );
                               }}
                             />
                           </TableCell>
-                          <TableCell className="tn !p-1">
+                          <TableCell className="tn !p-1 !pt-4">
                             <FormField
                               control={form.control}
                               name={`teilnehmer.starter.${index}.person.geburtsjahrgang`}
@@ -243,27 +363,42 @@ export const RegistrierungsForm = ({ wettkampf }: { wettkampf: Wettkampf }) => {
                                 return (
                                   <>
                                     <Input
-                                      className="w-24"
+                                      className="min-w-24"
                                       {...numberFieldProps({
                                         field,
                                         displayZeroAsEmptyString: false,
-                                        additionalOnChange: () => {
+                                        additionalOnChange: (e) => {
+                                          const wertungsklasseId =
+                                            bestMatchWertungsklasseId({
+                                              wettkampf,
+                                              jahrgang: e.currentTarget.value,
+                                            });
+                                          form.setValue(
+                                            `teilnehmer.starter.${index}.wertungsklasseId`,
+                                            wertungsklasseId,
+                                          );
+                                          const disziplinenIds =
+                                            initialDisziplinenForWertungsklasse(
+                                              { wettkampf, wertungsklasseId },
+                                            );
+
                                           form.setValue(
                                             `teilnehmer.starter.${index}.disziplinen`,
-                                            [],
+                                            disziplinenIds.map((d) => ({
+                                              disziplinId: d,
+                                            })),
                                           );
                                         },
                                       })}
                                       min={1900}
                                       max={2100}
                                     />
-                                    <FormMessage />
                                   </>
                                 );
                               }}
                             />
                           </TableCell>
-                          <TableCell className="tn !p-1">
+                          <TableCell className="tn !p-1 !pt-4">
                             <FormField
                               control={form.control}
                               name={`teilnehmer.starter.${index}.person.geschlecht`}
@@ -292,7 +427,58 @@ export const RegistrierungsForm = ({ wettkampf }: { wettkampf: Wettkampf }) => {
                               }}
                             />
                           </TableCell>
-                          <TableCell>
+                          <TableCell className="tn !p-1 !pt-4">
+                            <FormField
+                              control={form.control}
+                              name={`teilnehmer.starter.${index}.wertungsklasseId`}
+                              render={({ field }) => {
+                                return (
+                                  <Select
+                                    onValueChange={(v) => {
+                                      field.onChange(v);
+                                      const disziplinenIds =
+                                        initialDisziplinenForWertungsklasse({
+                                          wettkampf,
+                                          wertungsklasseId: v,
+                                        });
+
+                                      form.setValue(
+                                        `teilnehmer.starter.${index}.disziplinen`,
+                                        disziplinenIds.map((d) => ({
+                                          disziplinId: d,
+                                        })),
+                                      );
+                                    }}
+                                    value={field.value}
+                                  >
+                                    <SelectTrigger className="w-36">
+                                      <SelectValue />
+                                    </SelectTrigger>
+                                    <SelectContent>
+                                      <SelectGroup>
+                                        <SelectLabel>
+                                          Wertungsklasse
+                                        </SelectLabel>
+                                        {wettkampf.wertungsklassen?.wertungsklassen?.map(
+                                          (klasse) => {
+                                            return (
+                                              <SelectItem
+                                                key={`wertungsklasse-${klasse.id}`}
+                                                value={klasse.id}
+                                              >
+                                                {klasse.name}
+                                              </SelectItem>
+                                            );
+                                          },
+                                        )}
+                                      </SelectGroup>
+                                    </SelectContent>
+                                  </Select>
+                                );
+                              }}
+                            />
+                          </TableCell>
+                          <TableCell className="tn !p-1 !pt-4">
                             <AlertDialog>
                               <AlertDialogTrigger asChild>
                                 <IconButton
@@ -328,73 +514,64 @@ export const RegistrierungsForm = ({ wettkampf }: { wettkampf: Wettkampf }) => {
                             </AlertDialog>
                           </TableCell>
                         </TableRow>
-                        {/* <TableRow className="p-2 m-1">
-                          <FancyMultiSelect
-                            // items={disziplinenByJahrgang(tn.geburtsjahr)
-                            //   .map(disziplinToMultiselectItem)
-                            //   .filter(
-                            //     (val) => !tn.disziplinen.includes(val.value),
-                            //   )}
-                            // selected={tn.disziplinen
-                            //   .map(disziplinByKey)
-                            //   .filter(Boolean)
-                            //   .map((d) => disziplinToMultiselectItem(d!))}
-                            // setSelected={(values) => {
-                            //   const seen = new Set();
-                            //   const deduplicated = values.filter((value) => {
-                            //     if (seen.has(value.value)) {
-                            //       return false;
-                            //     }
-                            //     seen.add(value.value);
-                            //     return true;
-                            //   });
-                            //   if (
-                            //     deduplicated.length >
-                            //     anzahlDisziplinen(tn.geburtsjahr)
-                            //   ) {
-                            //     return;
-                            //   }
-
-                            //   set(
-                            //     index,
-                            //     "disziplinen",
-                            //     deduplicated.map((d) => d.value),
-                            //   );
-                            // }}
-                            items={[
-                              {
-                                value: 1,
-                                label: "100m Hindernis",
-                              },
-                              {
-                                value: 2,
-                                label: "200m Hindernis",
-                              },
-                            ]}
-                            selected={[
-                              {
-                                value: 2,
-                                label: "200m Hindernis",
-                              },
-                            ]}
-                            setSelected={() => {}}
-                          />
-                        </TableRow> */}
+                        <TableRow className="hover:bg-transparent">
+                          <TableCell colSpan={42} className="tn !p-1 !pb-4">
+                            <MultiSelect
+                              maxSelectable={4}
+                              selectedValues={form
+                                .watch(
+                                  `teilnehmer.starter.${index}.disziplinen`,
+                                )
+                                .map((d) => d.disziplinId)}
+                              options={disziplinenForWertungklasse({
+                                wettkampf,
+                                wertungsklasseId: form.watch(
+                                  `teilnehmer.starter.${index}.wertungsklasseId`,
+                                ),
+                              }).map((d) => ({
+                                label: [d.strecke, d.name]
+                                  .filter(Boolean)
+                                  .join(" "),
+                                value: d.id,
+                              }))}
+                              setSelectedValues={(values) =>
+                                form.setValue(
+                                  `teilnehmer.starter.${index}.disziplinen`,
+                                  disziplinenForWertungklasse({
+                                    wettkampf,
+                                    wertungsklasseId: form.watch(
+                                      `teilnehmer.starter.${index}.wertungsklasseId`,
+                                    ),
+                                  })
+                                    .filter((d) => values.includes(d.id))
+                                    .map((d) => ({
+                                      disziplinId: d.id,
+                                      disziplinName: [d.strecke, d.name]
+                                        .filter(Boolean)
+                                        .join(" "),
+                                    })),
+                                )
+                              }
+                              onValueChange={() => {}}
+                              placeholder="Disziplinenauswahl"
+                            />
+                          </TableCell>
+                        </TableRow>
                       </>
                     );
                   })
                 ) : (
-                  <TableRow>
+                  <TableRow className="hover:bg-transparent">
                     <TableCell
                       colSpan={42}
-                      className="text-center text-muted-foreground md:p-2"
+                      className="text-center text-muted-foreground md:p-2 !pb-4"
                     >
                       Noch keine Teilnehmer
                     </TableCell>
                   </TableRow>
                 )}
-                <TableRow>
-                  <TableCell className="tn !p-1 !pt-2" colSpan={6}>
+                <TableRow className="hover:bg-transparent">
+                  <TableCell className="tn !p-1 !pt-2" colSpan={42}>
                     <IconButton
                       type="button"
                       variant={"outline"}
