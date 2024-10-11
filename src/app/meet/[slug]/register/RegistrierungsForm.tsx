@@ -43,13 +43,18 @@ import {
   TableHeader,
   TableRow,
 } from "@/client/components/ui/Table";
-import { Wettkampf } from "@/server/competitions/competitionSchema";
+import {
+  requiredVolunteersCount,
+  volunteerAnzahlSchema,
+  Wettkampf,
+} from "@/server/competitions/competitionSchema";
 import {
   Registrierung,
   registrierungSchema,
 } from "@/server/competitions/registrationSchema";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { Plus, Trash } from "lucide-react";
+import { useEffect, useState } from "react";
 import { useFieldArray, useForm } from "react-hook-form";
 import { z } from "zod";
 
@@ -210,6 +215,24 @@ export const RegistrierungsForm = ({ wettkampf }: { wettkampf: Wettkampf }) => {
     name: "teilnehmer.starter",
   });
 
+  const anzahlTeilnehmer = form.watch("teilnehmer.starter")?.length ?? 0;
+  const [requiredVolunteers, setRequiredVolunteers] = useState<
+    {
+      qualification: z.infer<typeof volunteerAnzahlSchema>["qualifikation"];
+      requiredVolunteersCount: number;
+    }[]
+  >([]);
+  useEffect(() => {
+    console.log("recalculating");
+
+    const req = requiredVolunteersCount({
+      anzahlTeilnehmer,
+      volunteers: wettkampf.volunteers,
+    });
+    console.log("recalculating", req);
+    setRequiredVolunteers(req);
+  }, [wettkampf, anzahlTeilnehmer]);
+
   const onSubmit = async (values: z.infer<typeof formSchema>) => {};
 
   return (
@@ -313,6 +336,7 @@ export const RegistrierungsForm = ({ wettkampf }: { wettkampf: Wettkampf }) => {
             <Table className="min-w-full">
               <TableHeader>
                 <TableRow>
+                  <TableHead className="tn !p-1">Nr.</TableHead>
                   <TableHead className="tn !p-1">Vorname</TableHead>
                   <TableHead className="tn !p-1">Nachname</TableHead>
                   <TableHead className="tn !p-1">Geburtsjahr</TableHead>
@@ -333,6 +357,9 @@ export const RegistrierungsForm = ({ wettkampf }: { wettkampf: Wettkampf }) => {
                           key={field.id}
                           className="border-b-0 hover:bg-transparent"
                         >
+                          <TableCell className="tn !p-1 !pt-4 text-center">
+                            {index + 1}
+                          </TableCell>
                           <TableCell className="tn !p-1 !pt-4">
                             <FormField
                               control={form.control}
@@ -515,6 +542,7 @@ export const RegistrierungsForm = ({ wettkampf }: { wettkampf: Wettkampf }) => {
                           </TableCell>
                         </TableRow>
                         <TableRow className="hover:bg-transparent">
+                          <TableCell className="tn !p-1 !pb-4 text-center"></TableCell>
                           <TableCell colSpan={42} className="tn !p-1 !pb-4">
                             <MultiSelect
                               maxSelectable={4}
@@ -571,6 +599,7 @@ export const RegistrierungsForm = ({ wettkampf }: { wettkampf: Wettkampf }) => {
                   </TableRow>
                 )}
                 <TableRow className="hover:bg-transparent">
+                  <TableCell className="tn !p-1 !pt-2 text-center"></TableCell>
                   <TableCell className="tn !p-1 !pt-2" colSpan={42}>
                     <IconButton
                       type="button"
@@ -588,6 +617,14 @@ export const RegistrierungsForm = ({ wettkampf }: { wettkampf: Wettkampf }) => {
                           wertungsklasseId: "",
                           disziplinen: [],
                         });
+                        setTimeout(
+                          () =>
+                            window.scrollBy({
+                              top: 200,
+                              behavior: "smooth",
+                            }),
+                          0,
+                        );
                       }}
                     >
                       Teilnehmer hinzufügen
@@ -597,8 +634,99 @@ export const RegistrierungsForm = ({ wettkampf }: { wettkampf: Wettkampf }) => {
               </TableBody>
             </Table>
           </div>
+          <Separator />
+          <div className="space-y-4">
+            <H4>Helfer/Kampfrichter</H4>
+            <Table className="min-w-full">
+              <TableHeader>
+                <TableRow>
+                  <TableHead className="tn !p-1">Nr.</TableHead>
+                  <TableHead className="tn !p-1">Anforderung</TableHead>
+                  <TableHead className="tn !p-1">Vorname</TableHead>
+                  <TableHead className="tn !p-1">Nachname</TableHead>
+                  <TableHead className="tn !p-1">Qualifikation</TableHead>
+                  <TableHead className="tn !p-1"></TableHead>
+                </TableRow>
+              </TableHeader>
+              <TableBody>
+                {requiredVolunteers.map((v, i) => {
+                  const count = v.requiredVolunteersCount;
+
+                  return Array.from({ length: count }).map((_, rowIndex) => (
+                    <TableRow key={`volunteer-${i}-${rowIndex}`}>
+                      <TableCell className="tn !p-1">
+                        {i + 1}.{rowIndex + 1}
+                      </TableCell>
+                      <TableCell className="tn !p-1">
+                        {mapVolunteerQualification[v.qualification]}
+                      </TableCell>
+                      <TableCell className="tn !p-1">
+                        {/* Replace with actual form field if needed */}
+                        <Input className="min-w-28" />
+                      </TableCell>
+                      <TableCell className="tn !p-1">
+                        <Input className="min-w-28" />
+                      </TableCell>
+                      <TableCell className="tn !p-1">
+                        <Select>
+                          <SelectTrigger className="w-40">
+                            <SelectValue />
+                          </SelectTrigger>
+                          <SelectContent>
+                            <SelectGroup>
+                              {[
+                                { label: "Helfer", value: "helfer" },
+                                {
+                                  label: "Kampfrichter F1",
+                                  value: "kampfrichter_f1",
+                                },
+                                {
+                                  label: "Kampfrichter E1",
+                                  value: "kampfrichter_e1",
+                                },
+                                {
+                                  label: "Kampfrichter D1",
+                                  value: "kampfrichter_d1",
+                                },
+                                {
+                                  label: "Kampfrichter E3",
+                                  value: "kampfrichter_e3",
+                                },
+                                {
+                                  label: "Kampfrichter D3",
+                                  value: "kampfrichter_d3",
+                                },
+                              ].map((v) => (
+                                <SelectItem key={v.value} value={v.value}>
+                                  {v.label}
+                                </SelectItem>
+                              ))}
+                            </SelectGroup>
+                          </SelectContent>
+                        </Select>
+                      </TableCell>
+                      <TableCell className="tn !p-1"></TableCell>
+                    </TableRow>
+                  ));
+                })}
+              </TableBody>
+            </Table>
+          </div>
         </div>
       </StyledForm>
     </Form>
   );
+};
+
+const mapVolunteerQualification: Record<
+  z.infer<typeof volunteerAnzahlSchema>["qualifikation"],
+  string
+> = {
+  helfer: "Helfer",
+  kampfrichter_beliebig: "Kampfrichter beliebig",
+  kampfrichter_f1: "Kampfrichter F1",
+  kampfrichter_e1: "Kampfrichter E1",
+  kampfrichter_d1: "Kampfrichter D1",
+  kampfrichter_e3: "Kampfrichter E3",
+  kampfrichter_d3: "Kampfrichter D3",
 };
