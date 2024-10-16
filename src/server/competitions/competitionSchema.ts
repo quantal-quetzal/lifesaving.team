@@ -207,33 +207,3 @@ export const parseWettkampfData = (data: unknown): Wettkampf => {
   }
   return parsedWettkampf;
 };
-
-export const requiredVolunteersCount = ({
-  volunteers,
-  anzahlTeilnehmer,
-}: {
-  volunteers: Wettkampf["volunteers"];
-  anzahlTeilnehmer: number;
-}) => {
-  const response: {
-    qualification: z.infer<typeof volunteerAnzahlSchema>["qualifikation"];
-    requiredVolunteersCount: number;
-  }[] = [];
-
-  for (const req of volunteers?.anzahl ?? []) {
-    const calc =
-      req.grundanzahl_pauschal +
-      (!!req.zusaetzlichJeAnzahlTeilnehmer
-        ? Math.ceil(anzahlTeilnehmer / req.zusaetzlichJeAnzahlTeilnehmer)
-        : 0);
-    response.push({
-      qualification: req.qualifikation,
-      requiredVolunteersCount: Math.max(
-        calc,
-        req.min ?? Number.MIN_SAFE_INTEGER,
-      ),
-    });
-  }
-
-  return response;
-};
