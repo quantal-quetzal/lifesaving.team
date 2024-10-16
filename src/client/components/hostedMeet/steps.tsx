@@ -768,6 +768,9 @@ export const StepVeranstalter = ({
           render={({ field }) => (
             <FormItem>
               <FormLabel>E-Mail-Adresse des Ansprechpartners</FormLabel>
+              <FormDescription>
+                Anmeldungen werden automatisch an diese Adresse geschickt.
+              </FormDescription>
               <FormControl>
                 <Input {...field} value={field.value ?? ""} />
               </FormControl>
