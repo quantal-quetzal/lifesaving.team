@@ -850,7 +850,7 @@ export const RegistrierungsForm = ({
                                 <TableCell className="tn !p-1">
                                   {v.abfrage}
                                 </TableCell>
-                                <TableCell className="tn !p-1 w-[20px]">
+                                <TableCell className="tn !p-1 w-[80px]">
                                   {typ === "number" ? (
                                     <>
                                       <FormItem>

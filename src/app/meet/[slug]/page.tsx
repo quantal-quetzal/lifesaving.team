@@ -19,12 +19,11 @@ import {
 import { prisma } from "@/server/db";
 import { format } from "date-fns";
 import { de } from "date-fns/locale";
-import { DoorOpen, ExternalLink, MoreVertical } from "lucide-react";
+import { DoorOpen, ExternalLink } from "lucide-react";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { z } from "zod";
-import { MeetDropdown } from "./MeetDropdown";
 
 const paramsSchema = z.object({
   slug: z.string(),
@@ -153,14 +152,14 @@ const Page = async ({ params }: { params: unknown }) => {
     <div className="w-full">
       {onlyVisibleForOrgMembers && (
         <div className="flex justify-center bg-yellow-200 p-2">
-          <div className="max-w-2xl w-full">
+          <div className="max-w-3xl w-full">
             <p>Der Wettkampf ist nicht öffentlich sichtbar und aufrufbar.</p>
           </div>
         </div>
       )}
 
       <div className="flex w-full justify-center p-4">
-        <div className="max-w-2xl w-full mb-24">
+        <div className="max-w-3xl w-full mb-24">
           <H1 className="mb-4">{wettkampf.name}</H1>
           <H2 className="!font-normal mb-4">
             {format(wettkampf.startDatum, "eeee, dd.MM.yyyy", { locale: de })}{" "}
@@ -288,19 +287,25 @@ const Page = async ({ params }: { params: unknown }) => {
                 )}
                 {wettkampf.abschnitte.abschnitte?.map((abschnitt, i) => (
                   <div key={`abschnitt-${i}`} className="grid grid-cols-2 mt-4">
-                    <span className="col-span-1">Einlass:</span>
+                    <span className="col-span-1 font-semibold">Einlass:</span>
                     <span className="col-span-1 text-end md:text-start">
                       {formatTime(abschnitt.einlass)}
                     </span>
-                    <span className="col-span-1">Kampfrichterbesprechung:</span>
+                    <span className="col-span-1 font-semibold">
+                      Kampfrichterbesprechung:
+                    </span>
                     <span className="col-span-1 text-end md:text-start">
                       {formatTime(abschnitt.kampfrichterbesprechung)}
                     </span>
-                    <span className="col-span-1">Teammanagerbesprechung:</span>
+                    <span className="col-span-1 font-semibold">
+                      Teammanagerbesprechung:
+                    </span>
                     <span className="col-span-1 text-end md:text-start">
                       {formatTime(abschnitt.teammanagerbesprechung)}
                     </span>
-                    <span className="col-span-1">Erster Start:</span>
+                    <span className="col-span-1 font-semibold">
+                      Erster Start:
+                    </span>
                     <span className="col-span-1 text-end md:text-start">
                       {formatTime(abschnitt.beginn)}
                     </span>
@@ -310,11 +315,50 @@ const Page = async ({ params }: { params: unknown }) => {
             )}
 
             <Separator />
+            {!isEmptyObject(wettkampf.teilnahmegebuehr) && (
+              <div>
+                <H4>Gebühren</H4>
+                <div className="space-y-2">
+                  {wettkampf.teilnahmegebuehr.info && (
+                    <p className="whitespace-pre-wrap leading-relaxed">
+                      {wettkampf.teilnahmegebuehr.info}
+                    </p>
+                  )}
+                  <div>
+                    <span className="font-semibold">Gebühren: </span>
+                    {`${wettkampf.teilnahmegebuehr.gebuehr.toLocaleString("de-DE", { minimumFractionDigits: 2 })} € `}
+                    {wettkampf.teilnahmegebuehr.typ === "gebuehrProTeilnehmer"
+                      ? "pro Teilnehmer"
+                      : "pro Start"}
+                  </div>
+                  {!!wettkampf.teilnahmegebuehr.grundgebuehr && (
+                    <div>
+                      <span className="font-semibold">Grundgebühr: </span>
+                      {wettkampf.teilnahmegebuehr.grundgebuehr
+                        ? `${wettkampf.teilnahmegebuehr.grundgebuehr.toLocaleString("de-DE", { minimumFractionDigits: 2 })} €`
+                        : "keine"}
+                    </div>
+                  )}
+                  {!!wettkampf.teilnahmegebuehr.maxTeilnahmegebuehr && (
+                    <div>
+                      <span className="font-semibold">
+                        Maximale Teilnahmegebühr:{" "}
+                      </span>
+                      {`${wettkampf.teilnahmegebuehr.maxTeilnahmegebuehr.toLocaleString("de-DE", { minimumFractionDigits: 2 })} €`}
+                    </div>
+                  )}
+                </div>
+              </div>
+            )}
+
+            <Separator />
             {!isEmptyObject(wettkampf.volunteers) && (
               <div>
                 <H4>Helfer/Kampfrichter</H4>
                 {wettkampf.volunteers.info && (
-                  <p>{wettkampf.volunteers.info}</p>
+                  <p className="whitespace-pre-wrap leading-relaxed">
+                    {wettkampf.volunteers.info}
+                  </p>
                 )}
                 <Table>
                   <TableHeader>
@@ -350,7 +394,9 @@ const Page = async ({ params }: { params: unknown }) => {
               <div>
                 <H4>Wertungsklassen</H4>
                 {wettkampf.wertungsklassen.info && (
-                  <p>{wettkampf.wertungsklassen.info}</p>
+                  <p className="whitespace-pre-wrap leading-relaxed">
+                    {wettkampf.wertungsklassen.info}
+                  </p>
                 )}
                 <div className="mt-4">
                   {wettkampf.wertungsklassen.wertungsklassen?.map((klasse) => (
@@ -402,30 +448,39 @@ const Page = async ({ params }: { params: unknown }) => {
         </div>
       </div>
       <div className="fixed bottom-0 flex w-full justify-center p-4 bg-white border-t shadow-2xl shadow-slate-600">
-        <div className="max-w-2xl w-full">
+        <div className="max-w-3xl w-full">
           <div className="">
             {isRegistrationOpen({ meet, wettkampf }) && (
-              <div className="flex gap-2 justify-between items-center">
-                <H1 className="!text-sm truncate">{wettkampf.name}</H1>
-                <div className="flex gap-2 items-center">
-                  <Link href={`./${parsedParams.data.slug}/register`}>
-                    <Button title="anmelden">
-                      <span className="hidden sm:contents text-nowrap">
-                        <DoorOpen className="h-4 w-4 mr-2" />
-                        Jetzt anmelden
-                      </span>
-                      <span className="contents sm:hidden text-nowrap">
-                        <DoorOpen className="h-4 w-4 mr-2" />
-                        Anmelden
-                      </span>
-                    </Button>
-                  </Link>
-                  <MeetDropdown>
-                    <Button title="mehr" variant={"outline"} className="px-2.5">
-                      <MoreVertical className="h-4 w-4" />
-                    </Button>
-                  </MeetDropdown>
+              <div className="flex flex-col gap-2">
+                <div className="flex gap-2 justify-between items-center">
+                  <H1 className="!text-sm truncate">{wettkampf.name}</H1>
+                  <div className="flex gap-2 items-center">
+                    <Link href={`./${parsedParams.data.slug}/register`}>
+                      <Button title="anmelden">
+                        <span className="hidden sm:contents text-nowrap">
+                          <DoorOpen className="h-4 w-4 mr-2" />
+                          Jetzt anmelden
+                        </span>
+                        <span className="contents sm:hidden text-nowrap">
+                          <DoorOpen className="h-4 w-4 mr-2" />
+                          Anmelden
+                        </span>
+                      </Button>
+                    </Link>
+                    {/* <MeetDropdown>
+                      <Button
+                        title="mehr"
+                        variant={"outline"}
+                        className="px-2.5"
+                      >
+                        <MoreVertical className="h-4 w-4" />
+                      </Button>
+                    </MeetDropdown> */}
+                  </div>
                 </div>
+                <span className="w-full text-right text-sm">
+                  {`Meldung möglich bis ${format(wettkampf.meldung?.meldeschluss!, "eee, dd.MM.yyyy", { locale: de })}`}
+                </span>
               </div>
             )}
           </div>
