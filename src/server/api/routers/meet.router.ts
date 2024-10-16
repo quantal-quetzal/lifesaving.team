@@ -5,6 +5,7 @@ import {
   Wettkampf,
   wettkampfSchema,
 } from "@/server/competitions/competitionSchema";
+import { generateMeldeunterlagenXlsx } from "@/server/competitions/meldeunterlagen";
 import { registrierungSchema } from "@/server/competitions/registrationSchema";
 import { prisma } from "@/server/db";
 import { createTransport } from "@/server/mail/mail";
@@ -13,12 +14,19 @@ import { HostedMeet } from "@prisma/client";
 import { TRPCError } from "@trpc/server";
 import * as tz from "date-fns-tz";
 import { customAlphabet } from "nanoid";
+import slugify from "slugify";
 import { z } from "zod";
 import {
   createTRPCRouter,
   organizationOwnerProcedure,
   publicProcedure,
 } from "../trpc";
+
+const urlify = (text: string) =>
+  text
+    .toLowerCase()
+    .replace(/ /g, "-")
+    .replace(/[^\w-]+/g, "");
 
 const alphabet =
   "0123456789ABCDFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz";
@@ -188,6 +196,21 @@ export const meetRouter = createTRPCRouter({
         timeZone,
       });
 
+      const filename = `Meldung-${slugify(input.registrierung.gliederung)}.xlsx`;
+      const buffer = generateMeldeunterlagenXlsx({
+        wettkampf,
+        registrierung: input.registrierung,
+      });
+
+      const attachments = [
+        {
+          filename,
+          content: buffer,
+          contentType:
+            "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+        },
+      ];
+
       const transport = createTransport();
       const html = registrationHtml({
         registrationDateTimeFormatted: formattedDate,
@@ -196,10 +219,11 @@ export const meetRouter = createTRPCRouter({
       });
       await transport.sendMail({
         to: input.registrierung.email,
-        cc: wettkampf.veranstalter?.ansprechpartner.email,
+        // cc: wettkampf.veranstalter?.ansprechpartner.email,
         from: '"Lifesaving Team App" <app@lifesaving.team>',
-        subject: `Eingangsbestätigung Meldung der Gliederung ${input.registrierung.gliederung} zu ${wettkampf.name}`,
+        subject: `Eingangsbestätigung Meldung ${input.registrierung.gliederung} zu ${wettkampf.name}`,
         html,
+        attachments,
       });
     }),
 });

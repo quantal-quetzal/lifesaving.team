@@ -613,6 +613,7 @@ export const RegistrierungsForm = ({
                           <TableCell colSpan={42} className="tn !p-1 !pb-4">
                             <MultiSelect
                               maxSelectable={4}
+                              maxCount={10}
                               selectedValues={form
                                 .watch(
                                   `teilnehmer.starter.${index}.disziplinen`,
