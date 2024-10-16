@@ -118,6 +118,8 @@ const Page = async ({ params }: { params: unknown }) => {
     if (v.anzahlStarts?.min && v.anzahlStarts?.max) {
       if (v.anzahlStarts.min === v.anzahlStarts.max) {
         starts = `${v.anzahlStarts.min} Starts`; // min and max are equal
+      } else if (v.anzahlStarts.min === 1) {
+        starts = `höchstens ${v.anzahlStarts.max} Starts`;
       } else {
         starts = `${v.anzahlStarts.min} bis ${v.anzahlStarts.max} Starts`;
       }
@@ -411,9 +413,11 @@ const Page = async ({ params }: { params: unknown }) => {
                         <p className="inline"> ({jahrgaenge(klasse)})</p>
                       </div>
                       <span className="text-sm">
-                        {formUndAnzahlGewerteteStarts(klasse)}
+                        {[
+                          formUndAnzahlGewerteteStarts(klasse),
+                          anzahlStarts(klasse),
+                        ].join("; ")}
                       </span>
-                      <span className="text-sm">{anzahlStarts(klasse)}</span>
                       <ul>
                         {klasse.disziplinen.map((d) => {
                           const disziplin = wettkampf.disziplinen?.find(
