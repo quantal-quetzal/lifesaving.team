@@ -74,8 +74,6 @@ const conditionallyGoToNextStep = ({
   const nativeEvent = event?.nativeEvent;
   let submitter: HTMLButtonElement | undefined = undefined;
 
-  console.log({ nativeEvent });
-
   if (nativeEvent) {
     if ("submitter" in nativeEvent) {
       submitter = nativeEvent.submitter as HTMLButtonElement | undefined;
@@ -705,8 +703,8 @@ export const StepVeranstalter = ({
         name: veranstalter?.name ?? "",
         ansprechpartner: {
           name: veranstalter?.ansprechpartner.name ?? "",
-          email: veranstalter?.ansprechpartner.name ?? "",
-          tel: veranstalter?.ansprechpartner.name ?? "",
+          email: veranstalter?.ansprechpartner.email ?? "",
+          tel: veranstalter?.ansprechpartner.tel ?? "",
         },
       },
     },
@@ -819,8 +817,8 @@ export const StepAusrichter = ({
         name: ausrichter?.name ?? "",
         ansprechpartner: {
           name: ausrichter?.ansprechpartner.name ?? "",
-          email: ausrichter?.ansprechpartner.name ?? "",
-          tel: ausrichter?.ansprechpartner.name ?? "",
+          email: ausrichter?.ansprechpartner.email ?? "",
+          tel: ausrichter?.ansprechpartner.tel ?? "",
         },
       },
     },

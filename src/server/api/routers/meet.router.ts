@@ -196,8 +196,9 @@ export const meetRouter = createTRPCRouter({
       });
       await transport.sendMail({
         to: input.registrierung.email,
+        cc: wettkampf.veranstalter?.ansprechpartner.email,
         from: '"Lifesaving Team App" <app@lifesaving.team>',
-        subject: `Meldung der Gliederung ${input.registrierung.gliederung} zu ${wettkampf.name}`,
+        subject: `Eingangsbestätigung Meldung der Gliederung ${input.registrierung.gliederung} zu ${wettkampf.name}`,
         html,
       });
     }),
