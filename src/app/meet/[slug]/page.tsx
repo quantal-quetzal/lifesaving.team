@@ -10,6 +10,7 @@ import {
   TableRow,
 } from "@/client/components/ui/Table";
 import { getServerRole } from "@/client/utils/getServerRole";
+import { isRegistrationOpen } from "@/client/utils/wettkampf";
 import {
   parseWettkampfData,
   volunteerAnzahlSchema,
@@ -403,37 +404,30 @@ const Page = async ({ params }: { params: unknown }) => {
       <div className="fixed bottom-0 flex w-full justify-center p-4 bg-white border-t shadow-2xl shadow-slate-600">
         <div className="max-w-2xl w-full">
           <div className="">
-            {meet.registrationOpenAt &&
-              meet.registrationOpenAt < now &&
-              wettkampf.meldung?.meldeschluss &&
-              today <= wettkampf.meldung.meldeschluss && (
-                <div className="flex gap-2 justify-between items-center">
-                  <H1 className="!text-sm truncate">{wettkampf.name}</H1>
-                  <div className="flex gap-2 items-center">
-                    <Link href={`./${parsedParams.data.slug}/register`}>
-                      <Button title="anmelden">
-                        <span className="hidden sm:contents text-nowrap">
-                          <DoorOpen className="h-4 w-4 mr-2" />
-                          Jetzt anmelden
-                        </span>
-                        <span className="contents sm:hidden text-nowrap">
-                          <DoorOpen className="h-4 w-4 mr-2" />
-                          Anmelden
-                        </span>
-                      </Button>
-                    </Link>
-                    <MeetDropdown>
-                      <Button
-                        title="mehr"
-                        variant={"outline"}
-                        className="px-2.5"
-                      >
-                        <MoreVertical className="h-4 w-4" />
-                      </Button>
-                    </MeetDropdown>
-                  </div>
+            {isRegistrationOpen({ meet, wettkampf }) && (
+              <div className="flex gap-2 justify-between items-center">
+                <H1 className="!text-sm truncate">{wettkampf.name}</H1>
+                <div className="flex gap-2 items-center">
+                  <Link href={`./${parsedParams.data.slug}/register`}>
+                    <Button title="anmelden">
+                      <span className="hidden sm:contents text-nowrap">
+                        <DoorOpen className="h-4 w-4 mr-2" />
+                        Jetzt anmelden
+                      </span>
+                      <span className="contents sm:hidden text-nowrap">
+                        <DoorOpen className="h-4 w-4 mr-2" />
+                        Anmelden
+                      </span>
+                    </Button>
+                  </Link>
+                  <MeetDropdown>
+                    <Button title="mehr" variant={"outline"} className="px-2.5">
+                      <MoreVertical className="h-4 w-4" />
+                    </Button>
+                  </MeetDropdown>
                 </div>
-              )}
+              </div>
+            )}
           </div>
         </div>
       </div>

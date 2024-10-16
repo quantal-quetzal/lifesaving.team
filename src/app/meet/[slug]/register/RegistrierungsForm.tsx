@@ -1,5 +1,6 @@
 "use client";
 
+import { NiceConfirmationModal } from "@/client/components/general/modals/ConfirmationModal";
 import { StyledForm } from "@/client/components/general/StyledForm";
 import { H4 } from "@/client/components/typography/Typography";
 import {
@@ -14,6 +15,7 @@ import {
   AlertDialogTrigger,
 } from "@/client/components/ui/AlertDialog";
 import { IconButton } from "@/client/components/ui/Button";
+import { Checkbox } from "@/client/components/ui/Checkbox";
 import {
   Form,
   FormControl,
@@ -24,6 +26,7 @@ import {
   FormMessage,
 } from "@/client/components/ui/Form";
 import { Input, numberFieldProps } from "@/client/components/ui/Input";
+import { Label } from "@/client/components/ui/Label";
 import { MultiSelect } from "@/client/components/ui/multi-select";
 import {
   Select,
@@ -43,8 +46,8 @@ import {
   TableHeader,
   TableRow,
 } from "@/client/components/ui/Table";
+import { requiredVolunteersCount } from "@/client/utils/wettkampf";
 import {
-  requiredVolunteersCount,
   volunteerAnzahlSchema,
   Wettkampf,
 } from "@/server/competitions/competitionSchema";
@@ -52,6 +55,8 @@ import {
   Registrierung,
   registrierungSchema,
 } from "@/server/competitions/registrationSchema";
+import { trpc } from "@/utils/api";
+import NiceModal from "@ebay/nice-modal-react";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { Plus, Trash } from "lucide-react";
 import { useEffect, useState } from "react";
@@ -61,9 +66,11 @@ import { z } from "zod";
 const defaultRegistrierung = ({
   uid,
   defaultWertungsklasseId,
+  wettkampf,
 }: {
   uid: string;
   defaultWertungsklasseId: string;
+  wettkampf: Wettkampf;
 }) =>
   ({
     wettkampfUid: uid,
@@ -87,6 +94,14 @@ const defaultRegistrierung = ({
         },
       ],
       staffeln: null,
+    },
+    abfragenAntworten: {
+      abfrageAntworten:
+        wettkampf.abfragen?.abfragen.map((a) => ({
+          id: a.id,
+          abfrage: a.abfrage,
+          antwort: a.type === "boolean" ? false : a.type === "number" ? 0 : "",
+        })) ?? [],
     },
   }) satisfies Registrierung;
 
@@ -193,15 +208,28 @@ const disziplinenForWertungklasse = ({
     .flatMap((d) => (d ? [d] : []));
 };
 
-export const RegistrierungsForm = ({ wettkampf }: { wettkampf: Wettkampf }) => {
+export const RegistrierungsForm = ({
+  wettkampf,
+  beforeSubmit,
+  afterSubmit,
+  afterSuccessfulSubmit,
+}: {
+  wettkampf: Wettkampf;
+  beforeSubmit?: () => void;
+  afterSubmit?: () => void;
+  afterSuccessfulSubmit?: () => void;
+}) => {
   const form = useForm<z.infer<typeof formSchema>>({
     resolver: zodResolver(formSchema),
     defaultValues: defaultRegistrierung({
+      wettkampf,
       uid: wettkampf.uid,
       defaultWertungsklasseId:
         wettkampf.wertungsklassen?.wertungsklassen?.[0]?.id ?? "",
     }),
   });
+
+  const { mutateAsync: register } = trpc.meet.register.useMutation();
 
   if (wettkampf.typ !== "Einzel")
     throw new Error("Aktuell werden nur Einzelwettkämpfe unterstützt.");
@@ -215,6 +243,11 @@ export const RegistrierungsForm = ({ wettkampf }: { wettkampf: Wettkampf }) => {
     name: "teilnehmer.starter",
   });
 
+  const abfrageAntworten =
+    form.watch("abfragenAntworten.abfrageAntworten") ?? [];
+  const abfrageTyp = (id: string) =>
+    wettkampf.abfragen?.abfragen.find((a) => a.id === id)?.type ?? "text";
+
   const anzahlTeilnehmer = form.watch("teilnehmer.starter")?.length ?? 0;
   const [requiredVolunteers, setRequiredVolunteers] = useState<
     {
@@ -223,17 +256,37 @@ export const RegistrierungsForm = ({ wettkampf }: { wettkampf: Wettkampf }) => {
     }[]
   >([]);
   useEffect(() => {
-    console.log("recalculating");
-
     const req = requiredVolunteersCount({
       anzahlTeilnehmer,
       volunteers: wettkampf.volunteers,
     });
-    console.log("recalculating", req);
     setRequiredVolunteers(req);
   }, [wettkampf, anzahlTeilnehmer]);
 
-  const onSubmit = async (values: z.infer<typeof formSchema>) => {};
+  const reg = form.watch();
+  useEffect(() => {
+    console.log(reg);
+  }, [reg]);
+
+  const onSubmit = async (values: z.infer<typeof formSchema>) => {
+    try {
+      if (beforeSubmit) beforeSubmit();
+
+      const modalResult = await NiceModal.show(NiceConfirmationModal, {
+        title: "Bestätigung",
+        description: "Möchtest du die Anmeldung jetzt versenden?",
+      });
+
+      if (modalResult) {
+        await register({ registrierung: values });
+        if (afterSuccessfulSubmit) afterSuccessfulSubmit();
+      } else {
+        if (afterSubmit) afterSubmit();
+      }
+    } finally {
+      if (afterSubmit) afterSubmit();
+    }
+  };
 
   return (
     <Form {...form}>
@@ -264,7 +317,7 @@ export const RegistrierungsForm = ({ wettkampf }: { wettkampf: Wettkampf }) => {
                 <FormItem>
                   <FormLabel>Gliederung</FormLabel>
                   <FormDescription>
-                    Für welche Gliederung meldest du?
+                    Für welche Gliederung meldest du? (ohne "DLRG" oder "OG")
                   </FormDescription>
                   <FormControl>
                     <Input {...field} />
@@ -332,7 +385,12 @@ export const RegistrierungsForm = ({ wettkampf }: { wettkampf: Wettkampf }) => {
           </div>
           <Separator />
           <div className="space-y-4">
-            <H4>Teilnehmer</H4>
+            <div>
+              <H4>Teilnehmer</H4>
+              <p className="block sm:hidden text-muted-foreground text-sm pt-2">
+                Tabelle horizontal scrollbar
+              </p>
+            </div>
             <Table className="min-w-full">
               <TableHeader>
                 <TableRow>
@@ -366,7 +424,10 @@ export const RegistrierungsForm = ({ wettkampf }: { wettkampf: Wettkampf }) => {
                               name={`teilnehmer.starter.${index}.person.vorname`}
                               render={({ field }) => {
                                 return (
-                                  <Input className="min-w-28" {...field} />
+                                  <FormItem>
+                                    <Input className="min-w-28" {...field} />
+                                    <FormMessage />
+                                  </FormItem>
                                 );
                               }}
                             />
@@ -377,7 +438,10 @@ export const RegistrierungsForm = ({ wettkampf }: { wettkampf: Wettkampf }) => {
                               name={`teilnehmer.starter.${index}.person.nachname`}
                               render={({ field }) => {
                                 return (
-                                  <Input className="min-w-28" {...field} />
+                                  <FormItem>
+                                    <Input className="min-w-28" {...field} />
+                                    <FormMessage />
+                                  </FormItem>
                                 );
                               }}
                             />
@@ -389,37 +453,40 @@ export const RegistrierungsForm = ({ wettkampf }: { wettkampf: Wettkampf }) => {
                               render={({ field }) => {
                                 return (
                                   <>
-                                    <Input
-                                      className="min-w-24"
-                                      {...numberFieldProps({
-                                        field,
-                                        displayZeroAsEmptyString: false,
-                                        additionalOnChange: (e) => {
-                                          const wertungsklasseId =
-                                            bestMatchWertungsklasseId({
-                                              wettkampf,
-                                              jahrgang: e.currentTarget.value,
-                                            });
-                                          form.setValue(
-                                            `teilnehmer.starter.${index}.wertungsklasseId`,
-                                            wertungsklasseId,
-                                          );
-                                          const disziplinenIds =
-                                            initialDisziplinenForWertungsklasse(
-                                              { wettkampf, wertungsklasseId },
+                                    <FormItem>
+                                      <Input
+                                        className="min-w-24"
+                                        {...numberFieldProps({
+                                          field,
+                                          displayZeroAsEmptyString: false,
+                                          additionalOnChange: (e) => {
+                                            const wertungsklasseId =
+                                              bestMatchWertungsklasseId({
+                                                wettkampf,
+                                                jahrgang: e.currentTarget.value,
+                                              });
+                                            form.setValue(
+                                              `teilnehmer.starter.${index}.wertungsklasseId`,
+                                              wertungsklasseId,
                                             );
+                                            const disziplinenIds =
+                                              initialDisziplinenForWertungsklasse(
+                                                { wettkampf, wertungsklasseId },
+                                              );
 
-                                          form.setValue(
-                                            `teilnehmer.starter.${index}.disziplinen`,
-                                            disziplinenIds.map((d) => ({
-                                              disziplinId: d,
-                                            })),
-                                          );
-                                        },
-                                      })}
-                                      min={1900}
-                                      max={2100}
-                                    />
+                                            form.setValue(
+                                              `teilnehmer.starter.${index}.disziplinen`,
+                                              disziplinenIds.map((d) => ({
+                                                disziplinId: d,
+                                              })),
+                                            );
+                                          },
+                                        })}
+                                        min={1900}
+                                        max={2100}
+                                      />
+                                      <FormMessage />
+                                    </FormItem>
                                   </>
                                 );
                               }}
@@ -636,7 +703,12 @@ export const RegistrierungsForm = ({ wettkampf }: { wettkampf: Wettkampf }) => {
           </div>
           <Separator />
           <div className="space-y-4">
-            <H4>Helfer/Kampfrichter</H4>
+            <div>
+              <H4>Helfer/Kampfrichter</H4>
+              <p className="block sm:hidden text-muted-foreground text-sm pt-2">
+                Tabelle horizontal scrollbar
+              </p>
+            </div>
             <Table className="min-w-full">
               <TableHeader>
                 <TableRow>
@@ -652,66 +724,196 @@ export const RegistrierungsForm = ({ wettkampf }: { wettkampf: Wettkampf }) => {
                 {requiredVolunteers.map((v, i) => {
                   const count = v.requiredVolunteersCount;
 
-                  return Array.from({ length: count }).map((_, rowIndex) => (
-                    <TableRow key={`volunteer-${i}-${rowIndex}`}>
-                      <TableCell className="tn !p-1">
-                        {i + 1}.{rowIndex + 1}
-                      </TableCell>
-                      <TableCell className="tn !p-1">
-                        {mapVolunteerQualification[v.qualification]}
-                      </TableCell>
-                      <TableCell className="tn !p-1">
-                        {/* Replace with actual form field if needed */}
-                        <Input className="min-w-28" />
-                      </TableCell>
-                      <TableCell className="tn !p-1">
-                        <Input className="min-w-28" />
-                      </TableCell>
-                      <TableCell className="tn !p-1">
-                        <Select>
-                          <SelectTrigger className="w-40">
-                            <SelectValue />
-                          </SelectTrigger>
-                          <SelectContent>
-                            <SelectGroup>
-                              {[
-                                { label: "Helfer", value: "helfer" },
-                                {
-                                  label: "Kampfrichter F1",
-                                  value: "kampfrichter_f1",
-                                },
-                                {
-                                  label: "Kampfrichter E1",
-                                  value: "kampfrichter_e1",
-                                },
-                                {
-                                  label: "Kampfrichter D1",
-                                  value: "kampfrichter_d1",
-                                },
-                                {
-                                  label: "Kampfrichter E3",
-                                  value: "kampfrichter_e3",
-                                },
-                                {
-                                  label: "Kampfrichter D3",
-                                  value: "kampfrichter_d3",
-                                },
-                              ].map((v) => (
-                                <SelectItem key={v.value} value={v.value}>
-                                  {v.label}
-                                </SelectItem>
-                              ))}
-                            </SelectGroup>
-                          </SelectContent>
-                        </Select>
-                      </TableCell>
-                      <TableCell className="tn !p-1"></TableCell>
-                    </TableRow>
-                  ));
+                  return Array.from({ length: count }).map((_, rowIndex) => {
+                    const flatIndex =
+                      requiredVolunteers
+                        .slice(0, i)
+                        .reduce(
+                          (total, curr) => total + curr.requiredVolunteersCount,
+                          0,
+                        ) + rowIndex;
+                    return (
+                      <TableRow key={`volunteer-${flatIndex}`}>
+                        <TableCell className="tn !p-1 text-center">
+                          {flatIndex + 1}
+                        </TableCell>
+                        <TableCell className="tn !p-1">
+                          {mapVolunteerQualification[v.qualification]}
+                        </TableCell>
+                        <TableCell className="tn !p-1">
+                          <FormField
+                            control={form.control}
+                            name={`volunteers.volunteers.${flatIndex}.vorname`}
+                            render={({ field }) => (
+                              <FormItem>
+                                <Input className="min-w-28" {...field} />
+                                <FormMessage />
+                              </FormItem>
+                            )}
+                          />
+                        </TableCell>
+                        <TableCell className="tn !p-1">
+                          <FormField
+                            control={form.control}
+                            name={`volunteers.volunteers.${flatIndex}.nachname`}
+                            render={({ field }) => (
+                              <FormItem>
+                                <Input className="min-w-28" {...field} />
+                                <FormMessage />
+                              </FormItem>
+                            )}
+                          />
+                        </TableCell>
+                        <TableCell className="tn !p-1">
+                          <FormField
+                            control={form.control}
+                            name={`volunteers.volunteers.${flatIndex}.qualifikation`}
+                            render={({ field }) => {
+                              return (
+                                <FormItem>
+                                  <Select
+                                    onValueChange={(v) => field.onChange(v)}
+                                    value={field.value}
+                                  >
+                                    <SelectTrigger className="w-40">
+                                      <SelectValue />
+                                    </SelectTrigger>
+                                    <SelectContent>
+                                      <SelectGroup>
+                                        {[
+                                          { label: "Helfer", value: "helfer" },
+                                          {
+                                            label: "Kampfrichter F1",
+                                            value: "kampfrichter_f1",
+                                          },
+                                          {
+                                            label: "Kampfrichter E1",
+                                            value: "kampfrichter_e1",
+                                          },
+                                          {
+                                            label: "Kampfrichter D1",
+                                            value: "kampfrichter_d1",
+                                          },
+                                          {
+                                            label: "Kampfrichter E3",
+                                            value: "kampfrichter_e3",
+                                          },
+                                          {
+                                            label: "Kampfrichter D3",
+                                            value: "kampfrichter_d3",
+                                          },
+                                        ].map((v) => (
+                                          <SelectItem
+                                            key={v.value}
+                                            value={v.value}
+                                          >
+                                            {v.label}
+                                          </SelectItem>
+                                        ))}
+                                      </SelectGroup>
+                                    </SelectContent>
+                                  </Select>
+                                  <FormMessage />
+                                </FormItem>
+                              );
+                            }}
+                          />
+                        </TableCell>
+                      </TableRow>
+                    );
+                  });
                 })}
               </TableBody>
             </Table>
           </div>
+          <Separator />
+          {!!abfrageAntworten.length && (
+            <div className="space-y-4">
+              <H4>Abfragen</H4>
+              <Table className="min-w-full">
+                <TableBody>
+                  {abfrageAntworten.map((v, i) => {
+                    const typ = abfrageTyp(v.id);
+
+                    return (
+                      <FormField
+                        control={form.control}
+                        name={`abfragenAntworten.abfrageAntworten.${i}.antwort`}
+                        render={({ field }) => {
+                          return (
+                            <>
+                              <TableRow
+                                key={`abfragen-${v.id}`}
+                                data-type={typ}
+                                className="h-12 data-[type=text]:border-b-0 hover:bg-transparent"
+                              >
+                                <TableCell className="tn !p-1">
+                                  {v.abfrage}
+                                </TableCell>
+                                <TableCell className="tn !p-1 w-[20px]">
+                                  {typ === "number" ? (
+                                    <>
+                                      <FormItem>
+                                        <Input
+                                          className="min-w-20"
+                                          {...numberFieldProps({
+                                            field,
+                                            displayZeroAsEmptyString: false,
+                                          })}
+                                        />
+                                        <FormMessage />
+                                      </FormItem>
+                                    </>
+                                  ) : typ === "boolean" ? (
+                                    <div className="flex items-center just">
+                                      <FormItem className="flex-1">
+                                        <Label className="flex gap-2 items-center p-2 justify-end">
+                                          {!!field.value ? "Ja" : "Nein"}
+                                          <Checkbox
+                                            checked={!!field.value}
+                                            onCheckedChange={(c) =>
+                                              field.onChange(!!c)
+                                            }
+                                          />
+                                          <FormMessage />
+                                        </Label>
+                                      </FormItem>
+                                    </div>
+                                  ) : null}
+                                </TableCell>
+                              </TableRow>
+                              {typ === "text" && (
+                                <TableRow
+                                  className="h-12 hover:bg-transparent"
+                                  key={`abfragen-${v.id}-2`}
+                                >
+                                  <TableCell
+                                    colSpan={42}
+                                    className="tn !p-1 text-center"
+                                  >
+                                    <FormItem>
+                                      <Input
+                                        className="w-full"
+                                        value={(field.value ?? "") + ""}
+                                        onChange={(e) =>
+                                          field.onChange(e.currentTarget.value)
+                                        }
+                                      />
+                                      <FormMessage />
+                                    </FormItem>
+                                  </TableCell>
+                                </TableRow>
+                              )}
+                            </>
+                          );
+                        }}
+                      />
+                    );
+                  })}
+                </TableBody>
+              </Table>
+            </div>
+          )}
         </div>
       </StyledForm>
     </Form>

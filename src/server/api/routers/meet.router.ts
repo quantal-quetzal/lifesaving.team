@@ -1,11 +1,17 @@
+import { isRegistrationOpen } from "@/client/utils/wettkampf";
 import {
   parseWettkampfData,
   validateWettkampfData,
   Wettkampf,
   wettkampfSchema,
 } from "@/server/competitions/competitionSchema";
+import { registrierungSchema } from "@/server/competitions/registrationSchema";
 import { prisma } from "@/server/db";
+import { createTransport } from "@/server/mail/mail";
+import { registrationHtml } from "@/server/mail/templates/competitionRegistration";
 import { HostedMeet } from "@prisma/client";
+import { TRPCError } from "@trpc/server";
+import * as tz from "date-fns-tz";
 import { customAlphabet } from "nanoid";
 import { z } from "zod";
 import {
@@ -153,6 +159,46 @@ export const meetRouter = createTRPCRouter({
           publishedAt: input.publishedAt,
           registrationOpenAt: input.registrationOpenAt,
         },
+      });
+    }),
+  register: publicProcedure
+    .input(
+      z.object({
+        registrierung: registrierungSchema,
+      }),
+    )
+    .mutation(async ({ input }) => {
+      const meet = await prisma.hostedMeet.findUniqueOrThrow({
+        where: { uid: input.registrierung.wettkampfUid },
+      });
+
+      const wettkampf = parseWettkampfData(meet.json);
+
+      if (!isRegistrationOpen({ meet, wettkampf })) {
+        throw new TRPCError({
+          code: "BAD_REQUEST",
+          message: "Registration closed.",
+        });
+      }
+
+      const timeZone = "Europe/Berlin";
+      const now = new Date();
+      const zonedDate = tz.toZonedTime(now, timeZone);
+      const formattedDate = tz.format(zonedDate, "dd.MM.yyyy, HH:mm 'Uhr'", {
+        timeZone,
+      });
+
+      const transport = createTransport();
+      const html = registrationHtml({
+        registrationDateTimeFormatted: formattedDate,
+        registrierung: input.registrierung,
+        wettkampf,
+      });
+      await transport.sendMail({
+        to: input.registrierung.email,
+        from: '"Lifesaving Team App" <app@lifesaving.team>',
+        subject: `Meldung der Gliederung ${input.registrierung.gliederung} zu ${wettkampf.name}`,
+        html,
       });
     }),
 });

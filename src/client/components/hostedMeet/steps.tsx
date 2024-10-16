@@ -16,7 +16,6 @@ import { Input, numberFieldProps } from "@/client/components/ui/Input";
 import { useStepper } from "@/client/components/ui/stepper";
 import { toast } from "@/client/components/ui/useToast";
 import {
-  requiredVolunteersCount,
   volunteerAnzahlSchema,
   wettkampfSchema,
 } from "@/server/competitions/competitionSchema";
@@ -41,6 +40,7 @@ import {
   TableHeader,
   TableRow,
 } from "@/client/components/ui/Table";
+import { requiredVolunteersCount } from "@/client/utils/wettkampf";
 import { trpc } from "@/utils/api";
 import NiceModal from "@ebay/nice-modal-react";
 import { format } from "date-fns";
