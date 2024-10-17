@@ -130,34 +130,34 @@ const registrationMjml = (p: RegistrationTemplateParams) => {
     <mj-section>
       <mj-column>
         <!-- Event Title -->
-        <mj-text align="center" font-size="48px" letter-spacing="-1.2px" color="black" font-weight="800" font-family="inter, helvetica, arial">${p.wettkampf.name}</mj-text>
-        <mj-text align="center" font-size="30px" letter-spacing="-0.75px" color="black" font-weight="400" font-family="inter, helvetica, arial">${subtitle}</mj-text>
+        <mj-text align="center" font-size="48px" letter-spacing="-1.2px" color="black" font-weight="800" font-family="helvetica, arial, sans">${p.wettkampf.name}</mj-text>
+        <mj-text align="center" font-size="30px" letter-spacing="-0.75px" color="black" font-weight="400" font-family="helvetica, arial, sans">${subtitle}</mj-text>
 
 
-        <mj-text font-size="16px" padding-top="48px" line-height="26px" color="#000" font-family="inter, helvetica, arial">
+        <mj-text font-size="16px" padding-top="48px" line-height="26px" color="#000" font-family="helvetica, arial, sans">
           Automatische Eingangsbestätigung der unten stehenden Meldung vom ${p.registrationDateTimeFormatted}.</mj-text>
 
         <!-- General Information -->
-        <mj-divider border-color="hsl(214.3 31.8% 91.4%)" border-width="1px" />
-        <mj-text font-size="20px" line-height="28px" color="#000" font-weight="600" font-family="inter, helvetica, arial">Allgemeine Informationen</mj-text>
-        <mj-text font-size="16px" line-height="26px" color="#000" font-family="inter, helvetica, arial">
+        <mj-divider border-color="#E2E8F0" border-width="1px" />
+        <mj-text font-size="20px" line-height="28px" color="#000" font-weight="600" font-family="helvetica, arial, sans">Allgemeine Informationen</mj-text>
+        <mj-text font-size="16px" line-height="26px" color="#000" font-family="helvetica, arial, sans">
           <b>E-Mail-Adresse:</b> ${registrierung.email}<br />
           <b>Gliederung:</b> ${registrierung.gliederung}<br />
           <b>Ansprechpartner:</b> ${registrierung.ansprechpartner.name}<br />
           <b>Mobilnummer:</b> ${registrierung.ansprechpartner.telefon}
         </mj-text>
 
-        <mj-text font-size="20px" line-height="28px" color="#000" font-weight="600" font-family="inter, helvetica, arial">Gebühren</mj-text>
-        <mj-text font-size="16px" line-height="26px" color="#000" font-family="inter, helvetica, arial">
+        <mj-text font-size="20px" line-height="28px" color="#000" font-weight="600" font-family="helvetica, arial, sans">Gebühren</mj-text>
+        <mj-text font-size="16px" line-height="26px" color="#000" font-family="helvetica, arial, sans">
           <b>Kontoinhaber:</b> ${registrierung.gebuehren?.kontoinhaber}<br />
           <b>IBAN:</b> ${registrierung.gebuehren?.iban}
         </mj-text>
 
         <!-- Participants Information -->
-        <mj-divider border-color="hsl(214.3 31.8% 91.4%)" border-width="1px" />
-        <mj-text font-size="20px" line-height="28px" color="#000" font-weight="600" font-family="inter, helvetica, arial">Teilnehmer</mj-text>
-        <mj-table padding-left="2px" padding-right="2px" font-family="inter, helvetica, arial" color="#000" font-size="14px" cellpadding="10">
-          <tr style="border-bottom:1px solid #e2e8f0;text-align:left;color: hsl(215.4 16.3% 46.9%)">
+        <mj-divider border-color="#E2E8F0" border-width="1px" />
+        <mj-text font-size="20px" line-height="28px" color="#000" font-weight="600" font-family="helvetica, arial, sans">Teilnehmer</mj-text>
+        <mj-table padding-left="2px" padding-right="2px" font-family="helvetica, arial, sans" color="#000" font-size="14px" cellpadding="10">
+          <tr style="border-bottom:1px solid #e2e8f0;text-align:left;color: #E2E8F0">
             <th>Nr.</th>
             <th>Name</th>
             <th>Geburtsj.</th>
@@ -168,10 +168,10 @@ const registrationMjml = (p: RegistrationTemplateParams) => {
         </mj-table>
 
         <!-- Volunteers Information -->
-        <mj-divider border-color="hsl(214.3 31.8% 91.4%)" border-width="1px" />
-        <mj-text font-size="20px" line-height="28px" color="#000" font-weight="600" font-family="inter, helvetica, arial">Kampfricher/Helfer</mj-text>
-        <mj-table padding-left="2px" padding-right="2px" font-family="inter, helvetica, arial" color="#000" font-size="14px" cellpadding="10">
-          <tr style="border-bottom:1px solid #e2e8f0;text-align:left;color: hsl(215.4 16.3% 46.9%)">
+        <mj-divider border-color="#E2E8F0" border-width="1px" />
+        <mj-text font-size="20px" line-height="28px" color="#000" font-weight="600" font-family="helvetica, arial, sans">Kampfricher/Helfer</mj-text>
+        <mj-table padding-left="2px" padding-right="2px" font-family="helvetica, arial, sans" color="#000" font-size="14px" cellpadding="10">
+          <tr style="border-bottom:1px solid #e2e8f0;text-align:left;color: #E2E8F0">
             <th>Name</th>
             <th>Qualif.</th>
           </tr>
@@ -187,16 +187,16 @@ const registrationMjml = (p: RegistrationTemplateParams) => {
 
         ${
           !!registrierung.abfragenAntworten?.abfrageAntworten?.length
-            ? `<mj-text font-size="20px" line-height="28px" color="#000" font-weight="600" font-family="inter, helvetica, arial">Abfragen</mj-text>
-               <mj-table font-family="inter, helvetica, arial" color="#000" font-size="14px" cellpadding="10">
+            ? `<mj-text font-size="20px" line-height="28px" color="#000" font-weight="600" font-family="helvetica, arial, sans">Abfragen</mj-text>
+               <mj-table font-family="helvetica, arial, sans" color="#000" font-size="14px" cellpadding="10">
                  ${abfragen(registrierung.abfragenAntworten?.abfrageAntworten)}
                </mj-table>`
             : ""
         }
 
         <!-- Final Message -->
-        <mj-divider padding-top="48px" border-color="hsl(214.3 31.8% 91.4%)" border-width="1px" />
-        <mj-text align="center" font-size="16px" line-height="26px" color="#000" font-family="inter, helvetica, arial">
+        <mj-divider padding-top="48px" border-color="#E2E8F0" border-width="1px" />
+        <mj-text align="center" font-size="16px" line-height="26px" color="#000" font-family="helvetica, arial, sans">
           Vielen Dank für deine Anmeldung.
         </mj-text>
       </mj-column>
