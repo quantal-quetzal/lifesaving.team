@@ -357,7 +357,7 @@ export const MultiSelect = React.forwardRef<
               <CommandSeparator />
               <CommandGroup>
                 <div className="flex items-center justify-between">
-                  {selectedValues.length > 0 && (
+                  {/* {selectedValues.length > 0 && (
                     <>
                       <CommandItem
                         onSelect={handleClear}
@@ -370,12 +370,12 @@ export const MultiSelect = React.forwardRef<
                         className="flex min-h-6 h-full"
                       />
                     </>
-                  )}
+                  )} */}
                   <CommandItem
                     onSelect={() => setIsPopoverOpen(false)}
                     className="flex-1 justify-center cursor-pointer max-w-full"
                   >
-                    Schließen
+                    Ok
                   </CommandItem>
                 </div>
               </CommandGroup>

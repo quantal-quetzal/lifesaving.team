@@ -67,19 +67,29 @@ export const HostedMeetDropdownMenu = ({
     const registrationOpenAt = hostedMeet.registrationOpenAt
       ? null
       : new Date();
-    await updateHostedMeet({
-      id: hostedMeet.id,
-      registrationOpenAt,
-    });
+    try {
+      await updateHostedMeet({
+        id: hostedMeet.id,
+        registrationOpenAt,
+      });
 
-    toast({
-      title: !!registrationOpenAt ? "Meldung geöffnet" : "Meldung geschlossen",
-      description: !!registrationOpenAt
-        ? "Die Meldung zur Veranstaltung ist jetzt geöffnet."
-        : "Die Meldung zur Veranstaltung ist jetzt geschlossen.",
-    });
+      toast({
+        title: !!registrationOpenAt
+          ? "Meldung geöffnet"
+          : "Meldung geschlossen",
+        description: !!registrationOpenAt
+          ? "Die Meldung zur Veranstaltung ist jetzt geöffnet."
+          : "Die Meldung zur Veranstaltung ist jetzt geschlossen.",
+      });
 
-    return !!registrationOpenAt;
+      return !!registrationOpenAt;
+    } catch (err) {
+      toast({
+        title: "Fehler",
+        description: (err as Error).message,
+        variant: "destructive",
+      });
+    }
   };
 
   return (

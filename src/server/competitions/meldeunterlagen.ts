@@ -9,10 +9,9 @@ export const generateMeldeunterlagenXlsx = ({
   wettkampf: Wettkampf;
   registrierung: Registrierung;
 }) => {
-  // Create a map of discipline IDs to their names as [d.strecke, d.name].join(' ')
+  // Create a map of discipline IDs to their referenceId, or [strecke, name] if referenceId is not given
   const disciplineMap = new Map(
-    wettkampf.disziplinen?.map((d) => [d.id, [d.strecke, d.name].join(" ")]) ||
-      [],
+    wettkampf.disziplinen?.map((d) => [d.id, d.referenceId || d.name]) || [],
   );
 
   // Create a map for wertungsklasseId to wertungsklasse name
