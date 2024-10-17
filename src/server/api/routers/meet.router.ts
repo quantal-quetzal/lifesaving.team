@@ -157,6 +157,25 @@ export const meetRouter = createTRPCRouter({
       if (!validateWettkampfData(newJson))
         throw new Error("Invalid meet data.");
 
+      console.log({
+        registrationOpenAt_old: original.registrationOpenAt,
+        registrationOpenAt_new: input.registrationOpenAt,
+        email: newJson.meldung?.email,
+      });
+
+      if (
+        !original.registrationOpenAt &&
+        !!input.registrationOpenAt &&
+        (!newJson.meldung?.email ||
+          (Array.isArray(newJson.meldung.email) &&
+            !newJson.meldung.email.length))
+      ) {
+        throw new TRPCError({
+          code: "BAD_REQUEST",
+          message: "Keine Melde-E-Mail-Adresse angegeben.",
+        });
+      }
+
       await prisma.hostedMeet.update({
         where: { organizationId: ctx.organizationId, id: input.id },
         data: {
@@ -219,7 +238,7 @@ export const meetRouter = createTRPCRouter({
       });
       await transport.sendMail({
         to: input.registrierung.email,
-        // cc: wettkampf.veranstalter?.ansprechpartner.email,
+        cc: wettkampf.meldung?.email,
         from: '"Lifesaving Team App" <app@lifesaving.team>',
         subject: `Eingangsbestätigung Meldung ${input.registrierung.gliederung} zu ${wettkampf.name}`,
         html,

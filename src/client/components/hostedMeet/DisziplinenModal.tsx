@@ -48,7 +48,6 @@ export const DisziplinenModal = NiceModal.create(
     const form = useForm<FormSchema>({
       defaultValues: {
         id: edit?.id ?? generateUniqueDisciplineId(wettkampf),
-        strecke: edit?.strecke ?? "",
         name: edit?.name ?? "",
         beschreibung: edit?.beschreibung ?? "",
       },
@@ -77,22 +76,6 @@ export const DisziplinenModal = NiceModal.create(
             >
               <FormField
                 control={form.control}
-                name="strecke"
-                render={({ field }) => (
-                  <FormItem>
-                    <FormLabel>Strecke</FormLabel>
-                    <FormControl>
-                      <Input {...field} value={field.value ?? ""} />
-                    </FormControl>
-                    <FormMessage />
-                    <FormDescription>
-                      z.B. "200m" oder "4 x 50m"
-                    </FormDescription>
-                  </FormItem>
-                )}
-              />
-              <FormField
-                control={form.control}
                 name="name"
                 render={({ field }) => (
                   <FormItem>
@@ -101,7 +84,9 @@ export const DisziplinenModal = NiceModal.create(
                       <Input {...field} value={field.value ?? ""} />
                     </FormControl>
                     <FormMessage />
-                    <FormDescription>z.B. "Retten einer Puppe"</FormDescription>
+                    <FormDescription>
+                      z.B. "50m Retten einer Puppe"
+                    </FormDescription>
                   </FormItem>
                 )}
               />
@@ -111,6 +96,30 @@ export const DisziplinenModal = NiceModal.create(
                 render={({ field }) => (
                   <FormItem>
                     <FormLabel>Beschreibung</FormLabel>
+                    <FormControl>
+                      <Input {...field} value={field.value ?? ""} />
+                    </FormControl>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
+              <FormField
+                control={form.control}
+                name="beschreibung"
+                render={({ field }) => (
+                  <FormItem>
+                    <FormLabel>
+                      Abweichender Name in der Auswertungssoftware
+                    </FormLabel>
+                    <FormDescription>
+                      Für den Import in die Auswertungssoftware.
+                      <br />
+                      Sollte identisch sein mit dem Namen der Disziplin in
+                      JAuswertung.
+                      <br />
+                      ACHTUNG: Doppelt vergebene Namen führen zu fehlerhaften
+                      Imports.
+                    </FormDescription>
                     <FormControl>
                       <Input {...field} value={field.value ?? ""} />
                     </FormControl>

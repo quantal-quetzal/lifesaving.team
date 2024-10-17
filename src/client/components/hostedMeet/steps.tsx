@@ -56,6 +56,7 @@ import { z } from "zod";
 import { ParsedHostedMeet } from "../../../app/app/meet/host/hostedMeetUtils";
 import { H6 } from "../typography/Typography";
 import { Badge } from "../ui/Badge";
+import { InputTags } from "../ui/input-tag";
 import { Textarea } from "../ui/Textarea";
 import { AbfrageModal } from "./AbfrageModal";
 import { AbschnittModal, formatTime } from "./AbschnittModal";
@@ -702,9 +703,9 @@ export const StepVeranstalter = ({
       veranstalter: {
         name: veranstalter?.name ?? "",
         ansprechpartner: {
-          name: veranstalter?.ansprechpartner.name ?? "",
-          email: veranstalter?.ansprechpartner.email ?? "",
-          tel: veranstalter?.ansprechpartner.tel ?? "",
+          name: veranstalter?.ansprechpartner?.name ?? "",
+          email: veranstalter?.ansprechpartner?.email ?? "",
+          tel: veranstalter?.ansprechpartner?.tel ?? "",
         },
       },
     },
@@ -768,9 +769,6 @@ export const StepVeranstalter = ({
           render={({ field }) => (
             <FormItem>
               <FormLabel>E-Mail-Adresse des Ansprechpartners</FormLabel>
-              <FormDescription>
-                Anmeldungen werden automatisch an diese Adresse geschickt.
-              </FormDescription>
               <FormControl>
                 <Input {...field} value={field.value ?? ""} />
               </FormControl>
@@ -819,9 +817,9 @@ export const StepAusrichter = ({
       ausrichter: {
         name: ausrichter?.name ?? "",
         ansprechpartner: {
-          name: ausrichter?.ansprechpartner.name ?? "",
-          email: ausrichter?.ansprechpartner.email ?? "",
-          tel: ausrichter?.ansprechpartner.tel ?? "",
+          name: ausrichter?.ansprechpartner?.name ?? "",
+          email: ausrichter?.ansprechpartner?.email ?? "",
+          tel: ausrichter?.ansprechpartner?.tel ?? "",
         },
       },
     },
@@ -932,7 +930,11 @@ export const StepMeldung = ({
     defaultValues: {
       meldung: {
         meldeschluss: meldung?.meldeschluss ?? new Date(),
-        email: meldung?.email ?? "",
+        email: Array.isArray(meldung?.email)
+          ? meldung?.email
+          : !!meldung?.email
+            ? [meldung?.email]
+            : [],
       },
     },
     resolver: zodResolver(schema),
@@ -980,8 +982,26 @@ export const StepMeldung = ({
           render={({ field }) => (
             <FormItem>
               <FormLabel>E-Mail-Adresse für die Meldung</FormLabel>
+              <FormDescription>
+                Anmeldungen werden automatisch an diese Adressen geschickt.
+                <br />
+                Mehrere Adressen können durch Komma getrennt und "Enter"
+                bestätigt eingeben werden.
+              </FormDescription>
               <FormControl>
-                <Input {...field} value={field.value ?? ""} type="email" />
+                <InputTags
+                  value={
+                    Array.isArray(field.value)
+                      ? field.value
+                      : !!field.value
+                        ? [field.value]
+                        : []
+                  }
+                  onChange={field.onChange}
+                  placeholder=""
+                  className="max-w-[500px]"
+                  type="email"
+                />
               </FormControl>
               <FormMessage />
             </FormItem>
@@ -1435,14 +1455,6 @@ export const StepDisziplinen = ({
         <TableBody>
           {selectedDisziplinen.map((v) => (
             <TableRow key={`v_${v.id}`}>
-              <TableCell className="w-16">
-                <span
-                  className="block truncate whitespace-nowrap"
-                  title={v.strecke ?? undefined}
-                >
-                  {v.strecke}
-                </span>
-              </TableCell>
               <TableCell className="max-w-48 lg:max-w-[24rem]">
                 <span
                   className="block truncate whitespace-nowrap"

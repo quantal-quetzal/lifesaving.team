@@ -50,7 +50,7 @@ const starter = ({
     return sorted
       .map(
         (id) =>
-          `<span style="padding-top: 0; border:1px solid #e2e8f0; border-radius: 20px !important; padding: 4px; padding-left: 8px; padding-right: 8px; font-weight: 600; font-size: 12px; white-space:nowrap; margin-right: 2px;">${[disziplin(id)?.strecke, disziplin(id)?.name].filter(Boolean).join(" ")}</span>`,
+          `<span style="padding-top: 0; border:1px solid #e2e8f0; border-radius: 20px !important; padding: 4px; padding-left: 8px; padding-right: 8px; font-weight: 600; font-size: 12px; white-space:nowrap; margin-right: 2px;">${disziplin(id)?.name}</span>`,
       )
       .join("");
   };

@@ -302,12 +302,7 @@ export const WertungsklassenModal = NiceModal.create(
                     wettkampf.disziplinen?.map((d) => ({
                       key: d.id,
                       label: (
-                        <span>
-                          <span className="tracking-tighter font-bold">
-                            {d.strecke + " "}
-                          </span>
-                          <span className="tracking-tighter ">{d.name}</span>
-                        </span>
+                        <span className="tracking-tighter ">{d.name}</span>
                       ),
                     })) ?? []
                   }

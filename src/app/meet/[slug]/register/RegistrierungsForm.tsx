@@ -625,9 +625,7 @@ export const RegistrierungsForm = ({
                                   `teilnehmer.starter.${index}.wertungsklasseId`,
                                 ),
                               }).map((d) => ({
-                                label: [d.strecke, d.name]
-                                  .filter(Boolean)
-                                  .join(" "),
+                                label: d.name,
                                 value: d.id,
                               }))}
                               setSelectedValues={(values) =>
@@ -642,9 +640,7 @@ export const RegistrierungsForm = ({
                                     .filter((d) => values.includes(d.id))
                                     .map((d) => ({
                                       disziplinId: d.id,
-                                      disziplinName: [d.strecke, d.name]
-                                        .filter(Boolean)
-                                        .join(" "),
+                                      disziplinName: d.name,
                                     })),
                                 )
                               }

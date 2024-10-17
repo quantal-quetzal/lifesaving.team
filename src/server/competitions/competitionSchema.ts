@@ -47,8 +47,9 @@ const abfragenSchema = z.object({
 
 export const disziplinSchema = z.object({
   id: z.string(), // Assuming each discipline has a unique ID
-  strecke: z.string().nullish(),
+  // strecke: z.string().nullish(),
   name: z.string(),
+  referenceId: z.string().optional(), // Identifikator für andere Systeme (JAuswertung)
   beschreibung: z.string().nullish(),
 });
 
@@ -99,21 +100,25 @@ export const abschnitteSchema = z.object({
 const ausrichterSchema = z.object({
   info: z.string().nullish(),
   name: z.string(),
-  ansprechpartner: z.object({
-    name: z.string(),
-    email: z.string(),
-    tel: z.string(),
-  }),
+  ansprechpartner: z
+    .object({
+      name: z.string(),
+      email: z.string(),
+      tel: z.string().nullish(),
+    })
+    .nullish(),
 });
 
 const veranstalterSchema = z.object({
   info: z.string().nullish(),
   name: z.string(),
-  ansprechpartner: z.object({
-    name: z.string(),
-    email: z.string(),
-    tel: z.string(),
-  }),
+  ansprechpartner: z
+    .object({
+      name: z.string(),
+      email: z.string(),
+      tel: z.string().nullish(),
+    })
+    .nullish(),
 });
 
 const veranstaltungsortSchema = z.object({
@@ -128,7 +133,7 @@ const veranstaltungsortSchema = z.object({
 const meldungSchema = z.object({
   info: z.string().nullish(),
   meldeschluss: z.coerce.date(),
-  email: z.string(),
+  email: z.string().or(z.array(z.string())),
 });
 
 const pflichtzeitenSchema = z.object({

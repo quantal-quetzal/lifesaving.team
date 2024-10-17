@@ -185,9 +185,9 @@ const Page = async ({ params }: { params: unknown }) => {
                   <p className="whitespace-pre-wrap">
                     {[
                       wettkampf.veranstalter.name,
-                      wettkampf.veranstalter.ansprechpartner.name,
-                      wettkampf.veranstalter.ansprechpartner.email,
-                      wettkampf.veranstalter.ansprechpartner.tel,
+                      wettkampf.veranstalter.ansprechpartner?.name,
+                      wettkampf.veranstalter.ansprechpartner?.email,
+                      wettkampf.veranstalter.ansprechpartner?.tel,
                     ]
                       .filter(Boolean)
                       .join("\n")}
@@ -200,9 +200,9 @@ const Page = async ({ params }: { params: unknown }) => {
                   <p className="whitespace-pre-wrap">
                     {[
                       wettkampf.ausrichter.name,
-                      wettkampf.ausrichter.ansprechpartner.name,
-                      wettkampf.ausrichter.ansprechpartner.email,
-                      wettkampf.ausrichter.ansprechpartner.tel,
+                      wettkampf.ausrichter.ansprechpartner?.name,
+                      wettkampf.ausrichter.ansprechpartner?.email,
+                      wettkampf.ausrichter.ansprechpartner?.tel,
                     ]
                       .filter(Boolean)
                       .join("\n")}
@@ -429,9 +429,6 @@ const Page = async ({ params }: { params: unknown }) => {
                               key={d.disziplinId}
                               className="list-disc ml-6 pl-2"
                             >
-                              <span className="font-bold">
-                                {disziplin.strecke}
-                              </span>{" "}
                               <span>{disziplin.name}</span>
                               <br />
                               {!!disziplin.beschreibung && (
