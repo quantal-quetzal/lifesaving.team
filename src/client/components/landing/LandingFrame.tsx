@@ -11,7 +11,7 @@ const LogInButton = async () => {
 
   const href = !!session
     ? "/dashboard"
-    : `/auth/signIn?callbackUrl=${env.NEXTAUTH_URL}/dashboard`;
+    : `/auth/signIn?callbackUrl=${env.VERCEL_PROJECT_PRODUCTION_URL ? "https://" + env.VERCEL_PROJECT_PRODUCTION_URL : env.NEXTAUTH_URL}/dashboard`;
 
   return (
     <Link href={href}>
