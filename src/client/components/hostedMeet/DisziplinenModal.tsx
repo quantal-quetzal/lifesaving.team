@@ -105,11 +105,11 @@ export const DisziplinenModal = NiceModal.create(
               />
               <FormField
                 control={form.control}
-                name="beschreibung"
+                name="referenceId"
                 render={({ field }) => (
                   <FormItem>
                     <FormLabel>
-                      Abweichender Name in der Auswertungssoftware
+                      Ggf. abweichender Name in der Auswertungssoftware
                     </FormLabel>
                     <FormDescription>
                       Für den Import in die Auswertungssoftware.

@@ -1,4 +1,6 @@
 import { H3 } from "@/client/components/typography/Typography";
+import { getServerAuthSession } from "@/server/auth";
+import { GetServerSidePropsContext } from "next";
 import Image from "next/image";
 
 const VerifyRequest = () => {
@@ -42,6 +44,25 @@ const VerifyRequest = () => {
       </div>
     </div>
   );
+};
+
+export const getServerSideProps = async (
+  context: GetServerSidePropsContext,
+) => {
+  const session = await getServerAuthSession(context);
+
+  if (session) {
+    return {
+      redirect: {
+        destination: "/dashboard",
+        permanent: false,
+      },
+    };
+  }
+
+  return {
+    props: {},
+  };
 };
 
 export default VerifyRequest;

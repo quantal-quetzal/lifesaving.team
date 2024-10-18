@@ -74,7 +74,7 @@ const Page = async ({ params }: { params: unknown }) => {
       <div className="w-full">
         {onlyVisibleForOrgMembers && (
           <div className="flex justify-center bg-yellow-200 p-2">
-            <div className="max-w-2xl w-full">
+            <div className="max-w-4xl w-full">
               <p>Der Wettkampf ist nicht öffentlich sichtbar und aufrufbar.</p>
             </div>
           </div>

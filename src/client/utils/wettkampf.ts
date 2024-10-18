@@ -35,6 +35,47 @@ export const requiredVolunteersCount = ({
   return response;
 };
 
+export const requiredVolunteersCountText = ({
+  volunteers,
+  teilnehmer,
+}: {
+  volunteers: Wettkampf["volunteers"];
+  teilnehmer: "Starter" | "Staffeln";
+}) => {
+  const response: {
+    qualification: z.infer<typeof volunteerAnzahlSchema>["qualifikation"];
+    text: string;
+  }[] = [];
+
+  for (const req of volunteers?.anzahl ?? []) {
+    let finalText = "";
+
+    if (req.grundanzahl_pauschal) {
+      finalText = `pauschal ${req.grundanzahl_pauschal}x`;
+    }
+
+    if (req.zusaetzlichJeAnzahlTeilnehmer) {
+      finalText += `${finalText ? ", dazu " : ""}1x je ${req.zusaetzlichJeAnzahlTeilnehmer} angefangene ${teilnehmer}`;
+    }
+
+    if (req.min !== null && req.min !== undefined) {
+      finalText += `${finalText ? ", aber mindestens " : "mindestens "} ${req.min}x`;
+    }
+
+    // Falls alle Werte fehlen, setzen wir eine Default-Antwort
+    if (!finalText) {
+      finalText = `keine`;
+    }
+
+    response.push({
+      qualification: req.qualifikation,
+      text: finalText,
+    });
+  }
+
+  return response;
+};
+
 export const isRegistrationOpen = ({
   now,
   meet,

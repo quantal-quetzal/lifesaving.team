@@ -1,16 +1,11 @@
 import { H1, H2, H4, H6 } from "@/client/components/typography/Typography";
 import { Button } from "@/client/components/ui/Button";
 import { Separator } from "@/client/components/ui/Separator";
-import {
-  Table,
-  TableBody,
-  TableCell,
-  TableHead,
-  TableHeader,
-  TableRow,
-} from "@/client/components/ui/Table";
 import { getServerRole } from "@/client/utils/getServerRole";
-import { isRegistrationOpen } from "@/client/utils/wettkampf";
+import {
+  isRegistrationOpen,
+  requiredVolunteersCountText,
+} from "@/client/utils/wettkampf";
 import {
   parseWettkampfData,
   volunteerAnzahlSchema,
@@ -24,6 +19,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { z } from "zod";
+import { VolunteerExampleCalculator } from "./VolunteerExampleCalculator";
 
 const paramsSchema = z.object({
   slug: z.string(),
@@ -161,7 +157,7 @@ const Page = async ({ params }: { params: unknown }) => {
       )}
 
       <div className="flex w-full justify-center p-4">
-        <div className="max-w-3xl w-full mb-24">
+        <div className="max-w-3xl w-full mb-40">
           <H1 className="mb-4">{wettkampf.name}</H1>
           <H2 className="!font-normal mb-4">
             {format(wettkampf.startDatum, "eeee, dd.MM.yyyy", { locale: de })}{" "}
@@ -357,44 +353,41 @@ const Page = async ({ params }: { params: unknown }) => {
             {!isEmptyObject(wettkampf.volunteers) && (
               <div>
                 <H4>Helfer/Kampfrichter</H4>
-                {wettkampf.volunteers.info && (
-                  <p className="whitespace-pre-wrap leading-relaxed">
-                    {wettkampf.volunteers.info}
-                  </p>
-                )}
-                <Table>
-                  <TableHeader>
-                    <TableRow>
-                      <TableHead>Qualifikation</TableHead>
-                      <TableHead>Mindestanz.</TableHead>
-                      <TableHead>Grundanz./Pauschal</TableHead>
-                      <TableHead>
-                        Zus. je Anzahl{" "}
-                        {wettkampf.typ === "Staffel" ? "Staffeln" : "Starter"}
-                      </TableHead>
-                      <TableHead></TableHead>
-                    </TableRow>
-                  </TableHeader>
-                  <TableBody>
-                    {wettkampf.volunteers.anzahl?.map((v, i) => (
-                      <TableRow key={`vi_${i}`}>
-                        <TableCell>
-                          {mapVolunteerQualification[v.qualifikation]}
-                        </TableCell>
-                        <TableCell>{v.min}</TableCell>
-                        <TableCell>{v.grundanzahl_pauschal}</TableCell>
-                        <TableCell>{v.zusaetzlichJeAnzahlTeilnehmer}</TableCell>
-                      </TableRow>
-                    ))}
-                  </TableBody>
-                </Table>
+                <div className="space-y-2">
+                  {wettkampf.volunteers.info && (
+                    <p className="whitespace-pre-wrap leading-relaxed">
+                      {wettkampf.volunteers.info}
+                    </p>
+                  )}
+                  {requiredVolunteersCountText({
+                    volunteers: wettkampf.volunteers,
+                    teilnehmer:
+                      wettkampf.typ === "Einzel" ? "Starter" : "Staffeln",
+                  }).map((r) => (
+                    <p>
+                      <span className="font-semibold">
+                        {mapVolunteerQualification[r.qualification]}
+                        {": "}
+                      </span>
+                      {r.text}
+                    </p>
+                  ))}
+                  <div className="pt-8">
+                    <VolunteerExampleCalculator
+                      volunteers={wettkampf.volunteers}
+                      teilnehmer={
+                        wettkampf.typ === "Einzel" ? "Starter" : "Staffeln"
+                      }
+                    />
+                  </div>
+                </div>
               </div>
             )}
 
             <Separator />
             {!isEmptyObject(wettkampf.wertungsklassen) && (
               <div>
-                <H4>Wertungsklassen</H4>
+                <H4>Altersklassen</H4>
                 {wettkampf.wertungsklassen.info && (
                   <p className="whitespace-pre-wrap leading-relaxed">
                     {wettkampf.wertungsklassen.info}
@@ -416,7 +409,9 @@ const Page = async ({ params }: { params: unknown }) => {
                         {[
                           formUndAnzahlGewerteteStarts(klasse),
                           anzahlStarts(klasse),
-                        ].join("; ")}
+                        ]
+                          .filter(Boolean)
+                          .join("; ")}
                       </span>
                       <ul>
                         {klasse.disziplinen.map((d) => {
@@ -515,12 +510,12 @@ const mapVolunteerQualification: Record<
   string
 > = {
   helfer: "Helfer",
-  kampfrichter_beliebig: "KaRi beliebig",
-  kampfrichter_f1: "KaRi F1",
-  kampfrichter_e1: "KaRi E1",
-  kampfrichter_d1: "KaRi D1",
-  kampfrichter_e3: "KaRi E3",
-  kampfrichter_d3: "KaRi D3",
+  kampfrichter_beliebig: "Kampfrichter beliebig",
+  kampfrichter_f1: "Kampfrichter F1",
+  kampfrichter_e1: "Kampfrichter E1",
+  kampfrichter_d1: "Kampfrichter D1",
+  kampfrichter_e3: "Kampfrichter E3",
+  kampfrichter_d3: "Kampfrichter D3",
 };
 
 export default Page;

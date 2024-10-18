@@ -16,7 +16,7 @@ import { Pen } from "lucide-react";
 const NewCompetitionSquadDialog = ({}: {}) => {
   const modal = useModal();
 
-  const utils = api.useContext();
+  const utils = api.useUtils();
   const {
     mutateAsync: createCompetitionSquad,
     isLoading: createCompetitionSquadIsLoading,
@@ -35,6 +35,7 @@ const NewCompetitionSquadDialog = ({}: {}) => {
         <DialogHeader>Neue Kaderliste anlegen</DialogHeader>
         <DialogDescription></DialogDescription>
         <StyledForm
+          className="flex flex-col gap-4"
           id={`createCompetitionSquadForm`}
           onSubmit={async (e) => {
             e.preventDefault();
@@ -46,7 +47,7 @@ const NewCompetitionSquadDialog = ({}: {}) => {
             modal.remove();
           }}
         >
-          <Label>
+          <Label className="flex flex-col gap-2">
             {`Name des Kaders`}
             <Input
               name="name"
@@ -54,7 +55,7 @@ const NewCompetitionSquadDialog = ({}: {}) => {
               defaultValue={"Wettkampfkaderliste"}
             />
           </Label>
-          <Label>
+          <Label className="flex flex-col gap-2">
             {`Wettkampfjahr`}
             <Input
               name="year"

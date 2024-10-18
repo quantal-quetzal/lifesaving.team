@@ -131,11 +131,11 @@ export const TrainingSessionsList = ({
       </div>
       <Table>
         <TableHeader>
-          <TableRow className="hidden md:table-cell">
-            <TableHead>Name</TableHead>
-            <TableHead>Location</TableHead>
-            <TableHead>Start</TableHead>
-            <TableHead>Duration</TableHead>
+          <TableRow>
+            <TableHead className="">Name</TableHead>
+            <TableHead className="hidden md:table-cell">Location</TableHead>
+            <TableHead className="hidden md:table-cell">Start</TableHead>
+            <TableHead className="hidden md:table-cell">Duration</TableHead>
           </TableRow>
         </TableHeader>
         <TableBody>

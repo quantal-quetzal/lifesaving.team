@@ -27,8 +27,8 @@ const personSchema = z.object({
 const starterSchema = z.object({
   person: personSchema,
   wertungsklasseId: z
-    .string({ message: "Wertungsklasse muss angegeben werden." })
-    .min(1, "Wertungsklasse muss angegeben werden."),
+    .string({ message: "Altersklasse muss angegeben werden." })
+    .min(1, "Altersklasse muss angegeben werden."),
   disziplinen: z.array(disziplinRegistrierungSchema),
   mehrkampfMeldepunkte: z.number().optional(),
 });
@@ -39,8 +39,8 @@ const staffelSchema = z.object({
     .min(1, "Staffelname muss angegeben werden."),
   personen: z.array(personSchema),
   wertungsklasseId: z
-    .string({ message: "Wertungsklasse muss angegeben werden." })
-    .min(1, "Wertungsklasse muss angegeben werden."),
+    .string({ message: "Altersklasse muss angegeben werden." })
+    .min(1, "Altersklasse muss angegeben werden."),
   disziplinen: z.array(disziplinRegistrierungSchema),
   geschlecht: z.enum(["weiblich", "männlich", "mixed"], {
     errorMap: () => ({ message: "Ungültiges Geschlecht." }),

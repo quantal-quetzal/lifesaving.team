@@ -399,7 +399,7 @@ export const RegistrierungsForm = ({
                   <TableHead className="tn !p-1">Nachname</TableHead>
                   <TableHead className="tn !p-1">Geburtsjahr</TableHead>
                   <TableHead className="tn !p-1">Geschlecht</TableHead>
-                  <TableHead className="tn !p-1">Wertung</TableHead>
+                  <TableHead className="tn !p-1">Altersklasse</TableHead>
                   <TableHead className="tn !p-1"></TableHead>
                 </TableRow>
               </TableHeader>
@@ -550,9 +550,7 @@ export const RegistrierungsForm = ({
                                     </SelectTrigger>
                                     <SelectContent>
                                       <SelectGroup>
-                                        <SelectLabel>
-                                          Wertungsklasse
-                                        </SelectLabel>
+                                        <SelectLabel>Altersklasse</SelectLabel>
                                         {wettkampf.wertungsklassen?.wertungsklassen?.map(
                                           (klasse) => {
                                             return (

@@ -10,7 +10,6 @@ import {
   CardContent,
   CardDescription,
   CardHeader,
-  CardTitle,
 } from "@/client/components/ui/Card";
 import {
   Tabs,
@@ -51,7 +50,7 @@ const Home: NextPage = () => {
             <TabsContent value="details">
               <Card>
                 <CardHeader>
-                  <CardTitle>Plan</CardTitle>
+                  <ActionTitleBar title={"Details"}></ActionTitleBar>
                   <CardDescription></CardDescription>
                 </CardHeader>
                 <CardContent>
@@ -62,7 +61,7 @@ const Home: NextPage = () => {
             <TabsContent value="plan">
               <Card>
                 <CardHeader>
-                  <CardTitle>Plan</CardTitle>
+                  <ActionTitleBar title={"Plan"}></ActionTitleBar>
                   <CardDescription></CardDescription>
                 </CardHeader>
                 <CardContent>
