@@ -73,6 +73,7 @@ export const TrainingSessionDetailsForm = ({
       if (id) {
         await trainingSessionUpdate({
           id,
+          name: values.name,
           start: values.start,
           durationMinutes: values.durationMinutes,
           location: values.location,
@@ -150,7 +151,18 @@ export const TrainingSessionDetailsForm = ({
                     disabled={() => isSubmitting}
                     mode="single"
                     selected={field.value}
-                    onSelect={(e) => e && field.onChange(e)}
+                    onSelect={(e) => {
+                      if (e) {
+                        const newDate = new Date(e);
+                        newDate.setHours(
+                          field.value.getHours(),
+                          field.value.getMinutes(),
+                          field.value.getSeconds(),
+                          field.value.getMilliseconds(),
+                        );
+                        field.onChange(newDate);
+                      }
+                    }}
                   />
                 </PopoverContent>
               </Popover>

@@ -8,7 +8,6 @@ import {
   ArrowLeftRight,
   Cog,
   Contact,
-  GraduationCap,
   Home,
   Info,
   LineChart,
@@ -53,11 +52,18 @@ interface LayoutProps {
 const Navigation = ({ onLinkClick }: { onLinkClick?: () => void }) => {
   const t = useAppTranslations();
   const role = useRole();
-  const { data: trainingGroups } =
-    api.trainingGroup.allTrainingGroups.useQuery();
-  const { data: squads } = api.competition.getAllCompetitionSquads.useQuery();
+  const { data: trainingGroups } = api.trainingGroup.allTrainingGroups.useQuery(
+    undefined,
+    { staleTime: Infinity },
+  );
+  const { data: squads } = api.competition.getAllCompetitionSquads.useQuery(
+    undefined,
+    { staleTime: Infinity },
+  );
 
-  const { data: shop } = api.shopSettings.getFirstShop.useQuery();
+  const { data: shop } = api.shopSettings.getFirstShop.useQuery(undefined, {
+    staleTime: Infinity,
+  });
 
   const entries: {
     label: string;
@@ -92,7 +98,6 @@ const Navigation = ({ onLinkClick }: { onLinkClick?: () => void }) => {
         href: `/squad/${squad.id}`,
       })),
     },
-    { label: t.Navigation.Courses, href: "#", icon: GraduationCap },
     role.isOwner && !!shop
       ? {
           label: t.Navigation.Shop.title,
@@ -163,7 +168,7 @@ const PersonalOrgTooltipContent = () => {
   });
   const { data: organizations } = api.organization.allOrganizations.useQuery(
     undefined,
-    { enabled: !!session?.user },
+    { enabled: !!session?.user, staleTime: Infinity },
   );
   return (
     <>
@@ -189,7 +194,10 @@ const AvatarUserSettings = () => {
   const { data: session } = useSession({ required: true });
   const { data: organization } = api.organization.getById.useQuery(
     { id: session?.user.membership?.organizationId! },
-    { enabled: !!session?.user?.membership?.organizationId },
+    {
+      enabled: !!session?.user?.membership?.organizationId,
+      staleTime: Infinity,
+    },
   );
 
   const username = session?.user?.name ?? session?.user.email ?? "";
@@ -236,7 +244,7 @@ const UserSettingsPopover = ({ children }: { children: ReactNode }) => {
     api.organization.setActive.useMutation();
   const { data: organizations } = api.organization.allOrganizations.useQuery(
     undefined,
-    { enabled: !!session?.user },
+    { enabled: !!session?.user, staleTime: Infinity },
   );
 
   return (
@@ -261,12 +269,15 @@ const UserSettingsPopover = ({ children }: { children: ReactNode }) => {
               {organizations?.map((org) => {
                 if (org.id === session?.user.membership?.organizationId) {
                   return (
-                    <DropdownMenuItem asChild>
+                    <DropdownMenuItem
+                      disabled
+                      key={`currentorg_${org.id}`}
+                      asChild
+                    >
                       <div className="flex flex-row gap-1 justify-between">
                         <span>
                           {org.isPersonal ? "Personal Organization" : org.name}
                         </span>
-                        <Cog className="w-3" />
                       </div>
                     </DropdownMenuItem>
                   );

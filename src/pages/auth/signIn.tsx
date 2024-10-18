@@ -2,6 +2,8 @@ import { H3 } from "@/client/components/typography/Typography";
 import { Button } from "@/client/components/ui/Button";
 import { Input } from "@/client/components/ui/Input";
 import { useToast } from "@/client/components/ui/useToast";
+import { getServerAuthSession } from "@/server/auth";
+import { GetServerSidePropsContext } from "next";
 import { signIn } from "next-auth/react";
 import Image from "next/image";
 import { useRouter } from "next/router";
@@ -183,6 +185,25 @@ const SignIn = () => {
       </div>
     </div>
   );
+};
+
+export const getServerSideProps = async (
+  context: GetServerSidePropsContext,
+) => {
+  const session = await getServerAuthSession(context);
+
+  if (session) {
+    return {
+      redirect: {
+        destination: "/dashboard",
+        permanent: false,
+      },
+    };
+  }
+
+  return {
+    props: {},
+  };
 };
 
 export default SignIn;

@@ -26,13 +26,20 @@ export const AthleteDropdownMenu = ({
   athleteId?: string;
   children: ReactNode;
 }) => {
-  const utils = api.useContext();
+  const utils = api.useUtils();
+
+  const [open, setOpen] = useState(false);
+
   const { mutateAsync: printStartberechtigungMutation } =
     api.athlete.printStartberechtigung.useMutation();
 
   const { data: athlete } = api.athlete.getById.useQuery(
     { id: athleteId! },
-    { enabled: !!athleteId },
+    {
+      enabled: open && !!athleteId,
+      cacheTime: Infinity,
+      staleTime: Infinity,
+    },
   );
   const { mutateAsync: updateAthlete } = api.athlete.update.useMutation({
     onSettled: () => utils.athlete.invalidate(),
@@ -76,7 +83,7 @@ export const AthleteDropdownMenu = ({
         setOpen={setNewPerformanceDialogOpen}
         athleteId={athleteId}
       />
-      <DropdownMenu>
+      <DropdownMenu open={open} onOpenChange={(open) => setOpen(open)}>
         <DropdownMenuTrigger asChild>{children}</DropdownMenuTrigger>
         <DropdownMenuContent>
           <DropdownMenuItem

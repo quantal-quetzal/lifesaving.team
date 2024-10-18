@@ -88,7 +88,7 @@ const steps = [
     ),
   },
   {
-    label: "Wertungsklassen",
+    label: "Altersklassen",
     render: (hostedMeet: ParsedHostedMeet) => (
       <StepWertungsklassen hostedMeet={hostedMeet} />
     ),

@@ -85,7 +85,7 @@ export const WertungsklassenModal = NiceModal.create(
         }}
       >
         <DialogContent>
-          <DialogHeader>Wertungsklasse</DialogHeader>
+          <DialogHeader>Altersklasse</DialogHeader>
           <DialogDescription></DialogDescription>
           <Form {...form}>
             <StyledForm

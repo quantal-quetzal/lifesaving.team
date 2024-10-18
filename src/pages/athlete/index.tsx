@@ -1,3 +1,5 @@
+"use client";
+
 import Layout, { StandardContentLayout } from "@/client/components/Layout";
 import { AthletesList } from "@/client/components/athletes/AthletesList";
 import { NiceNewAthleteDialog } from "@/client/components/athletes/NewAthleteDialog";
@@ -5,17 +7,20 @@ import { IconButton } from "@/client/components/ui/Button";
 import { Input } from "@/client/components/ui/Input";
 import { Label } from "@/client/components/ui/Label";
 import { Switch } from "@/client/components/ui/Switch";
-import {
-  useBooleanQueryParam,
-  useStringQueryParam,
-} from "@/client/hooks/useRouterQueryParam";
 import NiceModal from "@ebay/nice-modal-react";
 import { Plus } from "lucide-react";
 import { type NextPage } from "next";
+import { parseAsBoolean, parseAsString, useQueryState } from "nuqs";
 
 const Home: NextPage = () => {
-  const showArchived = useBooleanQueryParam("showArchived");
-  const filter = useStringQueryParam("filter");
+  const [filter, setFilter] = useQueryState(
+    "filter",
+    parseAsString.withDefault(""),
+  );
+  const [showArchived, setShowArchived] = useQueryState(
+    "showArchived",
+    parseAsBoolean.withDefault(false),
+  );
 
   return (
     <Layout title="Athleten">
@@ -29,8 +34,8 @@ const Home: NextPage = () => {
             <Label>archivierte anz.</Label>
             <Switch
               className="scale-90"
-              checked={!!showArchived.getValue()}
-              onCheckedChange={(v) => showArchived.setValue(v)}
+              checked={!!showArchived}
+              onCheckedChange={(v) => setShowArchived(v)}
             />
           </div>,
           <IconButton
@@ -47,13 +52,10 @@ const Home: NextPage = () => {
           <Input
             type="search"
             placeholder="Nach Namen oder Geburtsdatum durchsuchen"
-            value={filter.getValue()}
-            onChange={(e) => filter.setValue(e.currentTarget.value)}
+            value={filter}
+            onChange={(e) => setFilter(e.currentTarget.value)}
           />
-          <AthletesList
-            showArchived={showArchived.getValue()}
-            filter={filter.getValue()}
-          />
+          <AthletesList showArchived={showArchived} filter={filter} />
         </div>
       </StandardContentLayout>
     </Layout>
