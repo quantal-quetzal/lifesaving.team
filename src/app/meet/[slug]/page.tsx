@@ -394,49 +394,55 @@ const Page = async ({ params }: { params: unknown }) => {
                   </p>
                 )}
                 <div className="mt-4">
-                  {wettkampf.wertungsklassen.wertungsklassen?.map((klasse) => (
-                    <div
-                      className="flex flex-col mt-2"
-                      key={`${klasse.name}_${klasse.geschlechtergetrennt}`}
-                    >
-                      <div>
-                        <H6 className="inline">
-                          {klasse.name} {klasse.geschlechtergetrennt}
-                        </H6>
-                        <p className="inline"> ({jahrgaenge(klasse)})</p>
+                  {wettkampf.wertungsklassen.wertungsklassen
+                    ?.sort((a, b) =>
+                      a.name.localeCompare(b.name, undefined, {
+                        numeric: true,
+                      }),
+                    )
+                    ?.map((klasse) => (
+                      <div
+                        className="flex flex-col mt-2"
+                        key={`${klasse.name}_${klasse.geschlechtergetrennt}`}
+                      >
+                        <div>
+                          <H6 className="inline">
+                            {klasse.name} {klasse.geschlechtergetrennt}
+                          </H6>
+                          <p className="inline"> ({jahrgaenge(klasse)})</p>
+                        </div>
+                        <span className="text-sm">
+                          {[
+                            formUndAnzahlGewerteteStarts(klasse),
+                            anzahlStarts(klasse),
+                          ]
+                            .filter(Boolean)
+                            .join("; ")}
+                        </span>
+                        <ul>
+                          {klasse.disziplinen.map((d) => {
+                            const disziplin = wettkampf.disziplinen?.find(
+                              (e) => e.id === d.disziplinId,
+                            );
+                            if (!disziplin) return null;
+                            return (
+                              <li
+                                key={d.disziplinId}
+                                className="list-disc ml-6 pl-2"
+                              >
+                                <span>{disziplin.name}</span>
+                                <br />
+                                {!!disziplin.beschreibung && (
+                                  <span className="text-muted-foreground text-sm">
+                                    {disziplin.beschreibung}
+                                  </span>
+                                )}
+                              </li>
+                            );
+                          })}
+                        </ul>
                       </div>
-                      <span className="text-sm">
-                        {[
-                          formUndAnzahlGewerteteStarts(klasse),
-                          anzahlStarts(klasse),
-                        ]
-                          .filter(Boolean)
-                          .join("; ")}
-                      </span>
-                      <ul>
-                        {klasse.disziplinen.map((d) => {
-                          const disziplin = wettkampf.disziplinen?.find(
-                            (e) => e.id === d.disziplinId,
-                          );
-                          if (!disziplin) return null;
-                          return (
-                            <li
-                              key={d.disziplinId}
-                              className="list-disc ml-6 pl-2"
-                            >
-                              <span>{disziplin.name}</span>
-                              <br />
-                              {!!disziplin.beschreibung && (
-                                <span className="text-muted-foreground text-sm">
-                                  {disziplin.beschreibung}
-                                </span>
-                              )}
-                            </li>
-                          );
-                        })}
-                      </ul>
-                    </div>
-                  ))}
+                    ))}
                 </div>
               </div>
             )}
