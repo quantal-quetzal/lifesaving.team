@@ -1,0 +1,602 @@
+import { H1, H2, H3, LI, UL } from "@/client/components/typography/Typography";
+import { zw } from "@/client/utils/zw";
+import { Anchor, ExternalLink, Lightbulb } from "lucide-react"; // Assuming you're using the lucide-react package
+import { ReactNode } from "react";
+
+const Text = zw.div`prose`;
+const Container = zw.div`max-w-2xl w-full`;
+const Row = zw.div`flex w-full justify-center p-4`;
+const IFrameContainer = zw.div`relative w-full pt-[56.25%]`;
+
+const Event = ({ title, children }: { title: string; children: ReactNode }) => {
+  const anchorId = title.toLowerCase().replace(/\s+/g, "-"); // Convert title to a URL-safe string
+
+  return (
+    <div id={anchorId} className="mb-10">
+      <H3 className="mb-4">{title}</H3>
+      <div className="flex flex-col gap-4">{children}</div>
+    </div>
+  );
+};
+
+const BlockquoteRegelwerk = ({
+  children,
+  author,
+  page,
+}: {
+  children: ReactNode;
+  author?: string;
+  page?: number;
+}) => {
+  return (
+    <blockquote className="border-l-4 border-gray-300 pl-4 italic text-gray-700 bg-gray-50 p-4 rounded-md">
+      <div className="mb-2">{children}</div>
+      {author && <cite className="text-gray-600">— {author}</cite>}
+      {page && (
+        <div className="text-gray-500 text-sm mt-1">
+          <a
+            href={`https://www.dlrg.de/fileadmin/user_upload/DLRG.de/Fuer-Mitglieder/AA_DLRG2019/Rettungssport/Ueber_den_Rettungssport/Regelwerk_2024/Regelwerk-Rettungssport-2024_Pool-Mehrkampf-Meisterschaften.pdf#page=${page}`}
+            className="underline flex items-center gap-1"
+            target="_self"
+          >
+            Regelwerk S. {page} <ExternalLink className="inline w-3 h-3" />
+          </a>
+        </div>
+      )}
+    </blockquote>
+  );
+};
+
+const Callout = ({
+  title,
+  children,
+}: {
+  title?: string;
+  children: ReactNode;
+}) => {
+  return (
+    <div className="flex items-start p-4 bg-blue-50 border border-blue-200 rounded-lg">
+      <div className="mr-3 text-blue-600">
+        <Lightbulb className="w-6 h-6" />
+      </div>
+      <div>
+        {title && <h3 className="font-semibold text-blue-800 mb-2">{title}</h3>}
+        <div className="text-blue-700">{children}</div>
+      </div>
+    </div>
+  );
+};
+
+const SectionHeading = zw(H2)`mt-10 mb-4 text-red-800`;
+
+const Page = () => {
+  return (
+    <>
+      <Row>
+        <Container>
+          <H1 className="mb-2">
+            Regelwerkseinführung
+            <br />
+            für angehende Kampfrichter*innen
+          </H1>
+          <Text className="mb-8 text-muted-foreground">
+            Basierend auf dem{" "}
+            <a
+              href={`https://www.dlrg.de/fileadmin/user_upload/DLRG.de/Fuer-Mitglieder/AA_DLRG2019/Rettungssport/Ueber_den_Rettungssport/Regelwerk_2024/Regelwerk-Rettungssport-2024_Pool-Mehrkampf-Meisterschaften.pdf`}
+              className="underline"
+              target="_self"
+            >
+              "Regelwerk für Mehrkampf-Meisterschaften im Rettungsschwimmen
+              Schwimmbad-Disziplinen; Gültig ab 1. Januar 2024"
+            </a>
+          </Text>
+
+          <SectionHeading>Kampfrichterstufen Schwimmbad</SectionHeading>
+          <div className="flex flex-col gap-4">
+            <div>
+              <Text>
+                Je nach Kampfrichterlizenz dürfen unterschiedliche Aufgaben im
+                Kampfgericht wahrgenommen werden.
+              </Text>
+              <UL>
+                <LI>
+                  <b>F1:</b> Zeitnehmer (und Zeitnehmerobmann/-frau),
+                  Wenderichter, Zielrichter
+                </LI>
+                <LI>
+                  <b>E1:</b> Starter, Schwimmrichter, Auswerter
+                </LI>
+                <LI>
+                  <b>D1:</b> Wettkampfleiter, Schiedsrichter
+                </LI>
+              </UL>
+            </div>
+            <BlockquoteRegelwerk>
+              Die Mitglieder der Veranstaltungsleitung (Veranstaltungsleiter,
+              Veranstaltungssprecher, Protokollführer) sind keine Kampfrichter
+              im Sinne der Anweisung. Dennoch sollten sie über ausreichende
+              Kenntnisse der Regelwerke und Anweisung verfügen.
+            </BlockquoteRegelwerk>
+          </div>
+          <SectionHeading>
+            Aufgaben der Kampfrichter der Lizenzstufe&nbsp;F1
+          </SectionHeading>
+          <div className="flex flex-col gap-4">
+            <Event title="Zeitnehmerobmann/-frau">
+              <Callout>
+                Nur erfahren Zeitnehmer werden als Obmann oder Obfrau
+                eingesetzt. Auf die Aufgaben gehen wir deshalb hier nicht
+                genauer ein.
+              </Callout>
+            </Event>
+            <Event title="Zeitnehmer">
+              <Callout>
+                Hinweise zu "automatischer Zeitnahme" können ignoriert werden,
+                solange keine automatische Zeitmessanlage eingesetzt wird.
+              </Callout>
+              <Callout>
+                Zeitnehmer nehmen bei Wenden und Staffelwechseln auch die
+                Aufgabe eines Wenderichters wahr. Auf dem einsehbaren
+                Streckenbereich (~5 Meter) unterstützen sie zudem die
+                Schwimmrichter und bewerten die korrekte Ausführung der
+                Disziplin.
+              </Callout>
+              <div>
+                <Text>
+                  Die Zeitnehmer nehmen während des Laufes eine Position direkt
+                  am Beckenrand neben dem Startblock ein, so dass sie eine
+                  einwandfreie Sicht auf den Anschlagbereich der ihnen
+                  zugewiesenen Bahn haben. Die Aufgaben der Zeitnehmer sind:
+                </Text>
+                <UL>
+                  <LI>Zeitnahme der Teilnehmer auf ihrer Bahn</LI>
+                  <LI>
+                    Überprüfung der Namen der auf ihren Bahnen startenden
+                    Rettungssportler
+                  </LI>
+                  <LI>
+                    Mit dem Startsignal setzen sie ihre Uhren in Gang und halten
+                    sie an, wenn die Rettungssportler ihre Disziplin auf ihrer
+                    Bahn beendet haben
+                  </LI>
+                  <LI>Sie können dem Sportler die gestoppte Zeit zeigen</LI>
+                  <LI>
+                    Die gemessene Zeit ist von ihnen auf der Startkarte in
+                    Minuten, Sekunden, Zehntel- und Hundertstelsekunden (z.B.
+                    1:05,22) zu notieren und abzuzeichnen
+                  </LI>
+                  <LI>
+                    Bei intakter automatischer Zeitnahme übertragen sie die
+                    automatisch genommene Zeit und die per Handzeitnahme
+                    ermittelte Zeit auf die Startkarte. Bei nicht korrekter
+                    automatischer Zeitnahme vermerken sie zusätzlich „HZ“ für
+                    Handzeit
+                  </LI>
+                  <LI>
+                    Wesentliche Abweichungen einer automatisch genommenen Zeit
+                    von der Handzeitnahme melden sie dem Zeitnehmerobmann
+                  </LI>
+                  <LI>
+                    Auf Verlangen zeigen sie dem Zeitnehmerobmann, dem
+                    Wettkampfleiter oder dem Schiedsgericht die genommene Zeit
+                  </LI>
+                  <LI>
+                    Aufgrund der kurzen Pfiffe des Wettkampfleiters stellen sie
+                    ihre Uhren auf Null und geben diesem ein Zeichen, dass sie
+                    für den nächsten Start bereit sind
+                  </LI>
+                  <LI>
+                    <b>
+                      Eintragung von Verstößen gegen Wettkampf&shy;regeln und
+                      Durch&shy;führungs&shy;bestimmungen bei Wenden,
+                      Staffel&shy;wechseln und Ziel&shy;anschlag auf den von
+                      ihnen einsehbaren Streckenbereich mit genauer Angabe des
+                      Verstoßes, ggf. Verstoß&shy;codes und des Verursachers auf
+                      einer Fehler&shy;melde&shy;karte und umgehende
+                      Weiter&shy;leitung an den Wettkampf&shy;leiter.
+                    </b>
+                  </LI>
+                </UL>
+              </div>
+            </Event>
+            <Event title="Wenderichter">
+              <div>
+                <Text>
+                  Die Wenderichter befinden sich während eines Laufes direkt am
+                  Beckenrand an der Wendeseite und zwar so, dass sie die
+                  Rettungssportler auf den ihnen zugewiesenen Bahnen unmittelbar
+                  beobachten können.
+                  <br />
+                  Die Aufgaben der Wenderichter sind:
+                </Text>
+                <UL>
+                  <LI>
+                    Beobachtung der regelgerechten Ausführung der Wenden und
+                    Staffelwechsel auf dem einsehbaren Streckenbereich mit
+                    genauer Angabe des Verstoßes, ggf. Verstoßcodes und
+                    Verursachers auf einer Fehlermeldekarte und umgehende
+                    Weiterleitung an den Wettkampfleiter.
+                  </LI>
+                  <LI>
+                    Bei den 50 m (25 m) Disziplinen in einem 50 m (25 m) Becken
+                    überprüfen sie vor dem Start die Namen der auf ihren Bahnen
+                    startenden Rettungssportler.
+                  </LI>
+                </UL>
+              </div>
+            </Event>
+            <Event title="Zielrichter">
+              <div>
+                <Text>
+                  Die Zielrichter befinden sich möglichst auf einem erhöhten
+                  Platz in Verlängerung der Ziellinie, von dem sie einen guten
+                  und unversperrten Überblick über die Wettkämpfe und Ziellinie
+                  haben.
+                  <br />
+                  Die Aufgaben der Zielrichter sind:
+                </Text>
+                <UL>
+                  <LI>
+                    Registrierung des Einlaufs der Rettungssportler eines jeden
+                    Wettkampflaufes
+                  </LI>
+                  <LI>
+                    Notierung des Einlaufs auf der Zieleinlaufkarte
+                    ausschließlich aufgrund eigener Beobachtungen
+                  </LI>
+                  <LI>
+                    Keine Wahrnehmung anderer Aufgaben während dieses Einsatzes.
+                  </LI>
+                </UL>
+              </div>
+            </Event>
+            <H3 className="mb-4 italic !font-extrabold">
+              TIPPS UND HINWEISE FÜR KAMPFRICHTER DER STUFE F1
+            </H3>
+            <Callout>
+              <UL>
+                <LI>
+                  Zeitnehmer müssen schnell die Zeiten notieren, um den
+                  Wettkampf nicht zu verzögern.
+                </LI>
+                <LI>
+                  Beim Start schließen die Zeitnehmer die Augen oder fixieren
+                  einen Punkt abseits des Beckens, um sich nicht von einem
+                  möglichen Frühstart irritieren zu lassen.
+                </LI>
+                <LI>
+                  Die Uhren werden erst mit den kurzen Pfiffen vor dem Start des
+                  nächsten Laufs auf Null zurückgestellt.
+                </LI>
+                <LI>
+                  Zeitnehmer und Zielrichter brauchen uneingeschränkte Sicht auf
+                  den Anschlagsbereich.
+                </LI>
+                <LI>
+                  Zielrichter notieren die Reihenfolge ggf. zunächst blind auf
+                  der Rückseite der Zielkarte, um die Augen nicht vom
+                  Anschlagsbereich nehmen zu müssen.
+                </LI>
+                <LI>
+                  Ein griffbereites Regelwerk hilft im Wettkampf, schnell
+                  Regeln, Verstöße und Verstoßcodes nachzuschlagen.
+                </LI>
+                <LI>
+                  Kampfrichter müssen mindestens bis zum Ende der
+                  Einspruchsfrist (30 Minuten nach Wettkampfende) verfügbar sein
+                  und beim Abbau helfen.
+                </LI>
+                <LI>
+                  Kampfrichter sind in jeder Hinsicht zur Neutralität
+                  verpflichtet. Neutrale Kleidung ist erwünscht und
+                  Anfeuerungsrufe sind nicht erlaubt.
+                </LI>
+              </UL>
+            </Callout>
+          </div>
+
+          <SectionHeading>Staffeln</SectionHeading>
+          <div className="flex flex-col gap-4 mb-10">
+            <BlockquoteRegelwerk page={20}>
+              <p>
+                Folgende Disziplinen müssen bei Meisterschaften ausgeschrieben
+                und durchgeführt werden:
+              </p>
+              <br />
+
+              <b>AK 12:</b>
+              <UL>
+                {[
+                  "4 x 50 m Hindernisstaffel",
+                  "4 x 25 m Rückenlage ohne Armtätigkeit",
+                  "4 x 25 m Gurtretterstaffel",
+                  "4 x 25 m Rettungsstaffel",
+                ].map((title) => {
+                  const anchorId = title.toLowerCase().replace(/\s+/g, "-");
+                  return (
+                    <LI key={title}>
+                      <a href={`#${anchorId}`} className="underline">
+                        {title} <Anchor className="w-3 h-3 inline" />
+                      </a>
+                    </LI>
+                  );
+                })}
+              </UL>
+              <br />
+
+              <b>AK 13/14 bis offene AK:</b>
+              <UL>
+                {[
+                  "4 x 50 m Hindernisstaffel",
+                  "4 x 25 m Puppenstaffel",
+                  "4 x 50 m Gurtretterstaffel",
+                  "4 x 50 m Rettungsstaffel",
+                ].map((title) => {
+                  const anchorId = title.toLowerCase().replace(/\s+/g, "-");
+                  return (
+                    <LI key={title}>
+                      <a href={`#${anchorId}`} className="underline">
+                        {title} <Anchor className="w-3 h-3 inline" />
+                      </a>
+                    </LI>
+                  );
+                })}
+              </UL>
+            </BlockquoteRegelwerk>
+            <Callout>
+              <p>
+                Diese Liste der Disziplinen sollte man kennen. Sie werden im
+                folgenden im Detail erklärt. Eine Mannschaft darf aus 4 oder 5
+                Mitgliedern bestehen wobei pro Staffel nur 4 Sportler eingesetzt
+                werden können.
+              </p>
+            </Callout>
+          </div>
+          <Event title="4 x 50 m Hindernisstaffel">
+            <Callout>
+              Die 4 x 50m Hindernisstaffel wird in <b>allen</b> hier
+              aufgeführten Altersklassen geschwommen. Es ist die einzige Staffel
+              bei der auch die unter 12-jährigen schon jeweils 50 Meter, statt
+              nur 25 Meter schwimmen müssen.
+            </Callout>
+            <BlockquoteRegelwerk page={54}>
+              <p className="font-bold">3.2.2 Ablauf</p>
+              <p>
+                Nach dem Startsignal legen die Rettungssportler nacheinander die
+                vorgeschriebene Strecke in Freistil zurück und untertauchen die
+                Hindernisse. Jeder Rettungssportler muss dabei nach seinem Start
+                vor und hinter jedem Hindernis mindestens einmal mit dem Kopf
+                die Wasseroberfläche durchbrechen.
+              </p>
+              <p>
+                Beim Untertauchen des Hindernisses ist ein Abstoßen vom
+                Beckenboden erlaubt.
+              </p>
+            </BlockquoteRegelwerk>
+            <IFrameContainer className="">
+              <iframe
+                src="https://www.youtube.com/embed/RW1No9yaTT8?si=TrB_GOm0P6ffMMYm"
+                title="YouTube video player"
+                allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+                referrerPolicy="strict-origin-when-cross-origin"
+                allowFullScreen
+                className="absolute top-0 left-0 w-full h-full"
+              ></iframe>
+            </IFrameContainer>
+          </Event>
+          <Event title="4 x 25 m Rückenlage ohne Armtätigkeit">
+            <BlockquoteRegelwerk page={56}>
+              <p className="font-bold">3.3.2 - Ablauf</p>
+              <p>
+                Alle vier Rettungssportler starten aus dem Wasser Nach dem
+                Startsignal legen die Rettungssportler nacheinander 25 m in
+                Rückenlage ohne Armtätigkeit zurück. Direkt im Anschluss an den
+                Start bzw. den Wechsel ist nach dem Abstoßen bzw. Durchbrechen
+                der Wasseroberfläche ein Armzug erlaubt.
+              </p>
+              <p>
+                Die Rückenlage darf bis zur nächsten Ablösung bzw. bis zum
+                nächsten Wechsel/Anschlag nicht verlassen werden.
+              </p>
+            </BlockquoteRegelwerk>
+            <Callout>
+              Bei dieser Staffel können verhältnismäßig viele Fehler passieren.
+              Kampfrichter müssen die in "1.7.3 - Rückenlage ohne Armtätigkeit"
+              und "1.3 - Staffelablösung" aufgeführten Besonderheiten kennen.
+            </Callout>
+            <BlockquoteRegelwerk page={28}>
+              <p className="font-bold">1.7.3 - Rückenlage ohne Armtätigkeit</p>
+              <p>
+                Als Rückenlage ohne Armtätigkeit wird die beliebige Fortbewegung
+                in Rückenlage ohne Verwendung der Arme bezeichnet, dabei dürfen
+                die Schultern des Rettungssportlers maximal 90° zur Seite
+                gedreht sein. Beim Startsignal/nach dem Wechsel und bei jeder
+                Wende muss sich der Rettungssportler in Rückenlage abstoßen.{" "}
+                <b>
+                  Direkt nach dem Abstoßen bzw. Durchbrechen der
+                  Wasseroberfläche ist ein Armzug erlaubt.
+                </b>{" "}
+                Der Rettungssportler darf die Rückenlage bis zum Anschlag nicht
+                verlassen.
+              </p>
+            </BlockquoteRegelwerk>
+            <BlockquoteRegelwerk page={26}>
+              <p className="font-bold">1.3 - Staffelablösung</p>
+              <p>
+                Bei der Ablösung an der Beckenwand muss der sich im Wasser
+                befindende folgende Rettungssportler mit mindestens einer Hand
+                die Beckenwand/den Startblock berühren, bis der ankommende
+                Rettungssportler angeschlagen hat. Dabei dürfen sich beide Füße
+                nicht in oder auf der Überlaufrinne befinden.
+              </p>
+            </BlockquoteRegelwerk>
+            <IFrameContainer className="">
+              <iframe
+                src="https://www.youtube.com/embed/nxIPwBxc5yY?si=6yXvRkD5AmsTUtMn"
+                title="YouTube video player"
+                allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+                referrerPolicy="strict-origin-when-cross-origin"
+                allowFullScreen
+                className="absolute top-0 left-0 w-full h-full"
+              ></iframe>
+            </IFrameContainer>
+          </Event>
+          <Event title="4 x 25 m Gurtretterstaffel">
+            <BlockquoteRegelwerk page={59}>
+              <p className="font-bold">3.5.2 - Ablauf</p>
+              <p>
+                Nach dem Startsignal schwimmen die Rettungssportler nacheinander
+                25 m Freistil mit Gurtretter, dabei muss ein ständiger Kontakt
+                zum Gurtretter bestehen. Die Leine zwischen Gurt und
+                Auftriebskörper darf verkürzt sein.
+              </p>
+              <p>
+                Nach dem Wechsel muss der nachfolgende Rettungssportler den Gurt
+                des Gurtretters über eine Schulter oder beide Schultern anlegen.
+              </p>
+            </BlockquoteRegelwerk>
+            <Callout>
+              <p>
+                Auch hier muss beim Staffelwechsel (genau wie in der
+                Rückenlage-Staffel) mindestens eine Hand am Beckenrand bleiben
+                bis der vorherige Schwimmer angeschlagen hat (siehe "1.3 -
+                Staffelablösung").
+              </p>
+            </Callout>
+            <Callout>
+              <p>
+                Ein Verrutschen des Gurts wird nicht geahndet sofern der Gurt
+                mindestens einmal kurz über eine oder beide Schultern angelegt
+                wurde und ein permanenter Kontakt zum Gurt besteht.
+              </p>
+            </Callout>
+            <IFrameContainer className="">
+              <iframe
+                src="https://www.youtube.com/embed/YzmWUJ90wYM?si=bx6Q3-tFYkQYoLNd"
+                title="YouTube video player"
+                allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+                referrerPolicy="strict-origin-when-cross-origin"
+                allowFullScreen
+                className="absolute top-0 left-0 w-full h-full"
+              ></iframe>
+            </IFrameContainer>
+          </Event>
+          <Event title="4 x 25 m Rettungsstaffel">
+            <BlockquoteRegelwerk>
+              <p className="font-bold">3.7.2 - Ablauf</p>
+              <p>
+                Nach dem Startsignal schwimmt der 1. Rettungssportler 25 m
+                Freistil mit Flossen, anschließend schwimmt der 2.
+                Rettungssportler 25 m Freistil. Der 3. Rettungssportler trägt
+                Flossen und wartet im Wasser mit mindestens einer Hand am
+                Beckenrand/Startblock auf den Anschlag des 2. Rettungssportlers
+                und schwimmt 25 m in Rückenlage ohne Armtätigkeit mit Flossen.
+                Der 4. Rettungssportler wartet im Wasser mit mindestens einer
+                Hand am Beckenrand/Startblock bzw. in der Wechselzone auf den
+                Anschlag/Abschlag des 3. Rettungssportlers. Er schwimmt 25 m in
+                Rückenlage ohne Armtätigkeit.
+              </p>
+            </BlockquoteRegelwerk>
+            <Callout>
+              <p>
+                Für die Schwimmer mit Flossen (Positionen 1 und 3) gelten die
+                besonderen Regeln zum Schwimmen mit Flossen (s.u.).
+                <br />
+                Für die Rückenschwimmer (Positionen 3 und 4) gelten die
+                besonderen Regeln zum Rückenschwimmen ohne Armtätigkeit (wie in
+                Staffel "4 x 25 m Rückenlage ohne Armtätigkeit" beschrieben).
+              </p>
+            </Callout>
+            <Callout>
+              Die Zeitnehmer müssen ggf. gemäß{" "}
+              <a
+                href="https://westfalen.dlrg.de/fileadmin/groups/13000000/Layout_2019/Fuer_Mitglieder/Fachbereiche/Rettungssport/08_Downloads/Merkblatt_Abmessung_von_Wettkampfflossen_202.pdf"
+                className="underline"
+                target="_self"
+              >
+                "Merkblatt Sport-03-19: Für Rettungssportwettkämpfe zugelassene
+                Flossen"
+              </a>{" "}
+              auf die Maße und Beschaffenheit der eingesetzten Flossen achten
+              und eventuelle Verstöße an Wettkampfleitung und Schiedsgericht
+              melden.
+            </Callout>
+            <BlockquoteRegelwerk page={28}>
+              <p className="font-bold">1.7.2 - Flossenschwimmen</p>
+              <p>
+                Ein Start ohne am Fuß angelegte Flossen ist nicht zulässig.
+                Verliert ein Rettungssportler jedoch während des Schwimmens eine
+                oder beide Flossen, <b>kann</b> er sie wieder anlegen oder muss
+                die Wettkampfdisziplin ohne sie fortsetzen.
+              </p>
+            </BlockquoteRegelwerk>
+            <BlockquoteRegelwerk page={13}>
+              <p className="font-bold">
+                § 6 Ausrüstung, Material und Hilfsmittel
+              </p>
+              <p>
+                Flossenhalter dürfen verwendet werden. Bis zum Alter von 12
+                Jahren (entscheidend ist das Geburtsjahr im jeweiligen
+                Wettkampfjahr) dürfen die Flossen eine maximale Breite von 23 cm
+                nicht überschreiten
+              </p>
+            </BlockquoteRegelwerk>
+            <IFrameContainer className="">
+              <iframe
+                src="https://www.youtube.com/embed/kfen1WYEQGg?si=UTWvQDHW2K-1a886&amp;start=991&amp;clip=UgkxuFKF4Bv_jkXIgdlzpWrt0_WxiOj4V_-M&amp;clipt=EKi-PBiIk0A"
+                title="YouTube video player"
+                allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+                referrerPolicy="strict-origin-when-cross-origin"
+                allowFullScreen
+                className="absolute top-0 left-0 w-full h-full"
+              ></iframe>
+            </IFrameContainer>
+          </Event>
+
+          <Event title="4 x 25 m Puppenstaffel">
+            <Callout>Noch kein Inhalt</Callout>
+            <IFrameContainer className="">
+              <iframe
+                src="https://www.youtube.com/embed/eN-4zq9SlJE?si=MqBmSwZZPznsxE9p"
+                title="YouTube video player"
+                allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+                referrerPolicy="strict-origin-when-cross-origin"
+                allowFullScreen
+                className="absolute top-0 left-0 w-full h-full"
+              ></iframe>
+            </IFrameContainer>
+          </Event>
+          <Event title="4 x 50 m Gurtretterstaffel">
+            <Callout>Noch kein Inhalt</Callout>
+            <IFrameContainer className="">
+              <iframe
+                src="https://www.youtube.com/embed/ewpCimoeJvE?si=ogRMR1biTd6c8efx"
+                title="YouTube video player"
+                allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+                referrerPolicy="strict-origin-when-cross-origin"
+                allowFullScreen
+                className="absolute top-0 left-0 w-full h-full"
+              ></iframe>
+            </IFrameContainer>
+          </Event>
+
+          <Event title="4 x 50 m Rettungsstaffel">
+            <Callout>Noch kein Inhalt</Callout>
+            <IFrameContainer className="">
+              <iframe
+                src="https://www.youtube.com/embed/4eon5zUTsKI?si=X8OC9oj4L0fzGNQU"
+                title="YouTube video player"
+                allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+                referrerPolicy="strict-origin-when-cross-origin"
+                allowFullScreen
+                className="absolute top-0 left-0 w-full h-full"
+              ></iframe>
+            </IFrameContainer>
+          </Event>
+        </Container>
+      </Row>
+    </>
+  );
+};
+
+export default Page;
