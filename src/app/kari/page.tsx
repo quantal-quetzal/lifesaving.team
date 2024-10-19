@@ -1,6 +1,7 @@
 import { H1, H2, H3, LI, UL } from "@/client/components/typography/Typography";
 import { zw } from "@/client/utils/zw";
 import { Anchor, ExternalLink, Lightbulb } from "lucide-react"; // Assuming you're using the lucide-react package
+import { Metadata } from "next";
 import { ReactNode } from "react";
 
 const Text = zw.div`prose`;
@@ -17,6 +18,20 @@ const Event = ({ title, children }: { title: string; children: ReactNode }) => {
       <div className="flex flex-col gap-4">{children}</div>
     </div>
   );
+};
+
+export const metadata: Metadata = {
+  title: "Regelwerkseinführung für angehende Kampfrichter*innen",
+  description:
+    "Lifesaving Team - The software for managers in lifesaving sports",
+  openGraph: {
+    title: "Regelwerkseinführung für angehende Kampfrichter*innen",
+    description:
+      "Lifesaving Team - The software for managers in lifesaving sports",
+    images: "https://lifesaving.team/og/kari.png",
+    locale: "de_DE",
+    type: "website",
+  },
 };
 
 const BlockquoteRegelwerk = ({
