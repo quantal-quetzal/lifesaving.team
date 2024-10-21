@@ -15,7 +15,6 @@ import {
   AlertDialogTrigger,
 } from "@/client/components/ui/AlertDialog";
 import { IconButton } from "@/client/components/ui/Button";
-import { Checkbox } from "@/client/components/ui/Checkbox";
 import {
   Form,
   FormControl,
@@ -26,8 +25,8 @@ import {
   FormMessage,
 } from "@/client/components/ui/Form";
 import { Input, numberFieldProps } from "@/client/components/ui/Input";
-import { Label } from "@/client/components/ui/Label";
 import { MultiSelect } from "@/client/components/ui/multi-select";
+import { RadioGroup, RadioGroupItem } from "@/client/components/ui/RadioGroup";
 import {
   Select,
   SelectContent,
@@ -845,12 +844,12 @@ export const RegistrierungsForm = ({
                                 <TableCell className="tn !p-1">
                                   {v.abfrage}
                                 </TableCell>
-                                <TableCell className="tn !p-1 w-[80px]">
+                                <TableCell className="tn !p-1">
                                   {typ === "number" ? (
-                                    <>
+                                    <div className="flex justify-end">
                                       <FormItem>
                                         <Input
-                                          className="min-w-20"
+                                          className="w-20"
                                           {...numberFieldProps({
                                             field,
                                             displayZeroAsEmptyString: false,
@@ -858,11 +857,47 @@ export const RegistrierungsForm = ({
                                         />
                                         <FormMessage />
                                       </FormItem>
-                                    </>
+                                    </div>
                                   ) : typ === "boolean" ? (
-                                    <div className="flex items-center just">
-                                      <FormItem className="flex-1">
-                                        <Label className="flex gap-2 items-center p-2 justify-end">
+                                    <div className="flex justify-end">
+                                      <FormItem className="">
+                                        <FormControl>
+                                          <RadioGroup
+                                            onValueChange={(v) =>
+                                              field.onChange(
+                                                v === "true" ? true : false,
+                                              )
+                                            }
+                                            value={
+                                              (field.value as boolean)
+                                                ? "true"
+                                                : "false"
+                                            }
+                                            className="flex flex-row gap-2"
+                                          >
+                                            <FormItem className="border border-input rounded">
+                                              <FormLabel className="font-normal flex p-2 items-center gap-2 space-y-0">
+                                                <FormControl>
+                                                  <RadioGroupItem
+                                                    value={"true"}
+                                                  />
+                                                </FormControl>
+                                                Ja
+                                              </FormLabel>
+                                            </FormItem>
+                                            <FormItem className="border border-input rounded">
+                                              <FormLabel className="font-normal flex p-2 items-center gap-2 space-y-0">
+                                                <FormControl>
+                                                  <RadioGroupItem
+                                                    value={"false"}
+                                                  />
+                                                </FormControl>
+                                                Nein
+                                              </FormLabel>
+                                            </FormItem>
+                                          </RadioGroup>
+                                        </FormControl>
+                                        {/* <Label className="flex gap-2 items-center p-2 justify-end">
                                           {!!field.value ? "Ja" : "Nein"}
                                           <Checkbox
                                             checked={!!field.value}
@@ -871,7 +906,7 @@ export const RegistrierungsForm = ({
                                             }
                                           />
                                           <FormMessage />
-                                        </Label>
+                                        </Label> */}
                                       </FormItem>
                                     </div>
                                   ) : null}

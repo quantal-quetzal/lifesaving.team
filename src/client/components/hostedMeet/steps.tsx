@@ -1444,7 +1444,6 @@ export const StepDisziplinen = ({
       <Table>
         <TableHeader>
           <TableRow>
-            <TableHead>Strecke</TableHead>
             <TableHead>Name</TableHead>
             <TableHead className="hidden lg:table-cell ">
               Beschreibung
