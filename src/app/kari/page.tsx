@@ -2,6 +2,7 @@ import { H1, H2, H3, LI, UL } from "@/client/components/typography/Typography";
 import { zw } from "@/client/utils/zw";
 import { Anchor, ExternalLink, Lightbulb } from "lucide-react"; // Assuming you're using the lucide-react package
 import { Metadata } from "next";
+import Image from "next/image";
 import { ReactNode } from "react";
 
 const Text = zw.div`prose`;
@@ -105,6 +106,62 @@ const Page = () => {
               Schwimmbad-Disziplinen; Gültig ab 1. Januar 2024"
             </a>
           </Text>
+          <SectionHeading>
+            Über das Regelwerk und das Kampfrichterwesen
+          </SectionHeading>
+          <Text>
+            Das nationale Regelwerk wird immer wieder aktualisiert und ist in
+            der aktuell gültigen Form unter{" "}
+            <a
+              href={`https://www.dlrg.de/mitmachen/rettungssport/informationen/regelwerk/`}
+              className="underline"
+              target="_self"
+            >
+              https://www.dlrg.de/mitmachen/rettungssport/informationen/regelwerk/
+            </a>{" "}
+            verfügbar. Das Regelwerk ist aufgeteilt in
+            <ul className="list-disc mt-4 ml-4">
+              <li>
+                <b>Teil 1: Allgemeine Regeln</b> welcher z.B. Zuständigkeiten
+                und Termine, Sicherheitsmaßnahmen und Hinweise zu Siegerehrungen
+                beinhaltet.
+              </li>
+              <li>
+                <b>Teil 2: Wettkampfregeln</b> welcher wettkampfspezifische
+                Regeln zum Beispiel zu Altersklassen, Qualifikation und Wertung
+                beinhaltet.
+              </li>
+              <li>
+                <b>Teil 3: Durchführungsbestimmungen</b> welche insbesondere
+                eine detaillierte Beschreibung der Disziplinen beinhalten.
+              </li>
+            </ul>
+            <br />
+            Dazu kommt ein Anhang mit weiteren Informationen zu
+            Wettkampfmaterial.
+            <br />
+            Der "Teil 3: Durchführungsbestimmungen" ist auch als separates
+            Dokument verfügbar und zum Beispiel zur Benutzung und als Referenz
+            während eines laufenden Wettkampfs gedacht.
+            <br />
+            <br />
+            Darüber hinaus gelten organisatorische "Anweisungen für das
+            Kampfrichterwesen", welche in der aktuell gültigen Form unter{" "}
+            <a
+              href={`https://www.dlrg.de/mitmachen/rettungssport/kampfrichter/`}
+              className="underline"
+              target="_self"
+            >
+              https://www.dlrg.de/mitmachen/rettungssport/kampfrichter/
+            </a>{" "}
+            verfügbar sind. Darin enthalten sind unter anderem Informationen zu:
+            <ul className="list-disc mt-4 ml-4">
+              <li>Aufgaben und Pflichten der Kampfrichter</li>
+              <li>Ausbildungsstufen</li>
+              <li>Organisation der Aus- und Fortbildungen</li>
+              <li>Kampfrichterkleidung</li>
+            </ul>
+          </Text>
 
           <SectionHeading>Kampfrichterstufen Schwimmbad</SectionHeading>
           <div className="flex flex-col gap-4">
@@ -132,6 +189,14 @@ const Page = () => {
               im Sinne der Anweisung. Dennoch sollten sie über ausreichende
               Kenntnisse der Regelwerke und Anweisung verfügen.
             </BlockquoteRegelwerk>
+            <div>
+              <Image
+                src="/images/kari/Kampfgericht.svg"
+                alt="Kampfgericht"
+                width={672}
+                height={754}
+              />
+            </div>
           </div>
           <SectionHeading>
             Aufgaben der Kampfrichter der Lizenzstufe&nbsp;F1
@@ -569,7 +634,34 @@ const Page = () => {
           </Event>
 
           <Event title="4 x 25 m Puppenstaffel">
-            <Callout>Noch kein Inhalt</Callout>
+            <BlockquoteRegelwerk page={57}>
+              <p className="font-bold">3.4.2 - Ablauf</p>
+              <p>
+                Jederzeit muss mindestens ein Rettungssportler permanent Kontakt
+                mit mindestens einer Hand zur Puppe halten.
+              </p>
+              <p>
+                Innerhalb des 5-m-Wechselbereiches (der Kopf der Puppe dient als
+                Orientierung) gelten sowohl für den ankommenden als auch für den
+                nachfolgenden Rettungssportler nicht die Kriterien für das
+                Schleppen einer Puppe (s. 1.6, außer permanentem Kontakt zur
+                Puppe).
+              </p>
+              <p>
+                Der ankommende Rettungssportler darf den nachfolgenden
+                Rettungssportler innerhalb des Wechselbereiches / der
+                Wechselzone unterstützen (z. B. Nachschieben der Puppe). Dabei
+                dient der Kopf der Puppe als Orientierung.
+              </p>
+            </BlockquoteRegelwerk>
+            <Callout>
+              Für Wenderichter und Zeitnehmer ist es wichtig den Staffelwechsel
+              zu überwachen, denn "der jeweils nachfolgende Rettungssportler
+              muss sich solange mit mindestens einer Hand am Beckenrand/
+              Startblock festhalten, bis der ankommende Rettungssportler
+              angeschlagen hat". Ein permanenter Kontakt zur Puppe muss vor,
+              während und nach der Übergabe gegeben sein.
+            </Callout>
             <IFrameContainer className="">
               <iframe
                 src="https://www.youtube.com/embed/eN-4zq9SlJE?si=MqBmSwZZPznsxE9p"
@@ -582,7 +674,45 @@ const Page = () => {
             </IFrameContainer>
           </Event>
           <Event title="4 x 50 m Gurtretterstaffel">
-            <Callout>Noch kein Inhalt</Callout>
+            <BlockquoteRegelwerk page={61}>
+              <p className="font-bold">
+                3.6 - Gurtretterstaffel (Medley Relay) (4 x 50 m)
+              </p>
+              <ul className="my-4">
+                <li>1. Rettungssportler: 50 m Freistil</li>
+                <li>2. Rettungssportler: 50 m Flossenschwimmen</li>
+                <li>3. Rettungssportler: 50 m Freistil mit Gurtretter</li>
+                <li>
+                  4. Rettungssportler: 50 m Flossenschwimmen mit Gurtretter und
+                  Verunglücktem
+                </li>
+              </ul>
+              <p>
+                [...] Der 3. Rettungssportler darf sich [als Verunglückter] bei
+                der Wende [des 4. Schwimmers] auf den Beckenboden stellen und
+                sich anschließend davon abstoßen. Kein Rettungssportler darf
+                während der Schwimmdisziplin auf dem Boden laufen oder hüpfen.
+                Eine Mithilfe des Verunglückten durch Beinbewegung ist erlaubt.
+                Beim Wechsel und bei der Wende darf er sich von der Beckenwand
+                abstoßen. Bei der Wende/beim Anschlag mit Gurtretter und
+                Verunglücktem reicht der Anschlag des Retters.
+              </p>
+            </BlockquoteRegelwerk>
+            <Callout>
+              Theoretisch und im Detail ist diese Staffel relativ kompliziert,
+              für die Wenderichter und Zeitnehmer sind allerdings nur wenige
+              Punkte wirklich relevant. Dazu gehört, dass, wie bei allen
+              Wechseln im Wasser auch hier der 4. Schwimmer so lange die Wand
+              mit einer Hand berühren muss, bis der 3. Schwimmer angeschlagen
+              hat.
+            </Callout>
+            <Callout>
+              Im erster Video unten sieht man einen Fehler der eine
+              Disqualifikation (und damit 0 Punkte für diesen Lauf) nach sich
+              zieht: Der 4. Sportler verliert den Kontakt zum Gurtretter. Obwohl
+              er in sogar wiederherstellen kann, folgt zwangsläufig die
+              Bestrafung.
+            </Callout>
             <IFrameContainer className="">
               <iframe
                 src="https://www.youtube.com/embed/ewpCimoeJvE?si=ogRMR1biTd6c8efx"
@@ -593,13 +723,107 @@ const Page = () => {
                 className="absolute top-0 left-0 w-full h-full"
               ></iframe>
             </IFrameContainer>
-          </Event>
-
-          <Event title="4 x 50 m Rettungsstaffel">
-            <Callout>Noch kein Inhalt</Callout>
             <IFrameContainer className="">
               <iframe
                 src="https://www.youtube.com/embed/4eon5zUTsKI?si=X8OC9oj4L0fzGNQU"
+                title="YouTube video player"
+                allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+                referrerPolicy="strict-origin-when-cross-origin"
+                allowFullScreen
+                className="absolute top-0 left-0 w-full h-full"
+              ></iframe>
+            </IFrameContainer>
+          </Event>
+
+          <Event title="4 x 50 m Rettungsstaffel">
+            <BlockquoteRegelwerk page={65}>
+              <p className="font-bold">
+                3.6 - Rettungsstaffel (Pool Lifesaver Relay) (4 x 50 m)
+              </p>
+              <ul className="my-4">
+                <li>1. Rettungssportler: 50 m Freistil</li>
+                <li>
+                  2. Rettungssportler: 50 m Flossenschwimmen,{" "}
+                  <b>Puppenaufnahme</b>
+                </li>
+                <li>3. Rettungssportler: 50 m Schleppen einer Puppe</li>
+                <li>
+                  4. Rettungssportler: 50 m Schleppen einer Puppe mit Flossen
+                </li>
+              </ul>
+              <p>
+                Nach dem Startsignal schwimmt der 1. Rettungssportler 50 m
+                Freistil. Der 2. Rettungssportler schwimmt 50 m Freistil mit
+                Flossen und holt die Puppe an die Wasseroberfläche. Der 3.
+                Rettungssportler wartet im Wasser mit mindestens einer Hand am
+                Beckenrand/Startblock, bis der Kopf der Puppe die
+                Wasseroberfläche durchbrochen hat. Danach schleppt er die Puppe
+                50 m.
+              </p>
+              <p>
+                Der 4. Rettungssportler trägt Flossen und wartet im Wasser mit
+                mindestens einer Hand am Beckenrand/Startblock auf den Anschlag
+                des 3. Rettungssportlers. Danach schleppt er die Puppe 50 m mit
+                Flossen.
+              </p>
+              <p>
+                Beim Heraufholen bzw. bei der Übergabe darf der ankommende
+                Rettungssportler die Puppe erst loslassen, wenn der nachfolgende
+                sie ergriffen hat. Ab dem Heraufholen der Puppe muss jederzeit
+                mindestens ein Rettungssportler permanent Kontakt mit mindestens
+                einer Hand zur Puppe halten.
+              </p>
+              <p>
+                [...] Bei einer Wassertiefe von mehr als 3 m wartet der 3.
+                Rettungssportler im Wasser mit einer Hand am
+                Beckenrand/Startblock in der anderen Hand die Puppe haltend auf
+                den Anschlag des 2. Rettungssportlers. [
+                <b>
+                  d.h. die Puppe muss nicht durch den zweiten Schwimmer
+                  hochgeholt werden.
+                </b>
+                ]
+              </p>
+              <p>
+                Für die 25-m-Bahn gilt für den 3. und 4. Rettungssportler: Bei
+                der Wende muss die Puppe bis zum Anschlag regelgerecht gehalten
+                werden. Nach dem Wendevorgang muss sich die Puppe wieder in der
+                korrekten Position befinden, wenn deren Kopf die 5-m-Markierung
+                (3. Rettungssportler) bzw. 10-m-Markierung (4. Rettungssportler)
+                erreicht.
+              </p>
+            </BlockquoteRegelwerk>
+            <Callout>
+              Wichtig für Wenderichter und Zeitnehmer sind primär drei Dinge:
+              <ul className="list-disc ml-4 mt-4">
+                <li>
+                  Der 4. Schwimmer hat mindestens eine Hand am Beckenrand, bis
+                  der Kopf der Puppe die Wasseroberfläche durchbrochen hat.
+                </li>
+                <li>
+                  Beim Hochholen der Puppe, während und nach der Übergabe durch
+                  den zweiten Schwimmer, muss ein ständiger Kontakt zur Puppe,
+                  durch den 2. Schwimmer oder den 3. Schwimmer gewährleistet
+                  sein. Die Puppe darf folglich nicht geworfen werden.
+                </li>
+                <li>
+                  Auf einer 25-m-Bahn muss die Puppe vom Schwimmer bis zum
+                  Anschlag an der Wende regelgerecht gehalten werden und darf
+                  zum Beispiel nicht geschoben oder an den Verschlüssen gehalten
+                  werden. Nach der Wende hat der Schwimmer 5 m (bzw. 10 m mit
+                  Flossen) Zeit, die Puppe wieder in die korrekte, regelgerechte
+                  Haltung zu bringen.
+                </li>
+              </ul>
+            </Callout>
+            <Callout>
+              Im Video unten ist die Staffel als "Mixed-Staffel" (d.h. mit Damen
+              und Herren) zu sehen, wie sie im deutschen Regelwerk nicht
+              vorkommt.
+            </Callout>
+            <IFrameContainer className="">
+              <iframe
+                src="https://www.youtube.com/embed/EwNrci3IFMA?si=WZrsc4ote4YDCH5r"
                 title="YouTube video player"
                 allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
                 referrerPolicy="strict-origin-when-cross-origin"
