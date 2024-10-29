@@ -45,6 +45,7 @@ import {
   TableHeader,
   TableRow,
 } from "@/client/components/ui/Table";
+import { toast } from "@/client/components/ui/useToast";
 import { requiredVolunteersCount } from "@/client/utils/wettkampf";
 import {
   volunteerAnzahlSchema,
@@ -216,7 +217,7 @@ export const RegistrierungsForm = ({
   wettkampf: Wettkampf;
   beforeSubmit?: () => void;
   afterSubmit?: () => void;
-  afterSuccessfulSubmit?: () => void;
+  afterSuccessfulSubmit?: (regId: string) => void;
 }) => {
   const form = useForm<z.infer<typeof formSchema>>({
     resolver: zodResolver(formSchema),
@@ -262,11 +263,6 @@ export const RegistrierungsForm = ({
     setRequiredVolunteers(req);
   }, [wettkampf, anzahlTeilnehmer]);
 
-  const reg = form.watch();
-  useEffect(() => {
-    console.log(reg);
-  }, [reg]);
-
   const onSubmit = async (values: z.infer<typeof formSchema>) => {
     try {
       if (beforeSubmit) beforeSubmit();
@@ -277,8 +273,19 @@ export const RegistrierungsForm = ({
       });
 
       if (modalResult) {
-        await register({ registrierung: values });
-        if (afterSuccessfulSubmit) afterSuccessfulSubmit();
+        try {
+          const registration = await register({ registrierung: values });
+          if (afterSuccessfulSubmit)
+            afterSuccessfulSubmit(registration.registration.id);
+        } catch (err) {
+          toast({
+            title:
+              "Es ist ein Fehler aufgetreten. Der Plattformverwalter wurde informiert.",
+            description:
+              "Du kannst versuchen, die Anmeldung erneut abzusenden.",
+            variant: "destructive",
+          });
+        }
       } else {
         if (afterSubmit) afterSubmit();
       }
@@ -831,6 +838,7 @@ export const RegistrierungsForm = ({
 
                     return (
                       <FormField
+                        key={`abfragenAntworten.abfrageAntworten.${i}.antwort`}
                         control={form.control}
                         name={`abfragenAntworten.abfrageAntworten.${i}.antwort`}
                         render={({ field }) => {
