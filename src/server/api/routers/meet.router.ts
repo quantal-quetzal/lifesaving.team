@@ -10,6 +10,7 @@ import { registrierungSchema } from "@/server/competitions/registrationSchema";
 import { prisma } from "@/server/db";
 import { createTransport } from "@/server/mail/mail";
 import { registrationHtml } from "@/server/mail/templates/competitionRegistration";
+import { errorHtml } from "@/server/mail/templates/error";
 import { HostedMeet } from "@prisma/client";
 import { TRPCError } from "@trpc/server";
 import * as tz from "date-fns-tz";
@@ -195,54 +196,98 @@ export const meetRouter = createTRPCRouter({
       }),
     )
     .mutation(async ({ input }) => {
-      const meet = await prisma.hostedMeet.findUniqueOrThrow({
-        where: { uid: input.registrierung.wettkampfUid },
-      });
+      try {
+        const meet = await prisma.hostedMeet.findUniqueOrThrow({
+          where: { uid: input.registrierung.wettkampfUid },
+        });
 
-      const wettkampf = parseWettkampfData(meet.json);
+        const wettkampf = parseWettkampfData(meet.json);
 
-      if (!isRegistrationOpen({ meet, wettkampf })) {
+        if (!isRegistrationOpen({ meet, wettkampf })) {
+          throw new TRPCError({
+            code: "BAD_REQUEST",
+            message: "Registration closed.",
+          });
+        }
+
+        const registration = await prisma.hostedMeetRegistration.create({
+          data: {
+            admission: null,
+            email: input.registrierung.email,
+            hostedMeetId: meet.id,
+            json: input.registrierung,
+          },
+          select: {
+            id: true,
+          },
+        });
+
+        const timeZone = "Europe/Berlin";
+        const now = new Date();
+        const zonedDate = tz.toZonedTime(now, timeZone);
+        const formattedDate = tz.format(zonedDate, "dd.MM.yyyy, HH:mm 'Uhr'", {
+          timeZone,
+        });
+
+        const filename = `Meldung-${slugify(input.registrierung.gliederung)}.xlsx`;
+        const buffer = generateMeldeunterlagenXlsx({
+          wettkampf,
+          registrierung: input.registrierung,
+        });
+
+        const attachments = [
+          {
+            filename,
+            content: buffer,
+            contentType:
+              "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+          },
+        ];
+
+        const transport = createTransport();
+        const html = registrationHtml({
+          registrationDateTimeFormatted: formattedDate,
+          registrierung: input.registrierung,
+          wettkampf,
+        });
+        await transport.sendMail({
+          to: input.registrierung.email,
+          cc: wettkampf.meldung?.email,
+          from: '"Lifesaving Team App" <app@lifesaving.team>',
+          subject: `Eingangsbestätigung Meldung ${input.registrierung.gliederung} zu ${wettkampf.name}`,
+          html,
+          attachments,
+        });
+
+        return { registration };
+      } catch (err) {
+        try {
+          const e = {
+            error: err as Error,
+            context: "While registering to a meet.",
+            additionalData: input.registrierung,
+          };
+
+          console.log("sending error report", e);
+
+          const html = errorHtml(e);
+          const transport = createTransport();
+          await transport.sendMail({
+            to: "felix@lifesaving.team",
+            from: '"Lifesaving Team App" <app@lifesaving.team>',
+            subject: `Fehlerbericht`,
+            html,
+          });
+        } catch (err) {
+          // Do nothing when the error happens here.
+          console.error("Error while sending error report.", err);
+        }
+
         throw new TRPCError({
+          cause: err,
           code: "BAD_REQUEST",
-          message: "Registration closed.",
+          message: "BÄM!",
         });
       }
-
-      const timeZone = "Europe/Berlin";
-      const now = new Date();
-      const zonedDate = tz.toZonedTime(now, timeZone);
-      const formattedDate = tz.format(zonedDate, "dd.MM.yyyy, HH:mm 'Uhr'", {
-        timeZone,
-      });
-
-      const filename = `Meldung-${slugify(input.registrierung.gliederung)}.xlsx`;
-      const buffer = generateMeldeunterlagenXlsx({
-        wettkampf,
-        registrierung: input.registrierung,
-      });
-
-      const attachments = [
-        {
-          filename,
-          content: buffer,
-          contentType:
-            "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
-        },
-      ];
-
-      const transport = createTransport();
-      const html = registrationHtml({
-        registrationDateTimeFormatted: formattedDate,
-        registrierung: input.registrierung,
-        wettkampf,
-      });
-      await transport.sendMail({
-        to: input.registrierung.email,
-        cc: wettkampf.meldung?.email,
-        from: '"Lifesaving Team App" <app@lifesaving.team>',
-        subject: `Eingangsbestätigung Meldung ${input.registrierung.gliederung} zu ${wettkampf.name}`,
-        html,
-        attachments,
-      });
     }),
 });

@@ -1,11 +1,13 @@
 "use client";
 
+import { MEET_SUCCESS } from "@/app/app/paths";
 import { H1, H2 } from "@/client/components/typography/Typography";
 import { IconButton } from "@/client/components/ui/Button";
 import { Wettkampf } from "@/server/competitions/competitionSchema";
 import { format } from "date-fns";
 import { de } from "date-fns/locale";
 import { ClipboardPenLine } from "lucide-react";
+import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { RegistrierungsForm } from "./RegistrierungsForm";
 
@@ -14,13 +16,14 @@ export const ClientRegistrierungPage = ({
 }: {
   wettkampf: Wettkampf;
 }) => {
+  const router = useRouter();
   const [disabled, setDisabled] = useState(false);
 
   return (
     <div className="w-full">
       <div className="flex justify-center p-2">
         <div className="max-w-4xl w-full mb-32 md:mb-40">
-          <H1>{wettkampf.name}</H1>
+          <H1 className="mb-4">{wettkampf.name}</H1>
           <H2 className="!font-normal mb-4">
             {format(wettkampf.startDatum, "eeee, dd.MM.yyyy", { locale: de })}{" "}
             in{" "}
@@ -34,8 +37,8 @@ export const ClientRegistrierungPage = ({
           <RegistrierungsForm
             wettkampf={wettkampf}
             beforeSubmit={() => setDisabled(true)}
-            afterSuccessfulSubmit={() => {
-              alert("success!");
+            afterSuccessfulSubmit={(regId) => {
+              router.push(`${MEET_SUCCESS}/${regId}`);
             }}
             afterSubmit={() => setDisabled(false)}
           />

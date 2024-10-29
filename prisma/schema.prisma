@@ -371,8 +371,31 @@ model HostedMeet {
     createdAt DateTime @default(now()) @map("created_at")
     updatedAt DateTime @updatedAt @map("updated_at")
 
+    HostedMeetRegistration HostedMeetRegistration[]
+
     @@index([organizationId])
     @@map("hosted_meet")
+}
+
+enum MeetAdmissionStatus {
+    ADMITTED
+    DECLINED
+}
+
+model HostedMeetRegistration {
+    id           String     @id @default(cuid()) @db.String(36)
+    hostedMeetId String     @db.String(36)
+    meet         HostedMeet @relation(fields: [hostedMeetId], references: [id])
+
+    admission MeetAdmissionStatus?
+    json      Json                 @db.JsonB
+    email     String
+
+    createdAt DateTime @default(now()) @map("created_at")
+    updatedAt DateTime @updatedAt @map("updated_at")
+
+    @@index([hostedMeetId])
+    @@map("hosted_meet_registration")
 }
 
 model TrainingSession {

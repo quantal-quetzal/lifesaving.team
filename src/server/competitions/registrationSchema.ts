@@ -128,4 +128,9 @@ export const registrierungSchema = z.object({
   abfragenAntworten: abfragenAntwortSchema.nullish(),
 });
 
+export const parseRegistrierung = (data: unknown): Registrierung => {
+  const parsedRegistrierung = registrierungSchema.parse(data);
+  return parsedRegistrierung;
+};
+
 export type Registrierung = z.infer<typeof registrierungSchema>;
