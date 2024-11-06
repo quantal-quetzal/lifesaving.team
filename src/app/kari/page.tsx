@@ -373,6 +373,105 @@ const Page = () => {
                 </LI>
               </UL>
             </Callout>
+            <H3 className="mb-4">Start-, Zieleinlauf- und Fehlermeldekarten</H3>
+            Folgende Karten müssen, je nach Position von den Kampfrichtern
+            ausgefüllt werden. Das Eintragen soll zügig und immer nach dem
+            gleichen Muster, d.h. zum Beispiel immer die Zeit des gleichen
+            Zeitnehmers oben erfolgen.
+            <div className="flex flex-col gap-8">
+              <div className="flex flex-col gap-2">
+                <Callout>
+                  Die Startkarten sind mittlerweile immer vorausgefüllt. Vor dem
+                  Start muss sichergestellt werden, dass der richtige Starter
+                  oder die richtige Staffel am Start steht. Die gestoppten
+                  Zeiten werden bei "Zeit 1" und "Zeit 2", wie auf der Uhr zu
+                  lesen eingetragen. Eine dritte Zeit, z.B. von Obmann/-frau
+                  wird eingetragen wo Platz ist und entsprechend vermerkt (z.B.
+                  bei "Automatische Zeit").
+                  <br />
+                  Die Karte muss von <b>mindestens einem</b> Zeitnehmer der Bahn
+                  unterzeichnet werden.
+                </Callout>
+                <Image
+                  className="self-center"
+                  src="/images/kari/start.png"
+                  alt="Startkarte"
+                  width={559}
+                  height={800}
+                />
+              </div>
+              <div className="flex flex-col gap-2">
+                <Callout>
+                  Wie unter "Tipps" vermerkt: Zielrichter notieren die
+                  Reihenfolge ggf. zunächst blind auf der Rückseite der
+                  Zielkarte, um die Augen nicht vom Anschlagsbereich nehmen zu
+                  müssen. Auch diese Karten sind häufig vorausgefüllt. In dem
+                  Fall ist unbedingt darauf zu achten, dass die richtig Karte im
+                  richtigen Lauf benutzt wird.
+                  <br />
+                  Die Karte muss unterzeichnet werden.
+                </Callout>
+                <Image
+                  className="self-center"
+                  src="/images/kari/ziel.jpg"
+                  alt="Zieleinlaufkarte"
+                  width={559}
+                  height={800}
+                />
+              </div>
+              <div className="flex flex-col gap-2">
+                <Callout>
+                  Wenn Fehler beobachtet werden ist eine Fehlerkarte{" "}
+                  <b>vollständig</b> auszufüllen. Insbesondere die folgenden
+                  Angaben im oberen Teil sind wichtig für die Zuordnung und um
+                  die Form zu wahren.
+                  <ul className="list-disc mt-4 ml-4">
+                    <li>
+                      Name (des Starters oder, bei Staffeln der Mannschaftsname)
+                    </li>
+                    <li>Alterklasse</li>
+                    <li>Geschlecht (M/W)</li>
+                    <li>Wettkampf bzw. Disziplin</li>
+                    <li>Lauf</li>
+                    <li>Bahn</li>
+                  </ul>
+                  <br />
+                  Die <b>Beanstandung</b> muss möglichst genau, mit Angabe des
+                  exakten Fehlers und, sofern sinnvoll folgenden Angaben
+                  ausgefüllt werden. Dabei ist nach Möglichkeit die Formulierung
+                  aus dem Regelwerk zu verwenden.
+                  <ul className="list-disc mt-4 ml-4">
+                    <li>Fehlercode laut Regelwerk (im Zweifel weglassen)</li>
+                    <li>Position des Sportlers in der Staffel</li>
+                    <li>
+                      Wo der Fehler stattgefunden hat (z.B. "bei etwa 10m bis
+                      15m", "unmittelbar vor der Wende")
+                    </li>
+                    <li>
+                      Über welche Distanz der Fehler vorlag (z.B. "ca. drei
+                      Meter weit")
+                    </li>
+                    <li>
+                      Ob der Fehler einmalig oder mehrfach auf der Strecke
+                      vorkam
+                    </li>
+                  </ul>
+                  <br />
+                  <b>
+                    Die Fehlermeldekarte muss vom Kampfrichter unterzeichnet und
+                    dem Wettkampfleiter (nicht direkt der Auswertung) zugeführt
+                    werden.
+                  </b>
+                </Callout>
+                <Image
+                  className="self-center"
+                  src="/images/kari/fehler.jpg"
+                  alt="Fehlermeldekarte"
+                  width={559}
+                  height={800}
+                />
+              </div>
+            </div>
           </div>
 
           <SectionHeading>Staffeln</SectionHeading>

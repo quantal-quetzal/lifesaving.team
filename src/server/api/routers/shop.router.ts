@@ -80,7 +80,10 @@ export const shopRouter = createTRPCRouter({
     .input(z.object({ shopSlug: z.string() }))
     .query(async ({ input }) => {
       return await prisma.bulkSale.findFirst({
-        where: { shop: { slug: input.shopSlug } },
+        where: {
+          shop: { slug: input.shopSlug },
+          end: { gte: new Date() },
+        },
         select: {
           id: true,
           start: true,
