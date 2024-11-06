@@ -472,6 +472,39 @@ const Page = () => {
                 />
               </div>
             </div>
+            <H3 className="mb-4">Stoppuhr</H3>
+            <div className="flex flex-col gap-8">
+              <Callout>
+                Eine Stoppuhr hat fast immer drei wesentliche Tasten. Mit der{" "}
+                <b>"Start/Stop"-Taste</b> (normalerweise rechts über dem
+                Display) kann die Zeit gestartet und wieder gestoppt werden. Mit
+                der <b>"Reset"-Taste</b> (normalerweise links über dem Display)
+                wird die Uhr auf "Null" zurückgestellt. Die "Reset"-Taste wird
+                zudem dafür genutzt, Zwischenzeiten zu nehmen, was allerdings
+                bei Wettkämpfen der DLRG nie von den Kampfrichtern gemacht
+                werden sollte.
+                <br />
+                Mit der <b>"Mode"-Taste</b> kann zwischen verschiedenen
+                Funktionen der Uhren (abhängig vom Modell: Uhrzeit, Timer, Alarm
+                etc.) umgeschaltet werden. Diese Taste sollte normalerweise
+                nicht bedient werden, man muss allerdings wissen, wie man wieder
+                zur normalen Stoppuhr-Funktion zurückkommt, sollte man
+                versehentlich in einen anderen Modus gewechselt haben.
+                <br />
+                <br />
+                Uhren werden je nach Veranstaltung vom Ausrichter gestellt oder
+                vom Kampfrichter mitgebracht und vor Ort geprüft. Jeder
+                Zeitnehmer muss sich vor dem Einsatz mit zu nutzenden Uhr
+                beschäftigen und diese bedienen können.
+              </Callout>
+              <Image
+                className="self-center"
+                src="/images/kari/stoppuhr.jpeg"
+                alt="Stoppuhr"
+                width={559}
+                height={800}
+              />
+            </div>
           </div>
 
           <SectionHeading>Staffeln</SectionHeading>
