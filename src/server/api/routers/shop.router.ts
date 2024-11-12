@@ -437,68 +437,77 @@ export const shopRouter = createTRPCRouter({
   confirmOrder: publicProcedure
     .input(z.object({ token: z.any() }))
     .mutation(async ({ input }) => {
-      if (typeof input.token !== "string") return false;
-
-      const validationResponse = validateJsonWebToken({
-        tokenToValidate: input.token,
-        expectedAction: "confirm-order",
-      });
-
-      if (validationResponse.success) {
-        const existingOrder = await prisma.shopOrder.findUnique({
-          where: { id: validationResponse.data.id, status: "CREATED" },
-          select: { id: true },
-        });
-        if (!existingOrder) return false;
-
-        const updatedOrder = await prisma.shopOrder.update({
-          where: { id: existingOrder.id },
-          data: { status: "COMPLETED" },
-          select: {
-            customer: { select: { email: true } },
-            orderedItems: {
-              select: {
-                item: { select: { name: true } },
-                itemCombinationId: true,
-                itemCombination: { select: { size: true, variant: true } },
-                price: true,
-              },
-            },
-          },
-        });
-
-        for (const item of updatedOrder.orderedItems) {
-          await prisma.itemCombination.updateMany({
-            where: { id: item.itemCombinationId, stock: { not: null } },
-            data: { stock: { decrement: 1 } },
-          });
-        }
-
-        const transport = createTransport();
-        const html = orderCompleteHtml({
-          supportEmail: "support@neuenkirchen.dlrg.de",
-          thanksText:
-            "Vielen Dank für deine Bestellung im Online Shop der DLRG Neuenkirchen/Wettringen. Hier noch einmal die Übersicht der bestellten Artikel.",
-          items: updatedOrder.orderedItems.map((item) => ({
-            artNumber: item.itemCombinationId + "",
-            description: `${item.item.name}, Gr. ${item.itemCombination.size.label}, ${item.itemCombination.variant.label}`,
-            price: item.price,
-          })),
-          totalAmount: updatedOrder.orderedItems.reduce(
-            (prev, curr) => prev + curr.price,
-            0,
-          ),
-        });
-        await transport.sendMail({
-          to: updatedOrder.customer?.email,
-          from: '"Lifesaving Team App" <app@lifesaving.team>',
-          subject: "Deine Bestellung ist bestätigt",
-          html,
-        });
-
-        return true;
-      } else {
-        return false;
-      }
+      return await confirmOrder({ token: input.token });
     }),
 });
+
+export const confirmOrder = async ({ token }: { token: unknown }) => {
+  if (typeof token !== "string") return false;
+  const validationResponse = validateJsonWebToken({
+    tokenToValidate: token,
+    expectedAction: "confirm-order",
+  });
+
+  if (validationResponse.success) {
+    const existingCompletedOrder = await prisma.shopOrder.findUnique({
+      where: { id: validationResponse.data.id, status: "COMPLETED" },
+      select: { id: true },
+    });
+    if (existingCompletedOrder) return true;
+
+    const existingOrder = await prisma.shopOrder.findUnique({
+      where: { id: validationResponse.data.id, status: "CREATED" },
+      select: { id: true },
+    });
+    if (!existingOrder) return false;
+
+    const updatedOrder = await prisma.shopOrder.update({
+      where: { id: existingOrder.id },
+      data: { status: "COMPLETED" },
+      select: {
+        customer: { select: { email: true } },
+        orderedItems: {
+          select: {
+            item: { select: { name: true } },
+            itemCombinationId: true,
+            itemCombination: { select: { size: true, variant: true } },
+            price: true,
+          },
+        },
+      },
+    });
+
+    for (const item of updatedOrder.orderedItems) {
+      await prisma.itemCombination.updateMany({
+        where: { id: item.itemCombinationId, stock: { not: null } },
+        data: { stock: { decrement: 1 } },
+      });
+    }
+
+    const transport = createTransport();
+    const html = orderCompleteHtml({
+      supportEmail: "support@neuenkirchen.dlrg.de",
+      thanksText:
+        "Vielen Dank für deine Bestellung im Online Shop der DLRG Neuenkirchen/Wettringen. Hier noch einmal die Übersicht der bestellten Artikel.",
+      items: updatedOrder.orderedItems.map((item) => ({
+        artNumber: item.itemCombinationId + "",
+        description: `${item.item.name}, Gr. ${item.itemCombination.size.label}, ${item.itemCombination.variant.label}`,
+        price: item.price,
+      })),
+      totalAmount: updatedOrder.orderedItems.reduce(
+        (prev, curr) => prev + curr.price,
+        0,
+      ),
+    });
+    await transport.sendMail({
+      to: updatedOrder.customer?.email,
+      from: '"Lifesaving Team App" <app@lifesaving.team>',
+      subject: "Deine Bestellung ist bestätigt",
+      html,
+    });
+
+    return true;
+  } else {
+    return false;
+  }
+};

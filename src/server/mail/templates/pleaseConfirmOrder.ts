@@ -38,7 +38,6 @@ const pleaseConfirmOrder = ({
 
       <mj-table>
         <tr>
-          <th style="text-align:left">Art.nr.</th>
           <th style="text-align:left">Bezeichnung</th>
           <th style="text-align:right">Preis</th>
         </tr>
@@ -46,10 +45,9 @@ const pleaseConfirmOrder = ({
           .map(
             (item) => `
         <tr>
-          <td>${item.artNumber}</td>
           <td>${item.description}</td>
           <td style="text-align:right">${priceFormatter.format(item.price)}</td>
-        </tr>`
+        </tr>`,
           )
           .join("")}
         <tr>
@@ -58,7 +56,7 @@ const pleaseConfirmOrder = ({
         <tr style="border-top: 1px solid black">
           <td colspan=2 style="font-weight: bold; text-align:right">Summe</td>
           <td style="font-weight: bold; text-align:right">${priceFormatter.format(
-            totalAmount
+            totalAmount,
           )}</td>
         </tr>
       </mj-table>
@@ -69,7 +67,7 @@ const pleaseConfirmOrder = ({
 
   <mj-section>
     <mj-column>
-      <mj-text font-size="12px" align="center">© 2023 Lifesaving Team</mj-text>
+      <mj-text font-size="12px" align="center">© 2024 Lifesaving Team</mj-text>
     </mj-column>
   </mj-section>
 

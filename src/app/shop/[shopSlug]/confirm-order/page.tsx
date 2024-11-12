@@ -1,34 +1,26 @@
 import { H3 } from "@/client/components/typography/Typography";
-import { useShopPathname } from "@/client/hooks/useShopPathname";
-import { api } from "@/utils/api";
+import { confirmOrder } from "@/server/api/routers/shop.router";
 import Image from "next/image";
-import { useRouter } from "next/router";
-import { useEffect, useState } from "react";
+import { z } from "zod";
 
-const ConfirmationPage = () => {
-  const shopPathname = useShopPathname();
-  const router = useRouter();
-  const token = router.query.token;
+const pageParamsSchema = z.object({
+  params: z.object({
+    shopSlug: z.string(),
+  }),
+  searchParams: z.object({
+    token: z.string(),
+  }),
+});
 
-  const [tokenValid, setTokenValid] = useState<boolean | null>(null);
-  const { mutateAsync: confirmOrder, isLoading } =
-    api.shop.confirmOrder.useMutation();
+const ConfirmationPage = async (pageParams: unknown) => {
+  console.log({ pageParams });
 
-  useEffect(() => {
-    const func = async () => {
-      try {
-        const valid = await confirmOrder({ token });
-        setTokenValid(valid);
-      } catch (error) {
-        setTokenValid(false);
-      }
-    };
-    if (token) {
-      func();
-    } else {
-      setTokenValid(false);
-    }
-  }, [token]);
+  const { params, searchParams } = pageParamsSchema.parse(pageParams);
+
+  const shopPathname = `/shop/${params.shopSlug}`;
+  const token = searchParams.token;
+
+  const tokenValid = await confirmOrder({ token });
 
   return (
     <div className="bg-muted w-full h-screen flex items-center justify-center">
@@ -52,9 +44,7 @@ const ConfirmationPage = () => {
           className="flex-1 flex items-center justify-center bg-white"
         >
           <div className="w-full h-full flex flex-col gap-4 items-center justify-center p-5 text-center max-w-[400px]">
-            {tokenValid === null || isLoading ? (
-              <H3>Bitte warten...</H3>
-            ) : tokenValid ? (
+            {tokenValid ? (
               <>
                 <div className="flex flex-row gap-2 items-center">
                   <H3>Bestellung bestätigt!</H3>
@@ -65,7 +55,7 @@ const ConfirmationPage = () => {
                   deinen Einkauf!
                 </p>
                 <p className="text-muted-foreground text-sm">
-                  Melde dich gerne bei
+                  Melde dich gerne bei{" "}
                   <a
                     className="underline"
                     href="mailto:support@neuenkirchen.dlrg.de"

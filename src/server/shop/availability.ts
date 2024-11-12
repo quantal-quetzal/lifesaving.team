@@ -112,6 +112,8 @@ export const getAvailableItems = async ({
                 select: {
                   name: true,
                   description: true,
+                  start: true,
+                  end: true,
                 },
               },
             },

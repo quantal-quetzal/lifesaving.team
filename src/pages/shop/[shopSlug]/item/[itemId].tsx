@@ -66,7 +66,7 @@ const Page: NextPage = () => {
       .filter(
         (value, index, arr) => arr.map((i) => i.id).indexOf(value.id) === index,
       )
-      .sort((a, b) => a.id.localeCompare(b.id)) ?? [];
+      .sort((a, b) => a.label.localeCompare(b.label)) ?? [];
 
   useEffect(() => {
     if (!!parsedVariantId && !!parsedSizeId) {

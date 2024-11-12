@@ -20,7 +20,7 @@ export const ShopLayout = ({
       {children}
       <Section>
         <div className="p-5 w-full flex flex-row justify-center text-xs">
-          <span className="">© Felix Gehring, 2023</span>
+          <span className="">© Felix Gehring, 2024</span>
         </div>
       </Section>
     </div>
