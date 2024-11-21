@@ -79,6 +79,12 @@ const Page: NextPage = () => {
     }
   }, [item, variantId, sizeId]);
 
+  const itemInStock =
+    item &&
+    cart &&
+    selectedCombination &&
+    (selectedCombination.stock === null || selectedCombination.stock > 0);
+
   return (
     <ShopLayout
       title={
@@ -249,51 +255,56 @@ const Page: NextPage = () => {
                       </span>
                     )}
                 </div>
-                <div className="flex pt-5">
-                  <Button
-                    onClick={() => {
-                      if (item && cart && selectedCombination) {
-                        cart.addItem({
-                          uid: cuid(),
-                          itemId: item.id,
-                          itemCombinationId: selectedCombination.id,
-                          originalSelection: {
-                            name: item.name,
-                            description: item.description,
-                            price: selectedCombination.price,
-                            size: selectedCombination.size,
-                            variant: selectedCombination.variant,
-                            images: item.images.map((img) => ({
-                              src: img.src,
-                              alt: img.alt,
-                            })),
-                          },
-                        });
-                        toaster.toast({
-                          title: "✅ Artikel zum Warenkorb hinzugefügt",
-                          description: (
-                            <span>
-                              Möchtest du jetzt{" "}
-                              <Link
-                                className="underline"
-                                href={`${pathname}/cart`}
-                              >
-                                zum Warenkorb
-                              </Link>{" "}
-                              gehen oder{" "}
-                              <Link className="underline" href={`${pathname}/`}>
-                                andere Artikel
-                              </Link>{" "}
-                              durchstöbern?
-                            </span>
-                          ),
-                        });
-                      }
-                    }}
-                  >
-                    In den Warenkorb
-                  </Button>
-                </div>
+                {itemInStock && (
+                  <div className="flex pt-5">
+                    <Button
+                      onClick={() => {
+                        if (itemInStock) {
+                          cart.addItem({
+                            uid: cuid(),
+                            itemId: item.id,
+                            itemCombinationId: selectedCombination.id,
+                            originalSelection: {
+                              name: item.name,
+                              description: item.description,
+                              price: selectedCombination.price,
+                              size: selectedCombination.size,
+                              variant: selectedCombination.variant,
+                              images: item.images.map((img) => ({
+                                src: img.src,
+                                alt: img.alt,
+                              })),
+                            },
+                          });
+                          toaster.toast({
+                            title: "✅ Artikel zum Warenkorb hinzugefügt",
+                            description: (
+                              <span>
+                                Möchtest du jetzt{" "}
+                                <Link
+                                  className="underline"
+                                  href={`${pathname}/cart`}
+                                >
+                                  zum Warenkorb
+                                </Link>{" "}
+                                gehen oder{" "}
+                                <Link
+                                  className="underline"
+                                  href={`${pathname}/`}
+                                >
+                                  andere Artikel
+                                </Link>{" "}
+                                durchstöbern?
+                              </span>
+                            ),
+                          });
+                        }
+                      }}
+                    >
+                      In den Warenkorb
+                    </Button>
+                  </div>
+                )}
               </div>
             </div>
           </div>
