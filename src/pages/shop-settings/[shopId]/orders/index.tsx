@@ -42,7 +42,7 @@ const Expanded = ({
   return (
     <TableRow>
       <TableCell></TableCell>
-      <TableCell colSpan={3}>
+      <TableCell colSpan={4}>
         <div className="flex flex-col md:flex-row gap-y-10 gap-x-16">
           <div id={`order-${order.id}-contact-info`} className="flex flex-col">
             <span className="font-bold mb-1">Rechnungsadresse</span>
@@ -66,7 +66,10 @@ const Expanded = ({
                     className="flex flex-row w-full justify-between gap-2"
                   >
                     <div className="flex gap-2">
-                      <span className="text-muted-foreground">
+                      <span
+                        className="text-muted-foreground max-w-32 truncate"
+                        title={orderedItem.itemCombinationId}
+                      >
                         Art.Nr. {orderedItem.itemCombinationId.toString()}
                       </span>
                       <span>{`${orderedItem.item.name}, Gr. ${orderedItem.size.label}, ${orderedItem.variant.label}`}</span>
@@ -183,7 +186,7 @@ const Page: NextPage = () => {
                   />
                 </div>
               </TableHead>
-              <TableHead>Nr.</TableHead>
+              <TableHead className="hidden md:table-cell">Nr.</TableHead>
               <TableHead>Besteller*in</TableHead>
               <TableHead>Artikel</TableHead>
               <TableHead>Summe</TableHead>
@@ -216,9 +219,14 @@ const Page: NextPage = () => {
                             />
                           </div>
                         </TableCell>
-                        <TableCell className="md:w-[80px]">
+                        <TableCell className="hidden md:table-cell md:w-[80px]">
                           <Badge variant={"secondary"}>
-                            {order.id.toString()}
+                            <span
+                              className="max-w-32 truncate"
+                              title={order.id}
+                            >
+                              {order.id}
+                            </span>
                           </Badge>
                         </TableCell>
                         <TableCell>
