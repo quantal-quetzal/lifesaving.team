@@ -51,7 +51,7 @@ export const requiredCertificatesForAthlete = ({
 
   const age = differenceInYears(startberechtigungValidAt, athlete.dateOfBirth);
 
-  if (age <= 10) return ["DSA Silber", "DSA Gold"];
+  if (age < 10) return ["DSA Silber", "DSA Gold"];
   if (age <= 12) return ["DSA Gold", "DRSA Bronze"];
   if (age <= 15) return ["DRSA Bronze", "DRSA Silber"];
   if (age <= 49) return ["DRSA Silber", "DRSA Gold"];
