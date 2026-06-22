@@ -9,13 +9,6 @@ export const tEnApp = {
     Analytics: "Analytics",
     Competitions: "Competitions",
     Courses: "Courses",
-    Shop: {
-      title: "Shop",
-      items: "Items",
-      orders: "Orders",
-      customers: "Customers",
-      bulkSales: "Bulk Sales",
-    },
   },
   AnalyticsPage: { Title: "Analytics" },
   AthletePage: {
@@ -33,11 +26,5 @@ export const tEnApp = {
   },
   CompetitionFeedItemIdPage: {
     Title: "Competition",
-  },
-  ShopPage: {
-    Title: "Shop",
-    OrdersTitle: "Orders",
-    ItemsTitle: "Artikel",
-    BulkSalesTitle: "Bulk Sales",
   },
 };

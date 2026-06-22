@@ -35,9 +35,6 @@ export const env = createEnv({
     AWS_SECRET_ACCESS_KEY: z.string().min(1),
     MEDIA_BUCKET: z.string().min(1),
 
-    PAYPAL_CLIENT_SECRET: z.string().min(1),
-    PAYPAL_URL: z.string().min(1),
-
     OPENAI_API_KEY: z.string().min(1),
   },
 
@@ -54,8 +51,6 @@ export const env = createEnv({
       .string()
       .min(1)
       .transform((url) => (url.startsWith("http") ? url : `https://${url}`)),
-
-    NEXT_PUBLIC_PAYPAL_CLIENT_ID: z.string().min(1),
   },
 
   /**
@@ -81,9 +76,6 @@ export const env = createEnv({
     AWS_ACCESS_KEY_ID: process.env.AWS_ACCESS_KEY_ID,
     AWS_SECRET_ACCESS_KEY: process.env.AWS_SECRET_ACCESS_KEY,
     MEDIA_BUCKET: process.env.MEDIA_BUCKET,
-    NEXT_PUBLIC_PAYPAL_CLIENT_ID: process.env.NEXT_PUBLIC_PAYPAL_CLIENT_ID,
-    PAYPAL_CLIENT_SECRET: process.env.PAYPAL_CLIENT_SECRET,
-    PAYPAL_URL: process.env.PAYPAL_URL,
     OPENAI_API_KEY: process.env.OPENAI_API_KEY,
   },
   /**

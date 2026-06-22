@@ -17,7 +17,6 @@ import {
   Medal,
   MenuIcon,
   Plus,
-  ShoppingCart,
   Users,
   XIcon,
 } from "lucide-react";
@@ -25,7 +24,6 @@ import { signOut, useSession } from "next-auth/react";
 import Head from "next/head";
 import Link from "next/link";
 import React, { ReactElement, ReactNode, useState } from "react";
-import { useRole } from "../hooks/useRole";
 import { cn } from "../utils";
 import { NiceCreateNewOrganizationModal } from "./general/modals/CreateNewOrganizationModal";
 import { H2 } from "./typography/Typography";
@@ -51,7 +49,6 @@ interface LayoutProps {
 
 const Navigation = ({ onLinkClick }: { onLinkClick?: () => void }) => {
   const t = useAppTranslations();
-  const role = useRole();
   const { data: trainingGroups } = api.trainingGroup.allTrainingGroups.useQuery(
     undefined,
     { staleTime: Infinity },
@@ -60,10 +57,6 @@ const Navigation = ({ onLinkClick }: { onLinkClick?: () => void }) => {
     undefined,
     { staleTime: Infinity },
   );
-
-  const { data: shop } = api.shopSettings.getFirstShop.useQuery(undefined, {
-    staleTime: Infinity,
-  });
 
   const entries: {
     label: string;
@@ -98,27 +91,6 @@ const Navigation = ({ onLinkClick }: { onLinkClick?: () => void }) => {
         href: `/squad/${squad.id}`,
       })),
     },
-    role.isOwner && !!shop
-      ? {
-          label: t.Navigation.Shop.title,
-          href: `/shop-settings/${shop.id}`,
-          icon: ShoppingCart,
-          subEntries: [
-            {
-              label: t.Navigation.Shop.items,
-              href: `/shop-settings/${shop.id}/items`,
-            },
-            {
-              label: t.Navigation.Shop.orders,
-              href: `/shop-settings/${shop.id}/orders`,
-            },
-            {
-              label: t.Navigation.Shop.bulkSales,
-              href: `/shop-settings/${shop.id}/bulkSales`,
-            },
-          ],
-        }
-      : undefined,
   ].flatMap((e) => (e ? [e] : []));
 
   return (
