@@ -1,28 +1,26 @@
+import { auth } from "@/auth";
 import { IconButton } from "@/client/components/ui/Button";
 import { env } from "@/env.mjs";
 import { LogIn } from "lucide-react";
-import { getServerSession } from "next-auth";
 import Image from "next/image";
 import Link from "next/link";
 import { ReactNode } from "react";
 
-const LogInButton = async () => {
-  const session = await getServerSession();
-
-  const href = !!session
-    ? "/dashboard"
-    : `/auth/signIn?callbackUrl=${env.VERCEL_PROJECT_PRODUCTION_URL ? "https://" + env.VERCEL_PROJECT_PRODUCTION_URL : env.NEXTAUTH_URL}/dashboard`;
+const LoginButton = async () => {
+  const session = await auth();
+  const isSignedIn = !!session;
+  const signInHref = `/auth/signIn?callbackUrl=${env.VERCEL_PROJECT_PRODUCTION_URL ? "https://" + env.VERCEL_PROJECT_PRODUCTION_URL : env.NEXTAUTH_URL}/dashboard`;
 
   return (
-    <Link href={href}>
+    <Link href={isSignedIn ? "/dashboard" : signInHref}>
       <IconButton
         className="text-white"
         variant={"outline"}
         size={"sm"}
         icon={LogIn}
-        title={!!session ? "Go to your Dashboard" : "Sign in"}
+        title={isSignedIn ? "Go to your Dashboard" : "Sign in"}
       >
-        {!!session ? "Go to your Dashboard" : "Sign in"}
+        {isSignedIn ? "Go to your Dashboard" : "Sign in"}
       </IconButton>
     </Link>
   );
@@ -48,7 +46,7 @@ export const LandingFrame = async ({ children }: { children: ReactNode }) => {
                 Lifesaving Team
               </li>
             </ul>
-            <LogInButton />
+            <LoginButton />
           </nav>
           <div className="h-16" />
           {children}

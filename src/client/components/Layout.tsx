@@ -275,7 +275,7 @@ const UserSettingsPopover = ({ children }: { children: ReactNode }) => {
           </DropdownMenuItem>
           <DropdownMenuSeparator />
           <DropdownMenuItem
-            onClick={() => signOut({ callbackUrl: "/auth/signIn?logout=1" })}
+            onClick={() => signOut({ redirectTo: "/auth/signIn?logout=1" })}
           >
             <LogOut className="mr-2 h-4 w-4" />
             <span>Log out</span>
