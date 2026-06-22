@@ -303,7 +303,7 @@ export const athleteRouter = createTRPCRouter({
 
       const response = await fetch(uploadUrl, {
         method: "PUT",
-        body: pdfBytes,
+        body: new Uint8Array(pdfBytes).buffer,
         headers: {
           "Content-Type": "application/pdf",
         },
