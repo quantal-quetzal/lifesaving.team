@@ -96,27 +96,30 @@ export const AthleteDetailsForm = ({
     },
     resolver: zodResolver(formSchema),
   });
+  const { dirtyFields, isDirty } = form.formState;
 
   const { data: athlete } = api.athlete.getById.useQuery(
     { id: id! },
     {
       enabled: !!id,
       onSuccess: (athlete) => {
-        form.reset({
-          name: athlete?.name ?? "",
-          dateOfBirth: athlete?.dateOfBirth,
-          gender: athlete?.gender,
-          address: {
-            addressLine1: athlete?.address?.addressLine1 ?? "",
-            addressLine2: athlete?.address?.addressLine2 ?? "",
-            zipCode: athlete?.address?.zipCode ?? "",
-            city: athlete?.address?.city ?? "",
-            country: athlete?.address?.country ?? "",
+        form.reset(
+          {
+            name: athlete?.name ?? "",
+            dateOfBirth: athlete?.dateOfBirth,
+            gender: athlete?.gender,
+            address: {
+              addressLine1: athlete?.address?.addressLine1 ?? "",
+              addressLine2: athlete?.address?.addressLine2 ?? "",
+              zipCode: athlete?.address?.zipCode ?? "",
+              city: athlete?.address?.city ?? "",
+              country: athlete?.address?.country ?? "",
+            },
+            orgEntryDate: athlete?.orgEntryDate,
           },
-          orgEntryDate: athlete?.orgEntryDate,
-        });
+          { keepDirtyValues: Object.keys(dirtyFields).length > 0 },
+        );
       },
-      staleTime: Infinity,
     },
   );
 
@@ -132,6 +135,7 @@ export const AthleteDetailsForm = ({
           id,
           ...values,
         });
+        form.reset(values);
       }
       if (afterSuccessfulSubmit) afterSuccessfulSubmit();
     } catch (error) {
@@ -348,7 +352,7 @@ export const AthleteDetailsForm = ({
           icon={Pen}
           type="submit"
           loading={isSubmitting}
-          disabled={isSubmitting || !form.formState.isDirty}
+          disabled={isSubmitting || !isDirty}
           title="Submit"
           className="w-full md:w-auto"
         >
