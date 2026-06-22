@@ -1,4 +1,4 @@
-import { MembershipRole } from "@prisma/client";
+import { MembershipRole } from "@/generated/prisma/enums";
 import { useSession } from "next-auth/react";
 
 export const useRole = () => {

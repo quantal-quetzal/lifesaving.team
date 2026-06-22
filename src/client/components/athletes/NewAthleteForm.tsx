@@ -2,7 +2,7 @@
 
 import { api } from "@/utils/api";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { Gender } from "@prisma/client";
+import { Gender } from "@/generated/prisma/enums";
 import { format } from "date-fns";
 import { useEffect, useState } from "react";
 import { useForm } from "react-hook-form";

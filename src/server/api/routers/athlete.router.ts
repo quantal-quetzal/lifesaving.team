@@ -11,7 +11,7 @@ import {
 } from "@/utils/athletes";
 import { ContentType } from "@/utils/contentTypes";
 import { Landesverband } from "@/utils/landesverband";
-import { Gender } from "@prisma/client";
+import { Gender } from "@/generated/prisma/enums";
 import { format } from "date-fns";
 import { z } from "zod";
 import {

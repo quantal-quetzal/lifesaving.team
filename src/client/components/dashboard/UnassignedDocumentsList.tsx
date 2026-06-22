@@ -1,6 +1,6 @@
 import { api } from "@/utils/api";
+import type { DocumentUploadType } from "@/generated/prisma/enums";
 import NiceModal from "@ebay/nice-modal-react";
-import type { $Enums } from "@prisma/client";
 import { format } from "date-fns";
 import { BookOpenCheck } from "lucide-react";
 import { IconButton } from "../ui/Button";
@@ -18,7 +18,7 @@ export const typeToString = ({
   type,
   short,
 }: {
-  type: $Enums.DocumentUploadType;
+  type: DocumentUploadType;
   short?: boolean;
 }) => {
   if (type === "HEALTH_STATUS_SELF_CERTIFICATION") {

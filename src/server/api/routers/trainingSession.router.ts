@@ -1,6 +1,6 @@
 import { prisma } from "@/server/db";
 import { generateTrainingSessionsFormSeries } from "@/server/trainings/generateTrainingSessionsFormSeries";
-import { Prisma } from "@prisma/client";
+import { Prisma } from "@/generated/prisma/client";
 import { z } from "zod";
 import { createTRPCRouter, organizationProcedure } from "../trpc";
 

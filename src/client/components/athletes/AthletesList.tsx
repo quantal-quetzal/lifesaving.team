@@ -1,5 +1,5 @@
 import { api } from "@/utils/api";
-import { Gender } from "@prisma/client";
+import { Gender } from "@/generated/prisma/enums";
 import { format } from "date-fns";
 import { Archive, MoreVertical } from "lucide-react";
 import Link from "next/link";
