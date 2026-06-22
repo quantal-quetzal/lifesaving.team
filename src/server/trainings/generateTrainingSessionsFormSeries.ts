@@ -1,9 +1,9 @@
-import {
+import type {
   Recurring,
-  RecursEvery,
   TrainingSeries,
   TrainingSession,
-} from "@prisma/client";
+} from "@/generated/prisma/browser";
+import { RecursEvery } from "@/generated/prisma/enums";
 import { addDays, addMonths, addWeeks } from "date-fns";
 import * as tz from "date-fns-tz";
 

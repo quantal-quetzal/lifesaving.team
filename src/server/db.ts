@@ -1,15 +1,21 @@
 import { env } from "@/env.mjs";
-import { PrismaClient } from "@prisma/client";
+import { PrismaClient } from "@/generated/prisma/client";
+import { PrismaPg } from "@prisma/adapter-pg";
 
-const globalForPrisma = globalThis as unknown as {
-  prisma: PrismaClient | undefined;
-};
+const createPrismaClient = () => {
+  const adapter = new PrismaPg({ connectionString: env.DATABASE_URL });
 
-export const prisma =
-  globalForPrisma.prisma ??
-  new PrismaClient({
+  return new PrismaClient({
+    adapter,
     // log:
     //   env.NODE_ENV === "development" ? ["query", "error", "warn"] : ["error"],
   });
+};
+
+const globalForPrisma = globalThis as unknown as {
+  prisma: ReturnType<typeof createPrismaClient> | undefined;
+};
+
+export const prisma = globalForPrisma.prisma ?? createPrismaClient();
 
 if (env.NODE_ENV !== "production") globalForPrisma.prisma = prisma;

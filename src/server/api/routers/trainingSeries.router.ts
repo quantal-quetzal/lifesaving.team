@@ -1,6 +1,6 @@
 import { prisma } from "@/server/db";
 import { Weekday, weekdayArrayToNumber } from "@/utils/weekdays";
-import { MonthlyRecurring, RecursEvery } from "@prisma/client";
+import { MonthlyRecurring, RecursEvery } from "@/generated/prisma/enums";
 import { z } from "zod";
 import { createTRPCRouter, organizationProcedure } from "../trpc";
 

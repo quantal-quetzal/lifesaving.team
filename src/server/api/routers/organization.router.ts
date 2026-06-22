@@ -1,5 +1,5 @@
 import { prisma } from "@/server/db";
-import { MembershipRole } from "@prisma/client";
+import { MembershipRole } from "@/generated/prisma/enums";
 import crypto from "crypto";
 import { z } from "zod";
 import {
