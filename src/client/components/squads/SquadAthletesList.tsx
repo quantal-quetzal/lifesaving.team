@@ -27,7 +27,15 @@ import {
   TableRow,
 } from "../ui/Table";
 
-export const SquadAthletesList = ({ squadId }: { squadId: string }) => {
+export const SquadAthletesList = ({
+  squadId,
+  selected,
+  onSelectedChange,
+}: {
+  squadId: string;
+  selected: string[];
+  onSelectedChange: (athleteIds: string[]) => void;
+}) => {
   const { data: squad } = api.competition.getCompetitionSquadById.useQuery({
     id: squadId,
   });
@@ -43,14 +51,26 @@ export const SquadAthletesList = ({ squadId }: { squadId: string }) => {
       setAthletesSorted(sortedAthletes);
     }
   }, [squad]);
+  useEffect(() => {
+    if (!squad) return;
 
-  const [selected, setSelected] = useState<string[]>([]);
-  const allSelected = squad?.athletes?.every((athlete) =>
-    selected.includes(athlete.id),
-  );
+    const availableAthleteIds = new Set(
+      squad.athletes.map((athlete) => athlete.id),
+    );
+    const availableSelection = selected.filter((athleteId) =>
+      availableAthleteIds.has(athleteId),
+    );
+    if (availableSelection.length !== selected.length) {
+      onSelectedChange(availableSelection);
+    }
+  }, [onSelectedChange, selected, squad]);
+
+  const allSelected =
+    !!squad?.athletes.length &&
+    squad.athletes.every((athlete) => selected.includes(athlete.id));
   const setAllSelected = () => {
-    if (allSelected) setSelected([]);
-    else setSelected(squad?.athletes?.map((athlete) => athlete.id) ?? []);
+    if (allSelected) onSelectedChange([]);
+    else onSelectedChange(squad?.athletes?.map((athlete) => athlete.id) ?? []);
   };
 
   const [lightboxOpen, setLightboxOpen] = useState(false);
@@ -99,9 +119,9 @@ export const SquadAthletesList = ({ squadId }: { squadId: string }) => {
                       }}
                       onCheckedChange={(checked) => {
                         if (checked) {
-                          setSelected([...selected, athlete.id]);
+                          onSelectedChange([...selected, athlete.id]);
                         } else {
-                          setSelected(
+                          onSelectedChange(
                             [...selected].filter((s) => s !== athlete.id),
                           );
                         }
