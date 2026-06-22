@@ -9,7 +9,6 @@ export const tDeApp = {
     Athletes: "Athleten",
     TrainingGroups: "Trainingsgruppen",
     Analytics: "Analyse",
-    Competitions: "Wettkämpfe",
     Courses: "Fortbildungen",
   },
   AnalyticsPage: {
@@ -24,11 +23,5 @@ export const tDeApp = {
   AthleteIdPage: {
     Details: "Details",
     Performance: "Leistung",
-  },
-  CompetitionFeedPage: {
-    Title: "Wettkämpfe",
-  },
-  CompetitionFeedItemIdPage: {
-    Title: "Wettkampf",
   },
 } satisfies typeof tEnApp;
