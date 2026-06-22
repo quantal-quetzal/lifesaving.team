@@ -14,7 +14,6 @@ import {
   ListChecks,
   LogOut,
   LucideIcon,
-  Medal,
   MenuIcon,
   Plus,
   Users,
@@ -77,11 +76,6 @@ const Navigation = ({ onLinkClick }: { onLinkClick?: () => void }) => {
         })) ?? [],
     },
     { label: t.Navigation.Analytics, href: "/analytics", icon: LineChart },
-    {
-      label: t.Navigation.Competitions,
-      href: "/app/meet",
-      icon: Medal,
-    },
     {
       label: "Kader",
       href: "/squad",

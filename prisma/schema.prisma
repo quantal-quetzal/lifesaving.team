@@ -29,7 +29,6 @@ model Organization {
     competitionSquads     CompetitionSquad[]
     athleteDocumentUpload AthleteDocumentUpload[]
     documentUploadForm    DocumentUploadForm[]
-    HostedMeet            HostedMeet[]
 
     @@index([dLRGGliederungId])
     @@map("organization")
@@ -353,50 +352,6 @@ model AthleteDocumentUpload {
     @@map("athlete_document_upload")
 }
 
-model HostedMeet {
-    id             String       @id @default(cuid()) @db.String(36)
-    organizationId String       @map("organization_id") @db.String(36)
-    organization   Organization @relation(fields: [organizationId], references: [id])
-
-    uid       String   @unique
-    startDate DateTime @map("start_date") @db.Date
-    json      Json     @db.JsonB
-
-    publishedAt        DateTime? @map("published_at")
-    /// Does the meet appear in public competitions, for everyone to register; or shall it only be accessible with a direct link?
-    publiclyListed     Boolean   @default(false) @map("publicly_listed")
-    registrationOpenAt DateTime? @map("registration_open_at")
-
-    createdAt DateTime @default(now()) @map("created_at")
-    updatedAt DateTime @updatedAt @map("updated_at")
-
-    HostedMeetRegistration HostedMeetRegistration[]
-
-    @@index([organizationId])
-    @@map("hosted_meet")
-}
-
-enum MeetAdmissionStatus {
-    ADMITTED
-    DECLINED
-}
-
-model HostedMeetRegistration {
-    id           String     @id @default(cuid()) @db.String(36)
-    hostedMeetId String     @db.String(36)
-    meet         HostedMeet @relation(fields: [hostedMeetId], references: [id])
-
-    admission MeetAdmissionStatus?
-    json      Json                 @db.JsonB
-    email     String
-
-    createdAt DateTime @default(now()) @map("created_at")
-    updatedAt DateTime @updatedAt @map("updated_at")
-
-    @@index([hostedMeetId])
-    @@map("hosted_meet_registration")
-}
-
 model TrainingSession {
     id              String       @id @default(cuid()) @db.String(36)
     name            String?
@@ -474,44 +429,6 @@ enum MonthlyRecurring {
     WEEKDAY
 
     @@map("monthly_recurring")
-}
-
-model RssChannel {
-    id            String    @id @default(cuid()) @db.String(36)
-    title         String
-    link          String    @unique
-    description   String?
-    lastBuildDate DateTime? @map("lastbuild_date")
-    language      String?
-    imageUrl      String?   @map("image_url")
-    imageTitle    String?   @map("image_title")
-    imageLink     String?   @map("image_link")
-    imageWidth    Int?      @map("image_width")
-    imageHeight   Int?      @map("image_height")
-    items         RssItem[]
-    createdAt     DateTime  @default(now()) @map("created_at")
-    updatedAt     DateTime  @updatedAt @map("updated_at")
-
-    @@map("rss_channel")
-}
-
-model RssItem {
-    id          String     @id @default(cuid()) @db.String(36)
-    guid        String     @unique
-    channelId   String     @map("channel_id")
-    title       String
-    link        String
-    creator     String?
-    pubDate     DateTime?  @map("pub_date")
-    description String?
-    content     String // Store HTML content
-    eventDate   DateTime?  @map("event_date") @db.Timestamp(0)
-    createdAt   DateTime   @default(now()) @map("created_at")
-    updatedAt   DateTime   @updatedAt @map("updated_at")
-    channel     RssChannel @relation(fields: [channelId], references: [id])
-
-    @@index([channelId])
-    @@map("rss_item")
 }
 
 model Invitation {

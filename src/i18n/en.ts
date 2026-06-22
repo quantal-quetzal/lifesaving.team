@@ -7,7 +7,6 @@ export const tEnApp = {
     Athletes: "Athletes",
     TrainingGroups: "Training Groups",
     Analytics: "Analytics",
-    Competitions: "Competitions",
     Courses: "Courses",
   },
   AnalyticsPage: { Title: "Analytics" },
@@ -20,11 +19,5 @@ export const tEnApp = {
   AthleteIdPage: {
     Details: "Details",
     Performance: "Performance",
-  },
-  CompetitionFeedPage: {
-    Title: "Competitions",
-  },
-  CompetitionFeedItemIdPage: {
-    Title: "Competition",
   },
 };

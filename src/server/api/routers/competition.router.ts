@@ -1,5 +1,4 @@
 import { prisma } from "@/server/db";
-import { fetchAndStoreRss } from "@/server/rss/rss";
 import { getPresignedGetUrl } from "@/server/s3/s3";
 import { certificateForStartberechtigung } from "@/utils/athletes";
 import { TRPCError } from "@trpc/server";
@@ -7,45 +6,6 @@ import { z } from "zod";
 import { createTRPCRouter, organizationProcedure } from "../trpc";
 
 export const competitionRouter = createTRPCRouter({
-  competitionFeed: organizationProcedure
-    .input(z.object({ after: z.date() }))
-    .query(async ({ input }) => {
-      await fetchAndStoreRss({
-        url: "https://rettungssport.com/wettkampf/feed",
-      });
-
-      return prisma.rssItem.findMany({
-        where: {
-          eventDate: { gte: input.after },
-        },
-        orderBy: {
-          eventDate: "asc",
-        },
-        select: {
-          id: true,
-          title: true,
-          pubDate: true,
-          creator: true,
-          eventDate: true,
-        },
-      });
-    }),
-  competitionFeedItemById: organizationProcedure
-    .input(z.object({ id: z.string() }))
-    .query(async ({ input }) => {
-      return prisma.rssItem.findUnique({
-        where: { id: input.id },
-        select: {
-          id: true,
-          title: true,
-          pubDate: true,
-          creator: true,
-          content: true,
-          link: true,
-          eventDate: true,
-        },
-      });
-    }),
   createCompetitionSquad: organizationProcedure
     .input(z.object({ name: z.string(), year: z.number() }))
     .mutation(async ({ input, ctx }) => {
