@@ -2,7 +2,7 @@ import { H3 } from "@/client/components/typography/Typography";
 import { Button } from "@/client/components/ui/Button";
 import { Input } from "@/client/components/ui/Input";
 import { useToast } from "@/client/components/ui/useToast";
-import { getServerAuthSession } from "@/server/auth";
+import { auth } from "@/auth";
 import { GetServerSidePropsContext } from "next";
 import { signIn } from "next-auth/react";
 import Image from "next/image";
@@ -124,7 +124,7 @@ const SignIn = () => {
               onSubmit={(e) => {
                 e.preventDefault();
                 e.stopPropagation();
-                signIn("email", { email, callbackUrl });
+                signIn("nodemailer", { email, redirectTo: callbackUrl });
               }}
             >
               <Input
@@ -151,7 +151,7 @@ const SignIn = () => {
               </div>
             </div>
             <Button
-              onClick={() => signIn("github", { callbackUrl })}
+              onClick={() => signIn("github", { redirectTo: callbackUrl })}
               variant={"outline"}
               className="flex flex-row gap-2 items-center justify-center w-full font-semibold"
             >
@@ -164,7 +164,7 @@ const SignIn = () => {
               Github
             </Button>
             <Button
-              onClick={() => signIn("google")}
+              onClick={() => signIn("google", { redirectTo: callbackUrl })}
               variant={"outline"}
               className="flex flex-row gap-2 items-center justify-center w-full font-semibold"
             >
@@ -190,7 +190,7 @@ const SignIn = () => {
 export const getServerSideProps = async (
   context: GetServerSidePropsContext,
 ) => {
-  const session = await getServerAuthSession(context);
+  const session = await auth(context);
 
   if (session) {
     return {

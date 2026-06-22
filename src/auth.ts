@@ -1,27 +1,14 @@
 import { env } from "@/env.mjs";
-import { prisma } from "@/server/db";
-import { PrismaAdapter } from "@next-auth/prisma-adapter";
 import { MembershipRole } from "@/generated/prisma/enums";
-import { type GetServerSidePropsContext } from "next";
-import {
-  Session,
-  getServerSession,
-  type DefaultSession,
-  type NextAuthOptions,
-} from "next-auth";
-import { JWT } from "next-auth/jwt";
-import EmailProvider from "next-auth/providers/email";
-import GithubProvider from "next-auth/providers/github";
-import GoogleProvider from "next-auth/providers/google";
-import nodemailer from "nodemailer";
-import { signInHtml } from "./mail/templates/signIn";
-
-/**
- * Module augmentation for `next-auth` types. Allows us to add custom properties to the `session`
- * object and keep type safety.
- *
- * @see https://next-auth.js.org/getting-started/typescript#module-augmentation
- */
+import { prisma } from "@/server/db";
+import { PrismaAdapter } from "@auth/prisma-adapter";
+import NextAuth, { type DefaultSession, type Session } from "next-auth";
+import type { JWT } from "next-auth/jwt";
+import GitHub from "next-auth/providers/github";
+import Google from "next-auth/providers/google";
+import Nodemailer from "next-auth/providers/nodemailer";
+import { createTransport } from "nodemailer";
+import { signInHtml } from "./server/mail/templates/signIn";
 
 declare module "next-auth" {
   interface Session extends DefaultSession {
@@ -40,12 +27,10 @@ type TokenWithUser = JWT & {
   user: Session["user"];
 };
 
-/**
- * Options for NextAuth.js used to configure adapters, providers, callbacks, etc.
- *
- * @see https://next-auth.js.org/configuration/options
- */
-export const authOptions: NextAuthOptions = {
+export const { auth, handlers, signIn, signOut } = NextAuth({
+  adapter: PrismaAdapter(prisma),
+  secret: env.NEXTAUTH_SECRET,
+  trustHost: true,
   session: {
     strategy: "jwt",
   },
@@ -66,24 +51,26 @@ export const authOptions: NextAuthOptions = {
         email: token.email,
         image: token.picture,
         name: token.name,
-        membership: activeMembership!,
+        membership: activeMembership ?? undefined,
       };
 
-      const newToken: TokenWithUser = { ...token, user };
-      return newToken;
+      return { ...token, user } satisfies TokenWithUser;
     },
     session: async ({ token, session }) => {
       const { user } = token as TokenWithUser;
 
-      const newSession: Session = {
+      return {
         expires: session.expires,
         user,
-      };
-      return newSession;
+      } satisfies Session;
     },
   },
   events: {
     createUser: async ({ user }) => {
+      if (!user.id) {
+        throw new Error("Auth.js created a user without an id");
+      }
+
       const org = await prisma.organization.findFirst({
         where: { members: { some: { userId: user.id } } },
       });
@@ -111,18 +98,16 @@ export const authOptions: NextAuthOptions = {
       }
     },
   },
-  adapter: PrismaAdapter(prisma),
   providers: [
-    // FIXME: GitHub returns a field on Account called refresh_token_expires_in which is a number. See their docs. Remember to add this field to your database schema, in case if you are using an Adapter.
-    GithubProvider({
+    GitHub({
       clientId: env.GITHUB_CLIENT_ID,
       clientSecret: env.GITHUB_CLIENT_SECRET,
     }),
-    GoogleProvider({
-      clientId: env.GOOGLE_CLIENT_ID, // Replace these with your actual Google Client ID and Secret
+    Google({
+      clientId: env.GOOGLE_CLIENT_ID,
       clientSecret: env.GOOGLE_CLIENT_SECRET,
     }),
-    EmailProvider({
+    Nodemailer({
       server: {
         host: env.EMAIL_SERVER_HOST,
         port: Number(env.EMAIL_SERVER_PORT),
@@ -134,7 +119,7 @@ export const authOptions: NextAuthOptions = {
       },
       from: '"Livesaving Team App" <app@lifesaving.team>',
       sendVerificationRequest: async ({ identifier, url, provider }) => {
-        const transporter = nodemailer.createTransport(provider.server);
+        const transporter = createTransport(provider.server);
         const html = signInHtml({ link: url });
         await transporter.sendMail({
           to: identifier,
@@ -144,15 +129,6 @@ export const authOptions: NextAuthOptions = {
         });
       },
     }),
-    /**
-     * ...add more providers here.
-     *
-     * Most other providers require a bit more work than the Discord provider. For example, the
-     * GitHub provider requires you to add the `refresh_token_expires_in` field to the Account
-     * model. Refer to the NextAuth.js docs for the provider you want to use. Example:
-     *
-     * @see https://next-auth.js.org/providers/github
-     */
   ],
   pages: {
     signIn: "/auth/signIn",
@@ -160,16 +136,4 @@ export const authOptions: NextAuthOptions = {
     verifyRequest: "/auth/verifyRequest",
     error: "/auth/error",
   },
-};
-
-/**
- * Wrapper for `getServerSession` so that you don't need to import the `authOptions` in every file.
- *
- * @see https://next-auth.js.org/configuration/nextjs
- */
-export const getServerAuthSession = (ctx: {
-  req: GetServerSidePropsContext["req"];
-  res: GetServerSidePropsContext["res"];
-}) => {
-  return getServerSession(ctx.req, ctx.res, authOptions);
-};
+});

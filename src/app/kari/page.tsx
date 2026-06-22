@@ -3,7 +3,7 @@ import { zw } from "@/client/utils/zw";
 import { Anchor, ExternalLink, Lightbulb } from "lucide-react"; // Assuming you're using the lucide-react package
 import { Metadata } from "next";
 import Image from "next/image";
-import { ReactNode } from "react";
+import { type ComponentProps, type ReactNode } from "react";
 
 const Text = zw.div`prose`;
 const Container = zw.div`max-w-2xl w-full`;
@@ -83,7 +83,9 @@ const Callout = ({
   );
 };
 
-const SectionHeading = zw(H2)`mt-10 mb-4 text-red-800`;
+const SectionHeading = zw((props: ComponentProps<typeof H2>) => (
+  <H2 {...props} />
+))`mt-10 mb-4 text-red-800`;
 
 const Page = () => {
   return (

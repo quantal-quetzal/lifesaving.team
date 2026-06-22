@@ -1,5 +1,5 @@
 import { H3 } from "@/client/components/typography/Typography";
-import { getServerAuthSession } from "@/server/auth";
+import { auth } from "@/auth";
 import { GetServerSidePropsContext } from "next";
 import Image from "next/image";
 
@@ -49,7 +49,7 @@ const VerifyRequest = () => {
 export const getServerSideProps = async (
   context: GetServerSidePropsContext,
 ) => {
-  const session = await getServerAuthSession(context);
+  const session = await auth(context);
 
   if (session) {
     return {
