@@ -28,8 +28,7 @@ export const AthletePassportPhoto = ({ id }: { id?: string }) => {
       rotatedFile = file;
     }
 
-    const resizedBuffer = await scaleImage(rotatedFile, 300, 400);
-    const blob = new Blob([resizedBuffer], { type: file.type });
+    const blob = await scaleImage(rotatedFile, 300, 400);
 
     const url = await getPassportPhotoPutUrl({
       athleteId: id,
@@ -103,7 +102,7 @@ export const scaleImage = async (
   file: Blob,
   targetWidth: number,
   targetHeight: number,
-): Promise<Uint8Array> => {
+): Promise<Blob> => {
   return new Promise((resolve, reject) => {
     let img = new Image();
     img.src = URL.createObjectURL(file);
@@ -145,18 +144,13 @@ export const scaleImage = async (
         targetHeight,
       );
 
-      // Convert the canvas data to a blob, then to an array buffer, and finally to a Uint8Array
+      // Convert the cropped image to a blob ready for upload.
       canvas.toBlob((blob) => {
-        let reader = new FileReader();
-        reader.onloadend = function () {
-          let arrayBuffer = reader.result;
-          // @ts-ignore
-          let uint8Array = new Uint8Array(arrayBuffer);
-          resolve(uint8Array);
-        };
-        reader.onerror = reject;
-        // @ts-ignore
-        reader.readAsArrayBuffer(blob);
+        if (blob) {
+          resolve(blob);
+        } else {
+          reject(new Error("Failed to resize image"));
+        }
       }, "image/jpeg");
     };
     img.onerror = reject;
