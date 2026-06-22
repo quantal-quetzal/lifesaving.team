@@ -1,8 +1,8 @@
 import { H6 } from "@/client/components/typography/Typography";
+import { auth } from "@/auth";
 import { prisma } from "@/server/db";
 import { MembershipRole } from "@/generated/prisma/enums";
 import { GetServerSideProps } from "next";
-import { getSession } from "next-auth/react";
 import { destroyCookie, parseCookies } from "nookies";
 
 export default function AcceptInvitePage() {
@@ -14,7 +14,7 @@ export default function AcceptInvitePage() {
 }
 
 export const getServerSideProps: GetServerSideProps = async (context) => {
-  const session = await getSession(context);
+  const session = await auth(context);
   const cookies = parseCookies(context);
 
   // If the user is authenticated and there's an invite token

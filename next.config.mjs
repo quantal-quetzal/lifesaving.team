@@ -10,9 +10,8 @@ const config = {
   env: {
     NEXT_PUBLIC_URL: process.env.URL ?? "",
   },
-  experimental: {
-    serverComponentsExternalPackages: ["mjml"],
-  },
+  bundlePagesRouterDependencies: true,
+  serverExternalPackages: ["mjml"],
 
   /**
    * If you have `experimental: { appDir: true }` set, then you must comment the below `i18n` config
