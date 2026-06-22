@@ -1,4 +1,4 @@
-import { Recurring } from "@prisma/client";
+import type { Recurring } from "@/generated/prisma/browser";
 import { Weekday, numberToWeekdayArray } from "./weekdays";
 
 const ordinalSuffix = (number: number) => {

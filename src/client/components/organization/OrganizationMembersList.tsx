@@ -1,6 +1,6 @@
 import { useRole } from "@/client/hooks/useRole";
 import { api } from "@/utils/api";
-import { MembershipRole } from "@prisma/client";
+import { MembershipRole } from "@/generated/prisma/enums";
 import { Avatar, AvatarFallback, AvatarImage } from "../ui/Avatar";
 import {
   Select,

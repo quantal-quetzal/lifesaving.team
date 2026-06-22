@@ -1,6 +1,6 @@
 import { H6 } from "@/client/components/typography/Typography";
 import { prisma } from "@/server/db";
-import { MembershipRole } from "@prisma/client";
+import { MembershipRole } from "@/generated/prisma/enums";
 import { GetServerSideProps } from "next";
 import { getSession } from "next-auth/react";
 import { destroyCookie, parseCookies } from "nookies";

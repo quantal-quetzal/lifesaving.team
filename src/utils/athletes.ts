@@ -1,4 +1,4 @@
-import type { Certificate } from "@prisma/client";
+import type { Certificate } from "@/generated/prisma/browser";
 import { differenceInMonths, differenceInYears } from "date-fns";
 import * as tz from "date-fns-tz";
 

@@ -1,7 +1,7 @@
 import { env } from "@/env.mjs";
 import { prisma } from "@/server/db";
 import { PrismaAdapter } from "@next-auth/prisma-adapter";
-import { MembershipRole } from "@prisma/client";
+import { MembershipRole } from "@/generated/prisma/enums";
 import { type GetServerSidePropsContext } from "next";
 import {
   Session,
