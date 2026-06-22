@@ -9,6 +9,8 @@ import {
   LogIn,
   MoreVertical,
   ShieldCheck,
+  UserRoundPen,
+  UsersRound,
 } from "lucide-react";
 import Link from "next/link";
 import { useEffect, useState } from "react";
@@ -102,7 +104,8 @@ export const SquadAthletesList = ({
             <TableHead className="hidden md:table-cell">Foto</TableHead>
             <TableHead>Name</TableHead>
             <TableHead className="hidden md:table-cell">Geburtsdatum</TableHead>
-            <TableHead>Startberechtigung</TableHead>
+            <TableHead>Unterlagen</TableHead>
+            <TableHead>Unterschriften</TableHead>
             <TableHead></TableHead>
           </TableRow>
         </TableHeader>
@@ -217,6 +220,33 @@ export const SquadAthletesList = ({
                         className={cn(
                           "w-5 h-5",
                           !!athlete.validHealthCertificate && "text-green-500",
+                        )}
+                      />
+                    </span>
+                  </div>
+                </TableCell>
+                <TableCell>
+                  <div className="text-muted-foreground flex flex-row gap-1">
+                    <span title="Unterschrift Athlet:in">
+                      <UserRoundPen
+                        className={cn(
+                          "h-5 w-5",
+                          athlete.athleteSigned && "text-green-500",
+                        )}
+                      />
+                    </span>
+                    <span
+                      title={
+                        athlete.requiresGuardian
+                          ? "Unterschrift Elternteil"
+                          : "Unterschrift Elternteil nicht erforderlich"
+                      }
+                    >
+                      <UsersRound
+                        className={cn(
+                          "h-5 w-5",
+                          athlete.guardianSigned && "text-green-500",
+                          !athlete.requiresGuardian && "opacity-30",
                         )}
                       />
                     </span>

@@ -11,6 +11,7 @@ import { planRouter } from "./routers/plan.router";
 import { trainingGroupRouter } from "./routers/trainingGroup.router";
 import { trainingSeriesRouter } from "./routers/trainingSeries.router";
 import { trainingSessionRouter } from "./routers/trainingSession.router";
+import { signatureRouter } from "./routers/signature.router";
 
 /**
  * This is the primary router for your server.
@@ -30,6 +31,7 @@ export const appRouter = createTRPCRouter({
   analytics: analyticsRouter,
   discipline: disciplineRouter,
   performance: performanceRouter,
+  signature: signatureRouter,
 });
 
 // export type definition of API

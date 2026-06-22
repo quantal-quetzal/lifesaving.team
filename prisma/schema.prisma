@@ -28,6 +28,8 @@ model Organization {
     competitionSquads     CompetitionSquad[]
     athleteDocumentUpload AthleteDocumentUpload[]
     documentUploadForm    DocumentUploadForm[]
+    signaturePackets      SignaturePacket[]
+    signedDocuments       SignedAthleteDocument[]
 
     @@index([dLRGGliederungId])
     @@map("organization")
@@ -71,6 +73,8 @@ model Athlete {
     competitionSquads AthleteCompetitionSquad[]
     uploadedDocuments AthleteDocumentUpload[]
     trainingGroup     AthleteTrainingGroup[]
+    signaturePackets  SignaturePacket[]
+    signedDocuments   SignedAthleteDocument[]
 
     @@index([organizationId])
     @@index([addressId])
@@ -232,10 +236,122 @@ model CompetitionSquad {
     name String
     year Int
 
-    athletes AthleteCompetitionSquad[]
+    athletes         AthleteCompetitionSquad[]
+    signaturePackets SignaturePacket[]
 
     @@index([organizationId])
     @@map("competition_squad")
+}
+
+enum SignaturePacketStatus {
+    AWAITING_SIGNATURES
+    READY_FOR_REVIEW
+    APPROVED
+    REJECTED
+    REVOKED
+    EXPIRED
+
+    @@map("signature_packet_status")
+}
+
+enum SignatureRole {
+    ATHLETE
+    GUARDIAN
+
+    @@map("signature_role")
+}
+
+enum SignedDocumentType {
+    START_AUTHORIZATION
+    HEALTH_SELF_DECLARATION
+
+    @@map("signed_document_type")
+}
+
+model SignaturePacket {
+    id                    String                @id @default(cuid()) @db.String(36)
+    createdAt             DateTime              @default(now()) @map("created_at")
+    updatedAt             DateTime              @updatedAt @map("updated_at")
+    expiresAt             DateTime              @map("expires_at")
+    completedAt           DateTime?             @map("completed_at")
+    reviewedAt            DateTime?             @map("reviewed_at")
+    status                SignaturePacketStatus @default(AWAITING_SIGNATURES)
+    tokenHash             String                @unique @map("token_hash") @db.String(64)
+    revision              Int                   @default(1)
+    requiresGuardian      Boolean               @map("requires_guardian")
+    sourceSnapshot        Json                  @map("source_snapshot")
+    sourceHash            String                @map("source_hash") @db.String(64)
+    startDraftKey         String                @map("start_draft_key") @db.String(1024)
+    startDraftHash        String                @map("start_draft_hash") @db.String(64)
+    healthDraftKey        String                @map("health_draft_key") @db.String(1024)
+    healthDraftHash       String                @map("health_draft_hash") @db.String(64)
+    healthHasRestrictions Boolean?              @map("health_has_restrictions")
+    healthRestrictions    String?               @map("health_restrictions")
+    rejectionReason       String?               @map("rejection_reason")
+    createdByUserId       String                @map("created_by_user_id")
+    reviewedByUserId      String?               @map("reviewed_by_user_id")
+
+    organization   Organization            @relation(fields: [organizationId], references: [id])
+    organizationId String                  @map("organization_id")
+    squad          CompetitionSquad        @relation(fields: [squadId], references: [id])
+    squadId        String                  @map("squad_id")
+    athlete        Athlete                 @relation(fields: [athleteId], references: [id])
+    athleteId      String                  @map("athlete_id")
+    signatures     PacketSignature[]
+    auditEvents    SignatureAuditEvent[]
+    documents      SignedAthleteDocument[]
+
+    @@index([organizationId])
+    @@index([squadId])
+    @@index([athleteId])
+    @@map("signature_packet")
+}
+
+model PacketSignature {
+    id         String          @id @default(cuid()) @db.String(36)
+    createdAt  DateTime        @default(now()) @map("created_at")
+    role       SignatureRole
+    signerName String          @map("signer_name") @db.String(255)
+    signedAt   DateTime        @map("signed_at")
+    packet     SignaturePacket @relation(fields: [packetId], references: [id])
+    packetId   String          @map("packet_id")
+
+    @@unique([packetId, role])
+    @@index([packetId])
+    @@map("packet_signature")
+}
+
+model SignatureAuditEvent {
+    id        String          @id @default(cuid()) @db.String(36)
+    createdAt DateTime        @default(now()) @map("created_at")
+    type      String          @db.String(64)
+    data      Json?
+    packet    SignaturePacket @relation(fields: [packetId], references: [id])
+    packetId  String          @map("packet_id")
+
+    @@index([packetId])
+    @@map("signature_audit_event")
+}
+
+model SignedAthleteDocument {
+    id             String             @id @default(cuid()) @db.String(36)
+    createdAt      DateTime           @default(now()) @map("created_at")
+    type           SignedDocumentType
+    s3Key          String             @map("s3_key") @db.String(1024)
+    sha256         String             @db.String(64)
+    signedAt       DateTime           @map("signed_at")
+    validUntil     DateTime?          @map("valid_until") @db.Date
+    organization   Organization       @relation(fields: [organizationId], references: [id])
+    organizationId String             @map("organization_id")
+    athlete        Athlete            @relation(fields: [athleteId], references: [id])
+    athleteId      String             @map("athlete_id")
+    packet         SignaturePacket    @relation(fields: [packetId], references: [id])
+    packetId       String             @map("packet_id")
+
+    @@unique([packetId, type])
+    @@index([organizationId])
+    @@index([athleteId])
+    @@map("signed_athlete_document")
 }
 
 enum MembershipRole {

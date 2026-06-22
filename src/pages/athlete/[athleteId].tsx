@@ -5,6 +5,7 @@ import { AthleteDropdownMenu } from "@/client/components/athletes/AthleteDropdow
 import { AthletePassportPhoto } from "@/client/components/athletes/AthletePassportPhoto";
 import { CertificatesList } from "@/client/components/athletes/CertificatesList";
 import { PerformanceList } from "@/client/components/athletes/PerformanceList";
+import { SignedDocumentsList } from "@/client/components/athletes/SignedDocumentsList";
 import { IconButton } from "@/client/components/ui/Button";
 import { Card, CardContent } from "@/client/components/ui/Card";
 import { Input } from "@/client/components/ui/Input";
@@ -90,7 +91,7 @@ const Home: NextPage = () => {
                       <AthleteDetailsForm id={athleteId} />
                     </div>
                     <Separator className="md:hidden" />
-                    <CertificatesList athleteId={athleteId} />
+                    <div><CertificatesList athleteId={athleteId} /><SignedDocumentsList athleteId={athleteId} /></div>
                   </div>
                 </CardContent>
               </Card>

@@ -138,6 +138,11 @@ export type StartberechtigungenCoverRow = {
     certificate: boolean;
     healthDeclaration: boolean;
   };
+  signatures?: {
+    athlete: boolean;
+    parent: boolean | null;
+    complete: boolean;
+  };
 };
 
 export const addStartberechtigungenCoverPages = async ({
@@ -352,9 +357,9 @@ export const addStartberechtigungenCoverPages = async ({
       });
 
       const manualColumns = [
-        { offset: 0, width: 50 },
-        { offset: 50, width: 53 },
-        { offset: 103, width: 55 },
+        { offset: 0, width: 50, checked: row.signatures?.athlete ?? false },
+        { offset: 50, width: 53, checked: row.signatures?.parent ?? false, notRequired: row.signatures?.parent === null },
+        { offset: 103, width: 55, checked: row.signatures?.complete ?? false },
       ];
       const manualColumnsX =
         margin +
@@ -362,8 +367,9 @@ export const addStartberechtigungenCoverPages = async ({
         dateOfBirthColumnWidth +
         checks.length * checkColumnWidth;
       manualColumns.forEach((column) => {
+        const boxX = manualColumnsX + column.offset + (column.width - 8) / 2;
         page.drawRectangle({
-          x: manualColumnsX + column.offset + (column.width - 8) / 2,
+          x: boxX,
           y: rowTop - 16,
           width: 8,
           height: 8,
@@ -371,6 +377,12 @@ export const addStartberechtigungenCoverPages = async ({
           borderColor: rgb(0, 0, 0),
           borderWidth: 0.5,
         });
+        if (column.checked) {
+          page.drawLine({ start: { x: boxX + 1, y: rowTop - 15 }, end: { x: boxX + 7, y: rowTop - 9 }, thickness: 1 });
+          page.drawLine({ start: { x: boxX + 1, y: rowTop - 9 }, end: { x: boxX + 7, y: rowTop - 15 }, thickness: 1 });
+        } else if (column.notRequired) {
+          page.drawLine({ start: { x: boxX + 1, y: rowTop - 12 }, end: { x: boxX + 7, y: rowTop - 12 }, thickness: 0.7 });
+        }
       });
     });
   }

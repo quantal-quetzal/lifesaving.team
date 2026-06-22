@@ -6,6 +6,7 @@ import {
   type PdfFieldValues,
 } from "@/server/athletes/pdf";
 import { getPresignedGetUrl, getPresignedPutUrl } from "@/server/s3/s3";
+import { createHealthDraft } from "@/server/signatures/documents";
 import {
   certificateForStartberechtigung,
   toLocalGermanDate,
@@ -131,6 +132,13 @@ export const competitionRouter = createTRPCRouter({
                     },
                     orderBy: { signatureDate: "desc" },
                   },
+                  signedDocuments: {
+                    where: {
+                      type: "HEALTH_SELF_DECLARATION",
+                      packet: { status: "APPROVED" },
+                    },
+                    orderBy: { signedAt: "desc" },
+                  },
                 },
               },
             },
@@ -160,10 +168,18 @@ export const competitionRouter = createTRPCRouter({
           const healthDeclaration = athlete.uploadedDocuments.find(
             (document) => document.signatureDate > healthDeclarationValidAfter,
           );
+          const signedHealthDeclaration = athlete.signedDocuments.find(
+            (document) => document.signedAt > healthDeclarationValidAfter,
+          );
           let healthDeclarationBytes: Uint8Array | undefined;
-          if (input.includeHealthDeclarations && healthDeclaration) {
+          if (
+            input.includeHealthDeclarations &&
+            (signedHealthDeclaration || healthDeclaration)
+          ) {
             const response = await fetch(
-              await getPresignedGetUrl({ key: healthDeclaration.s3Key }),
+              await getPresignedGetUrl({
+                key: signedHealthDeclaration?.s3Key ?? healthDeclaration!.s3Key,
+              }),
             );
             if (!response.ok) {
               throw new Error("Failed to download health declaration");
@@ -204,8 +220,10 @@ export const competitionRouter = createTRPCRouter({
             "Kombinierte Übung am_af_date": certificate?.kombi?.date
               ? format(toLocalGermanDate(certificate.kombi.date), "dd.MM.yyyy")
               : undefined,
-            "Datum der Untersuchung / Erklärung_af_date": healthDeclaration
-              ? format(healthDeclaration.signatureDate, "dd.MM.yyyy")
+            "Datum der Untersuchung / Erklärung_af_date": signedHealthDeclaration
+              ? format(signedHealthDeclaration.signedAt, "dd.MM.yyyy")
+              : healthDeclaration
+                ? format(healthDeclaration.signatureDate, "dd.MM.yyyy")
               : "",
             Tauglich: "ja",
             Foto_af_image: athlete.passportPhotoKey
@@ -230,7 +248,8 @@ export const competitionRouter = createTRPCRouter({
                 dateOfBirth: !!athlete.dateOfBirth,
                 photo: !!athlete.passportPhotoKey,
                 certificate: !!certificate,
-                healthDeclaration: !!healthDeclaration,
+                healthDeclaration:
+                  !!signedHealthDeclaration || !!healthDeclaration,
               },
             },
           };
@@ -286,6 +305,244 @@ export const competitionRouter = createTRPCRouter({
         }),
       };
     }),
+  printSignedStartberechtigungen: organizationProcedure
+    .input(
+      z.object({
+        squadId: z.string(),
+        athleteIds: z
+          .array(z.string())
+          .min(1)
+          .refine((ids) => new Set(ids).size === ids.length),
+        includeHealthDeclarations: z.boolean(),
+      }),
+    )
+    .mutation(async ({ input, ctx }) => {
+      const squadContext = await prisma.competitionSquad.findUniqueOrThrow({
+        where: { id: input.squadId, organizationId: ctx.organizationId },
+        select: { year: true },
+      });
+      const squad = await prisma.competitionSquad.findUniqueOrThrow({
+        where: { id: input.squadId, organizationId: ctx.organizationId },
+        select: {
+          id: true,
+          name: true,
+          year: true,
+          athletes: {
+            where: { athleteId: { in: input.athleteIds } },
+            select: {
+              athlete: {
+                select: {
+                  id: true,
+                  name: true,
+                  dateOfBirth: true,
+                  orgEntryDate: true,
+                  passportPhotoKey: true,
+                  address: true,
+                  certificates: true,
+                  signaturePackets: {
+                    where: {
+                      status: "APPROVED",
+                      organizationId: ctx.organizationId,
+                      squad: { year: squadContext.year },
+                    },
+                    orderBy: { reviewedAt: "desc" },
+                    take: 1,
+                    include: { documents: true, signatures: true },
+                  },
+                },
+              },
+            },
+          },
+        },
+      });
+      if (squad.athletes.length !== input.athleteIds.length) {
+        throw new TRPCError({ code: "FORBIDDEN" });
+      }
+
+      const athletes = squad.athletes
+        .map(({ athlete }) => athlete)
+        .sort((a, b) => a.name.localeCompare(b.name, "de"));
+      const organization = await prisma.organization.findUniqueOrThrow({
+        where: { id: ctx.organizationId },
+        include: { dlrgGliederung: true },
+      });
+
+      const combinedPdf = await PDFDocument.create();
+      await addStartberechtigungenCoverPages({
+        target: combinedPdf,
+        title: `Unterschriebene Startberechtigungen ${squad.name} ${squad.year}`,
+        rows: athletes.map((athlete) => {
+          const certificate = certificateForStartberechtigung({
+            athlete,
+            startberechtigungValidAt: new Date(squad.year, 11, 31),
+          });
+          const packet = athlete.signaturePackets[0];
+          const healthDocument = packet?.documents.find(
+            (document) => document.type === "HEALTH_SELF_DECLARATION",
+          );
+          const athleteSigned =
+            packet?.signatures.some((signature) => signature.role === "ATHLETE") ?? false;
+          const parentSigned =
+            packet?.signatures.some((signature) => signature.role === "GUARDIAN") ?? false;
+          return {
+            name: athlete.name,
+            dateOfBirth: athlete.dateOfBirth
+              ? format(athlete.dateOfBirth, "dd.MM.yyyy")
+              : "",
+            checks: {
+              orgEntryDate: !!athlete.orgEntryDate,
+              address:
+                !!athlete.address?.addressLine1 &&
+                !!athlete.address?.zipCode &&
+                !!athlete.address?.city,
+              dateOfBirth: !!athlete.dateOfBirth,
+              photo: !!athlete.passportPhotoKey,
+              certificate: !!certificate,
+              healthDeclaration: !!healthDocument,
+            },
+            signatures: {
+              athlete: athleteSigned,
+              parent: packet?.requiresGuardian ? parentSigned : null,
+              complete: !!packet,
+            },
+          };
+        }),
+      });
+
+      for (const athlete of athletes) {
+        const packet = athlete.signaturePackets[0];
+        const documents = packet?.documents ?? [];
+        const startDocument = documents.find(
+          (document) => document.type === "START_AUTHORIZATION",
+        );
+        let startBytes: Uint8Array;
+        if (startDocument) {
+          const startResponse = await fetch(
+            await getPresignedGetUrl({ key: startDocument.s3Key }),
+          );
+          if (!startResponse.ok)
+            throw new Error("Failed to download signed PDF");
+          startBytes = new Uint8Array(await startResponse.arrayBuffer());
+        } else {
+          const certificate = certificateForStartberechtigung({
+            athlete,
+            startberechtigungValidAt: new Date(squad.year, 11, 31),
+          });
+          const [blankStartBytes] = await fillPdfDocuments({
+            fieldValues: [{
+              Landesverband: organization.dlrgGliederung.landesverband as Landesverband,
+              Bezirk: organization.dlrgGliederung.bezirk,
+              Gliederung: organization.dlrgGliederung.name,
+              Wettkampfjahr: String(squad.year),
+              Name: athlete.name,
+              Vorname: "",
+              "geb. am_af_date": athlete.dateOfBirth ? format(athlete.dateOfBirth, "dd.MM.yyyy") : "",
+              Straße: [athlete.address?.addressLine1, athlete.address?.addressLine2].filter(Boolean).join(", "),
+              PLZ: athlete.address?.zipCode ?? "",
+              Ort: [athlete.address?.city, athlete.address?.country].filter(Boolean).join(", "),
+              Eintritt_af_date: athlete.orgEntryDate ? format(athlete.orgEntryDate, "dd.MM.yyyy") : "",
+              Abzeichen: certificate?.main.type,
+              "abgelegt am_af_date": certificate?.main.date ? format(toLocalGermanDate(certificate.main.date), "dd.MM.yyyy") : undefined,
+              "Kombinierte Übung am_af_date": certificate?.kombi?.date ? format(toLocalGermanDate(certificate.kombi.date), "dd.MM.yyyy") : undefined,
+              "Datum der Untersuchung / Erklärung_af_date": "",
+              Tauglich: "ja",
+              Foto_af_image: athlete.passportPhotoKey ? await getPresignedGetUrl({ key: athlete.passportPhotoKey }) : "",
+            }],
+          });
+          if (!blankStartBytes)
+            throw new Error("Failed to generate blank start authorization");
+          startBytes = blankStartBytes;
+        }
+        await appendDocumentToPdf({
+          target: combinedPdf,
+          documentBytes: startBytes!,
+        });
+
+        if (input.includeHealthDeclarations) {
+          const healthDocument = documents.find(
+            (document) => document.type === "HEALTH_SELF_DECLARATION",
+          );
+          if (healthDocument) {
+            const healthResponse = await fetch(
+              await getPresignedGetUrl({ key: healthDocument.s3Key }),
+            );
+            if (!healthResponse.ok)
+              throw new Error("Failed to download signed health PDF");
+            await appendDocumentToPdf({
+              target: combinedPdf,
+              documentBytes: new Uint8Array(
+                await healthResponse.arrayBuffer(),
+              ),
+            });
+          } else if (!packet) {
+            await appendDocumentToPdf({
+              target: combinedPdf,
+              documentBytes: await createHealthDraft({
+                name: athlete.name,
+                dateOfBirth: athlete.dateOfBirth ? format(athlete.dateOfBirth, "dd.MM.yyyy") : "",
+                street: [athlete.address?.addressLine1, athlete.address?.addressLine2].filter(Boolean).join(", "),
+                city: [athlete.address?.zipCode, athlete.address?.city, athlete.address?.country].filter(Boolean).join(" "),
+              }),
+            });
+          }
+        }
+      }
+
+      const pdfBytes = await combinedPdf.save();
+      const fileName = `unterschriebene-startberechtigungen-${squad.name
+        .normalize("NFKD")
+        .replace(/[^a-zA-Z0-9]+/g, "-")
+        .replace(/^-|-$/g, "")}-${squad.year}.pdf`.toLowerCase();
+      const { key, url: uploadUrl } = await getPresignedPutUrl({
+        organizationId: ctx.organizationId,
+        folder: `competition-squads/${squad.id}`,
+        mime: ContentType.PDF,
+      });
+      const uploadResponse = await fetch(uploadUrl, {
+        method: "PUT",
+        body: new Uint8Array(pdfBytes).buffer,
+        headers: { "Content-Type": ContentType.PDF },
+      });
+      if (!uploadResponse.ok) throw new Error("Failed to upload PDF");
+      return {
+        fileName,
+        downloadUrl: await getPresignedGetUrl({
+          key,
+          downloadFileName: fileName,
+        }),
+      };
+    }),
+  getSignedExportAvailability: organizationProcedure
+    .input(z.object({ squadId: z.string(), athleteIds: z.array(z.string()).min(1) }))
+    .query(async ({ input, ctx }) => {
+      const squad = await prisma.competitionSquad.findUniqueOrThrow({
+        where: { id: input.squadId, organizationId: ctx.organizationId },
+        select: {
+          year: true,
+          athletes: {
+            where: { athleteId: { in: input.athleteIds } },
+            select: { athlete: { select: { id: true, name: true } } },
+          },
+        },
+      });
+      if (squad.athletes.length !== new Set(input.athleteIds).size)
+        throw new TRPCError({ code: "FORBIDDEN" });
+      const approved = await prisma.signaturePacket.findMany({
+        where: {
+          organizationId: ctx.organizationId,
+          athleteId: { in: input.athleteIds },
+          squad: { year: squad.year },
+          status: "APPROVED",
+        },
+        select: { athleteId: true },
+        distinct: ["athleteId"],
+      });
+      const approvedIds = new Set(approved.map(({ athleteId }) => athleteId));
+      return squad.athletes
+        .map(({ athlete }) => athlete)
+        .filter((athlete) => !approvedIds.has(athlete.id))
+        .sort((a, b) => a.name.localeCompare(b.name, "de"));
+    }),
   getAllCompetitionSquads: organizationProcedure.query(async ({ ctx }) => {
     return await prisma.competitionSquad.findMany({
       where: { organizationId: ctx.organizationId },
@@ -329,6 +586,12 @@ export const competitionRouter = createTRPCRouter({
                   uploadedDocuments: {
                     where: { verified: true },
                   },
+                  signedDocuments: {
+                    where: {
+                      type: "HEALTH_SELF_DECLARATION",
+                      packet: { status: "APPROVED" },
+                    },
+                  },
                 },
               },
             },
@@ -341,10 +604,30 @@ export const competitionRouter = createTRPCRouter({
           passportPhotoGetUrl: string | null;
           validHealthCertificate: boolean;
           validRequiredCertificate: boolean;
+          signatureStatus: string | null;
+          athleteSigned: boolean;
+          guardianSigned: boolean;
+          requiresGuardian: boolean;
         })[];
       } = { ...squad, athletes: [] };
+      const packets = await prisma.signaturePacket.findMany({
+        where: {
+          organizationId: ctx.organizationId,
+          athleteId: { in: squad.athletes.map(({ athlete }) => athlete.id) },
+          squad: { year: squad.year },
+          status: { not: "REVOKED" },
+        },
+        orderBy: { createdAt: "desc" },
+        include: { signatures: true },
+      });
+      const latestPacketByAthlete = new Map<string, (typeof packets)[number]>();
+      packets.forEach((packet) => {
+        if (!latestPacketByAthlete.has(packet.athleteId))
+          latestPacketByAthlete.set(packet.athleteId, packet);
+      });
       for (const a of squad.athletes) {
         const athlete = a.athlete;
+        const signaturePacket = latestPacketByAthlete.get(athlete.id);
 
         const abzeichen = certificateForStartberechtigung({
           athlete,
@@ -362,8 +645,23 @@ export const competitionRouter = createTRPCRouter({
             (doc) =>
               doc.type === "HEALTH_STATUS_SELF_CERTIFICATION" &&
               doc.signatureDate > new Date(squad.year - 2, 11, 31),
-          ).length,
+          ).length || athlete.signedDocuments.some(
+            (doc) => doc.signedAt > new Date(squad.year - 2, 11, 31),
+          ),
           validRequiredCertificate: !!abzeichen,
+          signatureStatus: signaturePacket?.status ?? null,
+          athleteSigned:
+            signaturePacket?.signatures.some(
+              (signature) => signature.role === "ATHLETE",
+            ) ?? false,
+          guardianSigned:
+            signaturePacket?.signatures.some(
+              (signature) => signature.role === "GUARDIAN",
+            ) ?? false,
+          requiresGuardian:
+            signaturePacket?.requiresGuardian ??
+            (!athlete.dateOfBirth ||
+              athlete.dateOfBirth > new Date(squad.year - 18, 11, 31)),
         });
       }
 
