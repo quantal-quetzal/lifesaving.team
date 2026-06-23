@@ -46,10 +46,11 @@ export default function SignPage() {
   const sign = api.signature.sign.useMutation();
   const [restricted, setRestricted] = useState(false); const [restrictions, setRestrictions] = useState("");
   const [athleteName, setAthleteName] = useState(""); const [guardianName, setGuardianName] = useState("");
+  const [copyEmail, setCopyEmail] = useState("");
   const [athleteSignature, setAthleteSignature] = useState<string | null>(null); const [guardianSignature, setGuardianSignature] = useState<string | null>(null); const [confirmed, setConfirmed] = useState(false);
-  const [done, setDone] = useState(false);
+  const [done, setDone] = useState<{ emailRequested: boolean; emailSent: boolean } | null>(null);
   useEffect(() => { if (data && !athleteName) setAthleteName(data.athleteName); }, [data, athleteName]);
-  if (done) return <SpecialPurposeLayout title="Vielen Dank"><CheckCircle2 className="h-16 w-16 text-green-600"/><p>Die Dokumente wurden unveränderlich erstellt und zur Prüfung übermittelt. Dieses Fenster kann geschlossen werden.</p></SpecialPurposeLayout>;
+  if (done) return <SpecialPurposeLayout title="Vielen Dank"><CheckCircle2 className="h-16 w-16 text-green-600"/><p>Die Dokumente wurden unveränderlich erstellt und zur Prüfung übermittelt. Dieses Fenster kann geschlossen werden.</p>{done.emailRequested && <p className={done.emailSent ? "text-sm text-green-700" : "text-sm text-amber-700"}>{done.emailSent ? "Eine Kopie der unterschriebenen Dokumente wurde per E-Mail versendet." : "Die Dokumente wurden erstellt, aber die E-Mail-Kopie konnte leider nicht versendet werden."}</p>}</SpecialPurposeLayout>;
   if (isLoading || !router.isReady) return <SpecialPurposeLayout title="Dokumente werden geladen …"/>;
   if (error || !data) return <SpecialPurposeLayout title="Link nicht verfügbar" subtitle={error?.message ?? "Der Link ist ungültig oder abgelaufen."}/>;
   const ready = athleteName.trim().length > 1 && !!athleteSignature && (!data.requiresGuardian || (guardianName.trim().length > 1 && !!guardianSignature)) && (!restricted || !!restrictions.trim()) && confirmed;
@@ -91,9 +92,14 @@ export default function SignPage() {
       <div><Label htmlFor="athlete-name">Name Athlet:in</Label><Input id="athlete-name" value={athleteName} onChange={e => setAthleteName(e.target.value)}/></div>
       <SignatureCanvas label="Unterschrift Athlet:in" onChange={setAthleteSignature}/>
       {data.requiresGuardian && <><div><Label htmlFor="guardian-name">Name eines Elternteils / Sorgeberechtigten</Label><Input id="guardian-name" value={guardianName} onChange={e => setGuardianName(e.target.value)}/></div><SignatureCanvas label="Unterschrift Elternteil / Sorgeberechtigte:r" onChange={setGuardianSignature}/></>}
+      <div className="rounded-lg border p-3">
+        <Label htmlFor="copy-email">Kopie per E-Mail erhalten (optional)</Label>
+        <Input id="copy-email" type="email" value={copyEmail} onChange={e => setCopyEmail(e.target.value)} placeholder="name@example.org" className="mt-1"/>
+        <p className="mt-1 text-xs text-muted-foreground">Wenn gewünscht, werden die fertig unterschriebenen PDFs nach dem Absenden an diese Adresse geschickt.</p>
+      </div>
       <label className="flex items-start gap-3 rounded-lg border p-3 text-sm"><Checkbox checked={confirmed} onCheckedChange={v => setConfirmed(v === true)}/><span>Ich habe die oben aufgeführten Angaben und den Hinweis zur ganzjährigen Startberechtigung gelesen. Ich bestätige ihre Richtigkeit und bin damit einverstanden, dass die gezeichneten Unterschriften auf die Startberechtigung und die Selbsterklärung zum Gesundheitszustand gesetzt werden.</span></label>
       {sign.error && <p className="text-sm text-red-600">{sign.error.message}</p>}
-      <Button className="w-full" disabled={!ready || sign.isLoading} onClick={() => sign.mutate({ token, healthHasRestrictions: restricted, healthRestrictions: restricted ? restrictions : undefined, athleteName, athleteSignature: athleteSignature!, guardianName: data.requiresGuardian ? guardianName : undefined, guardianSignature: data.requiresGuardian ? guardianSignature! : undefined, confirmed: true }, { onSuccess: () => setDone(true) })}>{sign.isLoading ? "Dokumente werden erstellt …" : "Verbindlich unterschreiben"}</Button>
+      <Button className="w-full" disabled={!ready || sign.isLoading} onClick={() => sign.mutate({ token, healthHasRestrictions: restricted, healthRestrictions: restricted ? restrictions : undefined, athleteName, athleteSignature: athleteSignature!, guardianName: data.requiresGuardian ? guardianName : undefined, guardianSignature: data.requiresGuardian ? guardianSignature! : undefined, copyEmail: copyEmail.trim() || undefined, confirmed: true }, { onSuccess: (result) => setDone({ emailRequested: result.emailRequested, emailSent: result.emailSent }) })}>{sign.isLoading ? "Dokumente werden erstellt …" : "Verbindlich unterschreiben"}</Button>
     </div>
   </SpecialPurposeLayout>;
 }

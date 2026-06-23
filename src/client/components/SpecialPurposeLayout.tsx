@@ -31,7 +31,7 @@ export const SpecialPurposeLayout = ({
           id="right"
           className="flex-1 flex items-center justify-center bg-white"
         >
-          <div className="w-full h-full flex flex-col gap-4 items-center p-5 text-center max-w-[400px] overflow-scroll">
+          <div className="w-full h-full flex flex-col gap-4 items-center py-5 px-3 text-center max-w-[500px] overflow-scroll">
             <div className="flex-grow"></div>
             {title && (
               <h3 className="text-xl md:text-2xl font-semibold tracking-tight">

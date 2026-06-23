@@ -96,6 +96,27 @@ export const athleteRouter = createTRPCRouter({
           : null,
       };
     }),
+  getLatestCompetitionSquad: organizationProcedure
+    .input(z.object({ athleteId: z.string() }))
+    .query(async ({ input, ctx }) => {
+      return await prisma.competitionSquad.findFirst({
+        where: {
+          organizationId: ctx.organizationId,
+          athletes: {
+            some: {
+              athleteId: input.athleteId,
+              athlete: { organizationId: ctx.organizationId },
+            },
+          },
+        },
+        orderBy: [{ year: "desc" }, { name: "asc" }],
+        select: {
+          id: true,
+          name: true,
+          year: true,
+        },
+      });
+    }),
   getContactsByAthleteId: organizationProcedure
     .input(z.object({ athleteId: z.string() }))
     .query(async ({ input, ctx }) => {

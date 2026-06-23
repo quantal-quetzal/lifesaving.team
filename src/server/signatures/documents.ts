@@ -1,6 +1,6 @@
 import { createHash } from "node:crypto";
 import fs from "node:fs";
-import { PDFDocument, PDFTextField, StandardFonts } from "pdf-lib";
+import { PDFDocument, PDFTextField, rgb, StandardFonts } from "pdf-lib";
 import { ContentType } from "@/utils/contentTypes";
 import { getPresignedGetUrl, getPresignedPutUrl } from "@/server/s3/s3";
 
@@ -30,12 +30,18 @@ export const createHealthDraft = async ({ name, dateOfBirth, street, city }: {
   bytes.set(file);
   const pdf = await PDFDocument.load(bytes);
   const form = pdf.getForm();
-  (form.getField("Teilnahme an rettungssportlichen Veranstaltungen") as PDFTextField).setText("X");
+  try {
+    form.removeField(form.getButton("Löschen"));
+  } catch {
+    // Older or adjusted template variants may not contain the reset button.
+  }
   (form.getField("Vor und Zuname") as PDFTextField).setText(name);
   (form.getField("Geburtsdatum") as PDFTextField).setText(dateOfBirth);
   (form.getField("Straße und Hausnummer") as PDFTextField).setText(street);
   (form.getField("Postleitzahl und Wohnor t") as PDFTextField).setText(city);
   form.flatten();
+  const page = pdf.getPages()[0]!;
+  page.drawRectangle({ x: 344, y: 793, width: 107, height: 23, color: rgb(1, 1, 1) });
   return pdf.save();
 };
 

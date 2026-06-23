@@ -253,7 +253,7 @@ export const SquadAthletesList = ({
                   </div>
                 </TableCell>
                 <TableCell className="md:py-2">
-                  <AthleteDropdownMenu athleteId={athlete.id}>
+                  <AthleteDropdownMenu athleteId={athlete.id} squadId={squadId}>
                     <IconButton
                       icon={MoreVertical}
                       title="Options"

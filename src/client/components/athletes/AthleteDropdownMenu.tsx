@@ -1,6 +1,11 @@
 import { api } from "@/utils/api";
 import NiceModal from "@ebay/nice-modal-react";
-import { Archive } from "lucide-react";
+import {
+  Archive,
+  FileCheck2,
+  FileSignature,
+  Printer,
+} from "lucide-react";
 import { ReactNode, useState } from "react";
 import {
   DropdownMenu,
@@ -11,27 +16,21 @@ import {
 import { NewCertificateDialog } from "./NewCertificateDialog";
 import { NiceNewContactDialog } from "./NewContactDialog";
 import { NewPerformanceDialog } from "./NewPerformanceDialog";
-
-const makeFilenameFriendly = (filename: string) => {
-  return filename
-    .replace(/[^a-z0-9]/gi, "-") // replace non-alphanumeric characters with a dash
-    .replace(/-+/g, "-") // replace multiple dashes with a single dash
-    .replace(/^-|-$/g, ""); // remove leading or trailing dashes
-};
+import { NicePrintStartberechtigungenDialog } from "../squads/PrintStartberechtigungenDialog";
+import { NiceSignaturePacketsDialog } from "../squads/SignaturePacketsDialog";
 
 export const AthleteDropdownMenu = ({
   children,
   athleteId,
+  squadId,
 }: {
   athleteId?: string;
+  squadId?: string;
   children: ReactNode;
 }) => {
   const utils = api.useUtils();
 
   const [open, setOpen] = useState(false);
-
-  const { mutateAsync: printStartberechtigungMutation } =
-    api.athlete.printStartberechtigung.useMutation();
 
   const { data: athlete } = api.athlete.getById.useQuery(
     { id: athleteId! },
@@ -41,27 +40,36 @@ export const AthleteDropdownMenu = ({
       staleTime: Infinity,
     },
   );
+  const { data: latestCompetitionSquad } =
+    api.athlete.getLatestCompetitionSquad.useQuery(
+      { athleteId: athleteId! },
+      {
+        enabled: open && !!athleteId && !squadId,
+        staleTime: 60_000,
+      },
+    );
   const { mutateAsync: updateAthlete } = api.athlete.update.useMutation({
     onSettled: () => utils.athlete.invalidate(),
   });
 
-  const printStartberechtigung = async () => {
-    if (!athlete) return;
-
-    const { downloadUrl } = await printStartberechtigungMutation({
-      athleteId: athlete.id,
+  const showStartberechtigungDialog = (signed = false) => {
+    const contextSquadId = squadId ?? latestCompetitionSquad?.id;
+    if (!contextSquadId || !athlete) return;
+    NiceModal.show(NicePrintStartberechtigungenDialog, {
+      squadId: contextSquadId,
+      athleteIds: [athlete.id],
+      signed,
     });
+  };
 
-    // Trigger the browser to download the PDF
-    const link = document.createElement("a");
-    link.href = downloadUrl;
-    link.target = "_blank";
-    link.download = `startberechtigung-${makeFilenameFriendly(
-      athlete?.name,
-    )}.pdf`;
-    document.body.appendChild(link);
-    link.click();
-    document.body.removeChild(link);
+  const showSignaturePacketsDialog = (publishImmediately = false) => {
+    const contextSquadId = squadId ?? latestCompetitionSquad?.id;
+    if (!contextSquadId || !athlete) return;
+    NiceModal.show(NiceSignaturePacketsDialog, {
+      squadId: contextSquadId,
+      athleteIds: [athlete.id],
+      publishImmediately,
+    });
   };
 
   const [newCertificateDialogOpen, setNewCertificateDialogOpen] =
@@ -87,11 +95,32 @@ export const AthleteDropdownMenu = ({
         <DropdownMenuTrigger asChild>{children}</DropdownMenuTrigger>
         <DropdownMenuContent>
           <DropdownMenuItem
-            onClick={async () => {
-              await printStartberechtigung();
-            }}
+            disabled={!squadId && !latestCompetitionSquad}
+            onClick={() => showStartberechtigungDialog(false)}
           >
-            Startberechtigung
+            <Printer className="mr-2 h-4 w-4" />
+            Blanko-Startberechtigungen drucken ...
+          </DropdownMenuItem>
+          <DropdownMenuItem
+            disabled={!squadId && !latestCompetitionSquad}
+            onClick={() => showStartberechtigungDialog(true)}
+          >
+            <FileCheck2 className="mr-2 h-4 w-4" />
+            Unterschriebene Startberechtigungen drucken ...
+          </DropdownMenuItem>
+          <DropdownMenuItem
+            disabled={!squadId && !latestCompetitionSquad}
+            onClick={() => showSignaturePacketsDialog(true)}
+          >
+            <FileSignature className="mr-2 h-4 w-4" />
+            Zur Unterschrift veröffentlichen ...
+          </DropdownMenuItem>
+          <DropdownMenuItem
+            disabled={!squadId && !latestCompetitionSquad}
+            onClick={() => showSignaturePacketsDialog(false)}
+          >
+            <FileSignature className="mr-2 h-4 w-4" />
+            Unterschriften verwalten ...
           </DropdownMenuItem>
           <DropdownMenuItem onClick={() => setNewCertificateDialogOpen(true)}>
             Abzeichen eintragen

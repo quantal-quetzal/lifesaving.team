@@ -8,6 +8,8 @@ import { certificateForStartberechtigung, toLocalGermanDate } from "@/utils/athl
 import { Landesverband } from "@/utils/landesverband";
 import { getPresignedGetUrl } from "@/server/s3/s3";
 import { bakeSignedDocuments, createHealthDraft, downloadBytes, sha256, uploadPdf } from "@/server/signatures/documents";
+import { createTransport } from "@/server/mail/mail";
+import { signedDocumentsHtml } from "@/server/mail/templates/signedDocuments";
 import { createTRPCRouter, organizationAdminProcedure, organizationProcedure, publicProcedure } from "../trpc";
 
 const tokenSchema = z.string().min(40).max(200);
@@ -15,6 +17,7 @@ const signatureSchema = z.string().startsWith("data:image/png;base64,").max(2_00
 const newToken = () => randomBytes(32).toString("base64url");
 const tokenHash = (token: string) => sha256(token);
 const date = (value: Date | null | undefined) => value ? format(value, "dd.MM.yyyy") : "";
+const filenamePart = (value: string) => value.replace(/[^a-z0-9äöüß]+/gi, "-").replace(/-+/g, "-").replace(/^-|-$/g, "");
 const packetSnapshotSchema = z.object({
   athlete: z.object({
     name: z.string(),
@@ -138,8 +141,8 @@ export const signatureRouter = createTRPCRouter({
     };
   }),
 
-  sign: publicProcedure.input(z.object({ token: tokenSchema, healthHasRestrictions: z.boolean(), healthRestrictions: z.string().trim().max(1000).optional(), athleteName: z.string().trim().min(2).max(255), athleteSignature: signatureSchema, guardianName: z.string().trim().min(2).max(255).optional(), guardianSignature: signatureSchema.optional(), confirmed: z.literal(true) }).superRefine((v, ctx) => { if (v.healthHasRestrictions && !v.healthRestrictions) ctx.addIssue({ code: "custom", message: "Bitte Einschränkungen beschreiben", path: ["healthRestrictions"] }); })).mutation(async ({ input }) => {
-    const packet = await prisma.signaturePacket.findUnique({ where: { tokenHash: tokenHash(input.token) }, include: { squad: true } });
+  sign: publicProcedure.input(z.object({ token: tokenSchema, healthHasRestrictions: z.boolean(), healthRestrictions: z.string().trim().max(1000).optional(), athleteName: z.string().trim().min(2).max(255), athleteSignature: signatureSchema, guardianName: z.string().trim().min(2).max(255).optional(), guardianSignature: signatureSchema.optional(), copyEmail: z.string().trim().email("Bitte eine gültige E-Mail-Adresse eingeben.").max(255).optional(), confirmed: z.literal(true) }).superRefine((v, ctx) => { if (v.healthHasRestrictions && !v.healthRestrictions) ctx.addIssue({ code: "custom", message: "Bitte Einschränkungen beschreiben", path: ["healthRestrictions"] }); })).mutation(async ({ input }) => {
+    const packet = await prisma.signaturePacket.findUnique({ where: { tokenHash: tokenHash(input.token) }, include: { squad: true, athlete: { select: { name: true } }, organization: { select: { name: true } } } });
     if (!packet || packet.status !== "AWAITING_SIGNATURES" || packet.expiresAt < new Date()) throw new TRPCError({ code: "BAD_REQUEST", message: "Dieser Link ist abgelaufen oder wurde bereits verwendet." });
     if (packet.requiresGuardian && (!input.guardianName || !input.guardianSignature)) throw new TRPCError({ code: "BAD_REQUEST", message: "Die Unterschrift eines Elternteils ist erforderlich." });
     const now = new Date();
@@ -152,7 +155,51 @@ export const signatureRouter = createTRPCRouter({
       documents: { create: [{ organizationId: packet.organizationId, athleteId: packet.athleteId, type: "START_AUTHORIZATION", s3Key: start.key, sha256: start.hash, signedAt: now, validUntil: new Date(packet.squad.year, 11, 31) }, { organizationId: packet.organizationId, athleteId: packet.athleteId, type: "HEALTH_SELF_DECLARATION", s3Key: health.key, sha256: health.hash, signedAt: now, validUntil: new Date(now.getFullYear() + 2, now.getMonth(), now.getDate()) }] },
       auditEvents: { create: { type: "SIGNED", data: { roles: input.guardianName ? ["ATHLETE", "GUARDIAN"] : ["ATHLETE"], healthHasRestrictions: input.healthHasRestrictions } } },
     } });
-    return { success: true };
+    let emailSent = false;
+    if (input.copyEmail) {
+      try {
+        const transporter = createTransport();
+        const safeName = filenamePart(packet.athlete.name || input.athleteName);
+        await transporter.sendMail({
+          to: input.copyEmail,
+          from: '"Livesaving Team App" <app@lifesaving.team>',
+          subject: `Unterschriebene Startberechtigung für ${packet.athlete.name}`,
+          html: signedDocumentsHtml({
+            athleteName: packet.athlete.name,
+            organizationName: packet.organization.name,
+            year: packet.squad.year,
+          }),
+          text: [
+            `Hallo,`,
+            ``,
+            `anbei findest du die gerade unterschriebenen Dokumente für ${packet.athlete.name}:`,
+            `- Startberechtigung ${packet.squad.year}`,
+            `- Selbsterklärung zum Gesundheitszustand`,
+            ``,
+            `Die Dokumente wurden an ${packet.organization.name} zur Prüfung übermittelt.`,
+            ``,
+            `Viele Grüße`,
+            `Lifesaving Team`,
+          ].join("\n"),
+          attachments: [
+            {
+              filename: `startberechtigung-${packet.squad.year}-${safeName}.pdf`,
+              content: Buffer.from(baked.start),
+              contentType: "application/pdf",
+            },
+            {
+              filename: `selbsterklaerung-gesundheit-${safeName}.pdf`,
+              content: Buffer.from(baked.health),
+              contentType: "application/pdf",
+            },
+          ],
+        });
+        emailSent = true;
+      } catch (error) {
+        console.error("Failed to send signed document copy", error);
+      }
+    }
+    return { success: true, emailSent, emailRequested: !!input.copyEmail };
   }),
 
   reviewDetails: organizationAdminProcedure.input(z.object({ packetId: z.string() })).query(async ({ input, ctx }) => {

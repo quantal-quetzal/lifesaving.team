@@ -22,7 +22,9 @@ const SignaturePacketsDialog = ({ squadId, athleteIds = [], publishImmediately =
   const [reviewId, setReviewId] = useState<string>();
   const [reason, setReason] = useState("");
   const { data: packets } = api.signature.listForSquad.useQuery({ squadId });
-  const latest = useMemo(() => packets?.filter((p, i, all) => all.findIndex(x => x.athleteId === p.athleteId) === i) ?? [], [packets]);
+  const latest = useMemo(() => packets
+    ?.filter(packet => !athleteIds.length || athleteIds.includes(packet.athleteId))
+    .filter((p, i, all) => all.findIndex(x => x.athleteId === p.athleteId) === i) ?? [], [athleteIds, packets]);
   const publish = api.signature.publish.useMutation({ onSuccess: async result => { setLinks(result); await utils.signature.listForSquad.invalidate({ squadId }); } });
   const regenerate = api.signature.regenerateLink.useMutation({ onSuccess: async result => { setLinks([{ athleteName: result.athleteName, token: result.token }]); toast({ title: "Neuer Link erstellt" }); await utils.signature.listForSquad.invalidate({ squadId }); } });
   const review = api.signature.review.useMutation({ onSuccess: async () => { setReviewId(undefined); setReason(""); await utils.signature.listForSquad.invalidate({ squadId }); } });
