@@ -3,34 +3,47 @@ import { Result } from "@/client/components/kari-quiz/Result";
 import { useKariQuiz } from "@/client/hooks/useKariQuiz";
 import Image from "next/image";
 
-const Page = () => {
-  const { done, newQuiz, pastAnswers } = useKariQuiz();
-
+export default function Page() {
+  const { quiz, answer, next, newQuiz } = useKariQuiz();
+  const current = quiz?.questions[quiz.current];
   return (
-    <div className="bg-muted  w-full h-screen flex items-center justify-center">
-      <div className="flex flex-row w-full h-full max-w-[1024px] max-h-[800px] md:rounded-2xl overflow-hidden shadow-lg">
-        <div
-          id="left"
-          className="flex-1 w-full h-full hidden md:block bg-gradient-to-br from-[#1689cd] to-[#9a2ecc] p-5" //bg-[#381c67]"
-        >
-          <div className="flex flex-row items-center gap-3 text-white font-bold">
-            <Image
-              src="/logo_plain.svg"
-              alt="Logo Lifesaving Team"
-              height="35"
-              width="35"
-            />
+    <div className="flex min-h-screen justify-center bg-muted md:items-center md:p-6">
+      <div className="flex w-full max-w-[1024px] min-h-screen flex-row overflow-hidden bg-white shadow-lg md:min-h-[640px] md:rounded-2xl">
+        <div className="hidden flex-1 bg-gradient-to-br from-[#1689cd] to-[#9a2ecc] p-5 md:block">
+          <div className="flex items-center gap-3 font-bold text-white">
+            <Image src="/logo_plain.svg" alt="" height={35} width={35} />
             Lifesaving Team
           </div>
-        </div>
-        <div id="right" className="flex-1 flex justify-center bg-white">
-          <div className="w-full h-full flex flex-col gap-4 items-center justify-center p-5 text-center max-w-[400px]">
-            {done ? <Result /> : <Question />}
+          <div className="mt-16 text-white">
+            <h1 className="text-3xl font-bold">Kampfrichter-Quiz</h1>
+            <p className="mt-3">
+              Übe typische Situationen für deinen Einsatz am Beckenrand.
+            </p>
           </div>
         </div>
+        <main className="flex flex-1 justify-center bg-white p-5 md:p-8">
+          <div className="my-auto w-full max-w-[480px]">
+            {!quiz ? (
+              <p role="status">Quiz wird geladen …</p>
+            ) : current ? (
+              <Question
+                question={current}
+                index={quiz.current}
+                total={quiz.questions.length}
+                selected={quiz.answers[quiz.current]}
+                onAnswer={answer}
+                onNext={next}
+              />
+            ) : (
+              <Result
+                questions={quiz.questions}
+                answers={quiz.answers}
+                onRestart={newQuiz}
+              />
+            )}
+          </div>
+        </main>
       </div>
     </div>
   );
-};
-
-export default Page;
+}

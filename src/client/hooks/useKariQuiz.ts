@@ -1,103 +1,127 @@
-import { useAtom } from "jotai";
-import { focusAtom } from "jotai-optics";
-import { atomWithStorage } from "jotai/utils";
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
+import {
+  questions,
+  type AnswerKey,
+  type QuizQuestion,
+} from "@/client/components/kari-quiz/questions";
 
-export type Question = {
-  id: number;
-  question: string;
-  answer: {
-    a: string;
-    b: string;
-    c: string;
-  };
-  correct: "a" | "b" | "c";
-  reference: string;
-  quote: string;
-};
+const STORAGE_KEY = "kariQuizF1-v2";
+const QUIZ_LENGTH = 15;
+const keys: AnswerKey[] = ["a", "b", "c"];
 
 type Quiz = {
-  questions: Question[];
-  answers: ("a" | "b" | "c")[];
+  questions: QuizQuestion[];
+  answers: AnswerKey[];
+  current: number;
 };
 
-// function parseQuestions(content: string): Question[] {
-//   const questions: Question[] = [];
-//   const questionBlocks = content.split("Frage:").slice(1); // Splitting by 'Frage:'
-//   questionBlocks.forEach((block, index) => {
-//     const parts = block
-//       .split("\n")
-//       .map((line) => line.trim())
-//       .filter((line) => line);
-//     const question = parts[0]!;
-//     const answers = {
-//       a: parts[1]!.substring(3),
-//       b: parts[2]!.substring(3),
-//       c: parts[3]!.substring(3),
-//     };
-//     const correct = parts
-//       .find((p) => /^[ABC]\)/.test(p))
-//       ?.charAt(0)
-//       .toLowerCase() as "a" | "b" | "c";
-//     const reference = parts[4]!.substring(10);
-//     questions.push({
-//       id: index + 94,
-//       question,
-//       answer: answers,
-//       correct,
-//       reference,
-//     });
-//   });
-//   return questions;
-// }
+function shuffle<T>(items: T[]): T[] {
+  const result = [...items];
+  for (let i = result.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [result[i], result[j]] = [result[j]!, result[i]!];
+  }
+  return result;
+}
 
-const kariQuizAtom = atomWithStorage<Quiz>("kariQuiz", {
-  questions: [],
-  answers: [],
-});
-const questionsAtom = focusAtom(kariQuizAtom, (optic) =>
-  optic.prop("questions"),
-);
-const answersAtom = focusAtom(kariQuizAtom, (optic) => optic.prop("answers"));
+function createQuiz(): Quiz {
+  return {
+    questions: shuffle(questions)
+      .slice(0, QUIZ_LENGTH)
+      .map((question) => {
+        const shuffledKeys = shuffle(keys);
+        return {
+          ...question,
+          answers: Object.fromEntries(
+            keys.map((key, i) => [key, question.answers[shuffledKeys[i]!]]),
+          ) as QuizQuestion["answers"],
+          correct: keys[shuffledKeys.indexOf(question.correct)]!,
+        };
+      }),
+    answers: [],
+    current: 0,
+  };
+}
 
-export const useKariQuiz = () => {
-  const [questions, setQuestions] = useAtom(questionsAtom);
-  const [answers, setAnswers] = useAtom(answersAtom);
+function validQuiz(value: unknown): value is Quiz {
+  if (!value || typeof value !== "object") return false;
+  const quiz = value as Quiz;
+  return (
+    Array.isArray(quiz.questions) &&
+    quiz.questions.length === QUIZ_LENGTH &&
+    quiz.questions.every((q) => {
+      const current = questions.find((item) => item.id === q?.id);
+      return (
+        !!current &&
+        !!q.answers &&
+        keys.every((key) =>
+          Object.values(current.answers).includes(q.answers[key]),
+        ) &&
+        new Set(Object.values(q.answers)).size === keys.length &&
+        keys.includes(q.correct) &&
+        q.answers[q.correct] === current.answers[current.correct]
+      );
+    }) &&
+    Array.isArray(quiz.answers) &&
+    quiz.answers.every((answer) => keys.includes(answer)) &&
+    Number.isInteger(quiz.current) &&
+    quiz.current >= 0 &&
+    quiz.current <= quiz.questions.length &&
+    (quiz.answers.length === quiz.current ||
+      quiz.answers.length === quiz.current + 1) &&
+    quiz.answers.length <= quiz.questions.length
+  );
+}
 
+export function useKariQuiz() {
+  const [quiz, setQuiz] = useState<Quiz | null>(null);
   useEffect(() => {
-    const func = async () => {
-      if (questions && setQuestions && setAnswers && !questions.length) {
-        console.log(`Fetching coz only ${questions.length} questions left.`);
-
-        const res = await fetch(
-          "/regelwerk-rettungssport-2023/fragenkatalog2.json",
-        );
-        const allQuestions = await res.json();
-
-        // shuffle
-        const shuffled = [...allQuestions].sort(
-          (_a, _b) => 0.5 - Math.random(),
-        );
-        setQuestions(shuffled.slice(0, 15));
-        setAnswers([]);
-      }
-    };
-    func();
-  }, [questions, setQuestions, setAnswers]);
-
-  console.log({ answers, questions });
+    try {
+      const saved = localStorage.getItem(STORAGE_KEY);
+      const parsed: unknown = saved ? JSON.parse(saved) : null;
+      setQuiz(
+        validQuiz(parsed)
+          ? {
+              ...parsed,
+              questions: parsed.questions.map((saved) => ({
+                ...questions.find((question) => question.id === saved.id)!,
+                answers: saved.answers,
+                correct: saved.correct,
+              })),
+            }
+          : createQuiz(),
+      );
+    } catch {
+      setQuiz(createQuiz());
+    }
+  }, []);
+  useEffect(() => {
+    if (!quiz) return;
+    try {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(quiz));
+    } catch {
+      /* Quiz remains usable without storage. */
+    }
+  }, [quiz]);
 
   return {
-    newQuiz: () => setQuestions([]),
-    pastAnswers: questions.map((q, i) =>
-      answers[i] === undefined ? undefined : answers[i] === q.correct,
-    ),
-    answer: (a: "a" | "b" | "c") => {
-      setAnswers([...answers, a]);
-      const q = questions.at(answers.length);
-      return { correctlyAnswered: q?.correct === a, question: q };
-    },
-    nextQuestion: questions.at(answers.length),
-    done: answers.length === questions.length,
+    quiz,
+    answer: (answer: AnswerKey) =>
+      setQuiz((old) =>
+        old &&
+        old.current < old.questions.length &&
+        old.answers.length === old.current
+          ? { ...old, answers: [...old.answers, answer] }
+          : old,
+      ),
+    next: () =>
+      setQuiz((old) =>
+        old &&
+        old.current < old.questions.length &&
+        old.answers.length === old.current + 1
+          ? { ...old, current: old.current + 1 }
+          : old,
+      ),
+    newQuiz: () => setQuiz(createQuiz()),
   };
-};
+}
