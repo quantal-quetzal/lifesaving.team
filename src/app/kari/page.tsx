@@ -115,11 +115,11 @@ const Page = () => {
             Das nationale Regelwerk wird immer wieder aktualisiert und ist in
             der aktuell gültigen Form unter{" "}
             <a
-              href={`https://www.dlrg.de/mitmachen/rettungssport/informationen/regelwerk/`}
+              href={`https://www.dlrg.de/mitmachen/rettungssport/informationen/`}
               className="underline"
               target="_self"
             >
-              https://www.dlrg.de/mitmachen/rettungssport/informationen/regelwerk/
+              https://www.dlrg.de/mitmachen/rettungssport/informationen/
             </a>{" "}
             verfügbar. Das Regelwerk ist aufgeteilt in
             <ul className="list-disc mt-4 ml-4">
@@ -163,6 +163,77 @@ const Page = () => {
               <li>Organisation der Aus- und Fortbildungen</li>
               <li>Kampfrichterkleidung</li>
             </ul>
+          </Text>
+
+          <SectionHeading>Merkblätter und Klarstellungen</SectionHeading>
+          <Text className="mb-4">
+            Das Regelwerk wird durch Klarstellungen und Merkblätter ergänzt:
+            Klarstellungen erläutern einzelne Regeln und berücksichtigen spätere
+            Ergänzungen. Merkblätter regeln oder erläutern bestimmte Themen,
+            etwa Ausrüstung oder Wertungsgrundlagen. Ihr Geltungsbereich und
+            ihre Fassung sind jeweils zu beachten. Vor jedem Wettkampf sollten
+            das aktuelle Regelwerk, die ergänzenden Dokumente und die
+            Ausschreibung geprüft werden.
+          </Text>
+          <UL>
+            <LI>
+              <a
+                className="underline"
+                href="/documents/kari/klarstellungen-regelwerk-2025.pdf"
+              >
+                Klarstellungen zum Regelwerk, Stand 1. Dezember 2025
+              </a>
+              : unter anderem zu Starts, Staffelwechseln und Puppendisziplinen.
+              Das Regelwerk von 2024 bleibt gültig.
+            </LI>
+            <LI>
+              <a
+                className="underline"
+                href="/documents/kari/merkblatt-sport-03-23-flossen.pdf"
+              >
+                Sport-03-23: Abmessungen von Wettkampfflossen
+              </a>
+              : Maße und altersabhängige Einschränkungen.
+            </LI>
+            <LI>
+              <a
+                className="underline"
+                href="https://dlrg.net/apps/dokumente?page=assetService&amp;noheader=1&amp;aid=892262&amp;v=o&amp;file=DLRG_Merkblatt_Schwimmkleidung_A4_251201.pdf"
+              >
+                Sport-01-25: Schwimmbekleidung
+              </a>
+              : Anforderungen an Schnitt und Material sowie Ausnahmen
+              (ISC-Anmeldung kann erforderlich sein).
+            </LI>
+            <LI>
+              <a
+                className="underline"
+                href="/documents/kari/merkblatt-sport-04-25-rec-werte-2026.pdf"
+              >
+                Sport-04-25: rec-Werte für Mehrkampf-Meisterschaften 2026
+              </a>
+              : Grundlage für die Punkteberechnung im Wettkampfjahr 2026; für
+              spätere Jahre die jeweils gültigen Werte prüfen.
+            </LI>
+          </UL>
+          <Text className="mt-4">
+            Nicht jedes Merkblatt gilt für jeden Wettkampf: Sport-05-26 zu
+            Endläufen und Wertungspunkten betrifft die Deutsche Ocean
+            Meisterschaft, die DLRG-Trophy und den Juniorenrettungspokal. Der
+            Leitfaden Sport-02-18 richtet sich an Ausrichter der Deutschen
+            Seniorenmeisterschaften. Weitere Unterlagen und aktuelle Fassungen
+            stehen im{" "}
+            <a className="underline" href="https://dlrg.net/">
+              DLRG-ISC
+            </a>{" "}
+            und auf der{" "}
+            <a
+              className="underline"
+              href="https://www.dlrg.de/mitmachen/rettungssport/informationen/"
+            >
+              DLRG-Regelwerksseite
+            </a>{" "}
+            zur Verfügung.
           </Text>
 
           <SectionHeading>Kampfrichterstufen Schwimmbad</SectionHeading>
@@ -364,9 +435,11 @@ const Page = () => {
                   Regeln, Verstöße und Verstoßcodes nachzuschlagen.
                 </LI>
                 <LI>
-                  Kampfrichter müssen mindestens bis zum Ende der
-                  Einspruchsfrist (30 Minuten nach Wettkampfende) verfügbar sein
-                  und beim Abbau helfen.
+                  Einsprüche gegen Ergebnisse oder Entscheidungen müssen in der
+                  Regel innerhalb von 30 Minuten nach Aushang der jeweiligen
+                  Ergebnisliste oder Zwischenergebnisse eingelegt werden. Die
+                  Einsatzdauer ist mit der Wettkampfleitung abzustimmen;
+                  Kampfrichter sollten beim Abbau helfen.
                 </LI>
                 <LI>
                   Kampfrichter sind in jeder Hinsicht zur Neutralität
@@ -568,6 +641,14 @@ const Page = () => {
           </div>
           <Event title="4 x 50 m Hindernisstaffel">
             <Callout>
+              Zeitnehmer beobachten bei der Staffelablösung, ob der folgende
+              Rettungssportler bis zum Anschlag mit mindestens einem Teil eines
+              Fußes oder einer angelegten Flosse den Startblock bzw. Beckenrand
+              berührt. Kann ein Rettungssportler das Becken nach seiner
+              Teilstrecke nicht verlassen, muss er auf der Zielseite deutlichen
+              Abstand zur Wand halten (Klarstellungen, Abschnitt 1.3).
+            </Callout>
+            <Callout>
               Die 4 x 50m Hindernisstaffel wird in <b>allen</b> hier
               aufgeführten Altersklassen geschwommen. Es ist die einzige Staffel
               bei der auch die unter 12-jährigen schon jeweils 50 Meter, statt
@@ -617,6 +698,10 @@ const Page = () => {
               Bei dieser Staffel können verhältnismäßig viele Fehler passieren.
               Kampfrichter müssen die in "1.7.3 - Rückenlage ohne Armtätigkeit"
               und "1.3 - Staffelablösung" aufgeführten Besonderheiten kennen.
+              Auf einer 50-m-Bahn erfolgt die Ablösung in der Wechselzone. Die
+              Klarstellung von 2025 präzisiert den Armzug: Er ist direkt nach
+              dem Abstoßen bzw. dem Durchbrechen der Wasseroberfläche mit dem
+              Kopf erlaubt.
             </Callout>
             <BlockquoteRegelwerk page={28}>
               <p className="font-bold">1.7.3 - Rückenlage ohne Armtätigkeit</p>
@@ -671,10 +756,11 @@ const Page = () => {
             </BlockquoteRegelwerk>
             <Callout>
               <p>
-                Auch hier muss beim Staffelwechsel (genau wie in der
-                Rückenlage-Staffel) mindestens eine Hand am Beckenrand bleiben
-                bis der vorherige Schwimmer angeschlagen hat (siehe "1.3 -
-                Staffelablösung").
+                Wenderichter und Zeitnehmer beobachten den Staffelwechsel: An
+                der Beckenwand muss der folgende Schwimmer diese oder den
+                Startblock bis zum Anschlag mit mindestens einer Hand berühren.
+                Auf einer 50-m-Bahn findet der Wechsel durch Übergabe des
+                Gurtretters in der markierten Wechselzone statt.
               </p>
             </Callout>
             <Callout>
@@ -724,16 +810,24 @@ const Page = () => {
             <Callout>
               Die Zeitnehmer müssen ggf. gemäß{" "}
               <a
-                href="https://westfalen.dlrg.de/fileadmin/groups/13000000/Layout_2019/Fuer_Mitglieder/Fachbereiche/Rettungssport/08_Downloads/Merkblatt_Abmessung_von_Wettkampfflossen_202.pdf"
+                href="/documents/kari/merkblatt-sport-03-23-flossen.pdf"
                 className="underline"
                 target="_self"
               >
-                "Merkblatt Sport-03-19: Für Rettungssportwettkämpfe zugelassene
+                "Merkblatt Sport-03-23: Für Rettungssportwettkämpfe zugelassene
                 Flossen"
               </a>{" "}
               auf die Maße und Beschaffenheit der eingesetzten Flossen achten
               und eventuelle Verstöße an Wettkampfleitung und Schiedsgericht
               melden.
+            </Callout>
+            <Callout>
+              Flossen dürfen höchstens 65 cm lang und 30 cm breit sein; bis
+              einschließlich 12 Jahre beträgt die maximale Breite 23 cm und das
+              Flossenblatt darf nicht aus Fiberglas oder Carbon bestehen. Für
+              13- und 14-Jährige sind Flossen mit angewinkeltem Fußgelenk nicht
+              erlaubt. Maßgeblich ist das Geburtsjahr; im Zweifel entscheidet
+              das Schiedsgericht über die Zulassung.
             </Callout>
             <BlockquoteRegelwerk page={28}>
               <p className="font-bold">1.7.2 - Flossenschwimmen</p>
@@ -789,12 +883,14 @@ const Page = () => {
               </p>
             </BlockquoteRegelwerk>
             <Callout>
-              Für Wenderichter und Zeitnehmer ist es wichtig den Staffelwechsel
-              zu überwachen, denn "der jeweils nachfolgende Rettungssportler
-              muss sich solange mit mindestens einer Hand am Beckenrand/
-              Startblock festhalten, bis der ankommende Rettungssportler
-              angeschlagen hat". Ein permanenter Kontakt zur Puppe muss vor,
-              während und nach der Übergabe gegeben sein.
+              Wenderichter und Zeitnehmer überwachen den Staffelwechsel: An der
+              Beckenwand muss sich der nachfolgende Rettungssportler bis zum
+              Anschlag mit mindestens einer Hand am Beckenrand oder Startblock
+              festhalten. Auf einer 50-m-Bahn erfolgen der erste und dritte
+              Wechsel durch Puppenübergabe in der markierten Wechselzone; dabei
+              müssen beide Beteiligten mit einer Hand Kontakt zur Puppe haben.
+              Vor, während und nach der Übergabe muss ständig mindestens ein
+              Rettungssportler mit einer Hand Kontakt zur Puppe halten.
             </Callout>
             <IFrameContainer className="">
               <iframe
@@ -841,6 +937,12 @@ const Page = () => {
               hat.
             </Callout>
             <Callout>
+              Wenderichter und Zeitnehmer beachten: Auf einer 25-m-Bahn wird
+              beim vierten Rettungssportler während der Wende nicht geahndet,
+              wenn die Leine nicht vollständig ausgelegt ist oder nicht unter
+              Spannung steht (Klarstellungen, Abschnitt 3.6).
+            </Callout>
+            <Callout>
               Im erster Video unten sieht man einen Fehler der eine
               Disqualifikation (und damit 0 Punkte für diesen Lauf) nach sich
               zieht: Der 4. Sportler verliert den Kontakt zum Gurtretter. Obwohl
@@ -872,7 +974,7 @@ const Page = () => {
           <Event title="4 x 50 m Rettungsstaffel">
             <BlockquoteRegelwerk page={65}>
               <p className="font-bold">
-                3.6 - Rettungsstaffel (Pool Lifesaver Relay) (4 x 50 m)
+                3.8 - Rettungsstaffel (Pool Lifesaver Relay) (4 x 50 m)
               </p>
               <ul className="my-4">
                 <li>1. Rettungssportler: 50 m Freistil</li>
@@ -928,11 +1030,17 @@ const Page = () => {
               </p>
             </BlockquoteRegelwerk>
             <Callout>
-              Wichtig für Wenderichter und Zeitnehmer sind primär drei Dinge:
+              Wenderichter und Zeitnehmer achten besonders auf:
               <ul className="list-disc ml-4 mt-4">
                 <li>
-                  Der 4. Schwimmer hat mindestens eine Hand am Beckenrand, bis
-                  der Kopf der Puppe die Wasseroberfläche durchbrochen hat.
+                  Bei einer Wassertiefe bis 3 m wartet der 3. Schwimmer mit
+                  mindestens einer Hand am Beckenrand oder Startblock, bis der
+                  Kopf der Puppe die Wasseroberfläche durchbrochen hat. Bei mehr
+                  als 3 m Wassertiefe gilt die oben beschriebene Sonderregelung.
+                </li>
+                <li>
+                  Der 4. Schwimmer wartet mit mindestens einer Hand am
+                  Beckenrand oder Startblock bis zum Anschlag des 3. Schwimmers.
                 </li>
                 <li>
                   Beim Hochholen der Puppe, während und nach der Übergabe durch
@@ -946,7 +1054,8 @@ const Page = () => {
                   zum Beispiel nicht geschoben oder an den Verschlüssen gehalten
                   werden. Nach der Wende hat der Schwimmer 5 m (bzw. 10 m mit
                   Flossen) Zeit, die Puppe wieder in die korrekte, regelgerechte
-                  Haltung zu bringen.
+                  Haltung zu bringen. Der Kontakt zur Puppe mit mindestens einer
+                  Hand muss während der Wende bestehen bleiben.
                 </li>
               </ul>
             </Callout>
