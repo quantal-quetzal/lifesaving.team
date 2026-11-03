@@ -371,6 +371,10 @@ export const competitionRouter = createTRPCRouter({
       await addStartberechtigungenCoverPages({
         target: combinedPdf,
         title: `Unterschriebene Startberechtigungen ${squad.name} ${squad.year}`,
+        oddPageCountFooter: input.includeHealthDeclarations
+          ? "Leere Seite eingefügt, um das Dokument für zweiseitigen Druck zu optimieren."
+          : undefined,
+        blankPageAfterOddPageCount: input.includeHealthDeclarations,
         rows: athletes.map((athlete) => {
           const certificate = certificateForStartberechtigung({
             athlete,

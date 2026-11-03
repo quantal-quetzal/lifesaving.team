@@ -66,6 +66,19 @@ export const certificateRouter = createTRPCRouter({
 
       await prisma.certificate.create({ data: { ...input } });
     }),
+  delete: organizationProcedure
+    .input(z.object({ id: z.string() }))
+    .mutation(async ({ input, ctx }) => {
+      await prisma.certificate.findUniqueOrThrow({
+        where: {
+          id: input.id,
+          Athlete: { organizationId: ctx.organizationId },
+        },
+        select: { id: true },
+      });
+
+      await prisma.certificate.delete({ where: { id: input.id } });
+    }),
   allExaminers: organizationProcedure.query(async ({ ctx }) => {
     return await prisma.certificateExaminer.findMany({
       where: { organizationId: ctx.organizationId },

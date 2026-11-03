@@ -149,10 +149,14 @@ export const addStartberechtigungenCoverPages = async ({
   target,
   title,
   rows,
+  oddPageCountFooter,
+  blankPageAfterOddPageCount = false,
 }: {
   target: PDFDocument;
   title: string;
   rows: StartberechtigungenCoverRow[];
+  oddPageCountFooter?: string;
+  blankPageAfterOddPageCount?: boolean;
 }) => {
   const pageWidth = 595.28;
   const pageHeight = 841.89;
@@ -160,10 +164,13 @@ export const addStartberechtigungenCoverPages = async ({
   const tableTop = 780;
   const headerHeight = 96;
   const rowHeight = 24;
-  const rowsPerPage = Math.floor(
-    (tableTop - headerHeight - margin) / rowHeight,
+  const rowsPerPage = Math.min(
+    25,
+    Math.floor((tableTop - headerHeight - margin) / rowHeight),
   );
   const pageCount = Math.ceil(rows.length / rowsPerPage);
+  const shouldInsertBlankPage =
+    blankPageAfterOddPageCount && pageCount % 2 === 1;
   const font = await target.embedFont(StandardFonts.Helvetica);
   const boldFont = await target.embedFont(StandardFonts.HelveticaBold);
   const nameColumnWidth = 187;
@@ -359,7 +366,7 @@ export const addStartberechtigungenCoverPages = async ({
       const manualColumns = [
         { offset: 0, width: 50, checked: row.signatures?.athlete ?? false },
         { offset: 50, width: 53, checked: row.signatures?.parent ?? false, notRequired: row.signatures?.parent === null },
-        { offset: 103, width: 55, checked: row.signatures?.complete ?? false },
+        { offset: 103, width: 55, checked: false },
       ];
       const manualColumnsX =
         margin +
@@ -385,6 +392,33 @@ export const addStartberechtigungenCoverPages = async ({
         }
       });
     });
+
+    if (
+      pageIndex === pageCount - 1 &&
+      shouldInsertBlankPage &&
+      oddPageCountFooter
+    ) {
+      const footerSize = 8;
+      page.drawText(
+        truncateText(
+          oddPageCountFooter,
+          font,
+          footerSize,
+          pageWidth - margin * 2,
+        ),
+        {
+          x: margin,
+          y: 18,
+          size: footerSize,
+          font,
+          color: rgb(0.35, 0.35, 0.35),
+        },
+      );
+    }
+  }
+
+  if (shouldInsertBlankPage) {
+    target.addPage([pageWidth, pageHeight]);
   }
 };
 
