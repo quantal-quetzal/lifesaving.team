@@ -1,6 +1,7 @@
 import { useState } from "react";
 import {
   MoreHorizontal,
+  Download,
   Pencil,
   Plus,
   Trash2,
@@ -46,6 +47,8 @@ import {
   findStartAuthorizationCertificate,
   getStartAuthorizationProfileChecks,
 } from "@/features/athletes/startAuthorization";
+import type { Organization } from "@/features/organizations/model";
+import { toast } from "sonner";
 import { AddSquadMembersDialog } from "./AddSquadMembersDialog";
 import type { CompetitionSquad, SquadMembership } from "./model";
 import { getSquadMembers } from "./squadState";
@@ -53,6 +56,7 @@ import { SquadFormDialog } from "./SquadFormDialog";
 
 type Props = {
   organizationId: string;
+  organization: Organization;
   squads: CompetitionSquad[];
   athletes: Athlete[];
   certificates: AthleteCertificate[];
@@ -74,6 +78,7 @@ type Props = {
 
 export function SquadsPage({
   organizationId,
+  organization,
   squads,
   athletes,
   certificates,
@@ -142,6 +147,66 @@ export function SquadsPage({
     if (!squad) return;
     if (onRemoveMembers(squad.id, selectedMemberIds)) setSelectedMemberIds([]);
     setRemoveMembersOpen(false);
+  }
+
+  async function downloadStartAuthorization(
+    member: Athlete,
+    qualifyingCertificate: ReturnType<typeof findStartAuthorizationCertificate>,
+  ) {
+    if (!squad) return;
+    const profileChecks = getStartAuthorizationProfileChecks(
+      member.address,
+      member.organizationEntryDate,
+    );
+    const missing: string[] = [];
+    if (!member.dateOfBirth) missing.push("Geburtsdatum");
+    if (!profileChecks.addressComplete) missing.push("vollständige Adresse");
+    if (!profileChecks.organizationEntryDateSet) missing.push("Eintrittsdatum");
+    if (!qualifyingCertificate) missing.push("gültiges Abzeichen");
+
+    if (missing.length) {
+      toast.error("Startberechtigung kann nicht erstellt werden", {
+        description: `Bitte ergänzen: ${missing.join(", ")}.`,
+      });
+      return;
+    }
+    if (!qualifyingCertificate) return;
+
+    try {
+      const response = await fetch("/forms/start-authorization-template.pdf");
+      if (!response.ok) throw new Error("Vorlage konnte nicht geladen werden.");
+      const { createStartAuthorizationPdf } = await import(
+        "@/features/athletes/startAuthorizationPdf"
+      );
+      const pdfBytes = await createStartAuthorizationPdf(
+        new Uint8Array(await response.arrayBuffer()),
+        {
+          athlete: member,
+          organization,
+          year: squad.year,
+          qualifyingCertificate,
+        },
+      );
+      const blob = new Blob([new Uint8Array(pdfBytes)], {
+        type: "application/pdf",
+      });
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement("a");
+      const safeName =
+        member.name
+          .normalize("NFKD")
+          .replace(/[^a-zA-Z0-9-]+/g, "-")
+          .replace(/^-|-$/g, "") || "Athlet";
+      link.href = url;
+      link.download = `Startberechtigung-${safeName}-${squad.year}.pdf`;
+      document.body.append(link);
+      link.click();
+      link.remove();
+      window.setTimeout(() => URL.revokeObjectURL(url), 1_000);
+      toast.success("Startberechtigung heruntergeladen");
+    } catch {
+      toast.error("Startberechtigung konnte nicht erstellt werden");
+    }
   }
 
   return (
@@ -247,6 +312,9 @@ export function SquadsPage({
                       </TableHead>
                       <TableHead>Abzeichen ({squad.year})</TableHead>
                       <TableHead>Weitere Angaben</TableHead>
+                      <TableHead>
+                        <span className="sr-only">Dokumente</span>
+                      </TableHead>
                     </TableRow>
                   </TableHeader>
                   <TableBody>
@@ -378,6 +446,22 @@ export function SquadsPage({
                                 Angaben ergänzen
                               </Button>
                             )}
+                          </TableCell>
+                          <TableCell>
+                            <Button
+                              aria-label={`Startberechtigung für ${member.name} als PDF herunterladen`}
+                              onClick={() =>
+                                void downloadStartAuthorization(
+                                  member,
+                                  qualifyingCertificate,
+                                )
+                              }
+                              size="sm"
+                              variant="outline"
+                            >
+                              <Download aria-hidden="true" />
+                              PDF
+                            </Button>
                           </TableCell>
                         </TableRow>
                       );

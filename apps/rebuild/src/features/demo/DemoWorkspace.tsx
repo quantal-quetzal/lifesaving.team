@@ -338,6 +338,7 @@ export function DemoWorkspace({
                   activeOrganization.organization.id,
                 )}
                 memberships={squadMemberships}
+                organization={activeOrganization.organization}
                 onAddMembers={onAddSquadMembers}
                 onDeleteSquad={onDeleteSquad}
                 onOpenAthlete={(athleteId) => {
