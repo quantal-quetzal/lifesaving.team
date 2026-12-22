@@ -129,18 +129,34 @@ export function SquadsPage({
                 <Button
                   onClick={() => startEdit(squad)}
                   size="sm"
-                  variant="secondary"
+                  variant="outline"
                 >
                   Bearbeiten
                 </Button>
-                <Button
-                  onClick={() => setDeleteTarget(squad)}
-                  size="sm"
-                  variant="destructive"
-                >
-                  <Trash2 aria-hidden="true" />
-                  Kader löschen
+                <Button onClick={() => setAddMembersOpen(true)} size="sm">
+                  <UserPlus aria-hidden="true" />
+                  Athlet:innen hinzufügen
                 </Button>
+                <DropdownMenu>
+                  <DropdownMenuTrigger asChild>
+                    <Button
+                      aria-label="Weitere Kaderaktionen"
+                      size="icon-sm"
+                      variant="outline"
+                    >
+                      <MoreHorizontal aria-hidden="true" />
+                    </Button>
+                  </DropdownMenuTrigger>
+                  <DropdownMenuContent align="end">
+                    <DropdownMenuItem
+                      onSelect={() => setDeleteTarget(squad)}
+                      variant="destructive"
+                    >
+                      <Trash2 aria-hidden="true" />
+                      Kader löschen
+                    </DropdownMenuItem>
+                  </DropdownMenuContent>
+                </DropdownMenu>
               </>
             }
             backLabel="Kader"
@@ -179,10 +195,6 @@ export function SquadsPage({
                   {members.length}{" "}
                   {members.length === 1 ? "Mitglied" : "Mitglieder"}
                 </span>
-                <Button onClick={() => setAddMembersOpen(true)} size="sm">
-                  <UserPlus aria-hidden="true" />
-                  Athlet:innen hinzufügen
-                </Button>
               </>
             }
             id={`squad-${squad.id}-members`}
