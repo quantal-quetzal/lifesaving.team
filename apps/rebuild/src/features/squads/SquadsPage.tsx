@@ -34,7 +34,10 @@ import {
 } from "@/components/layout/page-layout";
 import type { Athlete } from "@/features/athletes/model";
 import type { AthleteCertificate } from "@/features/athletes/model";
-import { findStartAuthorizationCertificate } from "@/features/athletes/startAuthorization";
+import {
+  findStartAuthorizationCertificate,
+  getStartAuthorizationProfileChecks,
+} from "@/features/athletes/startAuthorization";
 import { AddSquadMembersDialog } from "./AddSquadMembersDialog";
 import type { CompetitionSquad, SquadMembership } from "./model";
 import { getSquadMembers } from "./squadState";
@@ -225,6 +228,7 @@ export function SquadsPage({
                         Geburtsdatum
                       </TableHead>
                       <TableHead>Abzeichen ({squad.year})</TableHead>
+                      <TableHead>Weitere Angaben</TableHead>
                     </TableRow>
                   </TableHeader>
                   <TableBody>
@@ -240,6 +244,10 @@ export function SquadsPage({
                           memberCertificates,
                           `${squad.year}-12-31`,
                         );
+                      const profileChecks = getStartAuthorizationProfileChecks(
+                        member.address,
+                        member.organizationEntryDate,
+                      );
 
                       return (
                         <TableRow key={member.id}>
@@ -308,6 +316,38 @@ export function SquadsPage({
                                 </p>
                               </div>
                             )}
+                          </TableCell>
+                          <TableCell>
+                            <dl className="grid gap-1 text-xs">
+                              <div className="flex flex-wrap gap-x-1">
+                                <dt className="text-ink-soft">Adresse:</dt>
+                                <dd
+                                  className={
+                                    profileChecks.addressComplete
+                                      ? "font-semibold text-green-800"
+                                      : "font-semibold text-destructive"
+                                  }
+                                >
+                                  {profileChecks.addressComplete
+                                    ? "vollständig"
+                                    : "unvollständig"}
+                                </dd>
+                              </div>
+                              <div className="flex flex-wrap gap-x-1">
+                                <dt className="text-ink-soft">Eintritt:</dt>
+                                <dd
+                                  className={
+                                    profileChecks.organizationEntryDateSet
+                                      ? "font-semibold text-green-800"
+                                      : "font-semibold text-destructive"
+                                  }
+                                >
+                                  {profileChecks.organizationEntryDateSet
+                                    ? "gesetzt"
+                                    : "fehlt"}
+                                </dd>
+                              </div>
+                            </dl>
                           </TableCell>
                         </TableRow>
                       );

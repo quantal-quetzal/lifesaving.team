@@ -1,4 +1,8 @@
-import type { AthleteCertificate, CertificateType } from "./model";
+import type {
+  AthleteAddress,
+  AthleteCertificate,
+  CertificateType,
+} from "./model";
 
 const combinedDrsaTypes = ["DRSA Silber Kombi", "DRSA Gold Kombi"] as const;
 
@@ -6,6 +10,25 @@ export type StartAuthorizationCertificate = {
   certificate: AthleteCertificate;
   combinedExercise: AthleteCertificate | null;
 };
+
+export type StartAuthorizationProfileChecks = {
+  addressComplete: boolean;
+  organizationEntryDateSet: boolean;
+};
+
+export function getStartAuthorizationProfileChecks(
+  address: AthleteAddress | null,
+  organizationEntryDate: string | null,
+): StartAuthorizationProfileChecks {
+  return {
+    addressComplete: Boolean(
+      address?.addressLine1.trim() &&
+        address.zipCode.trim() &&
+        address.city.trim(),
+    ),
+    organizationEntryDateSet: Boolean(organizationEntryDate),
+  };
+}
 
 export function getRequiredCertificateTypes(
   dateOfBirth: string | null,

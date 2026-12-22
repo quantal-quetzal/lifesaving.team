@@ -3,6 +3,7 @@ import { describe, it } from "node:test";
 import type { AthleteCertificate } from "../src/features/athletes/model";
 import {
   findStartAuthorizationCertificate,
+  getStartAuthorizationProfileChecks,
   getRequiredCertificateTypes,
 } from "../src/features/athletes/startAuthorization";
 
@@ -23,6 +24,35 @@ function certificate(
 }
 
 describe("start authorization badge requirements", () => {
+  it("checks complete address and organization entry date without requiring optional country data", () => {
+    assert.deepEqual(
+      getStartAuthorizationProfileChecks(
+        {
+          addressLine1: "Hafenstraße 3",
+          addressLine2: "",
+          zipCode: "12345",
+          city: "Kiel",
+          country: "",
+        },
+        "2015-09-01",
+      ),
+      { addressComplete: true, organizationEntryDateSet: true },
+    );
+    assert.deepEqual(
+      getStartAuthorizationProfileChecks(
+        {
+          addressLine1: " ",
+          addressLine2: "",
+          zipCode: "12345",
+          city: "Kiel",
+          country: "Deutschland",
+        },
+        null,
+      ),
+      { addressComplete: false, organizationEntryDateSet: false },
+    );
+  });
+
   it("uses the athlete age on the competition date for each age band", () => {
     assert.deepEqual(getRequiredCertificateTypes("2017-12-31", "2026-12-31"), [
       "DSA Silber",
