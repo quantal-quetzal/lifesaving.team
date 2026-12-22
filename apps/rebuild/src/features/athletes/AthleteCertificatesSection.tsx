@@ -11,6 +11,7 @@ import {
   AlertDialogTitle,
 } from "@/components/ui/alert-dialog";
 import { Button } from "@/components/ui/button";
+import { ContentPanel, PageSection } from "@/components/layout/page-layout";
 import {
   Table,
   TableBody,
@@ -98,16 +99,19 @@ export function AthleteCertificatesSection({
   }
 
   return (
-    <section className="mt-8 max-w-4xl">
-      <div className="mb-3 flex items-center justify-between gap-3">
-        <h2 className="text-lg font-extrabold">Abzeichen</h2>
+    <PageSection
+      actions={
         <Button onClick={createCertificate} size="sm">
           <Plus aria-hidden="true" />
           Abzeichen eintragen
         </Button>
-      </div>
+      }
+      id="athlete-certificates"
+      title="Abzeichen"
+      className="max-w-4xl"
+    >
       {athleteCertificates.length ? (
-        <div className="overflow-hidden rounded-lg border-2 border-ink bg-white">
+        <ContentPanel padded={false}>
           <Table aria-label="Abzeichen">
             <TableHeader className="bg-lime/40">
               <TableRow>
@@ -180,11 +184,11 @@ export function AthleteCertificatesSection({
               })}
             </TableBody>
           </Table>
-        </div>
+        </ContentPanel>
       ) : (
-        <p className="rounded-lg border border-ink/25 bg-white px-4 py-5 text-sm font-medium text-ink-soft">
-          Keine Abzeichen
-        </p>
+        <ContentPanel>
+          <p className="text-sm font-medium text-ink-soft">Keine Abzeichen</p>
+        </ContentPanel>
       )}
 
       {formOpen && (
@@ -234,6 +238,6 @@ export function AthleteCertificatesSection({
           </AlertDialogFooter>
         </AlertDialogContent>
       </AlertDialog>
-    </section>
+    </PageSection>
   );
 }

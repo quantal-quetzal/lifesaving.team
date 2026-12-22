@@ -3,6 +3,11 @@ import { Plus } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import {
+  ContentPanel,
+  PageHeader,
+  PageLayout,
+} from "@/components/layout/page-layout";
+import {
   Table,
   TableBody,
   TableCell,
@@ -41,13 +46,19 @@ export function AthletesPage({
   const filteredAthletes = searchAthletes(athletes, query);
 
   return (
-    <section className="mx-auto w-full max-w-5xl self-stretch">
-      <div className="border-b-2 border-ink pb-5">
-        <h1 className="text-3xl font-black tracking-[-0.06em]">Athlet:innen</h1>
-      </div>
-      <div className="mt-5 flex flex-wrap items-end gap-3">
+    <PageLayout className="space-y-6">
+      <PageHeader
+        actions={
+          <Button onClick={() => setCreateOpen(true)}>
+            <Plus aria-hidden="true" />
+            Athlet:in anlegen
+          </Button>
+        }
+        title="Athlet:innen"
+      />
+      <div>
         {athletes.length > 0 && (
-          <div className="min-w-48 max-w-sm flex-1">
+          <div className="w-full max-w-sm">
             <label
               className="mb-2 block text-sm font-bold"
               htmlFor="athlete-search"
@@ -63,17 +74,15 @@ export function AthletesPage({
             />
           </div>
         )}
-        <Button className="sm:ml-auto" onClick={() => setCreateOpen(true)}>
-          <Plus aria-hidden="true" />
-          Athlet:in anlegen
-        </Button>
       </div>
       {filteredAthletes.length === 0 ? (
-        <p className="py-10 text-sm font-medium text-ink-soft">
-          {athletes.length === 0 ? "Keine Athlet:innen" : "Keine Treffer"}
-        </p>
+        <ContentPanel className="max-w-3xl">
+          <p className="text-sm font-medium text-ink-soft">
+            {athletes.length === 0 ? "Keine Athlet:innen" : "Keine Treffer"}
+          </p>
+        </ContentPanel>
       ) : (
-        <div className="mt-6 overflow-hidden rounded-lg border-2 border-ink bg-white">
+        <ContentPanel className="max-w-5xl" padded={false}>
           <Table aria-label="Athlet:innen" className="text-left">
             <TableHeader className="border-b-2 border-ink bg-lime/50 text-xs uppercase tracking-wide">
               <TableRow className="hover:bg-transparent">
@@ -115,13 +124,13 @@ export function AthletesPage({
               ))}
             </TableBody>
           </Table>
-        </div>
+        </ContentPanel>
       )}
       <AthleteFormDialog
         open={createOpen}
         onOpenChange={setCreateOpen}
         onSave={onCreateAthlete}
       />
-    </section>
+    </PageLayout>
   );
 }

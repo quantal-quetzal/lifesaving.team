@@ -1,12 +1,5 @@
 import { useState } from "react";
-import {
-  ArrowLeft,
-  MoreHorizontal,
-  Plus,
-  Trash2,
-  Trophy,
-  UserPlus,
-} from "lucide-react";
+import { MoreHorizontal, Plus, Trash2, Trophy, UserPlus } from "lucide-react";
 import {
   AlertDialog,
   AlertDialogAction,
@@ -33,6 +26,12 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui/table";
+import {
+  ContentPanel,
+  PageHeader,
+  PageLayout,
+  PageSection,
+} from "@/components/layout/page-layout";
 import type { Athlete } from "@/features/athletes/model";
 import { AddSquadMembersDialog } from "./AddSquadMembersDialog";
 import type { CompetitionSquad, SquadMembership } from "./model";
@@ -121,154 +120,146 @@ export function SquadsPage({
   }
 
   return (
-    <section className="mx-auto w-full max-w-5xl self-stretch">
+    <PageLayout className="space-y-8">
       {squad ? (
         <>
-          <div className="mb-6 flex items-center justify-between gap-3">
-            <Button
-              onClick={() => {
-                setSelectedSquadId(null);
-                setSelectedMemberIds([]);
-              }}
-              size="sm"
-              variant="ghost"
-            >
-              <ArrowLeft aria-hidden="true" />
-              Kader
-            </Button>
-            <div className="flex gap-2">
-              <Button
-                onClick={() => startEdit(squad)}
-                size="sm"
-                variant="secondary"
-              >
-                Bearbeiten
-              </Button>
-              <Button
-                onClick={() => setDeleteTarget(squad)}
-                size="sm"
-                variant="outline"
-              >
-                <Trash2 aria-hidden="true" />
-                Löschen
-              </Button>
-            </div>
-          </div>
-          <div className="flex flex-wrap items-end justify-between gap-3 border-b-2 border-ink pb-5">
-            <div>
-              <p className="text-xs font-bold uppercase tracking-wide text-ink-soft">
-                Wettkampfjahr {squad.year}
-              </p>
-              <h1 className="mt-1 text-3xl font-black tracking-[-0.06em]">
-                {squad.name}
-              </h1>
-            </div>
-            <Button onClick={() => setAddMembersOpen(true)} size="sm">
-              <UserPlus aria-hidden="true" />
-              Athlet:innen hinzufügen
-            </Button>
-          </div>
-          <div className="mt-6 flex min-h-11 items-center justify-between gap-3">
-            <h2 className="text-lg font-extrabold">
-              Mitglieder{" "}
-              <span className="text-sm font-semibold text-ink-soft">
-                {members.length}
-              </span>
-            </h2>
-            {selectedMemberIds.length > 0 && (
-              <div aria-live="polite" className="flex items-center gap-3">
-                <span className="text-sm font-semibold">
-                  {selectedMemberIds.length} ausgewählt
-                </span>
+          <PageHeader
+            actions={
+              <>
                 <Button
-                  onClick={() => setRemoveMembersOpen(true)}
+                  onClick={() => startEdit(squad)}
+                  size="sm"
+                  variant="secondary"
+                >
+                  Bearbeiten
+                </Button>
+                <Button
+                  onClick={() => setDeleteTarget(squad)}
                   size="sm"
                   variant="destructive"
                 >
                   <Trash2 aria-hidden="true" />
-                  Aus Kader entfernen
+                  Kader löschen
                 </Button>
-              </div>
-            )}
-          </div>
-          {members.length ? (
-            <div className="mt-2 overflow-hidden rounded-lg border-2 border-ink bg-white">
-              <Table aria-label={`Mitglieder von ${squad.name}`}>
-                <TableHeader className="bg-lime/40">
-                  <TableRow>
-                    <TableHead className="w-12">
-                      <Checkbox
-                        aria-label={
-                          allMembersSelected
-                            ? "Auswahl aufheben"
-                            : "Alle Mitglieder auswählen"
-                        }
-                        checked={allMembersSelected}
-                        onCheckedChange={(checked) =>
-                          setSelectedMemberIds(
-                            checked ? members.map((member) => member.id) : [],
-                          )
-                        }
-                      />
-                    </TableHead>
-                    <TableHead>Name</TableHead>
-                    <TableHead className="hidden sm:table-cell">
-                      Geburtsdatum
-                    </TableHead>
-                  </TableRow>
-                </TableHeader>
-                <TableBody>
-                  {members.map((member) => (
-                    <TableRow key={member.id}>
-                      <TableCell>
+              </>
+            }
+            backLabel="Kader"
+            description={`Wettkampfjahr ${squad.year}`}
+            onBack={() => {
+              setSelectedSquadId(null);
+              setSelectedMemberIds([]);
+            }}
+            title={squad.name}
+          />
+          <PageSection
+            className="max-w-4xl"
+            actions={
+              <>
+                {selectedMemberIds.length > 0 && (
+                  <div
+                    aria-label="Ausgewählte Mitgliedschaften"
+                    aria-live="polite"
+                    className="flex items-center gap-3 rounded-md border border-ink/20 bg-white px-3 py-2"
+                    role="group"
+                  >
+                    <span className="text-sm font-semibold">
+                      {selectedMemberIds.length} ausgewählt
+                    </span>
+                    <Button
+                      onClick={() => setRemoveMembersOpen(true)}
+                      size="sm"
+                      variant="destructive"
+                    >
+                      <Trash2 aria-hidden="true" />
+                      Aus Kader entfernen
+                    </Button>
+                  </div>
+                )}
+                <span className="text-sm font-semibold text-ink-soft">
+                  {members.length}{" "}
+                  {members.length === 1 ? "Mitglied" : "Mitglieder"}
+                </span>
+                <Button onClick={() => setAddMembersOpen(true)} size="sm">
+                  <UserPlus aria-hidden="true" />
+                  Athlet:innen hinzufügen
+                </Button>
+              </>
+            }
+            id={`squad-${squad.id}-members`}
+            title="Mitglieder"
+          >
+            {members.length ? (
+              <ContentPanel padded={false}>
+                <Table aria-label={`Mitglieder von ${squad.name}`}>
+                  <TableHeader className="bg-lime/40">
+                    <TableRow>
+                      <TableHead className="w-12">
                         <Checkbox
-                          aria-label={`${member.name} auswählen`}
-                          checked={selectedMemberIds.includes(member.id)}
+                          aria-label={
+                            allMembersSelected
+                              ? "Auswahl aufheben"
+                              : "Alle Mitglieder auswählen"
+                          }
+                          checked={allMembersSelected}
                           onCheckedChange={(checked) =>
-                            setSelectedMemberIds((current) =>
-                              checked
-                                ? [...current, member.id]
-                                : current.filter((id) => id !== member.id),
+                            setSelectedMemberIds(
+                              checked ? members.map((member) => member.id) : [],
                             )
                           }
                         />
-                      </TableCell>
-                      <TableHead scope="row">
-                        <Button
-                          className="h-auto min-h-0 p-0 font-bold text-ink underline decoration-transparent underline-offset-2 hover:decoration-current"
-                          onClick={() => onOpenAthlete(member.id)}
-                          size="sm"
-                          variant="link"
-                        >
-                          {member.name}
-                        </Button>
                       </TableHead>
-                      <TableCell className="hidden tabular-nums sm:table-cell">
-                        {member.dateOfBirth
-                          ? new Intl.DateTimeFormat("de-DE").format(
-                              new Date(`${member.dateOfBirth}T00:00:00`),
-                            )
-                          : "–"}
-                      </TableCell>
+                      <TableHead>Name</TableHead>
+                      <TableHead className="hidden sm:table-cell">
+                        Geburtsdatum
+                      </TableHead>
                     </TableRow>
-                  ))}
-                </TableBody>
-              </Table>
-            </div>
-          ) : (
-            <div className="mt-3 rounded-lg border-2 border-dashed border-ink/35 bg-white px-5 py-8 text-center">
-              <p className="font-semibold">Noch keine Mitglieder</p>
-              <Button
-                className="mt-3"
-                onClick={() => setAddMembersOpen(true)}
-                size="sm"
-                variant="outline"
-              >
-                <UserPlus aria-hidden="true" />
-                Athlet:innen hinzufügen
-              </Button>
-            </div>
-          )}
+                  </TableHeader>
+                  <TableBody>
+                    {members.map((member) => (
+                      <TableRow key={member.id}>
+                        <TableCell>
+                          <Checkbox
+                            aria-label={`${member.name} auswählen`}
+                            checked={selectedMemberIds.includes(member.id)}
+                            onCheckedChange={(checked) =>
+                              setSelectedMemberIds((current) =>
+                                checked
+                                  ? [...current, member.id]
+                                  : current.filter((id) => id !== member.id),
+                              )
+                            }
+                          />
+                        </TableCell>
+                        <TableHead scope="row">
+                          <Button
+                            className="h-auto min-h-0 p-0 font-bold text-ink underline decoration-transparent underline-offset-2 hover:decoration-current"
+                            onClick={() => onOpenAthlete(member.id)}
+                            size="sm"
+                            variant="link"
+                          >
+                            {member.name}
+                          </Button>
+                        </TableHead>
+                        <TableCell className="hidden tabular-nums sm:table-cell">
+                          {member.dateOfBirth
+                            ? new Intl.DateTimeFormat("de-DE").format(
+                                new Date(`${member.dateOfBirth}T00:00:00`),
+                              )
+                            : "–"}
+                        </TableCell>
+                      </TableRow>
+                    ))}
+                  </TableBody>
+                </Table>
+              </ContentPanel>
+            ) : (
+              <ContentPanel>
+                <p className="font-semibold text-ink-soft">
+                  Noch keine Mitglieder
+                </p>
+              </ContentPanel>
+            )}
+          </PageSection>
           {addMembersOpen && (
             <AddSquadMembersDialog
               athletes={activeAthletes}
@@ -305,20 +296,18 @@ export function SquadsPage({
         </>
       ) : (
         <>
-          <div className="flex flex-wrap items-end justify-between gap-3 border-b-2 border-ink pb-5">
-            <div>
-              <h1 className="text-3xl font-black tracking-[-0.06em]">Kader</h1>
-              <p className="mt-1 text-sm font-medium text-ink-soft">
-                Wettkämpfe und Startberechtigungen organisieren
-              </p>
-            </div>
-            <Button onClick={startCreate}>
-              <Plus aria-hidden="true" />
-              Kader anlegen
-            </Button>
-          </div>
+          <PageHeader
+            actions={
+              <Button onClick={startCreate}>
+                <Plus aria-hidden="true" />
+                Kader anlegen
+              </Button>
+            }
+            description="Wettkämpfe und Startberechtigungen organisieren"
+            title="Kader"
+          />
           {squads.length ? (
-            <div className="mt-6 overflow-hidden rounded-lg border-2 border-ink bg-white">
+            <ContentPanel padded={false}>
               <Table aria-label="Kader">
                 <TableHeader className="bg-lime/40">
                   <TableRow>
@@ -395,20 +384,11 @@ export function SquadsPage({
                   })}
                 </TableBody>
               </Table>
-            </div>
+            </ContentPanel>
           ) : (
-            <div className="mt-6 rounded-lg border-2 border-dashed border-ink/35 bg-white px-5 py-10 text-center">
-              <p className="font-semibold">Keine Kader</p>
-              <Button
-                className="mt-3"
-                onClick={startCreate}
-                size="sm"
-                variant="outline"
-              >
-                <Plus aria-hidden="true" />
-                Kader anlegen
-              </Button>
-            </div>
+            <ContentPanel className="max-w-3xl">
+              <p className="font-semibold text-ink-soft">Keine Kader</p>
+            </ContentPanel>
           )}
         </>
       )}
@@ -449,6 +429,6 @@ export function SquadsPage({
           </AlertDialogFooter>
         </AlertDialogContent>
       </AlertDialog>
-    </section>
+    </PageLayout>
   );
 }

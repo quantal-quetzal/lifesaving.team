@@ -13,6 +13,7 @@ Dieser Plan setzt eine zweite Anwendung im selben Repository unter `apps/rebuild
 - Jede Iteration soll sauberen, verständlichen und typisierten Code hinterlassen. Kein generischer Framework-/Abstraktionsbau ohne mindestens zwei echte Anwendungsfälle.
 - **Streamline-Gate pro Iteration:** keine deaktivierten Zukunftsaktionen, Platzhalter-Screens, doppelten Labels oder erklärenden Texte ohne konkreten Nutzen. Jeder Screen zeigt nur verfügbare Aktionen und relevante Daten. Abstraktionen und Abhängigkeiten entstehen nur aus einem vorhandenen Use Case oder wiederholtem Code.
 - **Komfort- und Accessibility-Gate:** Keyboardbedienung, sichtbarer Fokus, passende Radio-/Select-Auswahl, beschriftete Feldgruppen und mit Fehlern verknüpfte Meldungen bei jedem Formular prüfen. Bestehende schnelle Eingabewege wie die Datumseingabe DDMMYY/DDMMYYYY erhalten und ungültige Werte eindeutig zurückweisen.
+- **UI-Hierarchie- und Layout-Gate:** Jede Seite macht durch Typografie, Reihenfolge, Abstand und Grenzen klar, zu welcher Entität Buttons und Inhalte gehören und wie Sections zueinander stehen. Seitenköpfe, Sections, Panels und Abstände über gemeinsame Layoutbausteine lösen, nicht pro Screen ad hoc stapeln. Bei Änderungen an gemeinsamen Bausteinen alle betroffenen Screens erneut prüfen.
 - **Listeninteraktions-Gate:** Zeilenklick öffnet das naheliegende Detailziel und bleibt per Tastatur klar bedienbar. Checkboxen und Aktionsleiste nur bei echten Sammelaktionen ergänzen; Radio nur für exklusive Einzelauswahl. Einzelaktionen gehören in ein Zeilenmenü, wenn sie nicht die primäre Zeilenaktion sind. Keine leeren Menüs oder Auswahlfelder.
 - **Dashboard-Gate:** keine Demostatistiken, leeren Kacheln oder frei konfigurierbaren Layouts ohne konkreten Bedarf. Jede Kachel braucht echte Daten und eine nützliche Folgeaktion. Das erste belegte Dashboard-Modul ist die rollenabhängige Prüfung offener, nicht zugeordneter Dokumente aus dem Altprodukt. Bis Datenzugriff dafür besteht, bleibt eine leere Übersicht aus der Navigation.
 
@@ -113,7 +114,7 @@ Jede Iteration ist ein kleiner, reviewbarer PR mit nur einem gekapselten Use Cas
 
 CRUD-Prüfung gehört von Anfang an zur Planung jedes veränderbaren Datentyps: Create, Read, Update und Delete werden als zusammenhängender Lebenszyklus mitgedacht. Ein Slice muss nicht alle vier Operationen auf einmal liefern, aber Bearbeiten und Löschen dürfen nicht aus dem Modell oder der UX herausfallen. Wenn eine Operation fachlich nicht sinnvoll ist (zum Beispiel hartes Löschen bei archivierten Athlet:innen), wird die passende Alternative samt Abnahmekriterium dokumentiert.
 
-Die Tabelle ist keine pauschale Freigabe zur Umsetzung. Bereiche ohne bestätigten Nutzen oder mit ungelöstem Bedienkonzept (derzeit insbesondere Trainingsgruppen und Kaderzuordnung) bleiben Konzept-/Entscheidungspunkte, bis Felix sie fachlich bestätigt.
+Die Tabelle ist keine pauschale Freigabe zur Umsetzung. Bereiche ohne bestätigten Nutzen oder mit ungelöstem Bedienkonzept (derzeit insbesondere Trainingsgruppen) bleiben Konzept-/Entscheidungspunkte, bis sie fachlich bestätigt sind.
 
 | Slice | Sichtbares Ergebnis und Scope | Abnahme |
 |---|---|---|
