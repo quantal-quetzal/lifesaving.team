@@ -16,6 +16,7 @@ import type { Athlete, AthleteAddress, AthleteGender } from "./model";
 type AthleteFormDialogProps = {
   open: boolean;
   athlete?: Athlete;
+  expandOptionalFields?: boolean;
   onOpenChange: (open: boolean) => void;
   onSave: (
     name: string,
@@ -36,6 +37,7 @@ const genderOptions: { value: AthleteGender; label: string }[] = [
 export function AthleteFormDialog({
   open,
   athlete,
+  expandOptionalFields = false,
   onOpenChange,
   onSave,
 }: AthleteFormDialogProps) {
@@ -55,12 +57,14 @@ export function AthleteFormDialog({
   const [zipCode, setZipCode] = useState(athlete?.address?.zipCode ?? "");
   const [city, setCity] = useState(athlete?.address?.city ?? "");
   const [country, setCountry] = useState(athlete?.address?.country ?? "");
-  const [addressOpen, setAddressOpen] = useState(Boolean(athlete?.address));
+  const [addressOpen, setAddressOpen] = useState(
+    Boolean(athlete?.address) || expandOptionalFields,
+  );
   const [organizationEntryDate, setOrganizationEntryDate] = useState(
     formatDateInput(athlete?.organizationEntryDate ?? null),
   );
   const [membershipOpen, setMembershipOpen] = useState(
-    Boolean(athlete?.organizationEntryDate),
+    Boolean(athlete?.organizationEntryDate) || expandOptionalFields,
   );
   const [error, setError] = useState("");
   const [errorField, setErrorField] = useState<
@@ -76,11 +80,13 @@ export function AthleteFormDialog({
     setZipCode(athlete?.address?.zipCode ?? "");
     setCity(athlete?.address?.city ?? "");
     setCountry(athlete?.address?.country ?? "");
-    setAddressOpen(Boolean(athlete?.address));
+    setAddressOpen(Boolean(athlete?.address) || expandOptionalFields);
     setOrganizationEntryDate(
       formatDateInput(athlete?.organizationEntryDate ?? null),
     );
-    setMembershipOpen(Boolean(athlete?.organizationEntryDate));
+    setMembershipOpen(
+      Boolean(athlete?.organizationEntryDate) || expandOptionalFields,
+    );
     setError("");
     setErrorField(null);
   }
@@ -127,9 +133,7 @@ export function AthleteFormDialog({
       ? null
       : { ...addressValues, country: addressValues.country || "Deutschland" };
 
-    if (
-      !onSave(trimmedName, parsedDate, gender, address, parsedEntryDate)
-    ) {
+    if (!onSave(trimmedName, parsedDate, gender, address, parsedEntryDate)) {
       setError("Änderungen konnten nicht gespeichert werden.");
       setErrorField(null);
       return;
@@ -248,69 +252,69 @@ export function AthleteFormDialog({
                   Adresse
                 </summary>
                 <fieldset className="mt-3 grid gap-3">
-                <label
-                  className="grid gap-2 text-sm font-bold"
-                  htmlFor="athlete-address-line-1"
-                >
-                  Straße und Hausnummer
-                  <Input
-                    id="athlete-address-line-1"
-                    maxLength={255}
-                    onChange={(event) => setAddressLine1(event.target.value)}
-                    value={addressLine1}
-                  />
-                </label>
-                <label
-                  className="grid gap-2 text-sm font-bold"
-                  htmlFor="athlete-address-line-2"
-                >
-                  Adresszusatz
-                  <Input
-                    id="athlete-address-line-2"
-                    maxLength={255}
-                    onChange={(event) => setAddressLine2(event.target.value)}
-                    value={addressLine2}
-                  />
-                </label>
-                <div className="grid gap-3 sm:grid-cols-[minmax(7rem,0.55fr)_1fr]">
                   <label
-                    className="grid content-start gap-2 text-sm font-bold"
-                    htmlFor="athlete-zip-code"
+                    className="grid gap-2 text-sm font-bold"
+                    htmlFor="athlete-address-line-1"
                   >
-                    Postleitzahl
+                    Straße und Hausnummer
                     <Input
-                      autoComplete="postal-code"
-                      id="athlete-zip-code"
+                      id="athlete-address-line-1"
                       maxLength={255}
-                      onChange={(event) => setZipCode(event.target.value)}
-                      value={zipCode}
+                      onChange={(event) => setAddressLine1(event.target.value)}
+                      value={addressLine1}
                     />
                   </label>
                   <label
-                    className="grid content-start gap-2 text-sm font-bold"
-                    htmlFor="athlete-city"
+                    className="grid gap-2 text-sm font-bold"
+                    htmlFor="athlete-address-line-2"
                   >
-                    Ort
+                    Adresszusatz
                     <Input
-                      autoComplete="address-level2"
-                      id="athlete-city"
-                      onChange={(event) => setCity(event.target.value)}
-                      value={city}
+                      id="athlete-address-line-2"
+                      maxLength={255}
+                      onChange={(event) => setAddressLine2(event.target.value)}
+                      value={addressLine2}
                     />
                   </label>
-                </div>
-                <label
-                  className="grid gap-2 text-sm font-bold"
-                  htmlFor="athlete-country"
-                >
-                  Land
-                  <Input
-                    autoComplete="country-name"
-                    id="athlete-country"
-                    onChange={(event) => setCountry(event.target.value)}
-                    value={country}
-                  />
-                </label>
+                  <div className="grid gap-3 sm:grid-cols-[minmax(7rem,0.55fr)_1fr]">
+                    <label
+                      className="grid content-start gap-2 text-sm font-bold"
+                      htmlFor="athlete-zip-code"
+                    >
+                      Postleitzahl
+                      <Input
+                        autoComplete="postal-code"
+                        id="athlete-zip-code"
+                        maxLength={255}
+                        onChange={(event) => setZipCode(event.target.value)}
+                        value={zipCode}
+                      />
+                    </label>
+                    <label
+                      className="grid content-start gap-2 text-sm font-bold"
+                      htmlFor="athlete-city"
+                    >
+                      Ort
+                      <Input
+                        autoComplete="address-level2"
+                        id="athlete-city"
+                        onChange={(event) => setCity(event.target.value)}
+                        value={city}
+                      />
+                    </label>
+                  </div>
+                  <label
+                    className="grid gap-2 text-sm font-bold"
+                    htmlFor="athlete-country"
+                  >
+                    Land
+                    <Input
+                      autoComplete="country-name"
+                      id="athlete-country"
+                      onChange={(event) => setCountry(event.target.value)}
+                      value={country}
+                    />
+                  </label>
                 </fieldset>
               </details>
               <details
@@ -324,35 +328,35 @@ export function AthleteFormDialog({
                   Vereinszugehörigkeit
                 </summary>
                 <fieldset className="mt-3 grid gap-3">
-                <label
-                  className="grid gap-2 text-sm font-bold"
-                  htmlFor="athlete-entry-date"
-                >
-                  Eintrittsdatum
-                  <Input
-                    aria-describedby={
-                      errorField === "entryDate"
-                        ? "athlete-entry-date-help athlete-entry-date-error"
-                        : "athlete-entry-date-help"
-                    }
-                    aria-invalid={errorField === "entryDate"}
-                    id="athlete-entry-date"
-                    inputMode="numeric"
-                    onChange={(event) => {
-                      setOrganizationEntryDate(event.target.value);
-                      setError("");
-                      setErrorField(null);
-                    }}
-                    type="text"
-                    value={organizationEntryDate}
-                  />
-                  <span
-                    className="text-xs font-medium text-ink-soft"
-                    id="athlete-entry-date-help"
+                  <label
+                    className="grid gap-2 text-sm font-bold"
+                    htmlFor="athlete-entry-date"
                   >
-                    TT.MM.JJJJ · TT.MM.JJ · TTMMJJJJ · TTMMJJ
-                  </span>
-                </label>
+                    Eintrittsdatum
+                    <Input
+                      aria-describedby={
+                        errorField === "entryDate"
+                          ? "athlete-entry-date-help athlete-entry-date-error"
+                          : "athlete-entry-date-help"
+                      }
+                      aria-invalid={errorField === "entryDate"}
+                      id="athlete-entry-date"
+                      inputMode="numeric"
+                      onChange={(event) => {
+                        setOrganizationEntryDate(event.target.value);
+                        setError("");
+                        setErrorField(null);
+                      }}
+                      type="text"
+                      value={organizationEntryDate}
+                    />
+                    <span
+                      className="text-xs font-medium text-ink-soft"
+                      id="athlete-entry-date-help"
+                    >
+                      TT.MM.JJJJ · TT.MM.JJ · TTMMJJJJ · TTMMJJ
+                    </span>
+                  </label>
                 </fieldset>
               </details>
             </>
@@ -367,7 +371,7 @@ export function AthleteFormDialog({
                     ? "athlete-birth-date-error"
                     : errorField === "entryDate"
                       ? "athlete-entry-date-error"
-                    : undefined
+                      : undefined
               }
               role="alert"
             >

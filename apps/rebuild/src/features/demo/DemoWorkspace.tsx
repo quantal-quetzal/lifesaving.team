@@ -336,6 +336,7 @@ export function DemoWorkspace({
                   setActiveSection("athletes");
                   setSelectedAthleteId(athleteId);
                 }}
+                onUpdateAthlete={onUpdateAthlete}
                 onRemoveMembers={onRemoveSquadMembers}
                 onSaveSquad={onSaveSquad}
                 organizationId={activeOrganization.organization.id}

@@ -1,5 +1,12 @@
 import { useState } from "react";
-import { MoreHorizontal, Plus, Trash2, Trophy, UserPlus } from "lucide-react";
+import {
+  MoreHorizontal,
+  Pencil,
+  Plus,
+  Trash2,
+  Trophy,
+  UserPlus,
+} from "lucide-react";
 import {
   AlertDialog,
   AlertDialogAction,
@@ -32,7 +39,8 @@ import {
   PageLayout,
   PageSection,
 } from "@/components/layout/page-layout";
-import type { Athlete } from "@/features/athletes/model";
+import type { Athlete, AthleteAddress } from "@/features/athletes/model";
+import { AthleteFormDialog } from "@/features/athletes/AthleteFormDialog";
 import type { AthleteCertificate } from "@/features/athletes/model";
 import {
   findStartAuthorizationCertificate,
@@ -54,6 +62,14 @@ type Props = {
   onAddMembers: (squadId: string, athleteIds: string[]) => boolean;
   onRemoveMembers: (squadId: string, athleteIds: string[]) => boolean;
   onOpenAthlete: (athleteId: string) => void;
+  onUpdateAthlete: (
+    athleteId: string,
+    name: string,
+    dateOfBirth: string | null,
+    gender: Athlete["gender"],
+    address: AthleteAddress | null,
+    organizationEntryDate: string | null,
+  ) => boolean;
 };
 
 export function SquadsPage({
@@ -67,6 +83,7 @@ export function SquadsPage({
   onAddMembers,
   onRemoveMembers,
   onOpenAthlete,
+  onUpdateAthlete,
 }: Props) {
   const [selectedSquadId, setSelectedSquadId] = useState<string | null>(null);
   const [formOpen, setFormOpen] = useState(false);
@@ -75,6 +92,7 @@ export function SquadsPage({
   const [addMembersOpen, setAddMembersOpen] = useState(false);
   const [selectedMemberIds, setSelectedMemberIds] = useState<string[]>([]);
   const [removeMembersOpen, setRemoveMembersOpen] = useState(false);
+  const [editingMember, setEditingMember] = useState<Athlete>();
   const squad = squads.find(
     (item) =>
       item.id === selectedSquadId && item.organizationId === organizationId,
@@ -348,6 +366,18 @@ export function SquadsPage({
                                 </dd>
                               </div>
                             </dl>
+                            {(!profileChecks.addressComplete ||
+                              !profileChecks.organizationEntryDateSet) && (
+                              <Button
+                                className="mt-1 h-auto min-h-0 px-0 py-0 text-xs"
+                                onClick={() => setEditingMember(member)}
+                                size="sm"
+                                variant="link"
+                              >
+                                <Pencil aria-hidden="true" />
+                                Angaben ergänzen
+                              </Button>
+                            )}
                           </TableCell>
                         </TableRow>
                       );
@@ -396,6 +426,26 @@ export function SquadsPage({
               </AlertDialogFooter>
             </AlertDialogContent>
           </AlertDialog>
+          {editingMember && (
+            <AthleteFormDialog
+              athlete={editingMember}
+              expandOptionalFields
+              onOpenChange={(open) => {
+                if (!open) setEditingMember(undefined);
+              }}
+              onSave={(name, dateOfBirth, gender, address, entryDate) =>
+                onUpdateAthlete(
+                  editingMember.id,
+                  name,
+                  dateOfBirth,
+                  gender,
+                  address,
+                  entryDate,
+                )
+              }
+              open
+            />
+          )}
         </>
       ) : (
         <>
