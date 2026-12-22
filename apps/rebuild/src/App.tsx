@@ -31,7 +31,10 @@ import {
 } from "@/features/athletes/athleteState";
 import { DemoWorkspace } from "@/features/demo/DemoWorkspace";
 import { LandingPage } from "@/features/landing/LandingPage";
-import type { OrganizationAccess } from "@/features/organizations/model";
+import type {
+  Landesverband,
+  OrganizationAccess,
+} from "@/features/organizations/model";
 import {
   createDemoOrganization,
   getActiveOrganization,
@@ -62,11 +65,19 @@ function App() {
     );
   }
 
-  function addOrganization(name: string): boolean {
+  function addOrganization(
+    name: string,
+    landesverband: Landesverband,
+    bezirk: string,
+    gliederung: string,
+  ): boolean {
     const id = crypto.randomUUID();
     const updatedOrganizations = createDemoOrganization(
       organizations,
       name,
+      landesverband,
+      bezirk,
+      gliederung,
       id,
     );
     if (!updatedOrganizations) return false;

@@ -9,17 +9,51 @@ import {
 
 describe("organization demo state", () => {
   const organization: OrganizationAccess = {
-    organization: { id: "org-1", name: "Küstenverein", isPersonal: false },
+    organization: {
+      id: "org-1",
+      name: "Küstenverein",
+      isPersonal: false,
+      landesverband: "Schleswig-Holstein",
+      bezirk: "Kiel",
+      gliederung: "Ortsgruppe Küstenverein",
+    },
     membership: { organizationId: "org-1", role: "ADMIN" },
   };
 
   it("rejects blank and overlong names", () => {
-    assert.equal(createDemoOrganization([], "  \n ", "new"), null);
-    assert.equal(createDemoOrganization([], "x".repeat(256), "new"), null);
+    assert.equal(
+      createDemoOrganization(
+        [],
+        "  \n ",
+        "Schleswig-Holstein",
+        "Kiel",
+        "Küstenverein",
+        "new",
+      ),
+      null,
+    );
+    assert.equal(
+      createDemoOrganization(
+        [],
+        "x".repeat(256),
+        "Schleswig-Holstein",
+        "Kiel",
+        "Küstenverein",
+        "new",
+      ),
+      null,
+    );
   });
 
   it("trims the name and creates an organization with an owner membership", () => {
-    const result = createDemoOrganization([], "  Neuer Verein  ", "org-new");
+    const result = createDemoOrganization(
+      [],
+      "  Neuer Verein  ",
+      "Schleswig-Holstein",
+      " Kiel ",
+      " Ortsgruppe Neuer Verein ",
+      "org-new",
+    );
 
     assert.deepEqual(result, [
       {
@@ -27,6 +61,9 @@ describe("organization demo state", () => {
           id: "org-new",
           name: "Neuer Verein",
           isPersonal: false,
+          landesverband: "Schleswig-Holstein",
+          bezirk: "Kiel",
+          gliederung: "Ortsgruppe Neuer Verein",
         },
         membership: { organizationId: "org-new", role: "OWNER" },
       },
@@ -34,14 +71,63 @@ describe("organization demo state", () => {
   });
 
   it("accepts a name at the database limit", () => {
-    const result = createDemoOrganization([], "x".repeat(255), "org-limit");
+    const result = createDemoOrganization(
+      [],
+      "x".repeat(255),
+      "Schleswig-Holstein",
+      "Kiel",
+      "Küstenverein",
+      "org-limit",
+    );
     assert.equal(result?.[0].organization.name.length, 255);
   });
 
   it("rejects missing and duplicate IDs", () => {
-    assert.equal(createDemoOrganization([], "Verein", ""), null);
     assert.equal(
-      createDemoOrganization([organization], "Verein", "org-1"),
+      createDemoOrganization(
+        [],
+        "Verein",
+        "Schleswig-Holstein",
+        "Kiel",
+        "Küstenverein",
+        "",
+      ),
+      null,
+    );
+    assert.equal(
+      createDemoOrganization(
+        [organization],
+        "Verein",
+        "Schleswig-Holstein",
+        "Kiel",
+        "Küstenverein",
+        "org-1",
+      ),
+      null,
+    );
+  });
+
+  it("rejects incomplete or invalid DLRG affiliation fields", () => {
+    assert.equal(
+      createDemoOrganization(
+        [],
+        "Verein",
+        "INVALID" as never,
+        "Kiel",
+        "Küstenverein",
+        "new",
+      ),
+      null,
+    );
+    assert.equal(
+      createDemoOrganization(
+        [],
+        "Verein",
+        "Schleswig-Holstein",
+        " ",
+        "Küstenverein",
+        "new",
+      ),
       null,
     );
   });

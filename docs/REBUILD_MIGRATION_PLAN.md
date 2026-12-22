@@ -122,7 +122,7 @@ Die Tabelle ist keine pauschale Freigabe zur Umsetzung. Bereiche ohne bestätigt
 | 2. UI-Grundsystem | Nav, Breadcrumbs, Button, Input, Select, Dialog, Toast, Card, Table-Grundform, Loading/Empty/Error-Bausteine | Eine Showcase-Seite belegt Zustände und Tastaturbedienung; Designrichtung abgestimmt |
 | 3. Öffentliche Landingpage | Neue Landingpage mit Produktpositionierung, Einstieg/Login und responsive Gestaltung | Haupt-CTA funktioniert; kein geschützter Datenzugriff; mobile und Desktopansicht abgenommen |
 | 4. Authentifizierung | Login, Sessionzustand, abgelaufene/fehlende Session und Logout | Nutzer kann anmelden/abmelden; geschützte Route leitet kontrolliert weiter |
-| 5. Organisationsstart | Ohne Organisation starten; Organisation anlegen und Owner-Membership setzen | Name validiert; neue Organisation wird aktiv; leere Organisationsliste funktioniert |
+| 5. Organisationsstart | Ohne Organisation starten; Organisation mit Landesverband, Bezirk und Gliederung anlegen und Owner-Membership setzen | alle DLRG-Angaben validiert und zentral modelliert; neue Organisation wird aktiv; leere Organisationsliste funktioniert |
 | 6. Athletenliste und Erstanlage | Aktive Athlet:innen der aktiven Organisation anzeigen, suchen und minimal anlegen | keine organisationsfremden oder archivierten Datensätze; Erstanlage erscheint in der Liste |
 | 7. Athletendetails: Lesen | `/athletes/[id]`: Stammdaten und klar getrennte Abschnitte für Kontakte, Abzeichen, Leistungen, Dokumente | fremde/unbekannte ID liefert sicheren Not-found; mobile Profilansicht nutzbar |
 | 8. Athlet bearbeiten | Name, Geburtsdatum, Geschlecht, Adresse und Eintrittsdatum in der Stammdatenansicht ändern | Speichern/Abbrechen, Validierungsfehler und organisationsgebundene Änderungen funktionieren; leere Adresse bleibt leer |
@@ -139,7 +139,7 @@ Die Tabelle ist keine pauschale Freigabe zur Umsetzung. Bereiche ohne bestätigt
 | 19. Trainingsplanung: Laden/Speichern | Vorhaben öffnen, bearbeiten, speichern, Revision-/Konfliktzustand | Snapshot-Rundlauf erhält Plan-JSON; konkurrierendes Update wird sichtbar abgewiesen |
 | 20. Trainingsplanung: Teilfeatures | Import/Export, Kalender, Makro-/Wochenansichten und Druck einzeln als Folge-Slices | pro Slice Referenzbeispiele und stabile JSON-Kompatibilität |
 | 21. Upload/Review | Öffentlicher Upload, Admin-Zuordnung und Prüfung | Slug-Ablauf, private Datei, Zuordnung und Fehlerfälle funktionieren |
-| 22. Startberechtigung/Signatur | Erst PDF-Druck, dann Veröffentlichung, Signatur, Review und finaler Export als getrennte Slices | Statusübergänge, Hashes, Tokenablauf, optional Guardian und Audit abgenommen |
+| 22. Startberechtigung/Signatur | Erst PDF-Druck, dann Veröffentlichung, Signatur, Review und finaler Export als getrennte Slices | Organisationsgliederung und Athletendaten werden vollständig in der Originalvorlage abgebildet; Statusübergänge, Hashes, Tokenablauf, optional Guardian und Audit abgenommen |
 | 23. Analytics/öffentliche Inhalte | Konzept-/Entscheidungspunkt für Diagramme, Kari-Seite/Quiz und ergänzende Seiten | Fachliche Priorität bestätigt, bevor Implementierung eingeplant wird |
 
 Die Reihenfolge priorisiert einen schnellen sichtbaren Anfang: Shell und Landing, danach Athletenliste/Profil/Änderungen, dann Kader. Innerhalb des Athletenbereichs bedeutet „fertig“ nicht, dass alle Athleten-Features in einem PR landen: Liste, Profilansicht, Stammdaten-Edit, Archivierung, Kontakte, Foto, Leistungen und Abzeichen sind separate Slices.

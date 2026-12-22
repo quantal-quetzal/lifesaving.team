@@ -32,7 +32,10 @@ import {
 import { Separator } from "@/components/ui/separator";
 import { Brand } from "@/components/brand/Brand";
 import { CreateOrganizationDialog } from "@/features/organizations/CreateOrganizationDialog";
-import type { OrganizationAccess } from "@/features/organizations/model";
+import type {
+  Landesverband,
+  OrganizationAccess,
+} from "@/features/organizations/model";
 import { AthletesPage } from "@/features/athletes/AthletesPage";
 import { AthleteDetailsPage } from "@/features/athletes/AthleteDetailsPage";
 import { getOrganizationAthletes } from "@/features/athletes/athleteState";
@@ -64,7 +67,12 @@ type DemoWorkspaceProps = {
   squads: CompetitionSquad[];
   squadMemberships: SquadMembership[];
   onOrganizationChange: (organizationId: string) => void;
-  onCreateOrganization: (name: string) => boolean;
+  onCreateOrganization: (
+    name: string,
+    landesverband: Landesverband,
+    bezirk: string,
+    gliederung: string,
+  ) => boolean;
   onCreateAthlete: (
     name: string,
     dateOfBirth: string | null,

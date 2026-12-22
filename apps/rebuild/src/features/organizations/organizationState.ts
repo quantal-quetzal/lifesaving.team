@@ -1,4 +1,8 @@
-import type { OrganizationAccess } from "./model";
+import {
+  landesverbaende,
+  type Landesverband,
+  type OrganizationAccess,
+} from "./model";
 
 export function getActiveOrganization(
   organizations: OrganizationAccess[],
@@ -14,17 +18,39 @@ export function getActiveOrganization(
 export function createDemoOrganization(
   organizations: OrganizationAccess[],
   rawName: string,
+  landesverband: Landesverband,
+  rawBezirk: string,
+  rawGliederung: string,
   id: string,
 ): OrganizationAccess[] | null {
   const name = rawName.trim();
-  if (!name || name.length > 255 || !id) return null;
+  const bezirk = rawBezirk.trim();
+  const gliederung = rawGliederung.trim();
+  if (
+    !name ||
+    name.length > 255 ||
+    !bezirk ||
+    bezirk.length > 255 ||
+    !gliederung ||
+    gliederung.length > 255 ||
+    !landesverbaende.includes(landesverband) ||
+    !id
+  )
+    return null;
   if (organizations.some(({ organization }) => organization.id === id))
     return null;
 
   return [
     ...organizations,
     {
-      organization: { id, name, isPersonal: false },
+      organization: {
+        id,
+        name,
+        isPersonal: false,
+        landesverband,
+        bezirk,
+        gliederung,
+      },
       membership: { organizationId: id, role: "OWNER" },
     },
   ];
