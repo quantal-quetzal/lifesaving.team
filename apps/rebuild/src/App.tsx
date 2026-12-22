@@ -1,5 +1,4 @@
 import { useState } from "react";
-import { toast } from "sonner";
 import { Toaster } from "@/components/ui/sonner";
 import { demoOrganizations } from "@/features/organizations/demoOrganizations";
 import { DemoWorkspace } from "@/features/demo/DemoWorkspace";
@@ -14,36 +13,16 @@ function App() {
     demoOrganizations.find(({ id }) => id === activeOrganizationId) ??
     demoOrganizations[0];
 
-  function signInToDemo() {
-    setDemoSignedIn(true);
-    toast.success("Demoansicht geöffnet");
-  }
-
-  function signOutOfDemo() {
-    setDemoSignedIn(false);
-    toast.info("Demoansicht geschlossen");
-  }
-
-  function changeOrganization(organizationId: string) {
-    const organization = demoOrganizations.find(
-      ({ id }) => id === organizationId,
-    );
-    if (!organization || organization.id === activeOrganizationId) return;
-
-    setActiveOrganizationId(organization.id);
-    toast.success(`${organization.name} ausgewählt`);
-  }
-
   return (
     <>
       {demoSignedIn ? (
         <DemoWorkspace
           activeOrganization={activeOrganization}
-          onOrganizationChange={changeOrganization}
-          onSignOut={signOutOfDemo}
+          onOrganizationChange={setActiveOrganizationId}
+          onCloseDemo={() => setDemoSignedIn(false)}
         />
       ) : (
-        <LandingPage onSignIn={signInToDemo} />
+        <LandingPage onOpenDemo={() => setDemoSignedIn(true)} />
       )}
       <Toaster position="bottom-right" />
     </>

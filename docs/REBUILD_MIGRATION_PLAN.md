@@ -11,6 +11,7 @@ Dieser Plan setzt eine zweite Anwendung im selben Repository unter `apps/rebuild
 - Produktivwechsel erst nach erfolgreichem Probelauf, Abgleich und festgelegtem Rückfallverfahren.
 - Arbeit in kleinen vertikalen Inkrementen: pro Iteration ein benutzbarer Use Case, eigene Preview und klare Abnahme. Keine monolithische „erst alles bauen, dann zeigen“-Phase.
 - Jede Iteration soll sauberen, verständlichen und typisierten Code hinterlassen. Kein generischer Framework-/Abstraktionsbau ohne mindestens zwei echte Anwendungsfälle.
+- **Streamline-Gate pro Iteration:** keine deaktivierten Zukunftsaktionen, Platzhalter-Screens, doppelten Labels oder erklärenden Texte ohne konkreten Nutzen. Jeder Screen zeigt nur verfügbare Aktionen und relevante Daten. Abstraktionen und Abhängigkeiten entstehen nur aus einem vorhandenen Use Case oder wiederholtem Code.
 
 ## Stack- und Qualitätsleitplanken
 
