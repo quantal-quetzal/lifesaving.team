@@ -64,6 +64,8 @@ export function CreateOrganizationDialog({
             Name
             <Input
               autoFocus
+              aria-describedby={error ? "organization-name-error" : undefined}
+              aria-invalid={Boolean(error)}
               id="organization-name"
               maxLength={255}
               onChange={(event) => {
@@ -73,7 +75,11 @@ export function CreateOrganizationDialog({
               value={name}
             />
             {error && (
-              <span className="text-sm font-medium text-destructive">
+              <span
+                className="text-sm font-medium text-destructive"
+                id="organization-name-error"
+                role="alert"
+              >
                 {error}
               </span>
             )}

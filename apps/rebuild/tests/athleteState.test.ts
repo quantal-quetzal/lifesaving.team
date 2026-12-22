@@ -1,0 +1,124 @@
+import assert from "node:assert/strict";
+import { describe, it } from "node:test";
+import {
+  addDemoAthlete,
+  getOrganizationAthletes,
+  searchAthletes,
+} from "../src/features/athletes/athleteState.ts";
+import { getCurrentLocalDate } from "../src/features/athletes/dateInput.ts";
+import type { Athlete } from "../src/features/athletes/model.ts";
+
+describe("athlete demo state", () => {
+  const athletes: Athlete[] = [
+    {
+      id: "2",
+      organizationId: "org-a",
+      name: "Zoe",
+      dateOfBirth: null,
+      gender: "UNKNOWN",
+      archived: false,
+    },
+    {
+      id: "1",
+      organizationId: "org-a",
+      name: "Anna",
+      dateOfBirth: "2010-02-28",
+      gender: "FEMALE",
+      archived: false,
+    },
+    {
+      id: "3",
+      organizationId: "org-a",
+      name: "Archiviert",
+      dateOfBirth: null,
+      gender: "UNKNOWN",
+      archived: true,
+    },
+    {
+      id: "4",
+      organizationId: "org-b",
+      name: "Fremde Organisation",
+      dateOfBirth: null,
+      gender: "UNKNOWN",
+      archived: false,
+    },
+  ];
+
+  it("returns only active athletes from the selected organization in name order", () => {
+    assert.deepEqual(
+      getOrganizationAthletes(athletes, "org-a").map(({ name }) => name),
+      ["Anna", "Zoe"],
+    );
+    assert.deepEqual(getOrganizationAthletes(athletes, null), []);
+    assert.deepEqual(getOrganizationAthletes(athletes, "missing"), []);
+  });
+
+  it("trims names and accepts optional dates and unknown gender", () => {
+    const updated = addDemoAthlete(
+      [],
+      "org-a",
+      "  Sam  ",
+      null,
+      "UNKNOWN",
+      "new",
+    );
+    assert.equal(updated?.[0].name, "Sam");
+    assert.equal(updated?.[0].gender, "UNKNOWN");
+  });
+
+  it("searches names without case sensitivity and leaves an empty search unchanged", () => {
+    assert.deepEqual(
+      searchAthletes(athletes, "  zOE ").map(({ id }) => id),
+      ["2"],
+    );
+    assert.equal(searchAthletes(athletes, "").length, athletes.length);
+  });
+
+  it("rejects blank, overlong, and organization-less records", () => {
+    assert.equal(
+      addDemoAthlete([], "org-a", "   ", null, "UNKNOWN", "new"),
+      null,
+    );
+    assert.equal(
+      addDemoAthlete([], "org-a", "x".repeat(256), null, "UNKNOWN", "new"),
+      null,
+    );
+    assert.equal(addDemoAthlete([], "", "Name", null, "UNKNOWN", "new"), null);
+  });
+
+  it("rejects invalid calendar dates and future dates", () => {
+    assert.equal(
+      addDemoAthlete([], "org-a", "Name", "2019-02-29", "UNKNOWN", "new"),
+      null,
+    );
+    const tomorrowDate = new Date();
+    tomorrowDate.setDate(tomorrowDate.getDate() + 1);
+    const tomorrow = getCurrentLocalDate(tomorrowDate);
+    assert.equal(
+      addDemoAthlete([], "org-a", "Name", tomorrow, "UNKNOWN", "new"),
+      null,
+    );
+    assert.equal(
+      addDemoAthlete([], "org-a", "Name", "nonsense", "UNKNOWN", "new"),
+      null,
+    );
+  });
+
+  it("rejects duplicate IDs and invalid genders", () => {
+    assert.equal(
+      addDemoAthlete(athletes, "org-a", "Name", null, "UNKNOWN", "1"),
+      null,
+    );
+    assert.equal(
+      addDemoAthlete(
+        [],
+        "org-a",
+        "Name",
+        null,
+        "BROKEN" as Athlete["gender"],
+        "new",
+      ),
+      null,
+    );
+  });
+});

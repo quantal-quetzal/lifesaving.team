@@ -23,7 +23,7 @@ pnpm build
 
 This app is intentionally separate from the existing Next.js app at the repository root.
 
-The demo entry opens a local workspace with no organization. Creating an organization adds it to the central organization and membership model in `src/features/organizations/model.ts` and activates it in memory. State resets on reload; no account or backend session is created.
+The demo entry opens a local workspace with no organization. Creating an organization adds it to the central organization and membership model in `src/features/organizations/model.ts` and activates it in memory. Athletes use an organization-scoped model in `src/features/athletes/model.ts`. State resets on reload; no account or backend session is created.
 
 ## UI components
 

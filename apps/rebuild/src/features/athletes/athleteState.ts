@@ -1,0 +1,66 @@
+import type { Athlete, AthleteGender } from "./model";
+import { getCurrentLocalDate } from "./dateInput";
+
+export function getOrganizationAthletes(
+  athletes: Athlete[],
+  organizationId: string | null,
+): Athlete[] {
+  if (!organizationId) return [];
+
+  return athletes
+    .filter(
+      (athlete) =>
+        athlete.organizationId === organizationId && !athlete.archived,
+    )
+    .sort((left, right) => left.name.localeCompare(right.name, "de"));
+}
+
+export function searchAthletes(athletes: Athlete[], query: string): Athlete[] {
+  const search = query.trim().toLocaleLowerCase("de");
+  if (!search) return athletes;
+
+  return athletes.filter((athlete) =>
+    athlete.name.toLocaleLowerCase("de").includes(search),
+  );
+}
+
+export function addDemoAthlete(
+  athletes: Athlete[],
+  organizationId: string,
+  rawName: string,
+  dateOfBirth: string | null,
+  gender: AthleteGender,
+  id: string,
+): Athlete[] | null {
+  const name = rawName.trim();
+  if (!organizationId || !id || !name || name.length > 255) return null;
+  if (athletes.some((athlete) => athlete.id === id)) return null;
+  if (dateOfBirth && !isValidDate(dateOfBirth)) return null;
+  if (!isGender(gender)) return null;
+
+  return [
+    ...athletes,
+    {
+      id,
+      organizationId,
+      name,
+      dateOfBirth,
+      gender,
+      archived: false,
+    },
+  ];
+}
+
+function isValidDate(value: string): boolean {
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(value)) return false;
+  const date = new Date(`${value}T00:00:00.000Z`);
+  return (
+    !Number.isNaN(date.valueOf()) &&
+    date.toISOString().slice(0, 10) === value &&
+    value <= getCurrentLocalDate()
+  );
+}
+
+function isGender(value: string): value is AthleteGender {
+  return ["MALE", "FEMALE", "OTHER", "UNKNOWN"].includes(value);
+}

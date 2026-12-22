@@ -1,5 +1,10 @@
 import { useState } from "react";
 import { Toaster } from "@/components/ui/sonner";
+import type { Athlete, AthleteGender } from "@/features/athletes/model";
+import {
+  addDemoAthlete,
+  getOrganizationAthletes,
+} from "@/features/athletes/athleteState";
 import { DemoWorkspace } from "@/features/demo/DemoWorkspace";
 import { LandingPage } from "@/features/landing/LandingPage";
 import type { OrganizationAccess } from "@/features/organizations/model";
@@ -12,6 +17,7 @@ import {
 function App() {
   const [demoSignedIn, setDemoSignedIn] = useState(false);
   const [organizations, setOrganizations] = useState<OrganizationAccess[]>([]);
+  const [athletes, setAthletes] = useState<Athlete[]>([]);
   const [activeOrganizationId, setActiveOrganizationId] = useState<
     string | null
   >(null);
@@ -40,14 +46,39 @@ function App() {
     return true;
   }
 
+  function addAthlete(
+    name: string,
+    dateOfBirth: string | null,
+    gender: AthleteGender,
+  ): boolean {
+    if (!activeOrganization) return false;
+    const updatedAthletes = addDemoAthlete(
+      athletes,
+      activeOrganization.organization.id,
+      name,
+      dateOfBirth,
+      gender,
+      crypto.randomUUID(),
+    );
+    if (!updatedAthletes) return false;
+
+    setAthletes(updatedAthletes);
+    return true;
+  }
+
   return (
     <>
       {demoSignedIn ? (
         <DemoWorkspace
           organizations={organizations}
           activeOrganization={activeOrganization}
+          athletes={getOrganizationAthletes(
+            athletes,
+            activeOrganization?.organization.id ?? null,
+          )}
           onOrganizationChange={changeOrganization}
           onCreateOrganization={addOrganization}
+          onCreateAthlete={addAthlete}
           onCloseDemo={() => setDemoSignedIn(false)}
         />
       ) : (

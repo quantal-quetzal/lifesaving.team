@@ -2,9 +2,9 @@ import { useState } from "react";
 import {
   Check,
   ChevronsUpDown,
-  LayoutDashboard,
   LogOut,
   Plus,
+  UsersRound,
   UserRound,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -32,20 +32,30 @@ import { Separator } from "@/components/ui/separator";
 import { Brand } from "@/components/brand/Brand";
 import { CreateOrganizationDialog } from "@/features/organizations/CreateOrganizationDialog";
 import type { OrganizationAccess } from "@/features/organizations/model";
+import { AthletesPage } from "@/features/athletes/AthletesPage";
+import type { Athlete } from "@/features/athletes/model";
 
 type DemoWorkspaceProps = {
   organizations: OrganizationAccess[];
   activeOrganization: OrganizationAccess | null;
+  athletes: Athlete[];
   onOrganizationChange: (organizationId: string) => void;
   onCreateOrganization: (name: string) => boolean;
+  onCreateAthlete: (
+    name: string,
+    dateOfBirth: string | null,
+    gender: Athlete["gender"],
+  ) => boolean;
   onCloseDemo: () => void;
 };
 
 export function DemoWorkspace({
   organizations,
   activeOrganization,
+  athletes,
   onOrganizationChange,
   onCreateOrganization,
+  onCreateAthlete,
   onCloseDemo,
 }: DemoWorkspaceProps) {
   const [createOrganizationOpen, setCreateOrganizationOpen] = useState(false);
@@ -131,8 +141,8 @@ export function DemoWorkspace({
           <SidebarMenu>
             <SidebarMenuItem>
               <SidebarMenuButton isActive>
-                <LayoutDashboard aria-hidden="true" />
-                <span>Übersicht</span>
+                <UsersRound aria-hidden="true" />
+                <span>Athlet:innen</span>
               </SidebarMenuButton>
             </SidebarMenuItem>
           </SidebarMenu>
@@ -159,19 +169,12 @@ export function DemoWorkspace({
       </Sidebar>
 
       <SidebarInset className="min-h-svh bg-paper">
-        <header className="flex h-16 shrink-0 items-center gap-3 border-b-2 border-ink/15 px-4 sm:px-7">
-          <SidebarTrigger
-            aria-label="Navigation umschalten"
-            className="md:hidden"
-          />
-          <Separator
-            orientation="vertical"
-            className="h-5 bg-ink/20 md:hidden"
-          />
-          <span className="text-sm font-bold">Übersicht</span>
+        <header className="flex h-14 shrink-0 items-center gap-3 px-4 md:hidden">
+          <SidebarTrigger aria-label="Navigation umschalten" />
+          <Separator orientation="vertical" className="h-5 bg-ink/20" />
         </header>
         <main className="flex flex-1 items-center justify-center p-6 sm:p-10">
-          {!activeOrganization && (
+          {!activeOrganization ? (
             <section className="grid justify-items-start gap-5 rounded-lg border-2 border-ink bg-white p-6 shadow-[6px_6px_0_var(--color-ink)] sm:p-8">
               <h1 className="text-2xl font-black tracking-[-0.05em]">
                 Keine Organisation
@@ -181,6 +184,11 @@ export function DemoWorkspace({
                 Organisation erstellen
               </Button>
             </section>
+          ) : (
+            <AthletesPage
+              athletes={athletes}
+              onCreateAthlete={onCreateAthlete}
+            />
           )}
         </main>
       </SidebarInset>
