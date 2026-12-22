@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Plus } from "lucide-react";
+import { Plus, Search } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import {
@@ -43,38 +43,54 @@ export function AthletesPage({
 }: AthletesPageProps) {
   const [createOpen, setCreateOpen] = useState(false);
   const [query, setQuery] = useState("");
+  const [searchOpen, setSearchOpen] = useState(false);
   const filteredAthletes = searchAthletes(athletes, query);
 
   return (
-    <PageLayout className="space-y-6">
+    <PageLayout>
       <PageHeader
         actions={
-          <Button onClick={() => setCreateOpen(true)}>
-            <Plus aria-hidden="true" />
-            Athlet:in anlegen
-          </Button>
+          <div className="flex items-center gap-2">
+            {athletes.length > 0 && (
+              <>
+                <Button
+                  aria-expanded={searchOpen}
+                  aria-label={
+                    searchOpen ? "Suche schließen" : "Athlet:innen suchen"
+                  }
+                  onClick={() => {
+                    setSearchOpen((open) => !open);
+                    if (searchOpen) setQuery("");
+                  }}
+                  size="icon-sm"
+                  title={searchOpen ? "Suche schließen" : "Suchen"}
+                  variant="outline"
+                >
+                  <Search aria-hidden="true" />
+                </Button>
+                {searchOpen && (
+                  <Input
+                    aria-label="Athlet:innen suchen"
+                    autoComplete="off"
+                    autoFocus
+                    className="w-48 sm:w-56"
+                    id="athlete-search"
+                    onChange={(event) => setQuery(event.target.value)}
+                    placeholder="Name suchen"
+                    type="search"
+                    value={query}
+                  />
+                )}
+              </>
+            )}
+            <Button onClick={() => setCreateOpen(true)}>
+              <Plus aria-hidden="true" />
+              Athlet:in anlegen
+            </Button>
+          </div>
         }
         title="Athlet:innen"
       />
-      <div>
-        {athletes.length > 0 && (
-          <div className="w-full max-w-sm">
-            <label
-              className="mb-2 block text-sm font-bold"
-              htmlFor="athlete-search"
-            >
-              Suchen
-            </label>
-            <Input
-              autoComplete="off"
-              id="athlete-search"
-              onChange={(event) => setQuery(event.target.value)}
-              type="search"
-              value={query}
-            />
-          </div>
-        )}
-      </div>
       {filteredAthletes.length === 0 ? (
         <ContentPanel className="max-w-3xl">
           <p className="text-sm font-medium text-ink-soft">

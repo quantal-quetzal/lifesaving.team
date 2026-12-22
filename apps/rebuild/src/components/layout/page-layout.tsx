@@ -10,7 +10,12 @@ type PageLayoutProps = {
 
 export function PageLayout({ children, className }: PageLayoutProps) {
   return (
-    <div className={cn("mx-auto w-full max-w-5xl self-stretch", className)}>
+    <div
+      className={cn(
+        "mx-auto w-full max-w-5xl space-y-8 self-stretch",
+        className,
+      )}
+    >
       {children}
     </div>
   );
@@ -39,7 +44,7 @@ export function PageHeader({
           {backLabel}
         </Button>
       )}
-      <div className="flex flex-wrap items-end justify-between gap-4">
+      <div className="flex min-h-16 flex-wrap items-end justify-between gap-4">
         <div className="min-w-0 flex-1">
           <h1 className="text-3xl font-black tracking-[-0.06em]">{title}</h1>
           {description && (
