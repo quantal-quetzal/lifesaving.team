@@ -111,6 +111,10 @@ Jede Iteration ist ein kleiner, reviewbarer PR mit nur einem gekapselten Use Cas
 
 ### Iterationsfolge
 
+CRUD-Prüfung gehört von Anfang an zur Planung jedes veränderbaren Datentyps: Create, Read, Update und Delete werden als zusammenhängender Lebenszyklus mitgedacht. Ein Slice muss nicht alle vier Operationen auf einmal liefern, aber Bearbeiten und Löschen dürfen nicht aus dem Modell oder der UX herausfallen. Wenn eine Operation fachlich nicht sinnvoll ist (zum Beispiel hartes Löschen bei archivierten Athlet:innen), wird die passende Alternative samt Abnahmekriterium dokumentiert.
+
+Die Tabelle ist keine pauschale Freigabe zur Umsetzung. Bereiche ohne bestätigten Nutzen oder mit ungelöstem Bedienkonzept (derzeit insbesondere Trainingsgruppen und Kaderzuordnung) bleiben Konzept-/Entscheidungspunkte, bis Felix sie fachlich bestätigt.
+
 | Slice | Sichtbares Ergebnis und Scope | Abnahme |
 |---|---|---|
 | 1. App-Skelett | `apps/rebuild`, React + Vite, Convex dev deployment, Theme, Typografie, Seitenlayout, CI/Preview-Build und shadcn Setup | Preview läuft; leere responsive Shell; keine Abhängigkeit auf Runtime-Code der Alt-App |
@@ -122,19 +126,20 @@ Jede Iteration ist ein kleiner, reviewbarer PR mit nur einem gekapselten Use Cas
 | 7. Athletendetails: Lesen | `/athletes/[id]`: Stammdaten und klar getrennte Abschnitte für Kontakte, Abzeichen, Leistungen, Dokumente | fremde/unbekannte ID liefert sicheren Not-found; mobile Profilansicht nutzbar |
 | 8. Athlet bearbeiten | Name, Geburtsdatum, Geschlecht, Adresse und Eintrittsdatum in der Stammdatenansicht ändern | Speichern/Abbrechen, Validierungsfehler und organisationsgebundene Änderungen funktionieren; leere Adresse bleibt leer |
 | 9. Athleten archivieren | Archivieren/Wiederherstellen und Bestätigung | Standardliste schließt archivierte aus; Einschluss ist explizit |
-| 10. Kontakte | Kontakte lesen, anlegen, bearbeiten, löschen mit Telefon/E-Mail | Kontakte bleiben dem Athleten und Tenant zugeordnet; leere und mehrere Kontakte funktionieren |
+| 10. Kontakte | Kontakte lesen, anlegen, bearbeiten und löschen mit Telefon/E-Mail | Kontakte bleiben dem Athleten und Tenant zugeordnet; leere und mehrere Kontakte funktionieren; Bearbeiten/Löschen sind aus Liste und Detail eindeutig erreichbar |
 | 11. Passfoto | Upload, Vorschau/Anzeige, Austausch und Löschen | nur erlaubter Dateityp; Upload ohne öffentliches permanentes Objekt-URL-Leak |
-| 12. Leistungen | Leistungs-Liste und Eintragen/Löschen einer Leistung mit Disziplin | Reihenfolge/Einheiten stimmen; Tenant-/Disziplinrechte stimmen |
-| 13. Abzeichen | Abzeichen und Prüfer anzeigen/anlegen/löschen | DRSA-Pflichtfelder korrekt; Historie am Athleten sichtbar |
+| 12. Leistungen | Leistungs-Liste und CRUD für Einträge mit Disziplin | Reihenfolge/Einheiten stimmen; Tenant-/Disziplinrechte stimmen; Bearbeiten und Löschen sind erreichbar |
+| 13. Abzeichen und Prüfer | Abzeichen und organisationsbezogene Prüfer anzeigen, anlegen, bearbeiten und löschen | DRSA-Pflichtfelder (Prüfer, Prüfungsort) korrekt; Abzeichen-Historie am Athleten sichtbar; Prüferreferenzen beim Bearbeiten/Löschen sicher behandelt |
 | 14. Kaderliste | `/squads`: nach Jahr geordnete Kaderliste und Kader anlegen | leere/volle Liste und Fehlerzustände; Kader gehört aktiver Organisation |
-| 15. Kaderdetails | `/squads/[id]`: Mitglieder anzeigen, Athleten auswählen/entfernen | nur Athleten derselben Organisation; Auswahl bleibt nach Reload erhalten |
-| 16. Kader verwalten | Kadername/Jahr bearbeiten und Kader löschen | Löschbestätigung und klare Folge; keine stillen Fremdbeziehungen |
-| 17. Trainingsgruppen | Liste, Create/Edit, Athletenmitgliedschaft | Zuordnung und Organisationsgrenze korrekt |
-| 18. Trainingsplanung: Laden/Speichern | Vorhaben öffnen, bearbeiten, speichern, Revision-/Konfliktzustand | Snapshot-Rundlauf erhält Plan-JSON; konkurrierendes Update wird sichtbar abgewiesen |
-| 19. Trainingsplanung: Teilfeatures | Import/Export, Kalender, Makro-/Wochenansichten und Druck einzeln als Folge-Slices | pro Slice Referenzbeispiele und stabile JSON-Kompatibilität |
-| 20. Upload/Review | Öffentlicher Upload, Admin-Zuordnung und Prüfung | Slug-Ablauf, private Datei, Zuordnung und Fehlerfälle funktionieren |
-| 21. Startberechtigung/Signatur | Erst PDF-Druck, dann Veröffentlichung, Signatur, Review und finaler Export als getrennte Slices | Statusübergänge, Hashes, Tokenablauf, optional Guardian und Audit abgenommen |
-| 22. Analytics/öffentliche Inhalte | Diagramme, Kari-Seite/Quiz und ergänzende Seiten | Fachliche Priorität bestätigt; sonst späterer Scope |
+| 15. Kaderkonzept | Neues Konzept für Athlet:innenzuordnung und Kaderlebenszyklus; bisherige Bedienung nicht ungeprüft übernehmen | Bedienmodell löst bekannte Zuordnungsprobleme; Nutzer bestätigt, bevor Implementierung startet |
+| 16. Kaderdetails und Mitgliedschaften | `/squads/[id]`: Mitglieder anzeigen und nach bestätigtem Konzept zuordnen/entfernen | nur Athlet:innen derselben Organisation; Zuordnung bleibt nach Reload erhalten; Massen- und Einzelbearbeitung verständlich |
+| 17. Kader verwalten | Kader vollständig lesen, anlegen, bearbeiten und löschen | Löschbestätigung und klare Folge; keine stillen Fremdbeziehungen |
+| 18. Trainingsgruppen | Konzept-/Entscheidungspunkt; Implementierung erst nach bestätigtem Nutzen und Zuordnungsmodell | keine Umsetzung ohne fachliche Bestätigung |
+| 19. Trainingsplanung: Laden/Speichern | Vorhaben öffnen, bearbeiten, speichern, Revision-/Konfliktzustand | Snapshot-Rundlauf erhält Plan-JSON; konkurrierendes Update wird sichtbar abgewiesen |
+| 20. Trainingsplanung: Teilfeatures | Import/Export, Kalender, Makro-/Wochenansichten und Druck einzeln als Folge-Slices | pro Slice Referenzbeispiele und stabile JSON-Kompatibilität |
+| 21. Upload/Review | Öffentlicher Upload, Admin-Zuordnung und Prüfung | Slug-Ablauf, private Datei, Zuordnung und Fehlerfälle funktionieren |
+| 22. Startberechtigung/Signatur | Erst PDF-Druck, dann Veröffentlichung, Signatur, Review und finaler Export als getrennte Slices | Statusübergänge, Hashes, Tokenablauf, optional Guardian und Audit abgenommen |
+| 23. Analytics/öffentliche Inhalte | Konzept-/Entscheidungspunkt für Diagramme, Kari-Seite/Quiz und ergänzende Seiten | Fachliche Priorität bestätigt, bevor Implementierung eingeplant wird |
 
 Die Reihenfolge priorisiert einen schnellen sichtbaren Anfang: Shell und Landing, danach Athletenliste/Profil/Änderungen, dann Kader. Innerhalb des Athletenbereichs bedeutet „fertig“ nicht, dass alle Athleten-Features in einem PR landen: Liste, Profilansicht, Stammdaten-Edit, Archivierung, Kontakte, Foto, Leistungen und Abzeichen sind separate Slices.
 
