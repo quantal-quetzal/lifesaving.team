@@ -96,6 +96,31 @@ export async function createStartAuthorizationPdf(
   }
 
   form.flatten();
+  if (input.athlete.passportPhotoUrl && input.athlete.passportPhotoMimeType) {
+    const response = await fetch(input.athlete.passportPhotoUrl);
+    if (!response.ok) throw new Error("Passfoto konnte nicht geladen werden.");
+    const imageBytes = new Uint8Array(await response.arrayBuffer());
+    const image =
+      input.athlete.passportPhotoMimeType === "image/jpeg"
+        ? await pdf.embedJpg(imageBytes)
+        : await pdf.embedPng(imageBytes);
+    const page = pdf.getPages()[0];
+    const box = {
+      x: page.getWidth() - 138,
+      y: page.getHeight() - 250,
+      width: 120,
+      height: 160,
+    };
+    const scale = Math.min(box.width / image.width, box.height / image.height);
+    const width = image.width * scale;
+    const height = image.height * scale;
+    page.drawImage(image, {
+      x: box.x + (box.width - width) / 2,
+      y: box.y + (box.height - height) / 2,
+      width,
+      height,
+    });
+  }
   return pdf.save();
 }
 

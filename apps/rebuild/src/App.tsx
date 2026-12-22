@@ -27,6 +27,7 @@ import {
 import {
   addDemoAthlete,
   getOrganizationAthletes,
+  updateDemoAthletePhoto,
   updateDemoAthlete,
 } from "@/features/athletes/athleteState";
 import { DemoWorkspace } from "@/features/demo/DemoWorkspace";
@@ -125,6 +126,25 @@ function App() {
       gender,
       address,
       organizationEntryDate,
+    );
+    if (!updatedAthletes) return false;
+
+    setAthletes(updatedAthletes);
+    return true;
+  }
+
+  function saveAthletePhoto(
+    athleteId: string,
+    photoUrl: string | null,
+    mimeType: Athlete["passportPhotoMimeType"],
+  ): boolean {
+    if (!activeOrganization) return false;
+    const updatedAthletes = updateDemoAthletePhoto(
+      athletes,
+      activeOrganization.organization.id,
+      athleteId,
+      photoUrl,
+      mimeType,
     );
     if (!updatedAthletes) return false;
 
@@ -287,6 +307,7 @@ function App() {
           onCreateOrganization={addOrganization}
           onCreateAthlete={addAthlete}
           onUpdateAthlete={editAthlete}
+          onSaveAthletePhoto={saveAthletePhoto}
           onSaveCertificate={saveCertificate}
           onDeleteCertificate={removeCertificate}
           onSaveExaminer={saveExaminer}

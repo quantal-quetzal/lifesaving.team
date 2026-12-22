@@ -48,9 +48,38 @@ export function addDemoAthlete(
       gender,
       address: null,
       organizationEntryDate: null,
+      passportPhotoUrl: null,
+      passportPhotoMimeType: null,
       archived: false,
     },
   ];
+}
+
+export function updateDemoAthletePhoto(
+  athletes: Athlete[],
+  organizationId: string,
+  athleteId: string,
+  photoUrl: string | null,
+  mimeType: "image/jpeg" | "image/png" | null,
+): Athlete[] | null {
+  const athleteExists = athletes.some(
+    (athlete) =>
+      athlete.id === athleteId && athlete.organizationId === organizationId,
+  );
+  if (!athleteExists || (photoUrl === null) !== (mimeType === null))
+    return null;
+  if (photoUrl !== null && (!photoUrl.startsWith("blob:") || !photoUrl.trim()))
+    return null;
+
+  return athletes.map((athlete) =>
+    athlete.id === athleteId && athlete.organizationId === organizationId
+      ? {
+          ...athlete,
+          passportPhotoUrl: photoUrl,
+          passportPhotoMimeType: mimeType,
+        }
+      : athlete,
+  );
 }
 
 export function updateDemoAthlete(
@@ -76,7 +105,14 @@ export function updateDemoAthlete(
 
   return athletes.map((athlete) =>
     athlete.id === athleteId && athlete.organizationId === organizationId
-      ? { ...athlete, name, dateOfBirth, gender, address, organizationEntryDate }
+      ? {
+          ...athlete,
+          name,
+          dateOfBirth,
+          gender,
+          address,
+          organizationEntryDate,
+        }
       : athlete,
   );
 }

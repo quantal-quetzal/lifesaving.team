@@ -5,6 +5,7 @@ import {
   getOrganizationAthletes,
   searchAthletes,
   updateDemoAthlete,
+  updateDemoAthletePhoto,
 } from "../src/features/athletes/athleteState.ts";
 import { getCurrentLocalDate } from "../src/features/athletes/dateInput.ts";
 import type { Athlete } from "../src/features/athletes/model.ts";
@@ -19,6 +20,8 @@ describe("athlete demo state", () => {
       gender: "UNKNOWN",
       address: null,
       organizationEntryDate: null,
+      passportPhotoUrl: null,
+      passportPhotoMimeType: null,
       archived: false,
     },
     {
@@ -29,6 +32,8 @@ describe("athlete demo state", () => {
       gender: "FEMALE",
       address: null,
       organizationEntryDate: null,
+      passportPhotoUrl: null,
+      passportPhotoMimeType: null,
       archived: false,
     },
     {
@@ -39,6 +44,8 @@ describe("athlete demo state", () => {
       gender: "UNKNOWN",
       address: null,
       organizationEntryDate: null,
+      passportPhotoUrl: null,
+      passportPhotoMimeType: null,
       archived: true,
     },
     {
@@ -49,6 +56,8 @@ describe("athlete demo state", () => {
       gender: "UNKNOWN",
       address: null,
       organizationEntryDate: null,
+      passportPhotoUrl: null,
+      passportPhotoMimeType: null,
       archived: false,
     },
   ];
@@ -164,6 +173,50 @@ describe("athlete demo state", () => {
     assert.equal(
       updated?.find(({ id }) => id === "4")?.name,
       "Fremde Organisation",
+    );
+  });
+
+  it("adds, replaces, and removes only valid local photos on an organization athlete", () => {
+    const saved = updateDemoAthletePhoto(
+      athletes,
+      "org-a",
+      "1",
+      "blob:athlete-photo",
+      "image/png",
+    );
+    assert.equal(
+      saved?.find(({ id }) => id === "1")?.passportPhotoUrl,
+      "blob:athlete-photo",
+    );
+    assert.equal(
+      updateDemoAthletePhoto(
+        athletes,
+        "org-a",
+        "4",
+        "blob:foreign-photo",
+        "image/jpeg",
+      ),
+      null,
+    );
+    assert.equal(
+      updateDemoAthletePhoto(
+        athletes,
+        "org-a",
+        "1",
+        "https://example.test/photo.jpg",
+        "image/jpeg",
+      ),
+      null,
+    );
+    assert.equal(
+      updateDemoAthletePhoto(athletes, "org-a", "1", "blob:photo", null),
+      null,
+    );
+    assert.equal(
+      updateDemoAthletePhoto(athletes, "org-a", "1", null, null)?.find(
+        ({ id }) => id === "1",
+      )?.passportPhotoUrl,
+      null,
     );
   });
 

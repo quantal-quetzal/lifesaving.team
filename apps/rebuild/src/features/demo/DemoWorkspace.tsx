@@ -101,6 +101,11 @@ type DemoWorkspaceProps = {
     address: AthleteAddress | null,
     organizationEntryDate: string | null,
   ) => boolean;
+  onSaveAthletePhoto: (
+    athleteId: string,
+    photoUrl: string | null,
+    mimeType: Athlete["passportPhotoMimeType"],
+  ) => boolean;
   onCloseDemo: () => void;
 };
 
@@ -116,6 +121,7 @@ export function DemoWorkspace({
   onCreateOrganization,
   onCreateAthlete,
   onUpdateAthlete,
+  onSaveAthletePhoto,
   onSaveCertificate,
   onDeleteCertificate,
   onSaveExaminer,
@@ -313,6 +319,9 @@ export function DemoWorkspace({
                   address,
                   entryDate,
                 )
+              }
+              onSavePhoto={(photoUrl, mimeType) =>
+                onSaveAthletePhoto(selectedAthlete.id, photoUrl, mimeType)
               }
               onBack={() => setSelectedAthleteId(null)}
             />

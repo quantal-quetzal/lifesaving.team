@@ -9,6 +9,7 @@ import {
 } from "@/components/layout/page-layout";
 import { AthleteFormDialog } from "./AthleteFormDialog";
 import { AthleteCertificatesSection } from "./AthleteCertificatesSection";
+import { AthletePhotoSection } from "./AthletePhotoSection";
 import type {
   Athlete,
   AthleteAddress,
@@ -33,6 +34,10 @@ type AthleteDetailsPageProps = {
   onSaveExaminer: (id: string, name: string, licenseNumber: string) => boolean;
   onDeleteExaminer: (id: string) => boolean;
   onBack: () => void;
+  onSavePhoto: (
+    photoUrl: string | null,
+    mimeType: Athlete["passportPhotoMimeType"],
+  ) => boolean;
   onUpdate: (
     name: string,
     dateOfBirth: string | null,
@@ -59,6 +64,7 @@ export function AthleteDetailsPage({
   onSaveExaminer,
   onDeleteExaminer,
   onBack,
+  onSavePhoto,
   onUpdate,
 }: AthleteDetailsPageProps) {
   const [editOpen, setEditOpen] = useState(false);
@@ -146,6 +152,11 @@ export function AthleteDetailsPage({
                 </div>
               )}
           </dl>
+        </ContentPanel>
+      </PageSection>
+      <PageSection className="max-w-4xl" id="athlete-photo" title="Passfoto">
+        <ContentPanel>
+          <AthletePhotoSection athlete={athlete} onSavePhoto={onSavePhoto} />
         </ContentPanel>
       </PageSection>
       <AthleteCertificatesSection

@@ -26,6 +26,8 @@ const athlete: Athlete = {
     country: "Deutschland",
   },
   organizationEntryDate: "2015-09-01",
+  passportPhotoUrl: null,
+  passportPhotoMimeType: null,
   archived: false,
 };
 
@@ -96,5 +98,81 @@ describe("start authorization PDF", () => {
     assert.equal(pdf.getPageCount(), 1);
     assert.equal(pdf.getForm().getFields().length, 0);
     assert.ok(output.byteLength > template.byteLength / 2);
+  });
+
+  it("embeds a PNG passport photo in the template photo frame", async () => {
+    const [template, photoBytes] = await Promise.all([
+      readFile(
+        new URL(
+          "../public/forms/start-authorization-template.pdf",
+          import.meta.url,
+        ),
+      ),
+      readFile(new URL("./fixtures/athlete-photo.png", import.meta.url)),
+    ]);
+    const photoUrl = URL.createObjectURL(
+      new Blob([new Uint8Array(photoBytes)], { type: "image/png" }),
+    );
+
+    try {
+      const output = await createStartAuthorizationPdf(
+        new Uint8Array(template),
+        {
+          ...input,
+          athlete: {
+            ...athlete,
+            passportPhotoUrl: photoUrl,
+            passportPhotoMimeType: "image/png",
+          },
+        },
+      );
+      const withoutPhoto = await createStartAuthorizationPdf(
+        new Uint8Array(template),
+        input,
+      );
+      const pdf = await PDFDocument.load(output);
+      assert.equal(pdf.getPageCount(), 1);
+      assert.ok(output.byteLength > withoutPhoto.byteLength);
+    } finally {
+      URL.revokeObjectURL(photoUrl);
+    }
+  });
+
+  it("embeds a JPEG passport photo in the template photo frame", async () => {
+    const [template, photoBytes] = await Promise.all([
+      readFile(
+        new URL(
+          "../public/forms/start-authorization-template.pdf",
+          import.meta.url,
+        ),
+      ),
+      readFile(new URL("./fixtures/athlete-photo.jpg", import.meta.url)),
+    ]);
+    const photoUrl = URL.createObjectURL(
+      new Blob([new Uint8Array(photoBytes)], { type: "image/jpeg" }),
+    );
+
+    try {
+      const output = await createStartAuthorizationPdf(
+        new Uint8Array(template),
+        {
+          ...input,
+          athlete: {
+            ...athlete,
+            passportPhotoUrl: photoUrl,
+            passportPhotoMimeType: "image/jpeg",
+          },
+        },
+      );
+      const withoutPhoto = await createStartAuthorizationPdf(
+        new Uint8Array(template),
+        input,
+      );
+      const pdf = await PDFDocument.load(output);
+      assert.equal(pdf.getPageCount(), 1);
+      assert.ok(output.byteLength > withoutPhoto.byteLength);
+    } finally {
+      URL.revokeObjectURL(photoUrl);
+    }
   });
 });

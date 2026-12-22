@@ -23,6 +23,8 @@ const athletes: Athlete[] = [
     gender: "UNKNOWN",
     address: null,
     organizationEntryDate: null,
+    passportPhotoUrl: null,
+    passportPhotoMimeType: null,
     archived: false,
   },
   {
@@ -33,6 +35,8 @@ const athletes: Athlete[] = [
     gender: "UNKNOWN",
     address: null,
     organizationEntryDate: null,
+    passportPhotoUrl: null,
+    passportPhotoMimeType: null,
     archived: false,
   },
   {
@@ -43,6 +47,8 @@ const athletes: Athlete[] = [
     gender: "UNKNOWN",
     address: null,
     organizationEntryDate: null,
+    passportPhotoUrl: null,
+    passportPhotoMimeType: null,
     archived: false,
   },
   {
@@ -53,6 +59,8 @@ const athletes: Athlete[] = [
     gender: "UNKNOWN",
     address: null,
     organizationEntryDate: null,
+    passportPhotoUrl: null,
+    passportPhotoMimeType: null,
     archived: true,
   },
 ];
