@@ -131,7 +131,7 @@ Die Tabelle ist keine pauschale Freigabe zur Umsetzung. Bereiche ohne bestätigt
 | 12. Leistungen | Leistungs-Liste und CRUD für Einträge mit Disziplin | Reihenfolge/Einheiten stimmen; Tenant-/Disziplinrechte stimmen; Bearbeiten und Löschen sind erreichbar |
 | 13. Abzeichen und Prüfer | Abzeichen und organisationsbezogene Prüfer anzeigen, anlegen, bearbeiten und löschen | DRSA-Pflichtfelder (Prüfer, Prüfungsort) korrekt; Abzeichen-Historie am Athleten sichtbar; Prüferreferenzen beim Bearbeiten/Löschen sicher behandelt |
 | 14. Kaderliste | `/squads`: nach Jahr geordnete Kaderliste und Kader anlegen | leere/volle Liste und Fehlerzustände; Kader gehört aktiver Organisation |
-| 15. Kaderkonzept | Neues Konzept für Athlet:innenzuordnung und Kaderlebenszyklus; bisherige Bedienung nicht ungeprüft übernehmen | Bedienmodell löst bekannte Zuordnungsprobleme; Nutzer bestätigt, bevor Implementierung startet |
+| 15. Kaderkonzept | [Neues Konzept für Athlet:innenzuordnung und Kaderlebenszyklus](KADER_UX_KONZEPT.md); bisherige Bedienung nicht ungeprüft übernehmen | Mitgliedschaftsregel und Bedienmodell bestätigt, bevor Implementierung startet |
 | 16. Kaderdetails und Mitgliedschaften | `/squads/[id]`: Mitglieder anzeigen und nach bestätigtem Konzept zuordnen/entfernen | nur Athlet:innen derselben Organisation; Zuordnung bleibt nach Reload erhalten; Massen- und Einzelbearbeitung verständlich |
 | 17. Kader verwalten | Kader vollständig lesen, anlegen, bearbeiten und löschen | Löschbestätigung und klare Folge; keine stillen Fremdbeziehungen |
 | 18. Trainingsgruppen | Konzept-/Entscheidungspunkt; Implementierung erst nach bestätigtem Nutzen und Zuordnungsmodell | keine Umsetzung ohne fachliche Bestätigung |
