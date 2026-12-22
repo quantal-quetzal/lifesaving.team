@@ -286,6 +286,7 @@ export function SquadsPage({
           year: squad.year,
           qualifyingCertificate,
         })),
+        `${squad.name} · Wettkampfjahr ${squad.year}`,
       );
       downloadPdfFile(
         pdfBytes,

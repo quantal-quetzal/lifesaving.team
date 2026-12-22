@@ -7,6 +7,7 @@ import type {
   AthleteCertificate,
 } from "../src/features/athletes/model";
 import {
+  addStartAuthorizationCoverPages,
   createCombinedStartAuthorizationPdf,
   createStartAuthorizationPdf,
   getStartAuthorizationPdfFields,
@@ -202,12 +203,34 @@ describe("start authorization PDF", () => {
           },
         },
       ],
+      "Küstenverein · Wettkampfjahr 2026",
     );
     const pdf = await PDFDocument.load(output);
 
-    assert.equal(pdf.getPageCount(), 2);
+    assert.equal(pdf.getPageCount(), 3);
     await assert.rejects(() =>
-      createCombinedStartAuthorizationPdf(new Uint8Array(template), []),
+      createCombinedStartAuthorizationPdf(
+        new Uint8Array(template),
+        [],
+        "Küstenverein",
+      ),
     );
+  });
+
+  it("paginates cover tables without splitting roster rows", async () => {
+    const pdf = await PDFDocument.create();
+    await addStartAuthorizationCoverPages(
+      pdf,
+      "Küstenverein · Wettkampfjahr 2026",
+      Array.from({ length: 28 }, (_, index) => ({
+        ...input,
+        athlete: {
+          ...athlete,
+          id: `athlete-${index}`,
+          name: `Athlet ${index}`,
+        },
+      })),
+    );
+    assert.equal(pdf.getPageCount(), 2);
   });
 });

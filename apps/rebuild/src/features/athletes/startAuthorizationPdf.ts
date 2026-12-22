@@ -1,7 +1,17 @@
-import { PDFDocument, PDFDropdown, PDFRadioGroup, PDFTextField } from "pdf-lib";
+import {
+  PDFDocument,
+  PDFDropdown,
+  PDFRadioGroup,
+  PDFTextField,
+  rgb,
+  StandardFonts,
+} from "pdf-lib";
 import type { Organization } from "@/features/organizations/model";
 import type { Athlete, AthleteCertificate } from "./model";
-import type { StartAuthorizationCertificate } from "./startAuthorization";
+import {
+  getStartAuthorizationProfileChecks,
+  type StartAuthorizationCertificate,
+} from "./startAuthorization";
 
 export type StartAuthorizationPdfInput = {
   athlete: Athlete;
@@ -127,11 +137,13 @@ export async function createStartAuthorizationPdf(
 export async function createCombinedStartAuthorizationPdf(
   templateBytes: Uint8Array,
   inputs: StartAuthorizationPdfInput[],
+  title: string,
 ): Promise<Uint8Array> {
   if (!inputs.length)
     throw new Error("Mindestens eine Athletenauswahl ist nötig.");
 
   const combinedPdf = await PDFDocument.create();
+  await addStartAuthorizationCoverPages(combinedPdf, title, inputs);
   for (const input of inputs) {
     const singlePdfBytes = await createStartAuthorizationPdf(
       templateBytes,
@@ -145,6 +157,223 @@ export async function createCombinedStartAuthorizationPdf(
     pages.forEach((page) => combinedPdf.addPage(page));
   }
   return combinedPdf.save();
+}
+
+export async function addStartAuthorizationCoverPages(
+  target: PDFDocument,
+  title: string,
+  inputs: StartAuthorizationPdfInput[],
+) {
+  if (!inputs.length)
+    throw new Error("Deckblatt benötigt mindestens eine Person.");
+
+  const pageWidth = 595.28;
+  const pageHeight = 841.89;
+  const margin = 36;
+  const titleY = 796;
+  const tableTop = 746;
+  const headerHeight = 42;
+  const rowHeight = 24;
+  const rowsPerPage = 27;
+  const pageCount = Math.ceil(inputs.length / rowsPerPage);
+  const font = await target.embedFont(StandardFonts.Helvetica);
+  const boldFont = await target.embedFont(StandardFonts.HelveticaBold);
+  const columns = [
+    { key: "name", label: "Name", width: 184 },
+    { key: "dateOfBirth", label: "Geburtsdatum", width: 77 },
+    { key: "entryDate", label: "Eintritt", width: 62 },
+    { key: "address", label: "Adresse", width: 62 },
+    { key: "photo", label: "Foto", width: 58 },
+    { key: "certificate", label: "Abzeichen", width: 80 },
+  ] as const;
+  const tableWidth = columns.reduce((total, column) => total + column.width, 0);
+
+  for (let pageIndex = 0; pageIndex < pageCount; pageIndex++) {
+    const page = target.addPage([pageWidth, pageHeight]);
+    const pageInputs = inputs.slice(
+      pageIndex * rowsPerPage,
+      (pageIndex + 1) * rowsPerPage,
+    );
+    page.drawText("Startberechtigungen", {
+      x: margin,
+      y: titleY,
+      size: 18,
+      font: boldFont,
+      color: rgb(0.05, 0.05, 0.04),
+    });
+    page.drawText(
+      truncateText(title.replace(/\s+/g, " ").trim(), font, 10, tableWidth),
+      {
+        x: margin,
+        y: titleY - 20,
+        size: 10,
+        font,
+        color: rgb(0.2, 0.2, 0.18),
+      },
+    );
+    page.drawText(
+      `${inputs.length} ${inputs.length === 1 ? "Person" : "Personen"}`,
+      {
+        x: margin,
+        y: titleY - 36,
+        size: 9,
+        font,
+        color: rgb(0.2, 0.2, 0.18),
+      },
+    );
+    if (pageCount > 1) {
+      const pageLabel = `${pageIndex + 1} / ${pageCount}`;
+      page.drawText(pageLabel, {
+        x: pageWidth - margin - font.widthOfTextAtSize(pageLabel, 9),
+        y: titleY,
+        size: 9,
+        font,
+      });
+    }
+
+    const tableBottom = tableTop - headerHeight - pageInputs.length * rowHeight;
+    page.drawRectangle({
+      x: margin,
+      y: tableTop - headerHeight,
+      width: tableWidth,
+      height: headerHeight,
+      color: rgb(0.89, 0.96, 0.48),
+    });
+    let columnX = margin;
+    for (const column of columns) {
+      page.drawLine({
+        start: { x: columnX, y: tableBottom },
+        end: { x: columnX, y: tableTop },
+        thickness: 0.5,
+        color: rgb(0.1, 0.1, 0.08),
+      });
+      drawCenteredText(
+        page,
+        column.label,
+        columnX,
+        tableTop - headerHeight / 2 - 3,
+        column.width,
+        8,
+        boldFont,
+      );
+      columnX += column.width;
+    }
+    page.drawLine({
+      start: { x: columnX, y: tableBottom },
+      end: { x: columnX, y: tableTop },
+      thickness: 0.5,
+      color: rgb(0.1, 0.1, 0.08),
+    });
+    for (let rowIndex = 0; rowIndex <= pageInputs.length; rowIndex++) {
+      const y = tableTop - headerHeight - rowIndex * rowHeight;
+      page.drawLine({
+        start: { x: margin, y },
+        end: { x: margin + tableWidth, y },
+        thickness: 0.5,
+        color: rgb(0.1, 0.1, 0.08),
+      });
+    }
+
+    pageInputs.forEach((input, rowIndex) => {
+      const rowTop = tableTop - headerHeight - rowIndex * rowHeight;
+      const textY = rowTop - 16;
+      const profileChecks = getStartAuthorizationProfileChecks(
+        input.athlete.address,
+        input.athlete.organizationEntryDate,
+      );
+      const values = [
+        input.athlete.name,
+        formatGermanDate(input.athlete.dateOfBirth) || "–",
+      ];
+      let x = margin;
+      for (let index = 0; index < values.length; index++) {
+        const column = columns[index];
+        page.drawText(
+          truncateText(
+            values[index],
+            index === 0 ? boldFont : font,
+            8,
+            column.width - 8,
+          ),
+          {
+            x: x + 4,
+            y: textY,
+            size: 8,
+            font: index === 0 ? boldFont : font,
+          },
+        );
+        x += column.width;
+      }
+
+      const checks = [
+        profileChecks.organizationEntryDateSet,
+        profileChecks.addressComplete,
+        Boolean(input.athlete.passportPhotoUrl),
+        Boolean(input.qualifyingCertificate),
+      ];
+      checks.forEach((checked, index) => {
+        const column = columns[index + 2];
+        const boxSize = 9;
+        const boxX = x + (column.width - boxSize) / 2;
+        const boxY = rowTop - 17;
+        page.drawRectangle({
+          x: boxX,
+          y: boxY,
+          width: boxSize,
+          height: boxSize,
+          color: rgb(1, 1, 1),
+          borderColor: rgb(0.1, 0.1, 0.08),
+          borderWidth: 0.6,
+        });
+        if (checked) {
+          page.drawLine({
+            start: { x: boxX + 1, y: boxY + 1 },
+            end: { x: boxX + boxSize - 1, y: boxY + boxSize - 1 },
+            thickness: 1,
+          });
+          page.drawLine({
+            start: { x: boxX + 1, y: boxY + boxSize - 1 },
+            end: { x: boxX + boxSize - 1, y: boxY + 1 },
+            thickness: 1,
+          });
+        }
+        x += column.width;
+      });
+    });
+  }
+}
+
+function drawCenteredText(
+  page: ReturnType<PDFDocument["addPage"]>,
+  text: string,
+  x: number,
+  y: number,
+  width: number,
+  size: number,
+  font: Awaited<ReturnType<PDFDocument["embedFont"]>>,
+) {
+  page.drawText(text, {
+    x: x + (width - font.widthOfTextAtSize(text, size)) / 2,
+    y,
+    size,
+    font,
+  });
+}
+
+function truncateText(
+  text: string,
+  font: Awaited<ReturnType<PDFDocument["embedFont"]>>,
+  size: number,
+  maxWidth: number,
+) {
+  let truncated = text;
+  while (
+    truncated.length &&
+    font.widthOfTextAtSize(`${truncated}...`, size) > maxWidth
+  ) {
+    truncated = truncated.slice(0, -1);
+  }
+  return truncated.length < text.length ? `${truncated}...` : text;
 }
 
 function getPdfBadgeType(certificate: AthleteCertificate): string {
