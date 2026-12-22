@@ -1,10 +1,19 @@
 import { useState } from "react";
 import { Toaster } from "@/components/ui/sonner";
 import type {
+  AthleteCertificate,
   Athlete,
   AthleteAddress,
+  CertificateExaminer,
+  CertificateType,
   AthleteGender,
 } from "@/features/athletes/model";
+import {
+  deleteDemoCertificate,
+  deleteDemoExaminer,
+  saveDemoCertificate,
+  saveDemoExaminer,
+} from "@/features/athletes/certificateState";
 import {
   addDemoAthlete,
   getOrganizationAthletes,
@@ -23,6 +32,8 @@ function App() {
   const [demoSignedIn, setDemoSignedIn] = useState(false);
   const [organizations, setOrganizations] = useState<OrganizationAccess[]>([]);
   const [athletes, setAthletes] = useState<Athlete[]>([]);
+  const [certificates, setCertificates] = useState<AthleteCertificate[]>([]);
+  const [examiners, setExaminers] = useState<CertificateExaminer[]>([]);
   const [activeOrganizationId, setActiveOrganizationId] = useState<
     string | null
   >(null);
@@ -96,6 +107,86 @@ function App() {
     return true;
   }
 
+  function saveCertificate(
+    athleteId: string,
+    id: string,
+    type: CertificateType,
+    date: string,
+    location: string,
+    examinerId: string | null,
+  ): boolean {
+    if (!activeOrganization) return false;
+    if (
+      !athletes.some(
+        (athlete) =>
+          athlete.id === athleteId &&
+          athlete.organizationId === activeOrganization.organization.id,
+      )
+    )
+      return false;
+    const updated = saveDemoCertificate(
+      certificates,
+      examiners,
+      activeOrganization.organization.id,
+      athleteId,
+      id,
+      type,
+      date,
+      location,
+      examinerId,
+    );
+    if (!updated) return false;
+    setCertificates(updated);
+    return true;
+  }
+
+  function removeCertificate(
+    athleteId: string,
+    certificateId: string,
+  ): boolean {
+    if (!activeOrganization) return false;
+    const updated = deleteDemoCertificate(
+      certificates,
+      activeOrganization.organization.id,
+      athleteId,
+      certificateId,
+    );
+    if (!updated) return false;
+    setCertificates(updated);
+    return true;
+  }
+
+  function saveExaminer(
+    id: string,
+    name: string,
+    licenseNumber: string,
+  ): boolean {
+    if (!activeOrganization) return false;
+    const updated = saveDemoExaminer(
+      examiners,
+      activeOrganization.organization.id,
+      id,
+      name,
+      licenseNumber,
+    );
+    if (!updated) return false;
+    setExaminers(updated);
+    return true;
+  }
+
+  function removeExaminer(id: string): boolean {
+    if (!activeOrganization) return false;
+    const updated = deleteDemoExaminer(
+      examiners,
+      certificates,
+      activeOrganization.organization.id,
+      id,
+    );
+    if (!updated) return false;
+    setExaminers(updated);
+    return true;
+  }
+
   return (
     <>
       {demoSignedIn ? (
@@ -106,10 +197,16 @@ function App() {
             athletes,
             activeOrganization?.organization.id ?? null,
           )}
+          certificates={certificates}
+          examiners={examiners}
           onOrganizationChange={changeOrganization}
           onCreateOrganization={addOrganization}
           onCreateAthlete={addAthlete}
           onUpdateAthlete={editAthlete}
+          onSaveCertificate={saveCertificate}
+          onDeleteCertificate={removeCertificate}
+          onSaveExaminer={saveExaminer}
+          onDeleteExaminer={removeExaminer}
           onCloseDemo={() => setDemoSignedIn(false)}
         />
       ) : (

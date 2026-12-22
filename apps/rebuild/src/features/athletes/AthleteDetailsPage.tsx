@@ -2,10 +2,30 @@ import { useState } from "react";
 import { ArrowLeft, Pencil } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { AthleteFormDialog } from "./AthleteFormDialog";
-import type { Athlete, AthleteAddress } from "./model";
+import { AthleteCertificatesSection } from "./AthleteCertificatesSection";
+import type {
+  Athlete,
+  AthleteAddress,
+  AthleteCertificate,
+  CertificateExaminer,
+  CertificateType,
+} from "./model";
 
 type AthleteDetailsPageProps = {
   athlete: Athlete;
+  organizationId: string;
+  certificates: AthleteCertificate[];
+  examiners: CertificateExaminer[];
+  onSaveCertificate: (
+    id: string,
+    type: CertificateType,
+    date: string,
+    location: string,
+    examinerId: string | null,
+  ) => boolean;
+  onDeleteCertificate: (id: string) => boolean;
+  onSaveExaminer: (id: string, name: string, licenseNumber: string) => boolean;
+  onDeleteExaminer: (id: string) => boolean;
   onBack: () => void;
   onUpdate: (
     name: string,
@@ -25,6 +45,13 @@ const genderLabels: Record<Athlete["gender"], string> = {
 
 export function AthleteDetailsPage({
   athlete,
+  organizationId,
+  certificates,
+  examiners,
+  onSaveCertificate,
+  onDeleteCertificate,
+  onSaveExaminer,
+  onDeleteExaminer,
   onBack,
   onUpdate,
 }: AthleteDetailsPageProps) {
@@ -87,9 +114,7 @@ export function AthleteDetailsPage({
         )}
       {athlete.organizationEntryDate && (
         <section className="mt-7 max-w-2xl">
-          <h2 className="mb-3 text-lg font-extrabold">
-            Vereinszugehörigkeit
-          </h2>
+          <h2 className="mb-3 text-lg font-extrabold">Vereinszugehörigkeit</h2>
           <dl className="rounded-lg border-2 border-ink bg-white p-5 sm:p-7">
             <dt className="text-xs font-bold uppercase tracking-wide text-ink-soft">
               Eintrittsdatum
@@ -102,6 +127,16 @@ export function AthleteDetailsPage({
           </dl>
         </section>
       )}
+      <AthleteCertificatesSection
+        certificates={certificates}
+        examiners={examiners}
+        onDeleteCertificate={onDeleteCertificate}
+        onDeleteExaminer={onDeleteExaminer}
+        onSaveCertificate={onSaveCertificate}
+        onSaveExaminer={onSaveExaminer}
+        organizationId={organizationId}
+        athleteId={athlete.id}
+      />
       <AthleteFormDialog
         athlete={athlete}
         onOpenChange={setEditOpen}

@@ -34,12 +34,20 @@ import { CreateOrganizationDialog } from "@/features/organizations/CreateOrganiz
 import type { OrganizationAccess } from "@/features/organizations/model";
 import { AthletesPage } from "@/features/athletes/AthletesPage";
 import { AthleteDetailsPage } from "@/features/athletes/AthleteDetailsPage";
-import type { Athlete, AthleteAddress } from "@/features/athletes/model";
+import type {
+  Athlete,
+  AthleteAddress,
+  AthleteCertificate,
+  CertificateExaminer,
+  CertificateType,
+} from "@/features/athletes/model";
 
 type DemoWorkspaceProps = {
   organizations: OrganizationAccess[];
   activeOrganization: OrganizationAccess | null;
   athletes: Athlete[];
+  certificates: AthleteCertificate[];
+  examiners: CertificateExaminer[];
   onOrganizationChange: (organizationId: string) => void;
   onCreateOrganization: (name: string) => boolean;
   onCreateAthlete: (
@@ -47,6 +55,17 @@ type DemoWorkspaceProps = {
     dateOfBirth: string | null,
     gender: Athlete["gender"],
   ) => boolean;
+  onSaveCertificate: (
+    athleteId: string,
+    id: string,
+    type: CertificateType,
+    date: string,
+    location: string,
+    examinerId: string | null,
+  ) => boolean;
+  onDeleteCertificate: (athleteId: string, certificateId: string) => boolean;
+  onSaveExaminer: (id: string, name: string, licenseNumber: string) => boolean;
+  onDeleteExaminer: (id: string) => boolean;
   onUpdateAthlete: (
     athleteId: string,
     name: string,
@@ -62,10 +81,16 @@ export function DemoWorkspace({
   organizations,
   activeOrganization,
   athletes,
+  certificates,
+  examiners,
   onOrganizationChange,
   onCreateOrganization,
   onCreateAthlete,
   onUpdateAthlete,
+  onSaveCertificate,
+  onDeleteCertificate,
+  onSaveExaminer,
+  onDeleteExaminer,
   onCloseDemo,
 }: DemoWorkspaceProps) {
   const [createOrganizationOpen, setCreateOrganizationOpen] = useState(false);
@@ -207,6 +232,24 @@ export function DemoWorkspace({
           ) : selectedAthlete ? (
             <AthleteDetailsPage
               athlete={selectedAthlete}
+              organizationId={activeOrganization.organization.id}
+              certificates={certificates}
+              examiners={examiners}
+              onSaveCertificate={(id, type, date, location, examinerId) =>
+                onSaveCertificate(
+                  selectedAthlete.id,
+                  id,
+                  type,
+                  date,
+                  location,
+                  examinerId,
+                )
+              }
+              onDeleteCertificate={(id) =>
+                onDeleteCertificate(selectedAthlete.id, id)
+              }
+              onSaveExaminer={onSaveExaminer}
+              onDeleteExaminer={onDeleteExaminer}
               onUpdate={(name, dateOfBirth, gender, address, entryDate) =>
                 onUpdateAthlete(
                   selectedAthlete.id,
