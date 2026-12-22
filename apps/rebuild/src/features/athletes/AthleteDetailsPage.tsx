@@ -1,10 +1,17 @@
-import { ArrowLeft } from "lucide-react";
+import { useState } from "react";
+import { ArrowLeft, Pencil } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { AthleteFormDialog } from "./AthleteFormDialog";
 import type { Athlete } from "./model";
 
 type AthleteDetailsPageProps = {
   athlete: Athlete;
   onBack: () => void;
+  onUpdate: (
+    name: string,
+    dateOfBirth: string | null,
+    gender: Athlete["gender"],
+  ) => boolean;
 };
 
 const genderLabels: Record<Athlete["gender"], string> = {
@@ -17,13 +24,22 @@ const genderLabels: Record<Athlete["gender"], string> = {
 export function AthleteDetailsPage({
   athlete,
   onBack,
+  onUpdate,
 }: AthleteDetailsPageProps) {
+  const [editOpen, setEditOpen] = useState(false);
+
   return (
     <section className="mx-auto w-full max-w-5xl self-stretch">
-      <Button className="mb-6" onClick={onBack} size="sm" variant="ghost">
-        <ArrowLeft aria-hidden="true" />
-        Athlet:innen
-      </Button>
+      <div className="mb-6 flex items-center justify-between gap-3">
+        <Button onClick={onBack} size="sm" variant="ghost">
+          <ArrowLeft aria-hidden="true" />
+          Athlet:innen
+        </Button>
+        <Button onClick={() => setEditOpen(true)} size="sm" variant="secondary">
+          <Pencil aria-hidden="true" />
+          Bearbeiten
+        </Button>
+      </div>
       <h1 className="border-b-2 border-ink pb-5 text-3xl font-black tracking-[-0.06em]">
         {athlete.name}
       </h1>
@@ -47,6 +63,12 @@ export function AthleteDetailsPage({
           <dd className="font-semibold">{genderLabels[athlete.gender]}</dd>
         </div>
       </dl>
+      <AthleteFormDialog
+        athlete={athlete}
+        onOpenChange={setEditOpen}
+        onSave={onUpdate}
+        open={editOpen}
+      />
     </section>
   );
 }

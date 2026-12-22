@@ -1,6 +1,9 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
-import { parseDateInput } from "../src/features/athletes/dateInput.ts";
+import {
+  formatDateInput,
+  parseDateInput,
+} from "../src/features/athletes/dateInput.ts";
 
 describe("birth date quick input", () => {
   const today = new Date(2051, 11, 31, 12);
@@ -29,5 +32,12 @@ describe("birth date quick input", () => {
     assert.equal(parseDateInput("  ", today), null);
     assert.equal(parseDateInput("1.2.00x", today), null);
     assert.equal(parseDateInput("12345", today), null);
+  });
+
+  it("round-trips stored ISO dates through the German edit field", () => {
+    const displayed = formatDateInput("2010-02-28");
+    assert.equal(displayed, "28.02.2010");
+    assert.equal(parseDateInput(displayed, today), "2010-02-28");
+    assert.equal(formatDateInput(null), "");
   });
 });

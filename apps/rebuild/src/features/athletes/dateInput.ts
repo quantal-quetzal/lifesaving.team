@@ -61,6 +61,14 @@ export function parseDateInput(
   return date <= getCurrentLocalDate(today) ? date : null;
 }
 
+export function formatDateInput(date: string | null): string {
+  if (!date) return "";
+  const match = date.match(/^(\d{4})-(\d{2})-(\d{2})$/);
+  if (!match) return date;
+
+  return `${match[3]}.${match[2]}.${match[1]}`;
+}
+
 export function getCurrentLocalDate(now = new Date()): string {
   const localDate = new Date(now.getTime() - now.getTimezoneOffset() * 60_000);
   return localDate.toISOString().slice(0, 10);

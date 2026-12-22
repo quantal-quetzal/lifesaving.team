@@ -10,13 +10,14 @@ import {
 } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
-import { parseDateInput } from "./dateInput";
-import type { AthleteGender } from "./model";
+import { formatDateInput, parseDateInput } from "./dateInput";
+import type { Athlete, AthleteGender } from "./model";
 
-type CreateAthleteDialogProps = {
+type AthleteFormDialogProps = {
   open: boolean;
+  athlete?: Athlete;
   onOpenChange: (open: boolean) => void;
-  onCreate: (
+  onSave: (
     name: string,
     dateOfBirth: string | null,
     gender: AthleteGender,
@@ -30,23 +31,33 @@ const genderOptions: { value: AthleteGender; label: string }[] = [
   { value: "OTHER", label: "Divers" },
 ];
 
-export function CreateAthleteDialog({
+export function AthleteFormDialog({
   open,
+  athlete,
   onOpenChange,
-  onCreate,
-}: CreateAthleteDialogProps) {
-  const [name, setName] = useState("");
-  const [dateOfBirth, setDateOfBirth] = useState("");
-  const [gender, setGender] = useState<AthleteGender>("UNKNOWN");
+  onSave,
+}: AthleteFormDialogProps) {
+  const [name, setName] = useState(athlete?.name ?? "");
+  const [dateOfBirth, setDateOfBirth] = useState(
+    formatDateInput(athlete?.dateOfBirth ?? null),
+  );
+  const [gender, setGender] = useState<AthleteGender>(
+    athlete?.gender ?? "UNKNOWN",
+  );
   const [error, setError] = useState("");
   const [errorField, setErrorField] = useState<"name" | "date" | null>(null);
 
   function reset() {
-    setName("");
-    setDateOfBirth("");
-    setGender("UNKNOWN");
+    setName(athlete?.name ?? "");
+    setDateOfBirth(formatDateInput(athlete?.dateOfBirth ?? null));
+    setGender(athlete?.gender ?? "UNKNOWN");
     setError("");
     setErrorField(null);
+  }
+
+  function changeOpen(nextOpen: boolean) {
+    if (!nextOpen) reset();
+    onOpenChange(nextOpen);
   }
 
   function submit(event: FormEvent<HTMLFormElement>) {
@@ -58,14 +69,15 @@ export function CreateAthleteDialog({
       setErrorField("name");
       return;
     }
+
     const parsedDate = parseDateInput(dateOfBirth);
     if (dateOfBirth.trim() && !parsedDate) {
       setError("Geburtsdatum ungültig.");
       setErrorField("date");
       return;
     }
-    if (!onCreate(trimmedName, parsedDate, gender)) {
-      setError("Athlet konnte nicht angelegt werden.");
+    if (!onSave(trimmedName, parsedDate, gender)) {
+      setError("Änderungen konnten nicht gespeichert werden.");
       setErrorField(null);
       return;
     }
@@ -73,16 +85,13 @@ export function CreateAthleteDialog({
     changeOpen(false);
   }
 
-  function changeOpen(nextOpen: boolean) {
-    if (!nextOpen) reset();
-    onOpenChange(nextOpen);
-  }
-
   return (
     <Dialog open={open} onOpenChange={changeOpen}>
       <DialogContent>
         <DialogHeader>
-          <DialogTitle>Athlet:in anlegen</DialogTitle>
+          <DialogTitle>
+            {athlete ? "Athlet:in bearbeiten" : "Athlet:in anlegen"}
+          </DialogTitle>
         </DialogHeader>
         <form className="grid gap-5" onSubmit={submit}>
           <label
@@ -119,12 +128,12 @@ export function CreateAthleteDialog({
               }
               aria-invalid={errorField === "date"}
               id="athlete-birth-date"
+              inputMode="numeric"
               onChange={(event) => {
                 setDateOfBirth(event.target.value);
                 setError("");
                 setErrorField(null);
               }}
-              inputMode="numeric"
               type="text"
               value={dateOfBirth}
             />
@@ -196,7 +205,7 @@ export function CreateAthleteDialog({
                 Abbrechen
               </Button>
             </DialogClose>
-            <Button type="submit">Anlegen</Button>
+            <Button type="submit">{athlete ? "Speichern" : "Anlegen"}</Button>
           </DialogFooter>
         </form>
       </DialogContent>

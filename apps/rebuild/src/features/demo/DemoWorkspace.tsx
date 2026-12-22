@@ -47,6 +47,12 @@ type DemoWorkspaceProps = {
     dateOfBirth: string | null,
     gender: Athlete["gender"],
   ) => boolean;
+  onUpdateAthlete: (
+    athleteId: string,
+    name: string,
+    dateOfBirth: string | null,
+    gender: Athlete["gender"],
+  ) => boolean;
   onCloseDemo: () => void;
 };
 
@@ -57,6 +63,7 @@ export function DemoWorkspace({
   onOrganizationChange,
   onCreateOrganization,
   onCreateAthlete,
+  onUpdateAthlete,
   onCloseDemo,
 }: DemoWorkspaceProps) {
   const [createOrganizationOpen, setCreateOrganizationOpen] = useState(false);
@@ -198,6 +205,9 @@ export function DemoWorkspace({
           ) : selectedAthlete ? (
             <AthleteDetailsPage
               athlete={selectedAthlete}
+              onUpdate={(name, dateOfBirth, gender) =>
+                onUpdateAthlete(selectedAthlete.id, name, dateOfBirth, gender)
+              }
               onBack={() => setSelectedAthleteId(null)}
             />
           ) : (

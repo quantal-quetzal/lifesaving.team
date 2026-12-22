@@ -10,7 +10,7 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui/table";
-import { CreateAthleteDialog } from "./CreateAthleteDialog";
+import { AthleteFormDialog } from "./AthleteFormDialog";
 import { searchAthletes } from "./athleteState";
 import type { Athlete } from "./model";
 
@@ -117,10 +117,10 @@ export function AthletesPage({
           </Table>
         </div>
       )}
-      <CreateAthleteDialog
+      <AthleteFormDialog
         open={createOpen}
         onOpenChange={setCreateOpen}
-        onCreate={onCreateAthlete}
+        onSave={onCreateAthlete}
       />
     </section>
   );

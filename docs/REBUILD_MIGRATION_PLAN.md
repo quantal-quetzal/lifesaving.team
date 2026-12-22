@@ -120,7 +120,7 @@ Jede Iteration ist ein kleiner, reviewbarer PR mit nur einem gekapselten Use Cas
 | 5. Organisationsstart | Ohne Organisation starten; Organisation anlegen und Owner-Membership setzen | Name validiert; neue Organisation wird aktiv; leere Organisationsliste funktioniert |
 | 6. Athletenliste und Erstanlage | Aktive Athlet:innen der aktiven Organisation anzeigen, suchen und minimal anlegen | keine organisationsfremden oder archivierten Datensätze; Erstanlage erscheint in der Liste |
 | 7. Athletendetails: Lesen | `/athletes/[id]`: Stammdaten und klar getrennte Abschnitte für Kontakte, Abzeichen, Leistungen, Dokumente | fremde/unbekannte ID liefert sicheren Not-found; mobile Profilansicht nutzbar |
-| 8. Athlet bearbeiten | Edit-Flow für Stammdaten, Adresse und Eintrittsdatum | Speichern/Abbrechen, Validierungsfehler und Reload-Persistenz funktionieren |
+| 8. Athlet bearbeiten | Name, Geburtsdatum und Geschlecht in der Stammdatenansicht ändern | Speichern/Abbrechen, Validierungsfehler und organisationsgebundene Änderungen funktionieren |
 | 9. Athleten archivieren | Archivieren/Wiederherstellen und Bestätigung | Standardliste schließt archivierte aus; Einschluss ist explizit |
 | 10. Kontakte | Kontakte lesen, anlegen, bearbeiten, löschen mit Telefon/E-Mail | Kontakte bleiben dem Athleten und Tenant zugeordnet; leere und mehrere Kontakte funktionieren |
 | 11. Passfoto | Upload, Vorschau/Anzeige, Austausch und Löschen | nur erlaubter Dateityp; Upload ohne öffentliches permanentes Objekt-URL-Leak |

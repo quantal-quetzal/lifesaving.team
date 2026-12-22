@@ -51,6 +51,31 @@ export function addDemoAthlete(
   ];
 }
 
+export function updateDemoAthlete(
+  athletes: Athlete[],
+  organizationId: string,
+  athleteId: string,
+  rawName: string,
+  dateOfBirth: string | null,
+  gender: AthleteGender,
+): Athlete[] | null {
+  const name = rawName.trim();
+  const athleteExists = athletes.some(
+    (athlete) =>
+      athlete.id === athleteId && athlete.organizationId === organizationId,
+  );
+
+  if (!athleteExists || !name || name.length > 255) return null;
+  if (dateOfBirth && !isValidDate(dateOfBirth)) return null;
+  if (!isGender(gender)) return null;
+
+  return athletes.map((athlete) =>
+    athlete.id === athleteId && athlete.organizationId === organizationId
+      ? { ...athlete, name, dateOfBirth, gender }
+      : athlete,
+  );
+}
+
 function isValidDate(value: string): boolean {
   if (!/^\d{4}-\d{2}-\d{2}$/.test(value)) return false;
   const date = new Date(`${value}T00:00:00.000Z`);

@@ -4,6 +4,7 @@ import {
   addDemoAthlete,
   getOrganizationAthletes,
   searchAthletes,
+  updateDemoAthlete,
 } from "../src/features/athletes/athleteState.ts";
 import { getCurrentLocalDate } from "../src/features/athletes/dateInput.ts";
 import type { Athlete } from "../src/features/athletes/model.ts";
@@ -117,6 +118,55 @@ describe("athlete demo state", () => {
         null,
         "BROKEN" as Athlete["gender"],
         "new",
+      ),
+      null,
+    );
+  });
+
+  it("updates only the selected organization member", () => {
+    const updated = updateDemoAthlete(
+      athletes,
+      "org-a",
+      "1",
+      "  Anna Neu  ",
+      "2011-03-04",
+      "OTHER",
+    );
+
+    assert.equal(updated?.find(({ id }) => id === "1")?.name, "Anna Neu");
+    assert.equal(
+      updated?.find(({ id }) => id === "1")?.dateOfBirth,
+      "2011-03-04",
+    );
+    assert.equal(updated?.find(({ id }) => id === "1")?.gender, "OTHER");
+    assert.equal(athletes.find(({ id }) => id === "1")?.name, "Anna");
+    assert.equal(
+      updated?.find(({ id }) => id === "4")?.name,
+      "Fremde Organisation",
+    );
+  });
+
+  it("rejects unknown, cross-organization, and invalid updates", () => {
+    assert.equal(
+      updateDemoAthlete(athletes, "org-a", "missing", "Name", null, "UNKNOWN"),
+      null,
+    );
+    assert.equal(
+      updateDemoAthlete(athletes, "org-a", "4", "Name", null, "UNKNOWN"),
+      null,
+    );
+    assert.equal(
+      updateDemoAthlete(athletes, "org-a", "1", "  ", null, "UNKNOWN"),
+      null,
+    );
+    assert.equal(
+      updateDemoAthlete(
+        athletes,
+        "org-a",
+        "1",
+        "Name",
+        "2019-02-29",
+        "UNKNOWN",
       ),
       null,
     );

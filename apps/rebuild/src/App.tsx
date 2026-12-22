@@ -4,6 +4,7 @@ import type { Athlete, AthleteGender } from "@/features/athletes/model";
 import {
   addDemoAthlete,
   getOrganizationAthletes,
+  updateDemoAthlete,
 } from "@/features/athletes/athleteState";
 import { DemoWorkspace } from "@/features/demo/DemoWorkspace";
 import { LandingPage } from "@/features/landing/LandingPage";
@@ -66,6 +67,27 @@ function App() {
     return true;
   }
 
+  function editAthlete(
+    athleteId: string,
+    name: string,
+    dateOfBirth: string | null,
+    gender: AthleteGender,
+  ): boolean {
+    if (!activeOrganization) return false;
+    const updatedAthletes = updateDemoAthlete(
+      athletes,
+      activeOrganization.organization.id,
+      athleteId,
+      name,
+      dateOfBirth,
+      gender,
+    );
+    if (!updatedAthletes) return false;
+
+    setAthletes(updatedAthletes);
+    return true;
+  }
+
   return (
     <>
       {demoSignedIn ? (
@@ -79,6 +101,7 @@ function App() {
           onOrganizationChange={changeOrganization}
           onCreateOrganization={addOrganization}
           onCreateAthlete={addAthlete}
+          onUpdateAthlete={editAthlete}
           onCloseDemo={() => setDemoSignedIn(false)}
         />
       ) : (
