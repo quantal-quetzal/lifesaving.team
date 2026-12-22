@@ -33,6 +33,7 @@ import { Brand } from "@/components/brand/Brand";
 import { CreateOrganizationDialog } from "@/features/organizations/CreateOrganizationDialog";
 import type { OrganizationAccess } from "@/features/organizations/model";
 import { AthletesPage } from "@/features/athletes/AthletesPage";
+import { AthleteDetailsPage } from "@/features/athletes/AthleteDetailsPage";
 import type { Athlete } from "@/features/athletes/model";
 
 type DemoWorkspaceProps = {
@@ -59,6 +60,16 @@ export function DemoWorkspace({
   onCloseDemo,
 }: DemoWorkspaceProps) {
   const [createOrganizationOpen, setCreateOrganizationOpen] = useState(false);
+  const [selectedAthleteId, setSelectedAthleteId] = useState<string | null>(
+    null,
+  );
+  const selectedAthlete =
+    athletes.find(({ id }) => id === selectedAthleteId) ?? null;
+
+  function changeOrganization(organizationId: string) {
+    setSelectedAthleteId(null);
+    onOrganizationChange(organizationId);
+  }
 
   return (
     <SidebarProvider open>
@@ -103,7 +114,7 @@ export function DemoWorkspace({
                       key={access.organization.id}
                       className="min-h-12 gap-3 py-2"
                       onSelect={() =>
-                        onOrganizationChange(access.organization.id)
+                        changeOrganization(access.organization.id)
                       }
                     >
                       <span className="grid size-8 shrink-0 place-items-center rounded border border-ink bg-paper text-xs font-black">
@@ -184,10 +195,16 @@ export function DemoWorkspace({
                 Organisation erstellen
               </Button>
             </section>
+          ) : selectedAthlete ? (
+            <AthleteDetailsPage
+              athlete={selectedAthlete}
+              onBack={() => setSelectedAthleteId(null)}
+            />
           ) : (
             <AthletesPage
               athletes={athletes}
               onCreateAthlete={onCreateAthlete}
+              onSelectAthlete={setSelectedAthleteId}
             />
           )}
         </main>
