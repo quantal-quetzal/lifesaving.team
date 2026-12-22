@@ -1,9 +1,10 @@
-import { useState } from "react";
+import { lazy, Suspense, useState } from "react";
 import {
   Check,
   ChevronsUpDown,
   LogOut,
   Plus,
+  Trophy,
   UsersRound,
   UserRound,
 } from "lucide-react";
@@ -34,6 +35,7 @@ import { CreateOrganizationDialog } from "@/features/organizations/CreateOrganiz
 import type { OrganizationAccess } from "@/features/organizations/model";
 import { AthletesPage } from "@/features/athletes/AthletesPage";
 import { AthleteDetailsPage } from "@/features/athletes/AthleteDetailsPage";
+import { getOrganizationAthletes } from "@/features/athletes/athleteState";
 import type {
   Athlete,
   AthleteAddress,
@@ -41,6 +43,17 @@ import type {
   CertificateExaminer,
   CertificateType,
 } from "@/features/athletes/model";
+import { getOrganizationSquads } from "@/features/squads/squadState";
+import type {
+  CompetitionSquad,
+  SquadMembership,
+} from "@/features/squads/model";
+
+const SquadsPage = lazy(() =>
+  import("@/features/squads/SquadsPage").then((module) => ({
+    default: module.SquadsPage,
+  })),
+);
 
 type DemoWorkspaceProps = {
   organizations: OrganizationAccess[];
@@ -48,6 +61,8 @@ type DemoWorkspaceProps = {
   athletes: Athlete[];
   certificates: AthleteCertificate[];
   examiners: CertificateExaminer[];
+  squads: CompetitionSquad[];
+  squadMemberships: SquadMembership[];
   onOrganizationChange: (organizationId: string) => void;
   onCreateOrganization: (name: string) => boolean;
   onCreateAthlete: (
@@ -66,6 +81,10 @@ type DemoWorkspaceProps = {
   onDeleteCertificate: (athleteId: string, certificateId: string) => boolean;
   onSaveExaminer: (id: string, name: string, licenseNumber: string) => boolean;
   onDeleteExaminer: (id: string) => boolean;
+  onSaveSquad: (id: string, name: string, year: number) => boolean;
+  onDeleteSquad: (id: string) => boolean;
+  onAddSquadMembers: (squadId: string, athleteIds: string[]) => boolean;
+  onRemoveSquadMembers: (squadId: string, athleteIds: string[]) => boolean;
   onUpdateAthlete: (
     athleteId: string,
     name: string,
@@ -83,6 +102,8 @@ export function DemoWorkspace({
   athletes,
   certificates,
   examiners,
+  squads,
+  squadMemberships,
   onOrganizationChange,
   onCreateOrganization,
   onCreateAthlete,
@@ -91,9 +112,16 @@ export function DemoWorkspace({
   onDeleteCertificate,
   onSaveExaminer,
   onDeleteExaminer,
+  onSaveSquad,
+  onDeleteSquad,
+  onAddSquadMembers,
+  onRemoveSquadMembers,
   onCloseDemo,
 }: DemoWorkspaceProps) {
   const [createOrganizationOpen, setCreateOrganizationOpen] = useState(false);
+  const [activeSection, setActiveSection] = useState<"athletes" | "squads">(
+    "athletes",
+  );
   const [selectedAthleteId, setSelectedAthleteId] = useState<string | null>(
     null,
   );
@@ -185,9 +213,27 @@ export function DemoWorkspace({
         <SidebarContent className="px-2 py-4">
           <SidebarMenu>
             <SidebarMenuItem>
-              <SidebarMenuButton isActive>
+              <SidebarMenuButton
+                isActive={activeSection === "athletes"}
+                onClick={() => {
+                  setActiveSection("athletes");
+                  setSelectedAthleteId(null);
+                }}
+              >
                 <UsersRound aria-hidden="true" />
                 <span>Athlet:innen</span>
+              </SidebarMenuButton>
+            </SidebarMenuItem>
+            <SidebarMenuItem>
+              <SidebarMenuButton
+                isActive={activeSection === "squads"}
+                onClick={() => {
+                  setActiveSection("squads");
+                  setSelectedAthleteId(null);
+                }}
+              >
+                <Trophy aria-hidden="true" />
+                <span>Kader</span>
               </SidebarMenuButton>
             </SidebarMenuItem>
           </SidebarMenu>
@@ -229,7 +275,7 @@ export function DemoWorkspace({
                 Organisation erstellen
               </Button>
             </section>
-          ) : selectedAthlete ? (
+          ) : activeSection === "athletes" && selectedAthlete ? (
             <AthleteDetailsPage
               athlete={selectedAthlete}
               organizationId={activeOrganization.organization.id}
@@ -262,12 +308,42 @@ export function DemoWorkspace({
               }
               onBack={() => setSelectedAthleteId(null)}
             />
-          ) : (
+          ) : activeSection === "athletes" ? (
             <AthletesPage
               athletes={athletes}
               onCreateAthlete={onCreateAthlete}
               onSelectAthlete={setSelectedAthleteId}
             />
+          ) : (
+            <Suspense
+              fallback={
+                <div className="min-h-24" role="status">
+                  Kader wird geladen …
+                </div>
+              }
+            >
+              <SquadsPage
+                key={activeOrganization.organization.id}
+                athletes={getOrganizationAthletes(
+                  athletes,
+                  activeOrganization.organization.id,
+                )}
+                memberships={squadMemberships}
+                onAddMembers={onAddSquadMembers}
+                onDeleteSquad={onDeleteSquad}
+                onOpenAthlete={(athleteId) => {
+                  setActiveSection("athletes");
+                  setSelectedAthleteId(athleteId);
+                }}
+                onRemoveMembers={onRemoveSquadMembers}
+                onSaveSquad={onSaveSquad}
+                organizationId={activeOrganization.organization.id}
+                squads={getOrganizationSquads(
+                  squads,
+                  activeOrganization.organization.id,
+                )}
+              />
+            </Suspense>
           )}
         </main>
       </SidebarInset>

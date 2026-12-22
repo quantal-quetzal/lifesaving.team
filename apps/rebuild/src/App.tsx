@@ -8,6 +8,16 @@ import type {
   CertificateType,
   AthleteGender,
 } from "@/features/athletes/model";
+import type {
+  CompetitionSquad,
+  SquadMembership,
+} from "@/features/squads/model";
+import {
+  addDemoSquadMembers,
+  deleteDemoSquad,
+  removeDemoSquadMembers,
+  saveDemoSquad,
+} from "@/features/squads/squadState";
 import {
   deleteDemoCertificate,
   deleteDemoExaminer,
@@ -34,6 +44,10 @@ function App() {
   const [athletes, setAthletes] = useState<Athlete[]>([]);
   const [certificates, setCertificates] = useState<AthleteCertificate[]>([]);
   const [examiners, setExaminers] = useState<CertificateExaminer[]>([]);
+  const [squads, setSquads] = useState<CompetitionSquad[]>([]);
+  const [squadMemberships, setSquadMemberships] = useState<SquadMembership[]>(
+    [],
+  );
   const [activeOrganizationId, setActiveOrganizationId] = useState<
     string | null
   >(null);
@@ -187,6 +201,63 @@ function App() {
     return true;
   }
 
+  function saveSquad(id: string, name: string, year: number): boolean {
+    if (!activeOrganization) return false;
+    const updated = saveDemoSquad(
+      squads,
+      activeOrganization.organization.id,
+      id,
+      name,
+      year,
+    );
+    if (!updated) return false;
+    setSquads(updated);
+    return true;
+  }
+
+  function removeSquad(id: string): boolean {
+    if (!activeOrganization) return false;
+    const updated = deleteDemoSquad(
+      squads,
+      squadMemberships,
+      activeOrganization.organization.id,
+      id,
+    );
+    if (!updated) return false;
+    setSquads(updated.squads);
+    setSquadMemberships(updated.memberships);
+    return true;
+  }
+
+  function addSquadMembers(squadId: string, athleteIds: string[]): boolean {
+    if (!activeOrganization) return false;
+    const updated = addDemoSquadMembers(
+      squadMemberships,
+      squads,
+      athletes,
+      activeOrganization.organization.id,
+      squadId,
+      athleteIds,
+    );
+    if (!updated) return false;
+    setSquadMemberships(updated);
+    return true;
+  }
+
+  function removeSquadMembers(squadId: string, athleteIds: string[]): boolean {
+    if (!activeOrganization) return false;
+    const updated = removeDemoSquadMembers(
+      squadMemberships,
+      squads,
+      activeOrganization.organization.id,
+      squadId,
+      athleteIds,
+    );
+    if (!updated) return false;
+    setSquadMemberships(updated);
+    return true;
+  }
+
   return (
     <>
       {demoSignedIn ? (
@@ -199,6 +270,8 @@ function App() {
           )}
           certificates={certificates}
           examiners={examiners}
+          squads={squads}
+          squadMemberships={squadMemberships}
           onOrganizationChange={changeOrganization}
           onCreateOrganization={addOrganization}
           onCreateAthlete={addAthlete}
@@ -207,6 +280,10 @@ function App() {
           onDeleteCertificate={removeCertificate}
           onSaveExaminer={saveExaminer}
           onDeleteExaminer={removeExaminer}
+          onSaveSquad={saveSquad}
+          onDeleteSquad={removeSquad}
+          onAddSquadMembers={addSquadMembers}
+          onRemoveSquadMembers={removeSquadMembers}
           onCloseDemo={() => setDemoSignedIn(false)}
         />
       ) : (

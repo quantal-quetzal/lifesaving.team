@@ -1,6 +1,6 @@
 # Kader: UX-Konzept für den Rebuild
 
-**Status:** Konzept zur fachlichen Entscheidung, noch nicht zur Implementierung freigegeben.
+**Status:** Fachliche Leitlinie bestätigt; UI- und CRUD-Konzept wird in kleinen Slices umgesetzt.
 
 ## Warum dieser Bereich zuerst ein Konzept braucht
 
@@ -10,7 +10,7 @@ Das Datenmodell erlaubt eine Athlet:in-Kader-Zuordnung über eine Beziehungstabe
 
 ## Vorschlag
 
-Kader als eigenständige, organisationsgebundene Wettkampf-Listen mit Name und Jahr führen. Mitgliedschaften sind eine eigene, explizite Aufgabe. Dokumentstatus und Sammelaktionen bleiben in der Kaderdetailansicht, damit der bisherige Nutzen erhalten bleibt.
+Kader als eigenständige, organisationsgebundene Klammern zur Organisation von Wettkämpfen und Startberechtigungen mit Name und Jahr führen. Eine Athlet:in kann mehreren Kadern angehören, auch im selben Jahr. Mitgliedschaften sind eine eigene, explizite Aufgabe. Dokumentstatus und Sammelaktionen bleiben in der Kaderdetailansicht, damit der bisherige Nutzen erhalten bleibt.
 
 ### Kaderliste
 
@@ -41,18 +41,11 @@ Kader als eigenständige, organisationsgebundene Wettkampf-Listen mit Name und J
 | Mitgliedschaft | In Kaderdetails | Athlet:innen gesammelt hinzufügen | Über Entfernen und erneutes Hinzufügen; keine separate Feldbearbeitung | Einzel- oder Mehrfachentfernung, ohne Athlet:in zu löschen |
 | Dokument-/Signaturpaket | Status und passende Details | Aus ausgewählten Mitgliedern erzeugen | Bestehende Status-/Review-Flows, kein stilles Überschreiben des Snapshots | Widerruf bzw. bestehende sichere Lifecycle-Aktion; keine implizite Löschung durch Kaderänderungen |
 
-## Vor Implementierung zu entscheiden
+## Bestätigte Mitgliedschaftsregel
 
-**Darf ein:e Athlet:in im selben Wettkampfjahr mehreren Kadern angehören?**
+Eine Athlet:in darf mehreren Kadern im selben Jahr angehören. Pro Kader und Athlet:in gibt es höchstens eine Mitgliedschaft. Das entspricht dem Zweck als organisatorische Klammer für Wettkämpfe und Startberechtigungen. Das Rebuild darf beim Hinzufügen zu einem Kader keine Mitgliedschaften in anderen Kadern verändern.
 
-- **Ja, mehrere Kader:** flexibel für verschiedene Veranstaltungen oder Kaderlisten; Zuordnung ist unabhängig je Kader.
-- **Nein, genau ein Kader pro Jahr:** einfache Übersicht ohne parallele Mitgliedschaften; braucht eine klare Behandlung beim Hinzufügen zu einem zweiten Kader (verschieben oder blockieren).
-
-### Empfehlung
-
-Mehrere Kader pro Jahr zulassen, bis ein konkreter exklusiver Ablauf bestätigt ist. Das erhält den Spielraum der bisherigen Many-to-many-Struktur und verhindert, dass die App beim Erstellen einer weiteren Liste unerwartet bestehende Mitgliedschaften entfernt. Pro Kader bleibt jede Mitgliedschaft eindeutig.
-
-Weitere Produktfragen für einen späteren Slice: Sollen gelöschte Kader eine Wiederherstellungsfrist oder nur eine definitive Bestätigung haben? Sollen Kader nach Jahr die primäre Navigation sein oder nach Name gruppiert werden? Diese Fragen blockieren nicht den Kern der Mitgliederverwaltung, sofern die Mitgliedschaftsregel oben entschieden ist.
+Das Kaderjahr ist ein Organisationsfeld und begründet keine Exklusivität. Jahr und Name bleiben editierbar. Löschen betrifft den Kader und seine Mitgliedschaften; Athlet:innen werden dabei nicht gelöscht. Umgang mit bereits erzeugten Dokumentpaketen wird in deren Lifecycle-Slice explizit geprüft.
 
 ## Abnahmekriterien für den ersten Implementierungsslice
 
@@ -62,4 +55,5 @@ Weitere Produktfragen für einen späteren Slice: Sollen gelöschte Kader eine W
 - Suche, Mehrfachauswahl, Abbrechen und Speichern sind per Tastatur nutzbar und verständlich beschriftet.
 - Auswahlaktionen auf Mitgliedern sind sichtbar und direkt mit realen Dokumentvorgängen verbunden.
 - Organisationswechsel, leere Listen, leere Kader, doppelte Auswahl und unbekannte/fremde IDs sind abgedeckt.
+- Eine Athlet:in kann gleichzeitig Mitglied in mehreren Kadern desselben Jahres sein; Hinzufügen/Entfernen verändert nur die gewählte Kaderbeziehung.
 - Dokument- und Signatur-Snapshots behalten ihre bestehende Sicherheits- und Unveränderlichkeitslogik.
