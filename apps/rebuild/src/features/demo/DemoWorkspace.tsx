@@ -45,7 +45,7 @@ export function DemoWorkspace({
   onCloseDemo,
 }: DemoWorkspaceProps) {
   return (
-    <SidebarProvider defaultOpen>
+    <SidebarProvider open>
       <Sidebar collapsible="icon" variant="sidebar">
         <SidebarHeader className="border-b-2 border-sidebar-border px-3 py-4">
           <Brand />
@@ -141,8 +141,14 @@ export function DemoWorkspace({
 
       <SidebarInset className="min-h-svh bg-paper">
         <header className="flex h-16 shrink-0 items-center gap-3 border-b-2 border-ink/15 px-4 sm:px-7">
-          <SidebarTrigger aria-label="Navigation umschalten" />
-          <Separator orientation="vertical" className="h-5 bg-ink/20" />
+          <SidebarTrigger
+            aria-label="Navigation umschalten"
+            className="md:hidden"
+          />
+          <Separator
+            orientation="vertical"
+            className="h-5 bg-ink/20 md:hidden"
+          />
           <span className="text-sm font-bold">Übersicht</span>
         </header>
       </SidebarInset>
