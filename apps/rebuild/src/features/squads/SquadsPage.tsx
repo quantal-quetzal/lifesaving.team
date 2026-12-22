@@ -126,28 +126,20 @@ export function SquadsPage({
           <PageHeader
             actions={
               <>
-                <Button
-                  onClick={() => startEdit(squad)}
-                  size="sm"
-                  variant="outline"
-                >
-                  Bearbeiten
-                </Button>
-                <Button onClick={() => setAddMembersOpen(true)} size="sm">
-                  <UserPlus aria-hidden="true" />
-                  Athlet:innen hinzufügen
-                </Button>
                 <DropdownMenu>
                   <DropdownMenuTrigger asChild>
                     <Button
                       aria-label="Weitere Kaderaktionen"
-                      size="icon-sm"
+                      size="sm"
                       variant="outline"
                     >
                       <MoreHorizontal aria-hidden="true" />
                     </Button>
                   </DropdownMenuTrigger>
                   <DropdownMenuContent align="end">
+                    <DropdownMenuItem onSelect={() => startEdit(squad)}>
+                      Bearbeiten
+                    </DropdownMenuItem>
                     <DropdownMenuItem
                       onSelect={() => setDeleteTarget(squad)}
                       variant="destructive"
@@ -157,6 +149,10 @@ export function SquadsPage({
                     </DropdownMenuItem>
                   </DropdownMenuContent>
                 </DropdownMenu>
+                <Button onClick={() => setAddMembersOpen(true)} size="sm">
+                  <UserPlus aria-hidden="true" />
+                  Athlet:innen hinzufügen
+                </Button>
               </>
             }
             backLabel="Kader"
@@ -310,7 +306,7 @@ export function SquadsPage({
         <>
           <PageHeader
             actions={
-              <Button onClick={startCreate}>
+              <Button onClick={startCreate} size="sm">
                 <Plus aria-hidden="true" />
                 Kader anlegen
               </Button>

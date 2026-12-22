@@ -62,7 +62,7 @@ export function AthletesPage({
                     setSearchOpen((open) => !open);
                     if (searchOpen) setQuery("");
                   }}
-                  size="icon-sm"
+                  size="sm"
                   title={searchOpen ? "Suche schließen" : "Suchen"}
                   variant="outline"
                 >
@@ -73,7 +73,7 @@ export function AthletesPage({
                     aria-label="Athlet:innen suchen"
                     autoComplete="off"
                     autoFocus
-                    className="w-48 sm:w-56"
+                    className="h-10 w-48 sm:w-56"
                     id="athlete-search"
                     onChange={(event) => setQuery(event.target.value)}
                     placeholder="Name suchen"
@@ -83,7 +83,7 @@ export function AthletesPage({
                 )}
               </>
             )}
-            <Button onClick={() => setCreateOpen(true)}>
+            <Button onClick={() => setCreateOpen(true)} size="sm">
               <Plus aria-hidden="true" />
               Athlet:in anlegen
             </Button>
