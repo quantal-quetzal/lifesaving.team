@@ -7,6 +7,7 @@ import type {
   AthleteCertificate,
 } from "../src/features/athletes/model";
 import {
+  createCombinedStartAuthorizationPdf,
   createStartAuthorizationPdf,
   getStartAuthorizationPdfFields,
   type StartAuthorizationPdfInput,
@@ -174,5 +175,39 @@ describe("start authorization PDF", () => {
     } finally {
       URL.revokeObjectURL(photoUrl);
     }
+  });
+
+  it("creates one ordered PDF page per selected squad member", async () => {
+    const template = await readFile(
+      new URL(
+        "../public/forms/start-authorization-template.pdf",
+        import.meta.url,
+      ),
+    );
+    const output = await createCombinedStartAuthorizationPdf(
+      new Uint8Array(template),
+      [
+        input,
+        {
+          ...input,
+          athlete: { ...athlete, id: "athlete-2", name: "Sam Beispiel" },
+          qualifyingCertificate: {
+            ...input.qualifyingCertificate,
+            certificate: {
+              ...certificate,
+              id: "certificate-3",
+              athleteId: "athlete-2",
+            },
+            combinedExercise: null,
+          },
+        },
+      ],
+    );
+    const pdf = await PDFDocument.load(output);
+
+    assert.equal(pdf.getPageCount(), 2);
+    await assert.rejects(() =>
+      createCombinedStartAuthorizationPdf(new Uint8Array(template), []),
+    );
   });
 });

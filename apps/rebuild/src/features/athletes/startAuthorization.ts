@@ -1,4 +1,5 @@
 import type {
+  Athlete,
   AthleteAddress,
   AthleteCertificate,
   CertificateType,
@@ -15,6 +16,22 @@ export type StartAuthorizationProfileChecks = {
   addressComplete: boolean;
   organizationEntryDateSet: boolean;
 };
+
+export function getMissingStartAuthorizationData(
+  athlete: Athlete,
+  qualifyingCertificate: StartAuthorizationCertificate | null,
+): string[] {
+  const profileChecks = getStartAuthorizationProfileChecks(
+    athlete.address,
+    athlete.organizationEntryDate,
+  );
+  const missing: string[] = [];
+  if (!athlete.dateOfBirth) missing.push("Geburtsdatum");
+  if (!profileChecks.addressComplete) missing.push("vollständige Adresse");
+  if (!profileChecks.organizationEntryDateSet) missing.push("Eintrittsdatum");
+  if (!qualifyingCertificate) missing.push("gültiges Abzeichen");
+  return missing;
+}
 
 export function getStartAuthorizationProfileChecks(
   address: AthleteAddress | null,

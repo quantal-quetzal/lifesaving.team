@@ -1,7 +1,7 @@
 import { useState } from "react";
 import {
-  MoreHorizontal,
   Download,
+  MoreHorizontal,
   Pencil,
   Plus,
   Trash2,
@@ -45,6 +45,7 @@ import { AthleteFormDialog } from "@/features/athletes/AthleteFormDialog";
 import type { AthleteCertificate } from "@/features/athletes/model";
 import {
   findStartAuthorizationCertificate,
+  getMissingStartAuthorizationData,
   getStartAuthorizationProfileChecks,
 } from "@/features/athletes/startAuthorization";
 import type { Organization } from "@/features/organizations/model";
@@ -76,6 +77,29 @@ type Props = {
   ) => boolean;
 };
 
+function safeDownloadName(value: string, fallback: string): string {
+  return (
+    value
+      .normalize("NFKD")
+      .replace(/[^a-zA-Z0-9-]+/g, "-")
+      .replace(/^-|-$/g, "") || fallback
+  );
+}
+
+function downloadPdfFile(pdfBytes: Uint8Array, fileName: string) {
+  const blob = new Blob([new Uint8Array(pdfBytes)], {
+    type: "application/pdf",
+  });
+  const url = URL.createObjectURL(blob);
+  const link = document.createElement("a");
+  link.href = url;
+  link.download = fileName;
+  document.body.append(link);
+  link.click();
+  link.remove();
+  window.setTimeout(() => URL.revokeObjectURL(url), 1_000);
+}
+
 export function SquadsPage({
   organizationId,
   organization,
@@ -98,6 +122,7 @@ export function SquadsPage({
   const [selectedMemberIds, setSelectedMemberIds] = useState<string[]>([]);
   const [removeMembersOpen, setRemoveMembersOpen] = useState(false);
   const [editingMember, setEditingMember] = useState<Athlete>();
+  const [bulkPrintPending, setBulkPrintPending] = useState(false);
   const squad = squads.find(
     (item) =>
       item.id === selectedSquadId && item.organizationId === organizationId,
@@ -154,15 +179,10 @@ export function SquadsPage({
     qualifyingCertificate: ReturnType<typeof findStartAuthorizationCertificate>,
   ) {
     if (!squad) return;
-    const profileChecks = getStartAuthorizationProfileChecks(
-      member.address,
-      member.organizationEntryDate,
+    const missing = getMissingStartAuthorizationData(
+      member,
+      qualifyingCertificate,
     );
-    const missing: string[] = [];
-    if (!member.dateOfBirth) missing.push("Geburtsdatum");
-    if (!profileChecks.addressComplete) missing.push("vollständige Adresse");
-    if (!profileChecks.organizationEntryDateSet) missing.push("Eintrittsdatum");
-    if (!qualifyingCertificate) missing.push("gültiges Abzeichen");
 
     if (missing.length) {
       toast.error("Startberechtigung kann nicht erstellt werden", {
@@ -187,25 +207,99 @@ export function SquadsPage({
           qualifyingCertificate,
         },
       );
-      const blob = new Blob([new Uint8Array(pdfBytes)], {
-        type: "application/pdf",
-      });
-      const url = URL.createObjectURL(blob);
-      const link = document.createElement("a");
-      const safeName =
-        member.name
-          .normalize("NFKD")
-          .replace(/[^a-zA-Z0-9-]+/g, "-")
-          .replace(/^-|-$/g, "") || "Athlet";
-      link.href = url;
-      link.download = `Startberechtigung-${safeName}-${squad.year}.pdf`;
-      document.body.append(link);
-      link.click();
-      link.remove();
-      window.setTimeout(() => URL.revokeObjectURL(url), 1_000);
+      downloadPdfFile(
+        pdfBytes,
+        `Startberechtigung-${safeDownloadName(member.name, "Athlet")}-${squad.year}.pdf`,
+      );
       toast.success("Startberechtigung heruntergeladen");
     } catch {
       toast.error("Startberechtigung konnte nicht erstellt werden");
+    }
+  }
+
+  async function downloadSelectedStartAuthorizations() {
+    if (!squad || bulkPrintPending) return;
+    const selectedMembers = members.filter((member) =>
+      selectedMemberIds.includes(member.id),
+    );
+    if (!selectedMembers.length) return;
+
+    const selectedRecords = selectedMembers.map((member) => {
+      const memberCertificates = certificates.filter(
+        (certificate) =>
+          certificate.organizationId === organizationId &&
+          certificate.athleteId === member.id,
+      );
+      return {
+        athlete: member,
+        qualifyingCertificate: findStartAuthorizationCertificate(
+          member.dateOfBirth,
+          memberCertificates,
+          `${squad.year}-12-31`,
+        ),
+      };
+    });
+    const incompleteRecords = selectedRecords
+      .map(({ athlete, qualifyingCertificate }) => ({
+        name: athlete.name,
+        missing: getMissingStartAuthorizationData(
+          athlete,
+          qualifyingCertificate,
+        ),
+      }))
+      .filter(({ missing }) => missing.length > 0);
+
+    if (incompleteRecords.length) {
+      const visibleProblems = incompleteRecords
+        .slice(0, 4)
+        .map(({ name, missing }) => `${name}: ${missing.join(", ")}`);
+      const additionalCount = incompleteRecords.length - visibleProblems.length;
+      toast.error("Sammeldruck nicht gestartet", {
+        description: [
+          ...visibleProblems,
+          ...(additionalCount ? [`und ${additionalCount} weitere`] : []),
+        ].join(" · "),
+      });
+      return;
+    }
+
+    setBulkPrintPending(true);
+    try {
+      const response = await fetch("/forms/start-authorization-template.pdf");
+      if (!response.ok) throw new Error("Vorlage konnte nicht geladen werden.");
+      const { createCombinedStartAuthorizationPdf } = await import(
+        "@/features/athletes/startAuthorizationPdf"
+      );
+      const readyRecords = selectedRecords.flatMap(
+        ({ athlete, qualifyingCertificate }) =>
+          qualifyingCertificate ? [{ athlete, qualifyingCertificate }] : [],
+      );
+      if (readyRecords.length !== selectedRecords.length) {
+        throw new Error("Unvollständige Auswahl.");
+      }
+
+      const pdfBytes = await createCombinedStartAuthorizationPdf(
+        new Uint8Array(await response.arrayBuffer()),
+        readyRecords.map(({ athlete, qualifyingCertificate }) => ({
+          athlete,
+          organization,
+          year: squad.year,
+          qualifyingCertificate,
+        })),
+      );
+      downloadPdfFile(
+        pdfBytes,
+        `Startberechtigungen-${safeDownloadName(squad.name, "Kader")}-${squad.year}.pdf`,
+      );
+      toast.success(
+        selectedMembers.length === 1
+          ? "PDF heruntergeladen"
+          : `Sammel-PDF mit ${selectedMembers.length} Startberechtigungen heruntergeladen`,
+      );
+    } catch {
+      toast.error("Sammel-PDF konnte nicht erstellt werden");
+    } finally {
+      setBulkPrintPending(false);
     }
   }
 
@@ -257,30 +351,54 @@ export function SquadsPage({
             className="max-w-4xl"
             actions={
               <>
+                <span className="text-sm font-semibold text-ink-soft">
+                  {members.length}{" "}
+                  {members.length === 1 ? "Mitglied" : "Mitglieder"}
+                </span>
                 {selectedMemberIds.length > 0 && (
                   <div
                     aria-label="Ausgewählte Mitgliedschaften"
+                    aria-busy={bulkPrintPending}
                     aria-live="polite"
-                    className="flex items-center gap-3 rounded-md border border-ink/20 bg-white px-3 py-2"
+                    className="flex flex-wrap items-center gap-2 rounded-md border border-ink/20 bg-white px-3 py-2"
                     role="group"
                   >
                     <span className="text-sm font-semibold">
                       {selectedMemberIds.length} ausgewählt
                     </span>
+                    <DropdownMenu>
+                      <DropdownMenuTrigger asChild>
+                        <Button
+                          aria-label="Weitere Aktionen für Auswahl"
+                          disabled={bulkPrintPending}
+                          size="sm"
+                          variant="outline"
+                        >
+                          <MoreHorizontal aria-hidden="true" />
+                        </Button>
+                      </DropdownMenuTrigger>
+                      <DropdownMenuContent align="end">
+                        <DropdownMenuItem
+                          onSelect={() => setRemoveMembersOpen(true)}
+                          variant="destructive"
+                        >
+                          <Trash2 aria-hidden="true" />
+                          Aus Kader entfernen
+                        </DropdownMenuItem>
+                      </DropdownMenuContent>
+                    </DropdownMenu>
                     <Button
-                      onClick={() => setRemoveMembersOpen(true)}
+                      disabled={bulkPrintPending}
+                      onClick={() => void downloadSelectedStartAuthorizations()}
                       size="sm"
-                      variant="destructive"
                     >
-                      <Trash2 aria-hidden="true" />
-                      Aus Kader entfernen
+                      <Download aria-hidden="true" />
+                      {bulkPrintPending
+                        ? "PDF wird erstellt …"
+                        : "Sammel-PDF herunterladen"}
                     </Button>
                   </div>
                 )}
-                <span className="text-sm font-semibold text-ink-soft">
-                  {members.length}{" "}
-                  {members.length === 1 ? "Mitglied" : "Mitglieder"}
-                </span>
               </>
             }
             id={`squad-${squad.id}-members`}
@@ -299,6 +417,7 @@ export function SquadsPage({
                               : "Alle Mitglieder auswählen"
                           }
                           checked={allMembersSelected}
+                          disabled={bulkPrintPending}
                           onCheckedChange={(checked) =>
                             setSelectedMemberIds(
                               checked ? members.map((member) => member.id) : [],
@@ -341,6 +460,7 @@ export function SquadsPage({
                             <Checkbox
                               aria-label={`${member.name} auswählen`}
                               checked={selectedMemberIds.includes(member.id)}
+                              disabled={bulkPrintPending}
                               onCheckedChange={(checked) =>
                                 setSelectedMemberIds((current) =>
                                   checked

@@ -3,6 +3,7 @@ import { describe, it } from "node:test";
 import type { AthleteCertificate } from "../src/features/athletes/model";
 import {
   findStartAuthorizationCertificate,
+  getMissingStartAuthorizationData,
   getStartAuthorizationProfileChecks,
   getRequiredCertificateTypes,
 } from "../src/features/athletes/startAuthorization";
@@ -24,6 +25,48 @@ function certificate(
 }
 
 describe("start authorization badge requirements", () => {
+  it("reports the required profile and badge data before PDF generation", () => {
+    const athlete = {
+      id: "athlete-1",
+      organizationId: "org-1",
+      name: "Alex Beispiel",
+      dateOfBirth: null,
+      gender: "UNKNOWN" as const,
+      address: null,
+      organizationEntryDate: null,
+      passportPhotoUrl: null,
+      passportPhotoMimeType: null,
+      archived: false,
+    };
+    assert.deepEqual(getMissingStartAuthorizationData(athlete, null), [
+      "Geburtsdatum",
+      "vollständige Adresse",
+      "Eintrittsdatum",
+      "gültiges Abzeichen",
+    ]);
+    assert.deepEqual(
+      getMissingStartAuthorizationData(
+        {
+          ...athlete,
+          dateOfBirth: "2008-02-29",
+          address: {
+            addressLine1: "Hafenstraße 3",
+            addressLine2: "",
+            zipCode: "12345",
+            city: "Kiel",
+            country: "Deutschland",
+          },
+          organizationEntryDate: "2015-09-01",
+        },
+        {
+          certificate: certificate("start", "DRSA Silber", "2025-03-04"),
+          combinedExercise: null,
+        },
+      ),
+      [],
+    );
+  });
+
   it("checks complete address and organization entry date without requiring optional country data", () => {
     assert.deepEqual(
       getStartAuthorizationProfileChecks(

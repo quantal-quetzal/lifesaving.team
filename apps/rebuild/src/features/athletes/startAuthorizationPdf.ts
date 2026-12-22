@@ -124,6 +124,29 @@ export async function createStartAuthorizationPdf(
   return pdf.save();
 }
 
+export async function createCombinedStartAuthorizationPdf(
+  templateBytes: Uint8Array,
+  inputs: StartAuthorizationPdfInput[],
+): Promise<Uint8Array> {
+  if (!inputs.length)
+    throw new Error("Mindestens eine Athletenauswahl ist nötig.");
+
+  const combinedPdf = await PDFDocument.create();
+  for (const input of inputs) {
+    const singlePdfBytes = await createStartAuthorizationPdf(
+      templateBytes,
+      input,
+    );
+    const singlePdf = await PDFDocument.load(singlePdfBytes);
+    const pages = await combinedPdf.copyPages(
+      singlePdf,
+      singlePdf.getPageIndices(),
+    );
+    pages.forEach((page) => combinedPdf.addPage(page));
+  }
+  return combinedPdf.save();
+}
+
 function getPdfBadgeType(certificate: AthleteCertificate): string {
   if (certificate.type === "DRSA Silber Kombi") return "DRSA Silber";
   if (certificate.type === "DRSA Gold Kombi") return "DRSA Gold";
