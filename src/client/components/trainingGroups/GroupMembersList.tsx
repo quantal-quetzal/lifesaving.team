@@ -12,11 +12,13 @@ import {
 
 export const GroupMembersList = ({
   trainingGroupId,
+  organizationId,
 }: {
   trainingGroupId: string | null;
+  organizationId: string;
 }) => {
   const { data: trainingGroup } = api.trainingGroup.getById.useQuery(
-    { id: trainingGroupId! },
+    { id: trainingGroupId!, organizationId },
     {
       enabled: !!trainingGroupId,
     },

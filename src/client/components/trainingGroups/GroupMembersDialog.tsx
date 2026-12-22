@@ -16,9 +16,11 @@ import { GroupMembersDialogForm } from "./GroupMembersDialogForm";
 
 export const GroupMembersDialog = ({
   trainingGroupId,
+  organizationId,
   children,
 }: {
   trainingGroupId: string;
+  organizationId: string;
   children: React.ReactNode;
 }) => {
   const [open, setOpen] = useState(false);
@@ -29,12 +31,13 @@ export const GroupMembersDialog = ({
       <DialogTrigger asChild>{children}</DialogTrigger>
       <DialogContent>
         <DialogHeader>
-          <DialogTitle>Update the groups' members</DialogTitle>
+          <DialogTitle>Mitglieder verwalten</DialogTitle>
           <DialogDescription />
         </DialogHeader>
         <div className="max-h-[calc(100vh-180px)] overflow-auto">
           <GroupMembersDialogForm
             trainingGroupId={trainingGroupId}
+            organizationId={organizationId}
             beforeSubmit={() => setDisabled(true)}
             afterSuccessfulSubmit={() => setOpen(false)}
             afterSubmit={() => setDisabled(false)}
@@ -46,12 +49,12 @@ export const GroupMembersDialog = ({
               variant="outline"
               key="athlete_create"
               icon={Plus}
-              title="Create new athlete"
+              title="Person anlegen"
               onClick={() =>
                 NiceModal.show(NiceNewAthleteDialog, { trainingGroupId })
               }
             >
-              Create new athlete
+              Person anlegen
             </IconButton>
             <IconButton
               icon={CheckCircle2}
@@ -59,9 +62,9 @@ export const GroupMembersDialog = ({
               loading={disabled}
               form="GroupMembersDialogForm"
               type="submit"
-              title="Submit"
+              title="Speichern"
             >
-              Save
+              Speichern
             </IconButton>
           </div>
         </DialogFooter>

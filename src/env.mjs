@@ -35,7 +35,6 @@ export const env = createEnv({
     AWS_SECRET_ACCESS_KEY: z.string().min(1),
     MEDIA_BUCKET: z.string().min(1),
 
-    OPENAI_API_KEY: z.string().min(1),
   },
 
   /**
@@ -76,7 +75,6 @@ export const env = createEnv({
     AWS_ACCESS_KEY_ID: process.env.AWS_ACCESS_KEY_ID,
     AWS_SECRET_ACCESS_KEY: process.env.AWS_SECRET_ACCESS_KEY,
     MEDIA_BUCKET: process.env.MEDIA_BUCKET,
-    OPENAI_API_KEY: process.env.OPENAI_API_KEY,
   },
   /**
    * Run `build` or `dev` with `SKIP_ENV_VALIDATION` to skip env validation.

@@ -79,3 +79,19 @@ Jetzt ist alles bereit, um das Projekt zu starten und auf deinem Computer anzuse
 ### Datenbank betrachten und ändern
 
 1. Im Terminal, gib `pnpm prisma studio` ein und drücke Enter.
+
+## Trainingsplanung
+
+Die bisherige Einheitenoberfläche ist durch die Trainingsplanung innerhalb der jeweiligen Trainingsgruppe ersetzt. Ein Vorhaben mit seinen Zyklen und Einheiten wird als versionierter Planungssnapshot in der Datenbank gespeichert. Zugriff und Änderungen sind auf die Organisation der Trainingsgruppe begrenzt; konkurrierende Änderungen werden abgewiesen, und ein nicht gespeicherter Entwurf kann als JSON gesichert werden. Die frühere Gruppen- und Einheitenstruktur bleibt in der Datenbank erhalten, wird aber nicht automatisch in Planungen umgewandelt.
+
+Für die Übernahme aus der bisherigen Trainingswerkstatt das Vorhaben dort als JSON sichern und in der Zielgruppe über „JSON importieren“ einlesen. Auch ein JSON-Array aus einem Convex-Export kann eingelesen werden; Zugangsschlüssel und Exportmetadaten werden beim Import nicht übernommen. Solche Exportdateien können dennoch sensible Daten enthalten und gehören nicht ins Repository. Das bisherige Browser-LocalStorage ist wegen der unterschiedlichen Website-Adressen nicht direkt lesbar; lokal gemerkte, nicht im Plan bestätigte Interpretationen werden nicht automatisch übertragen.
+
+### Datenbankänderung und Prüfung
+
+Vor dem Betrieb muss die additive SQL-Datei `prisma/sql/20261222_training_planning.sql` nach Sicherung und Prüfung auf die richtige CockroachDB-Datenbank angewendet werden. Das Projekt hat bislang keine Prisma-Migrationshistorie; die SQL-Datei wird daher nicht ungeprüft als erste Prisma-Migration ausgeführt. Danach Prisma Client mit `pnpm exec prisma generate` erzeugen und die Anwendung regulär bauen. Die SQL-Datei entfernt keine vorhandenen Tabellen oder Datensätze.
+
+Für die isolierten Planungstests sind Node.js und die installierten Abhängigkeiten nötig. Ohne echte Datenbankverbindung:
+
+```sh
+SKIP_ENV_VALIDATION=1 DATABASE_URL=postgresql://test:test@localhost:5432/test pnpm test:planning
+```

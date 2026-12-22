@@ -21,11 +21,13 @@ const formSchema = z.object({
 
 export const GroupMembersDialogForm = ({
   trainingGroupId,
+  organizationId,
   beforeSubmit,
   afterSubmit,
   afterSuccessfulSubmit,
 }: {
   trainingGroupId: string | null;
+  organizationId: string;
   beforeSubmit?: () => void;
   afterSubmit?: () => void;
   afterSuccessfulSubmit?: () => void;
@@ -35,12 +37,12 @@ export const GroupMembersDialogForm = ({
     api.trainingGroup.update.useMutation({
       onSuccess: () =>
         utils.trainingGroup.getById.invalidate({
-          id: trainingGroupId ?? undefined,
+          id: trainingGroupId ?? undefined, organizationId,
         }),
     });
 
   const { data: trainingGroup } = api.trainingGroup.getById.useQuery(
-    { id: trainingGroupId! },
+    { id: trainingGroupId!, organizationId },
     { enabled: !!trainingGroupId, staleTime: Infinity },
   );
   const { data: allAthletes } = api.athlete.allAthletes.useQuery();
@@ -51,7 +53,7 @@ export const GroupMembersDialogForm = ({
       selectedAthleteIds: [],
     },
     values: {
-      selectedAthleteIds: trainingGroup?.athletes.map((a) => a.id) ?? [],
+      selectedAthleteIds: trainingGroup?.athletes.map((a) => a.athlete.id) ?? [],
     },
   });
 

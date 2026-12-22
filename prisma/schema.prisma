@@ -206,12 +206,25 @@ model TrainingGroup {
     organizationId   String                 @map("organization_id")
     name             String
     description      String
-    trainingSeries   TrainingSeries[]
-    trainingSessions TrainingSession[]
+    planningProjects TrainingPlanningProject[]
     athletes         AthleteTrainingGroup[]
 
     @@index([organizationId])
     @@map("training_group")
+}
+
+// Planning workspaces are scoped through their training group and organization.
+model TrainingPlanningProject {
+    id              String        @id @db.String(36)
+    trainingGroup   TrainingGroup @relation(fields: [trainingGroupId], references: [id])
+    trainingGroupId String        @map("training_group_id")
+    snapshot        Json
+    revision        Int           @default(0)
+    createdAt       DateTime      @default(now()) @map("created_at")
+    updatedAt       DateTime      @updatedAt @map("updated_at")
+
+    @@index([trainingGroupId])
+    @@map("training_planning_project")
 }
 
 model AthleteCompetitionSquad {
@@ -478,14 +491,10 @@ model TrainingSession {
 
     series           TrainingSeries? @relation(fields: [trainingSeriesId], references: [id], onDelete: SetNull)
     trainingSeriesId String?         @map("training_series_id")
-    trainingGroup    TrainingGroup?  @relation(fields: [trainingGroupId], references: [id])
-    trainingGroupId  String?         @map("training_group_id")
-
     plan   Plan?   @relation(fields: [planId], references: [id])
     planId String? @map("plan_id")
 
     @@index([trainingSeriesId])
-    @@index([trainingGroupId])
     @@index([planId])
     @@map("training_session")
 }
@@ -511,11 +520,7 @@ model TrainingSeries {
     recurring       Recurring         @relation(fields: [recurringId], references: [id])
     recurringId     String            @map("recurring_id")
     trainingSession TrainingSession[]
-    trainingGroup   TrainingGroup?    @relation(fields: [trainingGroupId], references: [id])
-    trainingGroupId String?           @map("training_group_id")
-
     @@index([recurringId])
-    @@index([trainingGroupId])
     @@map("training_series")
 }
 

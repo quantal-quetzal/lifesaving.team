@@ -25,22 +25,24 @@ const formSchema = z.object({
 
 export const TrainingGroupDetailsForm = ({
   trainingGroupId,
+  organizationId,
   beforeSubmit,
   afterSubmit,
   afterSuccessfulSubmit,
 }: {
   trainingGroupId: string;
+  organizationId: string;
   beforeSubmit?: () => void;
   afterSubmit?: () => void;
   afterSuccessfulSubmit?: () => void;
 }) => {
   const utils = api.useContext();
   const { data: trainingGroup } = api.trainingGroup.getById.useQuery({
-    id: trainingGroupId!,
+    id: trainingGroupId!, organizationId,
   });
   const { mutateAsync: updateTrainingGroup } =
     api.trainingGroup.update.useMutation({
-      onSuccess: () => utils.trainingGroup.invalidate(),
+      onSuccess: () => { void utils.trainingGroup.invalidate(); void utils.trainingPlanning.list.invalidate(); },
     });
 
   const form = useForm<z.infer<typeof formSchema>>({

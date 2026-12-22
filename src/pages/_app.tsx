@@ -1,5 +1,6 @@
 import { Toaster } from "@/client/components/ui/Toaster";
 import "@/styles/globals.css";
+import "@/styles/coach.css";
 import { api } from "@/utils/api";
 import NiceModal from "@ebay/nice-modal-react";
 import { TooltipProvider } from "@radix-ui/react-tooltip";

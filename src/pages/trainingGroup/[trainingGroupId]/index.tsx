@@ -1,118 +1,35 @@
-import Layout, { StandardContentLayout } from "@/client/components/Layout";
-import { ActionTitleBar } from "@/client/components/general/ActionTitleBar";
+import Layout from "@/client/components/Layout";
 import { GroupMembersDialog } from "@/client/components/trainingGroups/GroupMembersDialog";
 import { GroupMembersList } from "@/client/components/trainingGroups/GroupMembersList";
 import { TrainingGroupDetailsForm } from "@/client/components/trainingGroups/TrainingGroupDetailsForm";
-import { NewTrainingSeriesDialog } from "@/client/components/trainingSeries/NewTrainingSeriesDialog";
-import { TrainingSeriesList } from "@/client/components/trainingSeries/TrainingSeriesList";
-import { TrainingSessionsList } from "@/client/components/trainingSession/TrainingSessionsList";
 import { IconButton } from "@/client/components/ui/Button";
-import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardHeader,
-  CardTitle,
-} from "@/client/components/ui/Card";
-import {
-  TabsContent,
-  TabsList,
-  TabsTrigger,
-} from "@/client/components/ui/Tabs";
-import { useStringQueryParam } from "@/client/hooks/useRouterQueryParam";
-import { api } from "@/utils/api";
-import { Tabs } from "@radix-ui/react-tabs";
-import { Pen, Plus } from "lucide-react";
-import { type NextPage } from "next";
+import { Pen } from "lucide-react";
+import dynamic from "next/dynamic";
 import { useRouter } from "next/router";
-import { z } from "zod";
+import { useSession } from "next-auth/react";
+import { useState } from "react";
 
-const Page: NextPage = () => {
-  const router = useRouter();
-  const trainingGroupId = z
-    .string()
-    .nullish()
-    .parse(router.query.trainingGroupId);
+const GroupPlanning = dynamic(() => import("@/client/coach/CoachPage"), {
+  ssr: false,
+  loading: () => <p>Trainingsplanung wird geladen …</p>,
+});
 
-  const { data: trainingGroup } = api.trainingGroup.getById.useQuery(
-    { id: trainingGroupId! },
-    { enabled: !!trainingGroupId },
-  );
-
-  const { getValue: getTab, setValue: setTab } = useStringQueryParam("tab");
-
-  return (
-    <Layout title={trainingGroup?.name ?? "Group"}>
-      <StandardContentLayout title={trainingGroup?.name}>
-        {!!trainingGroupId && (
-          <Tabs defaultValue="sessions" value={getTab()}>
-            <TabsList className="grid w-full grid-cols-3">
-              <TabsTrigger onClick={() => setTab("details")} value="details">
-                Details
-              </TabsTrigger>
-              <TabsTrigger onClick={() => setTab("sessions")} value="sessions">
-                Einheiten
-              </TabsTrigger>
-              <TabsTrigger onClick={() => setTab("series")} value="series">
-                Serien
-              </TabsTrigger>
-            </TabsList>
-            <TabsContent value="details">
-              <div className="flex flex-col gap-2">
-                <Card>
-                  <CardContent>
-                    <TrainingGroupDetailsForm
-                      trainingGroupId={trainingGroupId}
-                    />
-                  </CardContent>
-                </Card>
-                <Card>
-                  <CardHeader>
-                    <CardTitle>
-                      <ActionTitleBar title={"Mitglieder"}>
-                        <GroupMembersDialog trainingGroupId={trainingGroupId}>
-                          <IconButton icon={Pen} title="Add">
-                            Hinzu/Ändern
-                          </IconButton>
-                        </GroupMembersDialog>
-                      </ActionTitleBar>
-                    </CardTitle>
-                    <CardDescription></CardDescription>
-                  </CardHeader>
-                  <CardContent>
-                    <GroupMembersList trainingGroupId={trainingGroupId} />
-                  </CardContent>
-                </Card>
-              </div>
-            </TabsContent>
-            <TabsContent value="sessions">
-              <Card>
-                <CardContent>
-                  <TrainingSessionsList trainingGroupId={trainingGroupId} />
-                </CardContent>
-              </Card>
-            </TabsContent>
-            <TabsContent value="series">
-              <Card>
-                <CardHeader>
-                  <ActionTitleBar title={"Serien"}>
-                    <NewTrainingSeriesDialog trainingGroupId={trainingGroupId}>
-                      <IconButton icon={Plus} title="Add">
-                        Neue Serie
-                      </IconButton>
-                    </NewTrainingSeriesDialog>
-                  </ActionTitleBar>
-                </CardHeader>
-                <CardContent>
-                  <TrainingSeriesList trainingGroupId={trainingGroupId} />
-                </CardContent>
-              </Card>
-            </TabsContent>
-          </Tabs>
-        )}
-      </StandardContentLayout>
-    </Layout>
-  );
-};
-
-export default Page;
+export default function TrainingGroupPage() {
+  const { query } = useRouter();
+  const { data: session } = useSession();
+  const organizationId = session?.user.membership?.organizationId;
+  const [detailsOpen, setDetailsOpen] = useState(false);
+  const groupId = typeof query.trainingGroupId === "string" ? query.trainingGroupId : undefined;
+  return <Layout title="Trainingsplanung" printContentOnly>{groupId && <>
+    <details className="planning-group-details" onToggle={(event) => setDetailsOpen(event.currentTarget.open)}>
+      <summary>Trainingsgruppe verwalten</summary>
+      {detailsOpen && organizationId && <div key={`${organizationId}:${groupId}`}>
+      <TrainingGroupDetailsForm trainingGroupId={groupId} organizationId={organizationId} />
+      <h2>Mitglieder</h2>
+      <GroupMembersDialog trainingGroupId={groupId} organizationId={organizationId}><IconButton icon={Pen} title="Mitglieder bearbeiten">Mitglieder bearbeiten</IconButton></GroupMembersDialog>
+      <GroupMembersList trainingGroupId={groupId} organizationId={organizationId} />
+      </div>}
+    </details>
+    <GroupPlanning groupId={groupId} />
+  </>}</Layout>;
+}
