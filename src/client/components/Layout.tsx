@@ -44,13 +44,16 @@ import { Popover, PopoverContent, PopoverTrigger } from "./ui/Popover";
 interface LayoutProps {
   children: ReactNode;
   title?: string;
+  printContentOnly?: boolean;
 }
 
 const Navigation = ({ onLinkClick }: { onLinkClick?: () => void }) => {
   const t = useAppTranslations();
+  const { data: session } = useSession();
+  const organizationId = session?.user.membership?.organizationId ?? "";
   const { data: trainingGroups } = api.trainingGroup.allTrainingGroups.useQuery(
-    undefined,
-    { staleTime: Infinity },
+    { organizationId },
+    { staleTime: Infinity, enabled: !!organizationId },
   );
   const { data: squads } = api.competition.getAllCompetitionSquads.useQuery(
     undefined,
@@ -286,16 +289,16 @@ const UserSettingsPopover = ({ children }: { children: ReactNode }) => {
   );
 };
 
-const Layout: React.FC<LayoutProps> = ({ children, title }) => {
+const Layout: React.FC<LayoutProps> = ({ children, title, printContentOnly = false }) => {
   const { data: session } = useSession();
   const [isMenuOpen, setIsMenuOpen] = useState(false);
   const [{ y: scrollPosition }] = useWindowScroll();
 
   return (
-    <div>
+    <div className={printContentOnly ? "planning-host-layout" : undefined}>
       {!!title && (
         <Head>
-          <title>Lifesaving Team - {title}</title>
+          <title>{`Lifesaving Team - ${title}`}</title>
         </Head>
       )}
       <div className="flex flex-row items-center justify-center bg-orange-200">

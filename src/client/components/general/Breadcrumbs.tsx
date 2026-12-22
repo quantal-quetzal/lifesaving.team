@@ -1,5 +1,6 @@
 import { api } from "@/utils/api";
 import Link from "next/link";
+import { useSession } from "next-auth/react";
 import { useRouter } from "next/router";
 
 const all: Record<string, { label: string }> = {
@@ -10,9 +11,12 @@ const all: Record<string, { label: string }> = {
 
 export const Breadcrumbs = ({}: {}) => {
   const { pathname, query } = useRouter();
+  const { data: session } = useSession();
+  const organizationId = session?.user.membership?.organizationId ?? "";
 
   const { data: allTrainingGroups } =
-    api.trainingGroup.allTrainingGroups.useQuery(undefined, {
+    api.trainingGroup.allTrainingGroups.useQuery({ organizationId }, {
+      enabled: !!organizationId,
       staleTime: 30 * 60 * 1000, // 30 minutes,
     });
 

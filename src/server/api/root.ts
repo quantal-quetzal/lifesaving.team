@@ -7,10 +7,8 @@ import { competitionRouter } from "./routers/competition.router";
 import { disciplineRouter } from "./routers/discipline.router";
 import { organizationRouter } from "./routers/organization.router";
 import { performanceRouter } from "./routers/performance.router";
-import { planRouter } from "./routers/plan.router";
+import { trainingPlanningRouter } from "./routers/trainingPlanning.router";
 import { trainingGroupRouter } from "./routers/trainingGroup.router";
-import { trainingSeriesRouter } from "./routers/trainingSeries.router";
-import { trainingSessionRouter } from "./routers/trainingSession.router";
 import { signatureRouter } from "./routers/signature.router";
 
 /**
@@ -21,11 +19,9 @@ import { signatureRouter } from "./routers/signature.router";
 export const appRouter = createTRPCRouter({
   athlete: athleteRouter,
   athleteUpload: athleteUploadRouter,
-  trainingSeries: trainingSeriesRouter,
-  trainingSession: trainingSessionRouter,
   trainingGroup: trainingGroupRouter,
+  trainingPlanning: trainingPlanningRouter,
   competition: competitionRouter,
-  plan: planRouter,
   organization: organizationRouter,
   certificate: certificateRouter,
   analytics: analyticsRouter,

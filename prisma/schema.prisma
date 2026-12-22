@@ -208,10 +208,25 @@ model TrainingGroup {
     description      String
     trainingSeries   TrainingSeries[]
     trainingSessions TrainingSession[]
+    planningProjects TrainingPlanningProject[]
     athletes         AthleteTrainingGroup[]
 
     @@index([organizationId])
     @@map("training_group")
+}
+
+// Planning workspaces are scoped through their training group and organization.
+model TrainingPlanningProject {
+    id              String        @id @db.String(36)
+    trainingGroup   TrainingGroup @relation(fields: [trainingGroupId], references: [id])
+    trainingGroupId String        @map("training_group_id")
+    snapshot        Json
+    revision        Int           @default(0)
+    createdAt       DateTime      @default(now()) @map("created_at")
+    updatedAt       DateTime      @updatedAt @map("updated_at")
+
+    @@index([trainingGroupId])
+    @@map("training_planning_project")
 }
 
 model AthleteCompetitionSquad {
