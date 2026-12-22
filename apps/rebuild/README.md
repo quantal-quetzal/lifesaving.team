@@ -13,9 +13,17 @@ pnpm dev
 
 Then open http://localhost:5173.
 
+## Quality checks
+
+```sh
+pnpm lint
+pnpm test:logic
+pnpm build
+```
+
 This app is intentionally separate from the existing Next.js app at the repository root.
 
-The current sign-in control only opens a local demo view. Its state is held in React and resets on reload; no account or backend session is created. The organization selector likewise switches between local sample organizations only.
+The demo entry opens a local workspace with no organization. Creating an organization adds it to the central organization and membership model in `src/features/organizations/model.ts` and activates it in memory. State resets on reload; no account or backend session is created.
 
 ## UI components
 

@@ -114,25 +114,26 @@ Jede Iteration ist ein kleiner, reviewbarer PR mit nur einem gekapselten Use Cas
 | 2. UI-Grundsystem | Nav, Breadcrumbs, Button, Input, Select, Dialog, Toast, Card, Table-Grundform, Loading/Empty/Error-Bausteine | Eine Showcase-Seite belegt Zustände und Tastaturbedienung; Designrichtung abgestimmt |
 | 3. Öffentliche Landingpage | Neue Landingpage mit Produktpositionierung, Einstieg/Login und responsive Gestaltung | Haupt-CTA funktioniert; kein geschützter Datenzugriff; mobile und Desktopansicht abgenommen |
 | 4. Authentifizierung | Login, Sessionzustand, abgelaufene/fehlende Session und Logout | Nutzer kann anmelden/abmelden; geschützte Route leitet kontrolliert weiter |
-| 5. Aktive Organisation | Organisationsauswahl und Anzeige der aktiven Organisation | Wechsel nur zu Membership; nach Reload konsistent; leere Membership verständlich |
-| 6. Athletenliste: Lesen | `/athletes`: Liste, Suche/Filter, Archiv ein-/ausblenden, Empty/Loading/Error | nur aktuelle Organisation; Ergebnisanzahl und Filter nachvollziehbar |
-| 7. Athlet anlegen | Create-Formular mit Name, Geburtsdatum, Geschlecht; sinnvolle Validierung | erfolgreicher Create führt zum Profil oder zeigt neue Zeile; Fehler bleiben sichtbar |
-| 8. Athletendetails: Lesen | `/athletes/[id]`: Stammdaten und klar getrennte Abschnitte für Kontakte, Abzeichen, Leistungen, Dokumente | fremde/unbekannte ID liefert sicheren Not-found; mobile Profilansicht nutzbar |
-| 9. Athlet bearbeiten | Edit-Flow für Stammdaten, Adresse und Eintrittsdatum | Speichern/Abbrechen, Validierungsfehler und Reload-Persistenz funktionieren |
-| 10. Athleten archivieren | Archivieren/Wiederherstellen und Bestätigung | Standardliste schließt archivierte aus; Einschluss ist explizit |
-| 11. Kontakte | Kontakte lesen, anlegen, bearbeiten, löschen mit Telefon/E-Mail | Kontakte bleiben dem Athleten und Tenant zugeordnet; leere und mehrere Kontakte funktionieren |
-| 12. Passfoto | Upload, Vorschau/Anzeige, Austausch und Löschen | nur erlaubter Dateityp; Upload ohne öffentliches permanentes Objekt-URL-Leak |
-| 13. Leistungen | Leistungs-Liste und Eintragen/Löschen einer Leistung mit Disziplin | Reihenfolge/Einheiten stimmen; Tenant-/Disziplinrechte stimmen |
-| 14. Abzeichen | Abzeichen und Prüfer anzeigen/anlegen/löschen | DRSA-Pflichtfelder korrekt; Historie am Athleten sichtbar |
-| 15. Kaderliste | `/squads`: nach Jahr geordnete Kaderliste und Kader anlegen | leere/volle Liste und Fehlerzustände; Kader gehört aktiver Organisation |
-| 16. Kaderdetails | `/squads/[id]`: Mitglieder anzeigen, Athleten auswählen/entfernen | nur Athleten derselben Organisation; Auswahl bleibt nach Reload erhalten |
-| 17. Kader verwalten | Kadername/Jahr bearbeiten und Kader löschen | Löschbestätigung und klare Folge; keine stillen Fremdbeziehungen |
-| 18. Trainingsgruppen | Liste, Create/Edit, Athletenmitgliedschaft | Zuordnung und Organisationsgrenze korrekt |
-| 19. Trainingsplanung: Laden/Speichern | Vorhaben öffnen, bearbeiten, speichern, Revision-/Konfliktzustand | Snapshot-Rundlauf erhält Plan-JSON; konkurrierendes Update wird sichtbar abgewiesen |
-| 20. Trainingsplanung: Teilfeatures | Import/Export, Kalender, Makro-/Wochenansichten und Druck einzeln als Folge-Slices | pro Slice Referenzbeispiele und stabile JSON-Kompatibilität |
-| 21. Upload/Review | Öffentlicher Upload, Admin-Zuordnung und Prüfung | Slug-Ablauf, private Datei, Zuordnung und Fehlerfälle funktionieren |
-| 22. Startberechtigung/Signatur | Erst PDF-Druck, dann Veröffentlichung, Signatur, Review und finaler Export als getrennte Slices | Statusübergänge, Hashes, Tokenablauf, optional Guardian und Audit abgenommen |
-| 23. Analytics/öffentliche Inhalte | Diagramme, Kari-Seite/Quiz und ergänzende Seiten | Fachliche Priorität bestätigt; sonst späterer Scope |
+| 5. Organisationsstart | Ohne Organisation starten; Organisation anlegen und Owner-Membership setzen | Name validiert; neue Organisation wird aktiv; leere Organisationsliste funktioniert |
+| 6. Organisationseinladungen | Einladung annehmen und zu vorhandenen Memberships wechseln | Einladung ist einmalig und organisationsgebunden; Wechsel nur mit Membership |
+| 7. Athletenliste: Lesen | `/athletes`: Liste, Suche/Filter, Archiv ein-/ausblenden, Empty/Loading/Error | nur aktuelle Organisation; Ergebnisanzahl und Filter nachvollziehbar |
+| 8. Athlet anlegen | Create-Formular mit Name, Geburtsdatum, Geschlecht; sinnvolle Validierung | erfolgreicher Create führt zum Profil oder zeigt neue Zeile; Fehler bleiben sichtbar |
+| 9. Athletendetails: Lesen | `/athletes/[id]`: Stammdaten und klar getrennte Abschnitte für Kontakte, Abzeichen, Leistungen, Dokumente | fremde/unbekannte ID liefert sicheren Not-found; mobile Profilansicht nutzbar |
+| 10. Athlet bearbeiten | Edit-Flow für Stammdaten, Adresse und Eintrittsdatum | Speichern/Abbrechen, Validierungsfehler und Reload-Persistenz funktionieren |
+| 11. Athleten archivieren | Archivieren/Wiederherstellen und Bestätigung | Standardliste schließt archivierte aus; Einschluss ist explizit |
+| 12. Kontakte | Kontakte lesen, anlegen, bearbeiten, löschen mit Telefon/E-Mail | Kontakte bleiben dem Athleten und Tenant zugeordnet; leere und mehrere Kontakte funktionieren |
+| 13. Passfoto | Upload, Vorschau/Anzeige, Austausch und Löschen | nur erlaubter Dateityp; Upload ohne öffentliches permanentes Objekt-URL-Leak |
+| 14. Leistungen | Leistungs-Liste und Eintragen/Löschen einer Leistung mit Disziplin | Reihenfolge/Einheiten stimmen; Tenant-/Disziplinrechte stimmen |
+| 15. Abzeichen | Abzeichen und Prüfer anzeigen/anlegen/löschen | DRSA-Pflichtfelder korrekt; Historie am Athleten sichtbar |
+| 16. Kaderliste | `/squads`: nach Jahr geordnete Kaderliste und Kader anlegen | leere/volle Liste und Fehlerzustände; Kader gehört aktiver Organisation |
+| 17. Kaderdetails | `/squads/[id]`: Mitglieder anzeigen, Athleten auswählen/entfernen | nur Athleten derselben Organisation; Auswahl bleibt nach Reload erhalten |
+| 18. Kader verwalten | Kadername/Jahr bearbeiten und Kader löschen | Löschbestätigung und klare Folge; keine stillen Fremdbeziehungen |
+| 19. Trainingsgruppen | Liste, Create/Edit, Athletenmitgliedschaft | Zuordnung und Organisationsgrenze korrekt |
+| 20. Trainingsplanung: Laden/Speichern | Vorhaben öffnen, bearbeiten, speichern, Revision-/Konfliktzustand | Snapshot-Rundlauf erhält Plan-JSON; konkurrierendes Update wird sichtbar abgewiesen |
+| 21. Trainingsplanung: Teilfeatures | Import/Export, Kalender, Makro-/Wochenansichten und Druck einzeln als Folge-Slices | pro Slice Referenzbeispiele und stabile JSON-Kompatibilität |
+| 22. Upload/Review | Öffentlicher Upload, Admin-Zuordnung und Prüfung | Slug-Ablauf, private Datei, Zuordnung und Fehlerfälle funktionieren |
+| 23. Startberechtigung/Signatur | Erst PDF-Druck, dann Veröffentlichung, Signatur, Review und finaler Export als getrennte Slices | Statusübergänge, Hashes, Tokenablauf, optional Guardian und Audit abgenommen |
+| 24. Analytics/öffentliche Inhalte | Diagramme, Kari-Seite/Quiz und ergänzende Seiten | Fachliche Priorität bestätigt; sonst späterer Scope |
 
 Die Reihenfolge priorisiert einen schnellen sichtbaren Anfang: Shell und Landing, danach Athletenliste/Profil/Änderungen, dann Kader. Innerhalb des Athletenbereichs bedeutet „fertig“ nicht, dass alle Athleten-Features in einem PR landen: Liste, Profilansicht, Stammdaten-Edit, Archivierung, Kontakte, Foto, Leistungen und Abzeichen sind separate Slices.
 

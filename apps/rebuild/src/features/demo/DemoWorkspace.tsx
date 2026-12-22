@@ -1,8 +1,10 @@
+import { useState } from "react";
 import {
   Check,
   ChevronsUpDown,
   LayoutDashboard,
   LogOut,
+  Plus,
   UserRound,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -28,85 +30,102 @@ import {
 } from "@/components/ui/sidebar";
 import { Separator } from "@/components/ui/separator";
 import { Brand } from "@/components/brand/Brand";
-import {
-  demoOrganizations,
-  type DemoOrganization,
-} from "@/features/organizations/demoOrganizations";
+import { CreateOrganizationDialog } from "@/features/organizations/CreateOrganizationDialog";
+import type { OrganizationAccess } from "@/features/organizations/model";
 
 type DemoWorkspaceProps = {
-  activeOrganization: DemoOrganization;
+  organizations: OrganizationAccess[];
+  activeOrganization: OrganizationAccess | null;
   onOrganizationChange: (organizationId: string) => void;
+  onCreateOrganization: (name: string) => boolean;
   onCloseDemo: () => void;
 };
 
 export function DemoWorkspace({
+  organizations,
   activeOrganization,
   onOrganizationChange,
+  onCreateOrganization,
   onCloseDemo,
 }: DemoWorkspaceProps) {
+  const [createOrganizationOpen, setCreateOrganizationOpen] = useState(false);
+
   return (
     <SidebarProvider open>
       <Sidebar collapsible="icon" variant="sidebar">
         <SidebarHeader className="border-b-2 border-sidebar-border px-3 py-4">
           <Brand />
-          <DropdownMenu>
-            <DropdownMenuTrigger asChild>
-              <SidebarMenuButton
-                className="mt-3 h-auto min-h-12 border-2 border-sidebar-border bg-white px-2 py-2 data-[state=open]:bg-sidebar-accent"
-                size="lg"
+          {activeOrganization && (
+            <DropdownMenu>
+              <DropdownMenuTrigger asChild>
+                <SidebarMenuButton
+                  className="mt-3 h-auto min-h-12 border-2 border-sidebar-border bg-white px-2 py-2 data-[state=open]:bg-sidebar-accent"
+                  size="lg"
+                >
+                  <span className="grid size-8 shrink-0 place-items-center rounded border border-ink bg-lime text-xs font-black">
+                    {activeOrganization.organization.name.slice(0, 1)}
+                  </span>
+                  <span className="grid min-w-0 flex-1 text-left leading-tight">
+                    <span className="truncate text-xs font-extrabold">
+                      {activeOrganization.organization.name}
+                    </span>
+                    <span className="truncate text-[10px] font-bold text-ink-soft">
+                      {activeOrganization.membership.role}
+                    </span>
+                  </span>
+                  <ChevronsUpDown className="ml-auto size-4 shrink-0 opacity-60" />
+                </SidebarMenuButton>
+              </DropdownMenuTrigger>
+              <DropdownMenuContent
+                align="start"
+                side="bottom"
+                className="w-64 max-w-[calc(100vw-2rem)]"
               >
-                <span className="grid size-8 shrink-0 place-items-center rounded border border-ink bg-lime text-xs font-black">
-                  {activeOrganization.name.slice(0, 1)}
-                </span>
-                <span className="grid min-w-0 flex-1 text-left leading-tight group-data-[collapsible=icon]:hidden">
-                  <span className="truncate text-xs font-extrabold">
-                    {activeOrganization.name}
-                  </span>
-                  <span className="truncate text-[10px] font-bold text-ink-soft">
-                    {activeOrganization.kind} · {activeOrganization.role}
-                  </span>
-                </span>
-                <ChevronsUpDown className="ml-auto size-4 shrink-0 opacity-60 group-data-[collapsible=icon]:hidden" />
-              </SidebarMenuButton>
-            </DropdownMenuTrigger>
-            <DropdownMenuContent
-              align="start"
-              side="bottom"
-              className="w-64 max-w-[calc(100vw-2rem)]"
-            >
-              <DropdownMenuLabel>Organisation</DropdownMenuLabel>
-              <DropdownMenuSeparator />
-              {demoOrganizations.map((organization) => {
-                const isActive = organization.id === activeOrganization.id;
+                <DropdownMenuLabel>Organisation</DropdownMenuLabel>
+                <DropdownMenuSeparator />
+                {organizations.map((access) => {
+                  const isActive =
+                    access.organization.id ===
+                    activeOrganization.organization.id;
 
-                return (
-                  <DropdownMenuItem
-                    key={organization.id}
-                    className="min-h-12 gap-3 py-2"
-                    onSelect={() => onOrganizationChange(organization.id)}
-                  >
-                    <span className="grid size-8 shrink-0 place-items-center rounded border border-ink bg-paper text-xs font-black">
-                      {organization.name.slice(0, 1)}
-                    </span>
-                    <span className="grid min-w-0 flex-1 leading-tight">
-                      <span className="truncate font-bold">
-                        {organization.name}
+                  return (
+                    <DropdownMenuItem
+                      key={access.organization.id}
+                      className="min-h-12 gap-3 py-2"
+                      onSelect={() =>
+                        onOrganizationChange(access.organization.id)
+                      }
+                    >
+                      <span className="grid size-8 shrink-0 place-items-center rounded border border-ink bg-paper text-xs font-black">
+                        {access.organization.name.slice(0, 1)}
                       </span>
-                      <span className="mt-0.5 truncate text-xs text-ink-soft">
-                        {organization.kind} · {organization.role}
+                      <span className="grid min-w-0 flex-1 leading-tight">
+                        <span className="truncate font-bold">
+                          {access.organization.name}
+                        </span>
+                        <span className="mt-0.5 truncate text-xs text-ink-soft">
+                          {access.membership.role}
+                        </span>
                       </span>
-                    </span>
-                    {isActive && (
-                      <Check
-                        aria-label="Aktive Organisation"
-                        className="size-4"
-                      />
-                    )}
-                  </DropdownMenuItem>
-                );
-              })}
-            </DropdownMenuContent>
-          </DropdownMenu>
+                      {isActive && (
+                        <Check
+                          aria-label="Aktive Organisation"
+                          className="size-4"
+                        />
+                      )}
+                    </DropdownMenuItem>
+                  );
+                })}
+                <DropdownMenuSeparator />
+                <DropdownMenuItem
+                  onSelect={() => setCreateOrganizationOpen(true)}
+                >
+                  <Plus aria-hidden="true" />
+                  Organisation erstellen
+                </DropdownMenuItem>
+              </DropdownMenuContent>
+            </DropdownMenu>
+          )}
         </SidebarHeader>
         <SidebarContent className="px-2 py-4">
           <SidebarMenu>
@@ -151,7 +170,25 @@ export function DemoWorkspace({
           />
           <span className="text-sm font-bold">Übersicht</span>
         </header>
+        <main className="flex flex-1 items-center justify-center p-6 sm:p-10">
+          {!activeOrganization && (
+            <section className="grid justify-items-start gap-5 rounded-lg border-2 border-ink bg-white p-6 shadow-[6px_6px_0_var(--color-ink)] sm:p-8">
+              <h1 className="text-2xl font-black tracking-[-0.05em]">
+                Keine Organisation
+              </h1>
+              <Button onClick={() => setCreateOrganizationOpen(true)}>
+                <Plus aria-hidden="true" />
+                Organisation erstellen
+              </Button>
+            </section>
+          )}
+        </main>
       </SidebarInset>
+      <CreateOrganizationDialog
+        open={createOrganizationOpen}
+        onOpenChange={setCreateOrganizationOpen}
+        onCreate={onCreateOrganization}
+      />
     </SidebarProvider>
   );
 }
