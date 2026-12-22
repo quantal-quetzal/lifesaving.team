@@ -33,6 +33,8 @@ import {
   PageSection,
 } from "@/components/layout/page-layout";
 import type { Athlete } from "@/features/athletes/model";
+import type { AthleteCertificate } from "@/features/athletes/model";
+import { findStartAuthorizationCertificate } from "@/features/athletes/startAuthorization";
 import { AddSquadMembersDialog } from "./AddSquadMembersDialog";
 import type { CompetitionSquad, SquadMembership } from "./model";
 import { getSquadMembers } from "./squadState";
@@ -42,6 +44,7 @@ type Props = {
   organizationId: string;
   squads: CompetitionSquad[];
   athletes: Athlete[];
+  certificates: AthleteCertificate[];
   memberships: SquadMembership[];
   onSaveSquad: (id: string, name: string, year: number) => boolean;
   onDeleteSquad: (id: string) => boolean;
@@ -54,6 +57,7 @@ export function SquadsPage({
   organizationId,
   squads,
   athletes,
+  certificates,
   memberships,
   onSaveSquad,
   onDeleteSquad,
@@ -220,43 +224,94 @@ export function SquadsPage({
                       <TableHead className="hidden sm:table-cell">
                         Geburtsdatum
                       </TableHead>
+                      <TableHead>Abzeichen ({squad.year})</TableHead>
                     </TableRow>
                   </TableHeader>
                   <TableBody>
-                    {members.map((member) => (
-                      <TableRow key={member.id}>
-                        <TableCell>
-                          <Checkbox
-                            aria-label={`${member.name} auswählen`}
-                            checked={selectedMemberIds.includes(member.id)}
-                            onCheckedChange={(checked) =>
-                              setSelectedMemberIds((current) =>
-                                checked
-                                  ? [...current, member.id]
-                                  : current.filter((id) => id !== member.id),
-                              )
-                            }
-                          />
-                        </TableCell>
-                        <TableHead scope="row">
-                          <Button
-                            className="h-auto min-h-0 p-0 font-bold text-ink underline decoration-transparent underline-offset-2 hover:decoration-current"
-                            onClick={() => onOpenAthlete(member.id)}
-                            size="sm"
-                            variant="link"
-                          >
-                            {member.name}
-                          </Button>
-                        </TableHead>
-                        <TableCell className="hidden tabular-nums sm:table-cell">
-                          {member.dateOfBirth
-                            ? new Intl.DateTimeFormat("de-DE").format(
-                                new Date(`${member.dateOfBirth}T00:00:00`),
-                              )
-                            : "–"}
-                        </TableCell>
-                      </TableRow>
-                    ))}
+                    {members.map((member) => {
+                      const memberCertificates = certificates.filter(
+                        (certificate) =>
+                          certificate.organizationId === organizationId &&
+                          certificate.athleteId === member.id,
+                      );
+                      const qualifyingCertificate =
+                        findStartAuthorizationCertificate(
+                          member.dateOfBirth,
+                          memberCertificates,
+                          `${squad.year}-12-31`,
+                        );
+
+                      return (
+                        <TableRow key={member.id}>
+                          <TableCell>
+                            <Checkbox
+                              aria-label={`${member.name} auswählen`}
+                              checked={selectedMemberIds.includes(member.id)}
+                              onCheckedChange={(checked) =>
+                                setSelectedMemberIds((current) =>
+                                  checked
+                                    ? [...current, member.id]
+                                    : current.filter((id) => id !== member.id),
+                                )
+                              }
+                            />
+                          </TableCell>
+                          <TableHead scope="row">
+                            <Button
+                              className="h-auto min-h-0 p-0 font-bold text-ink underline decoration-transparent underline-offset-2 hover:decoration-current"
+                              onClick={() => onOpenAthlete(member.id)}
+                              size="sm"
+                              variant="link"
+                            >
+                              {member.name}
+                            </Button>
+                          </TableHead>
+                          <TableCell className="hidden tabular-nums sm:table-cell">
+                            {member.dateOfBirth
+                              ? new Intl.DateTimeFormat("de-DE").format(
+                                  new Date(`${member.dateOfBirth}T00:00:00`),
+                                )
+                              : "–"}
+                          </TableCell>
+                          <TableCell>
+                            {qualifyingCertificate ? (
+                              <div>
+                                <p className="font-semibold">Vorhanden</p>
+                                <p className="text-xs text-ink-soft">
+                                  {qualifyingCertificate.certificate.type} ·{" "}
+                                  {new Intl.DateTimeFormat("de-DE").format(
+                                    new Date(
+                                      `${qualifyingCertificate.certificate.date}T00:00:00`,
+                                    ),
+                                  )}
+                                </p>
+                                {qualifyingCertificate.combinedExercise && (
+                                  <p className="text-xs text-ink-soft">
+                                    Kombi:{" "}
+                                    {new Intl.DateTimeFormat("de-DE").format(
+                                      new Date(
+                                        `${qualifyingCertificate.combinedExercise.date}T00:00:00`,
+                                      ),
+                                    )}
+                                  </p>
+                                )}
+                              </div>
+                            ) : (
+                              <div>
+                                <p className="font-semibold text-destructive">
+                                  Fehlt
+                                </p>
+                                <p className="text-xs text-ink-soft">
+                                  {member.dateOfBirth
+                                    ? "Kein gültiges Abzeichen"
+                                    : "Geburtsdatum fehlt"}
+                                </p>
+                              </div>
+                            )}
+                          </TableCell>
+                        </TableRow>
+                      );
+                    })}
                   </TableBody>
                 </Table>
               </ContentPanel>

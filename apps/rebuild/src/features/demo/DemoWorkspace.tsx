@@ -323,6 +323,7 @@ export function DemoWorkspace({
               }
             >
               <SquadsPage
+                certificates={certificates}
                 key={activeOrganization.organization.id}
                 athletes={getOrganizationAthletes(
                   athletes,

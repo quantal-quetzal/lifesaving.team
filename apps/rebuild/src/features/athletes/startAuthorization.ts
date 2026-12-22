@@ -1,0 +1,130 @@
+import type { AthleteCertificate, CertificateType } from "./model";
+
+const combinedDrsaTypes = ["DRSA Silber Kombi", "DRSA Gold Kombi"] as const;
+
+export type StartAuthorizationCertificate = {
+  certificate: AthleteCertificate;
+  combinedExercise: AthleteCertificate | null;
+};
+
+export function getRequiredCertificateTypes(
+  dateOfBirth: string | null,
+  validAt: string,
+): CertificateType[] {
+  if (!dateOfBirth) return [];
+  const birthDate = parseDate(dateOfBirth);
+  const referenceDate = parseDate(validAt);
+  if (!birthDate || !referenceDate || referenceDate < birthDate) return [];
+
+  const age = getAgeOn(birthDate, referenceDate);
+  if (age < 10) return ["DSA Silber", "DSA Gold"];
+  if (age <= 12) return ["DSA Gold", "DRSA Bronze"];
+  if (age <= 15) return ["DRSA Bronze", "DRSA Silber"];
+  if (age <= 49) return ["DRSA Silber", "DRSA Gold"];
+  return ["DRSA Bronze", "DRSA Silber", "DRSA Gold"];
+}
+
+export function findStartAuthorizationCertificate(
+  dateOfBirth: string | null,
+  certificates: AthleteCertificate[],
+  validAt: string,
+): StartAuthorizationCertificate | null {
+  const required = getRequiredCertificateTypes(dateOfBirth, validAt);
+  const birthDate = dateOfBirth ? parseDate(dateOfBirth) : null;
+  const referenceDate = parseDate(validAt);
+  if (!required.length || !birthDate || !referenceDate) return null;
+
+  const newestFirst = [...certificates].sort((left, right) =>
+    right.date.localeCompare(left.date),
+  );
+  const age = getAgeOn(birthDate, referenceDate);
+
+  for (const type of required) {
+    if (age <= 49 && (type === "DRSA Silber" || type === "DRSA Gold")) {
+      const recent = newestFirst.find(
+        (certificate) =>
+          certificate.type === type &&
+          isWithinMonths(certificate.date, validAt, 12),
+      );
+      if (recent) return { certificate: recent, combinedExercise: null };
+
+      const withinThreeYears = newestFirst.find(
+        (certificate) =>
+          certificate.type === type &&
+          isWithinMonths(certificate.date, validAt, 36),
+      );
+      if (!withinThreeYears) continue;
+
+      const combinedExercise = newestFirst.find(
+        (certificate) =>
+          combinedDrsaTypes.includes(
+            certificate.type as (typeof combinedDrsaTypes)[number],
+          ) && isWithinMonths(certificate.date, validAt, 12),
+      );
+      return combinedExercise
+        ? { certificate: withinThreeYears, combinedExercise }
+        : null;
+    }
+
+    const certificate = newestFirst.find(
+      (candidate) => candidate.type === type,
+    );
+    if (certificate) return { certificate, combinedExercise: null };
+  }
+
+  return null;
+}
+
+function getAgeOn(birthDate: Date, referenceDate: Date): number {
+  const calendarYears = referenceDate.getFullYear() - birthDate.getFullYear();
+  const hasHadBirthdayThisYear =
+    referenceDate.getMonth() > birthDate.getMonth() ||
+    (referenceDate.getMonth() === birthDate.getMonth() &&
+      referenceDate.getDate() >= birthDate.getDate());
+  return calendarYears - Number(!hasHadBirthdayThisYear);
+}
+
+function isWithinMonths(
+  certificateDate: string,
+  validAt: string,
+  months: number,
+): boolean {
+  const date = parseDate(certificateDate);
+  const referenceDate = parseDate(validAt);
+  if (!date || !referenceDate || date > referenceDate) return false;
+  const calendarMonths =
+    (referenceDate.getFullYear() - date.getFullYear()) * 12 +
+    referenceDate.getMonth() -
+    date.getMonth();
+  const completedMonths =
+    addCalendarMonths(date, calendarMonths) > referenceDate
+      ? calendarMonths - 1
+      : calendarMonths;
+  return completedMonths <= months;
+}
+
+function addCalendarMonths(date: Date, months: number): Date {
+  const absoluteMonth = date.getFullYear() * 12 + date.getMonth() + months;
+  const year = Math.floor(absoluteMonth / 12);
+  const month = ((absoluteMonth % 12) + 12) % 12;
+  const lastDayOfMonth = new Date(year, month + 1, 0).getDate();
+  return new Date(year, month, Math.min(date.getDate(), lastDayOfMonth));
+}
+
+function parseDate(value: string): Date | null {
+  const match = /^(\d{4})-(\d{2})-(\d{2})$/.exec(value);
+  if (!match) return null;
+  const [, yearText, monthText, dayText] = match;
+  const year = Number(yearText);
+  const month = Number(monthText);
+  const day = Number(dayText);
+  const date = new Date(year, month - 1, day);
+  if (
+    date.getFullYear() !== year ||
+    date.getMonth() !== month - 1 ||
+    date.getDate() !== day
+  ) {
+    return null;
+  }
+  return date;
+}
