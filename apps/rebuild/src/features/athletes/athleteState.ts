@@ -1,4 +1,4 @@
-import type { Athlete, AthleteGender } from "./model";
+import type { Athlete, AthleteAddress, AthleteGender } from "./model";
 import { getCurrentLocalDate } from "./dateInput";
 
 export function getOrganizationAthletes(
@@ -46,6 +46,8 @@ export function addDemoAthlete(
       name,
       dateOfBirth,
       gender,
+      address: null,
+      organizationEntryDate: null,
       archived: false,
     },
   ];
@@ -58,6 +60,8 @@ export function updateDemoAthlete(
   rawName: string,
   dateOfBirth: string | null,
   gender: AthleteGender,
+  address: AthleteAddress | null,
+  organizationEntryDate: string | null,
 ): Athlete[] | null {
   const name = rawName.trim();
   const athleteExists = athletes.some(
@@ -67,11 +71,12 @@ export function updateDemoAthlete(
 
   if (!athleteExists || !name || name.length > 255) return null;
   if (dateOfBirth && !isValidDate(dateOfBirth)) return null;
+  if (organizationEntryDate && !isValidDate(organizationEntryDate)) return null;
   if (!isGender(gender)) return null;
 
   return athletes.map((athlete) =>
     athlete.id === athleteId && athlete.organizationId === organizationId
-      ? { ...athlete, name, dateOfBirth, gender }
+      ? { ...athlete, name, dateOfBirth, gender, address, organizationEntryDate }
       : athlete,
   );
 }

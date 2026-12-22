@@ -2,7 +2,7 @@ import { useState } from "react";
 import { ArrowLeft, Pencil } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { AthleteFormDialog } from "./AthleteFormDialog";
-import type { Athlete } from "./model";
+import type { Athlete, AthleteAddress } from "./model";
 
 type AthleteDetailsPageProps = {
   athlete: Athlete;
@@ -11,6 +11,8 @@ type AthleteDetailsPageProps = {
     name: string,
     dateOfBirth: string | null,
     gender: Athlete["gender"],
+    address: AthleteAddress | null,
+    organizationEntryDate: string | null,
   ) => boolean;
 };
 
@@ -43,6 +45,7 @@ export function AthleteDetailsPage({
       <h1 className="border-b-2 border-ink pb-5 text-3xl font-black tracking-[-0.06em]">
         {athlete.name}
       </h1>
+      <h2 className="mt-6 text-lg font-extrabold">Stammdaten</h2>
       <dl className="mt-6 grid max-w-2xl gap-5 rounded-lg border-2 border-ink bg-white p-5 sm:grid-cols-2 sm:p-7">
         <div className="grid content-start gap-1">
           <dt className="text-xs font-bold uppercase tracking-wide text-ink-soft">
@@ -63,6 +66,42 @@ export function AthleteDetailsPage({
           <dd className="font-semibold">{genderLabels[athlete.gender]}</dd>
         </div>
       </dl>
+      {athlete.address &&
+        Object.values(athlete.address).some((value) => value.trim()) && (
+          <section className="mt-7 max-w-2xl">
+            <h2 className="mb-3 text-lg font-extrabold">Adresse</h2>
+            <address className="not-italic">
+              <p>
+                {[athlete.address.addressLine1, athlete.address.addressLine2]
+                  .filter(Boolean)
+                  .join(", ")}
+              </p>
+              <p>
+                {[athlete.address.zipCode, athlete.address.city]
+                  .filter(Boolean)
+                  .join(" ")}
+              </p>
+              {athlete.address.country && <p>{athlete.address.country}</p>}
+            </address>
+          </section>
+        )}
+      {athlete.organizationEntryDate && (
+        <section className="mt-7 max-w-2xl">
+          <h2 className="mb-3 text-lg font-extrabold">
+            Vereinszugehörigkeit
+          </h2>
+          <dl className="rounded-lg border-2 border-ink bg-white p-5 sm:p-7">
+            <dt className="text-xs font-bold uppercase tracking-wide text-ink-soft">
+              Eintrittsdatum
+            </dt>
+            <dd className="mt-1 font-semibold tabular-nums">
+              {new Intl.DateTimeFormat("de-DE").format(
+                new Date(`${athlete.organizationEntryDate}T00:00:00`),
+              )}
+            </dd>
+          </dl>
+        </section>
+      )}
       <AthleteFormDialog
         athlete={athlete}
         onOpenChange={setEditOpen}

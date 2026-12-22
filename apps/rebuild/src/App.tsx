@@ -1,6 +1,10 @@
 import { useState } from "react";
 import { Toaster } from "@/components/ui/sonner";
-import type { Athlete, AthleteGender } from "@/features/athletes/model";
+import type {
+  Athlete,
+  AthleteAddress,
+  AthleteGender,
+} from "@/features/athletes/model";
 import {
   addDemoAthlete,
   getOrganizationAthletes,
@@ -72,6 +76,8 @@ function App() {
     name: string,
     dateOfBirth: string | null,
     gender: AthleteGender,
+    address: AthleteAddress | null,
+    organizationEntryDate: string | null,
   ): boolean {
     if (!activeOrganization) return false;
     const updatedAthletes = updateDemoAthlete(
@@ -81,6 +87,8 @@ function App() {
       name,
       dateOfBirth,
       gender,
+      address,
+      organizationEntryDate,
     );
     if (!updatedAthletes) return false;
 

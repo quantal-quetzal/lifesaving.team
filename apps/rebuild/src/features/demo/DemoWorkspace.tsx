@@ -34,7 +34,7 @@ import { CreateOrganizationDialog } from "@/features/organizations/CreateOrganiz
 import type { OrganizationAccess } from "@/features/organizations/model";
 import { AthletesPage } from "@/features/athletes/AthletesPage";
 import { AthleteDetailsPage } from "@/features/athletes/AthleteDetailsPage";
-import type { Athlete } from "@/features/athletes/model";
+import type { Athlete, AthleteAddress } from "@/features/athletes/model";
 
 type DemoWorkspaceProps = {
   organizations: OrganizationAccess[];
@@ -52,6 +52,8 @@ type DemoWorkspaceProps = {
     name: string,
     dateOfBirth: string | null,
     gender: Athlete["gender"],
+    address: AthleteAddress | null,
+    organizationEntryDate: string | null,
   ) => boolean;
   onCloseDemo: () => void;
 };
@@ -205,8 +207,15 @@ export function DemoWorkspace({
           ) : selectedAthlete ? (
             <AthleteDetailsPage
               athlete={selectedAthlete}
-              onUpdate={(name, dateOfBirth, gender) =>
-                onUpdateAthlete(selectedAthlete.id, name, dateOfBirth, gender)
+              onUpdate={(name, dateOfBirth, gender, address, entryDate) =>
+                onUpdateAthlete(
+                  selectedAthlete.id,
+                  name,
+                  dateOfBirth,
+                  gender,
+                  address,
+                  entryDate,
+                )
               }
               onBack={() => setSelectedAthleteId(null)}
             />

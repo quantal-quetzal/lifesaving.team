@@ -17,6 +17,8 @@ describe("athlete demo state", () => {
       name: "Zoe",
       dateOfBirth: null,
       gender: "UNKNOWN",
+      address: null,
+      organizationEntryDate: null,
       archived: false,
     },
     {
@@ -25,6 +27,8 @@ describe("athlete demo state", () => {
       name: "Anna",
       dateOfBirth: "2010-02-28",
       gender: "FEMALE",
+      address: null,
+      organizationEntryDate: null,
       archived: false,
     },
     {
@@ -33,6 +37,8 @@ describe("athlete demo state", () => {
       name: "Archiviert",
       dateOfBirth: null,
       gender: "UNKNOWN",
+      address: null,
+      organizationEntryDate: null,
       archived: true,
     },
     {
@@ -41,6 +47,8 @@ describe("athlete demo state", () => {
       name: "Fremde Organisation",
       dateOfBirth: null,
       gender: "UNKNOWN",
+      address: null,
+      organizationEntryDate: null,
       archived: false,
     },
   ];
@@ -131,6 +139,14 @@ describe("athlete demo state", () => {
       "  Anna Neu  ",
       "2011-03-04",
       "OTHER",
+      {
+        addressLine1: "Hafenstraße 3",
+        addressLine2: "2. OG",
+        zipCode: "12345",
+        city: "Kiel",
+        country: "Deutschland",
+      },
+      "2015-09-01",
     );
 
     assert.equal(updated?.find(({ id }) => id === "1")?.name, "Anna Neu");
@@ -139,6 +155,11 @@ describe("athlete demo state", () => {
       "2011-03-04",
     );
     assert.equal(updated?.find(({ id }) => id === "1")?.gender, "OTHER");
+    assert.equal(updated?.find(({ id }) => id === "1")?.address?.city, "Kiel");
+    assert.equal(
+      updated?.find(({ id }) => id === "1")?.organizationEntryDate,
+      "2015-09-01",
+    );
     assert.equal(athletes.find(({ id }) => id === "1")?.name, "Anna");
     assert.equal(
       updated?.find(({ id }) => id === "4")?.name,
@@ -148,15 +169,42 @@ describe("athlete demo state", () => {
 
   it("rejects unknown, cross-organization, and invalid updates", () => {
     assert.equal(
-      updateDemoAthlete(athletes, "org-a", "missing", "Name", null, "UNKNOWN"),
+      updateDemoAthlete(
+        athletes,
+        "org-a",
+        "missing",
+        "Name",
+        null,
+        "UNKNOWN",
+        null,
+        null,
+      ),
       null,
     );
     assert.equal(
-      updateDemoAthlete(athletes, "org-a", "4", "Name", null, "UNKNOWN"),
+      updateDemoAthlete(
+        athletes,
+        "org-a",
+        "4",
+        "Name",
+        null,
+        "UNKNOWN",
+        null,
+        null,
+      ),
       null,
     );
     assert.equal(
-      updateDemoAthlete(athletes, "org-a", "1", "  ", null, "UNKNOWN"),
+      updateDemoAthlete(
+        athletes,
+        "org-a",
+        "1",
+        "  ",
+        null,
+        "UNKNOWN",
+        null,
+        null,
+      ),
       null,
     );
     assert.equal(
@@ -167,6 +215,21 @@ describe("athlete demo state", () => {
         "Name",
         "2019-02-29",
         "UNKNOWN",
+        null,
+        null,
+      ),
+      null,
+    );
+    assert.equal(
+      updateDemoAthlete(
+        athletes,
+        "org-a",
+        "1",
+        "Name",
+        null,
+        "UNKNOWN",
+        null,
+        "2019-02-29",
       ),
       null,
     );
