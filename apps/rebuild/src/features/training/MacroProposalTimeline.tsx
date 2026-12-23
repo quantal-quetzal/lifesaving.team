@@ -56,7 +56,7 @@ export function MacroProposalTimeline({
       timeZone: "UTC",
     }).format(plainDay(date) * 86_400_000);
   return (
-    <div className="space-y-2">
+    <div className="min-w-0 max-w-full space-y-2">
       <div className="flex justify-between text-xs font-bold text-ink-soft">
         <span>
           {dateLabel(seasonStart)} – {dateLabel(seasonEnd)}
@@ -64,7 +64,7 @@ export function MacroProposalTimeline({
         <span>{macros.length} Makrozyklen</span>
       </div>
       <div
-        className="overflow-x-auto rounded-md border-2 border-ink/20 bg-paper p-3"
+        className="min-w-0 max-w-full overflow-x-auto overscroll-x-contain rounded-md border-2 border-ink/20 bg-paper p-2"
         role="region"
         aria-label="Grafischer Makrozyklus-Editor"
         tabIndex={0}

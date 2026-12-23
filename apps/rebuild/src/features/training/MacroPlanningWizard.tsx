@@ -182,7 +182,7 @@ export function MacroPlanningWizard({
 
   return (
     <Dialog open onOpenChange={(open) => !open && onClose()}>
-      <DialogContent className="max-h-[90svh] max-w-5xl overflow-y-auto">
+      <DialogContent className="max-h-[90svh] w-[calc(100vw-1rem)] max-w-5xl overflow-x-hidden overflow-y-auto p-4 sm:p-5">
         <DialogHeader>
           <DialogTitle>Highlights zur Makrozyklusplanung</DialogTitle>
           <DialogDescription>
@@ -190,28 +190,26 @@ export function MacroPlanningWizard({
             vorgeschlagen und können danach angepasst werden.
           </DialogDescription>
         </DialogHeader>
-        <nav
-          aria-label="Planungsschritte"
-          className="rounded-lg border-2 border-ink/15 bg-paper p-3"
-        >
-          <ol className="grid gap-2 text-sm sm:grid-cols-2">
+        <nav aria-label="Planungsschritte" className="border-b-2 border-ink/15 pb-2">
+          <ol className="flex items-center gap-2 text-sm">
             <li
               aria-current={step === "highlights" ? "step" : undefined}
-              className={`rounded-md border-2 p-3 ${step === "highlights" ? "border-ink bg-lime" : "border-ink/15 bg-white"}`}
+              className={`flex min-w-0 items-center gap-2 rounded-md border px-2 py-1.5 ${step === "highlights" ? "border-ink bg-lime font-extrabold" : "border-ink/15 text-ink-soft"}`}
             >
-              <span className="block text-xs font-bold uppercase tracking-wide text-ink-soft">
-                Schritt 1
+              <span className="grid size-5 shrink-0 place-items-center rounded-full border border-current text-xs">
+                1
               </span>
-              <span className="font-extrabold">Highlights</span>
+              Highlights
             </li>
+            <li aria-hidden="true" className="h-px min-w-3 flex-1 bg-ink/20" />
             <li
               aria-current={step === "macros" ? "step" : undefined}
-              className={`rounded-md border-2 p-3 ${step === "macros" ? "border-ink bg-lime" : "border-ink/15 bg-white"}`}
+              className={`flex min-w-0 items-center gap-2 rounded-md border px-2 py-1.5 ${step === "macros" ? "border-ink bg-lime font-extrabold" : "border-ink/15 text-ink-soft"}`}
             >
-              <span className="block text-xs font-bold uppercase tracking-wide text-ink-soft">
-                Schritt 2
+              <span className="grid size-5 shrink-0 place-items-center rounded-full border border-current text-xs">
+                2
               </span>
-              <span className="font-extrabold">Makrozyklen</span>
+              Makros
             </li>
           </ol>
         </nav>
@@ -219,15 +217,14 @@ export function MacroPlanningWizard({
         {step === "highlights" ? (
           <section
             aria-labelledby="macro-highlights-title"
-            className="space-y-4 rounded-xl border-2 border-ink/20 bg-white p-4 sm:p-5"
+            className="min-w-0 space-y-3 rounded-lg border border-ink/20 bg-white p-3"
           >
             <div>
               <h3 id="macro-highlights-title" className="font-extrabold">
                 Saisonhighlights
               </h3>
-              <p className="mt-1 text-sm text-ink-soft">
-                Makrozyklen werden an den Highlights ausgerichtet. Trage nur
-                Ziele ein, die den Trainingsverlauf tatsächlich steuern.
+              <p className="mt-0.5 text-sm text-ink-soft">
+                Makrozyklen richten sich an diesen Stichtagen aus.
               </p>
             </div>
             {highlights.length ? (
@@ -235,7 +232,7 @@ export function MacroPlanningWizard({
                 {highlights.map((highlight, index) => (
                   <li
                     key={index}
-                    className="grid gap-3 rounded-lg border-2 border-ink/15 bg-paper/50 p-4 sm:grid-cols-[minmax(0,1.2fr)_minmax(170px,1fr)_40px] sm:items-end"
+                    className="grid min-w-0 grid-cols-[minmax(0,1fr)_2.25rem] gap-2 rounded-md border border-ink/15 bg-paper/50 p-2 min-[720px]:grid-cols-[minmax(0,1.2fr)_minmax(0,1fr)_2.25rem] min-[720px]:items-end"
                   >
                     <label className="grid gap-1 text-sm font-bold">
                       Highlight
@@ -264,6 +261,7 @@ export function MacroPlanningWizard({
                       type="button"
                       variant="ghost"
                       size="icon"
+                      className="row-span-2 h-9 w-9 self-center justify-self-end"
                       aria-label={`Highlight ${index + 1} entfernen`}
                       onClick={() =>
                         setHighlights((current) =>
@@ -295,15 +293,13 @@ export function MacroPlanningWizard({
             </Button>
           </section>
         ) : (
-          <section className="space-y-5" aria-labelledby="macro-editor-title">
-            <div>
-              <h3 id="macro-editor-title" className="font-extrabold">
+          <section className="min-w-0 space-y-3" aria-labelledby="macro-editor-title">
+            <div className="min-w-0">
+              <h3 id="macro-editor-title" className="text-sm font-extrabold">
                 Makrozyklen im Zeitverlauf
               </h3>
-              <p className="mt-1 text-sm text-ink-soft">
-                Jeder Vorschlag beginnt bis zu 15 Wochen vor seinem Highlight
-                und endet zwei Wochen danach. Überlappende Vorschläge werden
-                zusammengeführt.
+              <p className="mt-0.5 text-xs text-ink-soft">
+                Aufbau ab 15 Wochen vor dem ersten Highlight; Grenzen liegen sonntags nach den Stichtagen.
               </p>
             </div>
             <MacroProposalTimeline
@@ -317,12 +313,12 @@ export function MacroPlanningWizard({
             {highlights.length > 0 && (
               <ul
                 aria-label="Berücksichtigte Saisonhighlights"
-                className="flex flex-wrap gap-2"
+                className="flex min-w-0 flex-wrap gap-1"
               >
                 {highlights.map((highlight, index) => (
                   <li
                     key={`${highlight.title}-${index}`}
-                    className="rounded-md border border-coral/50 bg-coral/5 px-2 py-1 text-xs font-semibold"
+                    className="max-w-full truncate rounded border border-coral/50 bg-coral/5 px-1.5 py-0.5 text-xs font-semibold"
                   >
                     {highlight.title} · {highlight.date}
                   </li>
@@ -330,67 +326,60 @@ export function MacroPlanningWizard({
               </ul>
             )}
             {macros.length ? (
-              <ol className="space-y-2">
+              <ol className="space-y-1.5">
                 {macros.map((macro, index) => (
                   <li
                     key={macro.id ?? index}
-                    className={`grid gap-3 rounded-lg border-2 p-3 sm:grid-cols-[150px_minmax(130px,1fr)_minmax(130px,1fr)_40px] sm:items-end ${selectedIndex === index ? "border-ink bg-lime/20" : "border-ink/20"}`}
+                    className={`min-w-0 rounded-md border p-2 ${selectedIndex === index ? "border-ink bg-lime/15" : "border-ink/20 bg-white"}`}
                   >
-                    <button
-                      type="button"
-                      className="text-left text-sm font-extrabold"
-                      aria-current={
-                        selectedIndex === index ? "true" : undefined
-                      }
-                      onClick={() => setSelectedIndex(index)}
-                    >
-                      Makrozyklus {index + 1}
-                    </button>
-                    <label className="grid gap-1 text-sm font-bold">
-                      Beginn
-                      <Input
-                        type="date"
-                        value={macro.startDate}
-                        onChange={(event) =>
-                          setMacros((current) =>
-                            current.map((item, i) =>
-                              i === index
-                                ? { ...item, startDate: event.target.value }
-                                : item,
-                            ),
-                          )
-                        }
-                      />
-                    </label>
-                    <label className="grid gap-1 text-sm font-bold">
-                      Ende
-                      <Input
-                        type="date"
-                        value={macro.endDate}
-                        onChange={(event) =>
-                          setMacros((current) =>
-                            current.map((item, i) =>
-                              i === index
-                                ? { ...item, endDate: event.target.value }
-                                : item,
-                            ),
-                          )
-                        }
-                      />
-                    </label>
-                    <Button
-                      type="button"
-                      variant="ghost"
-                      size="icon-sm"
-                      aria-label={`Makrozyklus ${index + 1} entfernen`}
-                      onClick={() =>
-                        setMacros((current) =>
-                          current.filter((_, i) => i !== index),
-                        )
-                      }
-                    >
-                      <Trash2 aria-hidden="true" />
-                    </Button>
+                    <div className="mb-1 flex min-w-0 items-center justify-between gap-2">
+                      <button
+                        type="button"
+                        className="min-w-0 truncate text-left text-sm font-extrabold"
+                        aria-current={selectedIndex === index ? "true" : undefined}
+                        onClick={() => setSelectedIndex(index)}
+                      >
+                        Makrozyklus {index + 1}
+                      </button>
+                      <Button
+                        type="button"
+                        variant="ghost"
+                        size="icon"
+                        className="h-8 w-8 shrink-0"
+                        aria-label={`Makrozyklus ${index + 1} entfernen`}
+                        onClick={() => setMacros((current) => current.filter((_, i) => i !== index))}
+                      >
+                        <Trash2 aria-hidden="true" />
+                      </Button>
+                    </div>
+                    <div className="grid min-w-0 gap-2 min-[720px]:grid-cols-2">
+                      <label className="grid min-w-0 gap-0.5 text-xs font-bold">
+                        Beginn
+                        <Input
+                          className="min-w-0"
+                          type="date"
+                          value={macro.startDate}
+                          onChange={(event) =>
+                            setMacros((current) => current.map((item, i) =>
+                              i === index ? { ...item, startDate: event.target.value } : item,
+                            ))
+                          }
+                        />
+                      </label>
+                      <label className="grid min-w-0 gap-0.5 text-xs font-bold">
+                        Ende
+                        <Input
+                          className="min-w-0"
+                          type="date"
+                          value={macro.endDate}
+                          onChange={(event) =>
+                            setMacros((current) => current.map((item, i) =>
+                              i === index ? { ...item, endDate: event.target.value } : item,
+                            ))
+                          }
+                        />
+                      </label>
+                    </div>
                   </li>
                 ))}
               </ol>
@@ -424,13 +413,13 @@ export function MacroPlanningWizard({
             an diesen Zyklen gehen verloren.
           </p>
         )}
-        <DialogFooter className="gap-2 sm:justify-between">
+        <DialogFooter className="flex-row flex-wrap items-center justify-between gap-2">
           {step === "highlights" ? (
             <>
               <Button type="button" variant="outline" onClick={onClose}>
                 Abbrechen
               </Button>
-              <div className="flex flex-wrap gap-2">
+              <div className="flex flex-wrap justify-end gap-2">
                 {existingMacros.length > 0 && (
                   <Button
                     type="button"
@@ -441,7 +430,7 @@ export function MacroPlanningWizard({
                       setStep("macros");
                     }}
                   >
-                    Aktuelle Makros bearbeiten
+                  Bestehende bearbeiten
                   </Button>
                 )}
                 <Button
@@ -449,7 +438,7 @@ export function MacroPlanningWizard({
                   disabled={highlights.length === 0}
                   onClick={propose}
                 >
-                  <Sparkles aria-hidden="true" /> Makrozyklen vorschlagen
+                  <Sparkles aria-hidden="true" /> Makros vorschlagen
                 </Button>
               </div>
             </>

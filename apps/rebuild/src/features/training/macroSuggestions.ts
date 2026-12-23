@@ -26,24 +26,31 @@ export function proposeMacroRanges(
         : "INVALID_HIGHLIGHTS",
     );
   const events = highlights
-    .map((highlight) => ({
-      start: plainDay(highlight.date),
-      end: plainDay(highlight.date),
-    }))
-    .sort((a, b) => a.start - b.start);
+    .map((highlight) => ({ date: plainDay(highlight.date) }))
+    .sort((a, b) => a.date - b.date);
   if (!events.length) return [];
 
+  // Match the homepage planner: begin with a 15-week build-up, keep every
+  // highlight inside one cycle, and place shared boundaries on Sundays.
+  const first = events[0]!.date;
+  const last = events.at(-1)!.date;
+  const frameStart = mondayOf(first - 105);
+  const frameEnd = mondayOf(last + 14) + 6;
   const ranges: MacroRange[] = [];
-  for (const event of events) {
-    const start = mondayOf(event.start - 105);
-    const end = mondayOf(event.end + 14) + 6;
-    const previous = ranges.at(-1);
-    if (previous && start <= plainDay(previous.endDate)) {
-      previous.endDate = plainDate(Math.max(plainDay(previous.endDate), end));
-    } else {
-      ranges.push({ startDate: plainDate(start), endDate: plainDate(end) });
+  let start = frameStart;
+  for (const [index, event] of events.entries()) {
+    let nextMonday = mondayOf(event.date + 1);
+    if (nextMonday <= event.date) nextMonday += 7;
+    const nextEvent = events[index + 1];
+    const cutLimit = nextEvent?.date ?? frameEnd;
+    const boundary = nextMonday <= cutLimit ? nextMonday - 1 : event.date;
+    if (boundary >= start) {
+      ranges.push({ startDate: plainDate(start), endDate: plainDate(boundary) });
+      start = boundary + 1;
     }
   }
+  if (start <= frameEnd)
+    ranges.push({ startDate: plainDate(start), endDate: plainDate(frameEnd) });
   return ranges;
 }
 
@@ -69,7 +76,7 @@ export function validateHighlights(
         date > seasonEnd,
     )
   )
-    return "Jedes Highlight braucht Name und gültigen Zeitraum innerhalb der Saison.";
+    return "Jedes Highlight braucht Name und gültigen Stichtag innerhalb der Saison.";
   const sorted = [...highlights].sort((a, b) =>
     a.date.localeCompare(b.date),
   );
@@ -110,6 +117,6 @@ export function validateMacroRanges(
         ),
     )
   )
-    return "Jedes Highlight muss vollständig in einem Makrozyklus liegen.";
+    return "Jedes Highlight muss in einem Makrozyklus liegen.";
   return null;
 }
