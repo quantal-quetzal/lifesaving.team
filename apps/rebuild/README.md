@@ -1,6 +1,6 @@
 # Rebuild-App
 
-Standalone React + Vite frontend for the lifesaving.team rebuild. The local demo remains the default; set `VITE_DATA_MODE=convex` to use the persistent Convex path.
+Single React + Vite application backed by Convex. The sidebar, lists, forms, and detail views use one UI; Convex provides authentication, persistence, and file storage. The new deployment starts empty and does not import legacy/demo records.
 
 ## Local development
 
@@ -14,22 +14,11 @@ pnpm exec convex dev
 pnpm dev
 ```
 
-Then open http://localhost:5173. Convex writes the local deployment URL to the ignored `.env.local`. Add `VITE_DATA_MODE=convex` there to select persistent mode. Leave it as `demo` to use the existing mock workspace.
+Open http://localhost:5173. Convex writes `VITE_CONVEX_URL` to ignored `.env.local`.
 
-The Convex path includes email magic-link authentication, organization creation, paginated athlete lists, athlete create/edit/archive/restore, and server-side organization membership checks. It does not import data from the legacy app.
+## Email
 
-## Email setup
-
-The magic-link path uses the Convex Auth email component with Resend. Add the values to the Convex deployment environment; never put the Resend key in Vite variables or source files:
-
-```sh
-pnpm exec convex env set --deployment local RESEND_API_KEY "replace-with-key"
-pnpm exec convex env set --deployment local SENDER_EMAIL "verified-sender@your-domain.example"
-pnpm exec convex env set --deployment local SENDER_NAME "lifesaving.team"
-pnpm exec convex env set --deployment local SITE_URL "http://localhost:5173"
-```
-
-Convex Auth's current magic-link method uses a fixed English email text. The UI is German, so the outgoing message needs a deliberate template/provider decision before real users are invited. Keep real email testing in a controlled deployment and recipient set.
+Magic links use the Brevo SMTP credentials configured on the local Convex deployment. The runtime variables are `EMAIL_SERVER_HOST`, `EMAIL_SERVER_PORT`, `EMAIL_SERVER_USER`, and `EMAIL_SERVER_PASSWORD`; set them with `convex env set` and pass secret values through stdin. The sender defaults to `app@lifesaving.team` and can be changed with `SENDER_EMAIL` and `SENDER_NAME`.
 
 ## Quality checks
 
@@ -37,10 +26,10 @@ Convex Auth's current magic-link method uses a fixed English email text. The UI 
 pnpm lint
 pnpm test:logic
 pnpm build
-pnpm exec convex dev --once --typecheck enable
+pnpm exec tsc --noEmit -p convex/tsconfig.json
 ```
 
-The app stays separate from the existing Next.js app at the repository root. Shared domain values live in `src/domain`; frontend state and Convex persistence use separate adapters and models.
+The app stays separate from the existing Next.js app at the repository root. Shared DLRG values live in `src/domain`; Convex is the only application data source.
 
 ## UI components and Streamline gate
 

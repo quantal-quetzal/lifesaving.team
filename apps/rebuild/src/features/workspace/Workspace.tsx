@@ -34,6 +34,7 @@ import { Brand } from "@/components/brand/Brand";
 import { CreateOrganizationDialog } from "@/features/organizations/CreateOrganizationDialog";
 import type {
   Landesverband,
+  MembershipRole,
   OrganizationAccess,
 } from "@/features/organizations/model";
 import type {
@@ -55,6 +56,8 @@ import type {
   CompetitionSquad,
   SquadMembership,
 } from "@/features/squads/model";
+import type { Doc } from "../../../convex/_generated/dataModel";
+import { OrganizationAdministration } from "@/features/organizations/OrganizationAdministration";
 
 const SquadsPage = lazy(() =>
   import("@/features/squads/SquadsPage").then((module) => ({
@@ -62,7 +65,7 @@ const SquadsPage = lazy(() =>
   })),
 );
 
-type DemoWorkspaceProps = {
+type WorkspaceProps = {
   organizations: OrganizationAccess[];
   activeOrganization: OrganizationAccess | null;
   athletes: Athlete[];
@@ -126,10 +129,12 @@ type DemoWorkspaceProps = {
     athleteId: string,
     declarationId: string,
   ) => boolean;
-  onCloseDemo: () => void;
+  onSignOut: () => void;
+  userLabel?: string;
+  activeOrganizationDoc: Doc<"organizations"> | null;
 };
 
-export function DemoWorkspace({
+export function Workspace({
   organizations,
   activeOrganization,
   athletes,
@@ -154,10 +159,12 @@ export function DemoWorkspace({
   onDeleteSquad,
   onAddSquadMembers,
   onRemoveSquadMembers,
-  onCloseDemo,
-}: DemoWorkspaceProps) {
+  onSignOut,
+  userLabel = "Konto",
+  activeOrganizationDoc,
+}: WorkspaceProps) {
   const [createOrganizationOpen, setCreateOrganizationOpen] = useState(false);
-  const [activeSection, setActiveSection] = useState<"athletes" | "squads">(
+  const [activeSection, setActiveSection] = useState<"athletes" | "squads" | "organization">(
     "athletes",
   );
   const [selectedAthleteId, setSelectedAthleteId] = useState<string | null>(
@@ -269,6 +276,18 @@ export function DemoWorkspace({
             </SidebarMenuItem>
             <SidebarMenuItem>
               <SidebarMenuButton
+                isActive={activeSection === "organization"}
+                onClick={() => {
+                  setActiveSection("organization");
+                  setSelectedAthleteId(null);
+                }}
+              >
+                <UserRound aria-hidden="true" />
+                <span>Organisation</span>
+              </SidebarMenuButton>
+            </SidebarMenuItem>
+            <SidebarMenuItem>
+              <SidebarMenuButton
                 isActive={activeSection === "squads"}
                 onClick={() => {
                   setActiveSection("squads");
@@ -287,11 +306,11 @@ export function DemoWorkspace({
               <UserRound aria-hidden="true" className="size-4" />
             </span>
             <div className="min-w-0 flex-1 group-data-[collapsible=icon]:hidden">
-              <p className="truncate text-xs font-extrabold">Demo</p>
+              <p className="truncate text-xs font-extrabold">{userLabel}</p>
             </div>
             <Button
               aria-label="Abmelden"
-              onClick={onCloseDemo}
+              onClick={onSignOut}
               size="icon-sm"
               title="Abmelden"
               variant="ghost"
@@ -378,6 +397,12 @@ export function DemoWorkspace({
                 setAthleteReturn({ section: "athletes" });
                 setSelectedAthleteId(athleteId);
               }}
+            />
+          ) : activeSection === "organization" && activeOrganizationDoc ? (
+            <OrganizationAdministration
+              key={activeOrganizationDoc._id}
+              organization={activeOrganizationDoc}
+              role={activeOrganization?.membership.role as MembershipRole}
             />
           ) : (
             <Suspense

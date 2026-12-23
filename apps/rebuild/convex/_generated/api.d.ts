@@ -15,7 +15,9 @@ import type * as brevoEmailAction from "../brevoEmailAction.js";
 import type * as lib_authorization from "../lib/authorization.js";
 import type * as lib_validation from "../lib/validation.js";
 import type * as organizations from "../organizations.js";
+import type * as records from "../records.js";
 import type * as users from "../users.js";
+import type * as workspace from "../workspace.js";
 
 import type {
   ApiFromModules,
@@ -31,7 +33,9 @@ declare const fullApi: ApiFromModules<{
   "lib/authorization": typeof lib_authorization;
   "lib/validation": typeof lib_validation;
   organizations: typeof organizations;
+  records: typeof records;
   users: typeof users;
+  workspace: typeof workspace;
 }>;
 
 /**

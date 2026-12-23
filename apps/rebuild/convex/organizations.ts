@@ -150,6 +150,8 @@ export const deleteExaminer = mutation({
     const examiner = await ctx.db.get(examinerId);
     if (!examiner) return;
     await requireOrganizationAdmin(ctx, examiner.organizationId);
+    const certificates = await ctx.db.query("certificates").withIndex("by_examiner", (q) => q.eq("examinerId", examinerId)).take(1);
+    if (certificates.length > 0) throw new ConvexError("EXAMINER_IN_USE");
     await ctx.db.delete(examinerId);
   },
 });

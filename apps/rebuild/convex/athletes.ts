@@ -11,6 +11,10 @@ const athleteFields = {
   firstName: v.string(),
   lastName: v.string(),
   dateOfBirth: v.union(v.string(), v.null()),
+  address: v.union(v.object({
+    addressLine1: v.string(), addressLine2: v.string(), zipCode: v.string(), city: v.string(), country: v.string(),
+  }), v.null()),
+  organizationEntryDate: v.union(v.string(), v.null()),
   gender: v.union(
     v.literal("MALE"),
     v.literal("FEMALE"),
@@ -57,10 +61,12 @@ export const create = mutation({
   handler: async (ctx, input) => {
     await requireMembership(ctx, input.organizationId);
     const firstName = normalizeRequiredName(input.firstName);
-    const lastName = normalizeRequiredName(input.lastName);
-    if (!firstName || !lastName) throw new ConvexError("NAME_REQUIRED");
+    const lastName = input.lastName.trim().replace(/\s+/g, " ");
+    if (!firstName || lastName.length > 255) throw new ConvexError("NAME_REQUIRED");
     if (!isValidBirthDate(input.dateOfBirth))
       throw new ConvexError("INVALID_DATE");
+    if (!isValidBirthDate(input.organizationEntryDate))
+      throw new ConvexError("INVALID_ENTRY_DATE");
     const now = Date.now();
     return ctx.db.insert("athletes", {
       organizationId: input.organizationId,
@@ -68,6 +74,9 @@ export const create = mutation({
       lastName,
       dateOfBirth: input.dateOfBirth,
       gender: input.gender,
+      address: input.address,
+      organizationEntryDate: input.organizationEntryDate,
+      photoMimeType: null,
       searchName: `${lastName} ${firstName}`,
       archived: false,
       createdAt: now,
@@ -83,10 +92,12 @@ export const update = mutation({
     if (!athlete) throw new ConvexError("ATHLETE_NOT_FOUND");
     await requireMembership(ctx, athlete.organizationId);
     const firstName = normalizeRequiredName(input.firstName);
-    const lastName = normalizeRequiredName(input.lastName);
-    if (!firstName || !lastName) throw new ConvexError("NAME_REQUIRED");
+    const lastName = input.lastName.trim().replace(/\s+/g, " ");
+    if (!firstName || lastName.length > 255) throw new ConvexError("NAME_REQUIRED");
     if (!isValidBirthDate(input.dateOfBirth))
       throw new ConvexError("INVALID_DATE");
+    if (!isValidBirthDate(input.organizationEntryDate))
+      throw new ConvexError("INVALID_ENTRY_DATE");
     await ctx.db.patch(athleteId, {
       ...input,
       firstName,

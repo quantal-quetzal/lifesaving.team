@@ -39,6 +39,12 @@ export default defineSchema({
     lastName: v.string(),
     dateOfBirth: v.union(v.string(), v.null()),
     searchName: v.string(),
+    address: v.optional(v.union(v.object({
+      addressLine1: v.string(), addressLine2: v.string(), zipCode: v.string(), city: v.string(), country: v.string(),
+    }), v.null())),
+    organizationEntryDate: v.optional(v.union(v.string(), v.null())),
+    photoStorageId: v.optional(v.id("_storage")),
+    photoMimeType: v.optional(v.union(v.literal("image/jpeg"), v.literal("image/png"), v.null())),
     gender: v.union(
       v.literal("MALE"),
       v.literal("FEMALE"),
@@ -55,8 +61,45 @@ export default defineSchema({
       "lastName",
       "firstName",
     ])
+    .index("by_organization", ["organizationId"])
     .searchIndex("search_name", {
       searchField: "searchName",
       filterFields: ["organizationId", "archived"],
     }),
+  certificates: defineTable({
+    organizationId: v.id("organizations"),
+    athleteId: v.id("athletes"),
+    type: v.string(),
+    date: v.string(),
+    examLocation: v.string(),
+    examinerId: v.union(v.id("examiners"), v.null()),
+    createdAt: v.number(),
+    updatedAt: v.number(),
+  }).index("by_organization_and_athlete", ["organizationId", "athleteId"])
+    .index("by_examiner", ["examinerId"]),
+  healthDeclarations: defineTable({
+    organizationId: v.id("organizations"),
+    athleteId: v.id("athletes"),
+    signedAt: v.string(),
+    storageId: v.id("_storage"),
+    fileName: v.string(),
+    mimeType: v.union(v.literal("application/pdf"), v.literal("image/jpeg"), v.literal("image/png")),
+    createdAt: v.number(),
+    updatedAt: v.number(),
+  }).index("by_organization_and_athlete", ["organizationId", "athleteId"]),
+  squads: defineTable({
+    organizationId: v.id("organizations"),
+    name: v.string(),
+    year: v.number(),
+    createdAt: v.number(),
+    updatedAt: v.number(),
+  }).index("by_organization_and_year_and_name", ["organizationId", "year", "name"]),
+  squadMemberships: defineTable({
+    organizationId: v.id("organizations"),
+    squadId: v.id("squads"),
+    athleteId: v.id("athletes"),
+    createdAt: v.number(),
+  }).index("by_squad", ["squadId"])
+    .index("by_organization_and_athlete", ["organizationId", "athleteId"])
+    .index("by_squad_and_athlete", ["squadId", "athleteId"]),
 });
