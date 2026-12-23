@@ -100,12 +100,20 @@ export function TrainingGroupsPage({ organizationId, athletes }: Props) {
     setGroupFormOpen(true);
   }
   function groupMenu(item: Group) {
-    const carryYears = [...new Set([currentYear, currentYear + 1])].filter(
-      (targetYear) => targetYear !== item.year,
+    const carryTargets = [
+      { year: item.year + 1, label: `In ${item.year + 1} übernehmen` },
+      {
+        year: currentYear,
+        label: `Ins aktuelle Jahr (${currentYear}) übernehmen`,
+      },
+    ].filter(
+      (target, index, targets) =>
+        target.year !== item.year &&
+        targets.findIndex((other) => other.year === target.year) === index,
     );
     return (
       <RowActionsMenu label={`Aktionen für ${item.name} ${item.year}`}>
-        {carryYears.map((targetYear) => (
+        {carryTargets.map(({ year: targetYear, label }) => (
           <DropdownMenuItem
             key={targetYear}
             onSelect={() =>
@@ -119,7 +127,7 @@ export function TrainingGroupsPage({ organizationId, athletes }: Props) {
             }
           >
             <Copy aria-hidden="true" />
-            In {targetYear} übernehmen
+            {label}
           </DropdownMenuItem>
         ))}
         <DropdownMenuItem onSelect={() => openEdit(item)}>
