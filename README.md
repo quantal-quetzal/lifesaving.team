@@ -1,97 +1,73 @@
-# Willkommen
+# lifesaving.team
 
-Dieses Dokument wird dich durch den Prozess führen, das NextJS-Projekt auf deinem Windows-Computer einzurichten und auszuführen.
+Web-Anwendung für die organisatorische Arbeit im Rettungssport. Sie verbindet
+Vereinsverwaltung und Trainingsplanung in einem mandantenfähigen System.
 
-## Inhaltsverzeichnis
+## Projektumfang
 
-- [Willkommen](#willkommen)
-  - [Inhaltsverzeichnis](#inhaltsverzeichnis)
-    - [Visual Studio Code installieren](#visual-studio-code-installieren)
-    - [Node.js installieren](#nodejs-installieren)
-    - [Git installieren](#git-installieren)
-    - [Projekt klonen](#projekt-klonen)
-    - [pnpm installieren](#pnpm-installieren)
-    - [Projektabhängigkeiten installieren](#projektabhängigkeiten-installieren)
-    - [`.env`-Datei einrichten](#env-datei-einrichten)
-    - [Projekt starten](#projekt-starten)
-    - [Datenbank betrachten und ändern](#datenbank-betrachten-und-ändern)
+- Organisationen, Mitgliedschaften, Rollen und Einladungen
+- Athlet:innen, Kader und organisationsbezogene Daten
+- Trainingsplanung mit versionierten Planungsständen sowie JSON-Import und -Export
+- Zugriffsprüfungen auf Organisations- und Gruppenebene
 
-### Visual Studio Code installieren
+Die bestehende Anwendung basiert auf Next.js, TypeScript, React, tRPC und Prisma
+mit einer PostgreSQL-kompatiblen Datenbank. Die Datenbank- und
+Migrationsunterlagen dokumentieren offene Fragen für einen späteren Umbau.
+Der Standardbranch enthält die bestehende Anwendung; ein ausführbarer Rebuild
+ist dort nicht enthalten.
 
-Visual Studio Code ist ein beliebter Code-Editor, der das Arbeiten an diesem Projekt erleichtert.
+Dieses Repository zeigt den Quellcode und enthält keine Demo-Zugangsdaten oder
+Beispieldaten. Tests und Migrationen nur gegen eine isolierte
+Entwicklungsdatenbank ausführen. Echte Nutzerdaten, Exporte und Zugangsdaten
+gehören nicht ins Repository.
 
-1. Gehe zur [VS Code Downloadseite](https://code.visualstudio.com/Download) und lade die Windows-Version herunter.
-2. Führe die heruntergeladene Datei aus und folge den Installationsanweisungen.
-3. Nach der Installation, öffne VS Code und melde dich mit deinem GitHub-Konto an, um die Einstellungssynchronisation zu nutzen.
+## Lokal starten
 
-### Node.js installieren
+Voraussetzungen: Node.js gemäß `package.json`, pnpm und eine eigene isolierte
+Entwicklungsdatenbank für datenbankabhängige Funktionen.
 
-Node.js wird benötigt, um JavaScript außerhalb des Browsers auszuführen. Es enthält auch npm, ein Paketmanager, den wir später benötigen.
+```sh
+pnpm install
+cp .env.example .env
+```
 
-1. Gehe zur [Node.js Downloadseite](https://nodejs.org/de/download/) und lade die Windows-Version herunter.
-2. Führe die heruntergeladene Datei aus und folge den Installationsanweisungen.
+`.env.example` enthält nur die benötigten Variablennamen und Platzhalter. Trage
+in `.env` ausschließlich eigene Entwicklungszugänge ein. Die Datei wird nicht
+versioniert.
 
-### Git installieren
+```sh
+pnpm dev
+```
 
-Git wird verwendet, um das Projekt von GitHub zu klonen und mit der Versionierung zu arbeiten.
+Die Anwendung läuft dann unter `http://localhost:3000`.
 
-1. Lade Git von der [offiziellen Webseite](https://git-scm.com/download/win) herunter.
-2. Führe die heruntergeladene Datei aus und folge den Installationsanweisungen.
-
-### Projekt klonen
-
-Das Klonen des Projekts kopiert alle notwendigen Dateien auf deinen Computer.
-
-1. Erstelle einen Projekt-Ordner in dem zukünftig alle deine Projekte gespeichert werden, z.B. C:\Projekte
-2. Öffne VS Code und wechsle zum gerade angelegten Ordner.
-3. Öffne das Terminal (Ansicht -> Terminal).
-4. Gib `git clone https://github.com/quantal-quetzal/lifesaving.team.git` ein und drücke Enter.
-
-### pnpm installieren
-
-Wir benutzen das vorhin, zusammen mit Node.js installierte npm um "pnpm" einen verbesserten Paketmanager zu installieren. `-g` bedeutet dass pnpm global im System, und nicht nur in diesem Ordner installiert wird. Das erleichtert das Arbeiten damit. pnpm wird benutzt um benötigte Softwarebibliotheken herunterzuladen und verschiedene Skripte auszuführen, zum Beispiel um die Anwendung auf dem eigenen Computer zu starten ([siehe hier](#projekt-starten)) oder die Datenbank zu inspizieren ([siehe hier](#datenbank-betrachten-und-ändern))
-
-1. Öffne das Terminal in VS Code.
-2. Gib `npm install -g pnpm` ein und drücke Enter.
-
-### Projektabhängigkeiten installieren
-
-Projektabhängigkeiten sind zusätzliche Codepakete, die das Projekt benötigt, um zu funktionieren.
-
-1. Öffne VS Code erneut, **dieses Mal aber im Ordner, der beim Klonen angelegt wurde, also z.B. C:\Projekte\lifesaving.team**.
-2. Öffne das Terminal.
-3. Gib `pnpm install` ein und drücke Enter.
-
-### `.env`-Datei einrichten
-
-Die `.env`-Datei enthält Konfigurationseinstellungen und Passwörter, die das Projekt benötigt, um richtig zu funktionieren.
-
-1. Lade die `.env`-Datei aus Google Drive herunter.
-2. Platziere die Datei im Hauptverzeichnis (z.B. C:\Projekte\lifesaving.team) deines Projekts.
-
-### Projekt starten
-
-Jetzt ist alles bereit, um das Projekt zu starten und auf deinem Computer anzusehen!
-
-1. Im Terminal, gib `pnpm dev` ein und drücke Enter.
-2. Öffne deinen Browser und gehe zu `http://localhost:3000`.
-
-### Datenbank betrachten und ändern
-
-1. Im Terminal, gib `pnpm prisma studio` ein und drücke Enter.
-
-## Trainingsplanung
-
-Die bisherige Einheitenoberfläche ist durch die Trainingsplanung innerhalb der jeweiligen Trainingsgruppe ersetzt. Ein Vorhaben mit seinen Zyklen und Einheiten wird als versionierter Planungssnapshot in der Datenbank gespeichert. Zugriff und Änderungen sind auf die Organisation der Trainingsgruppe begrenzt; konkurrierende Änderungen werden abgewiesen, und ein nicht gespeicherter Entwurf kann als JSON gesichert werden. Die frühere Gruppen- und Einheitenstruktur bleibt in der Datenbank erhalten, wird aber nicht automatisch in Planungen umgewandelt.
-
-Für die Übernahme aus der bisherigen Trainingswerkstatt das Vorhaben dort als JSON sichern und in der Zielgruppe über „JSON importieren“ einlesen. Auch ein JSON-Array aus einem Convex-Export kann eingelesen werden; Zugangsschlüssel und Exportmetadaten werden beim Import nicht übernommen. Solche Exportdateien können dennoch sensible Daten enthalten und gehören nicht ins Repository. Das bisherige Browser-LocalStorage ist wegen der unterschiedlichen Website-Adressen nicht direkt lesbar; lokal gemerkte, nicht im Plan bestätigte Interpretationen werden nicht automatisch übertragen.
-
-### Datenbankänderung und Prüfung
-
-Vor dem Betrieb muss die additive SQL-Datei `prisma/sql/20261222_training_planning.sql` nach Sicherung und Prüfung auf die richtige CockroachDB-Datenbank angewendet werden. Das Projekt hat bislang keine Prisma-Migrationshistorie; die SQL-Datei wird daher nicht ungeprüft als erste Prisma-Migration ausgeführt. Danach Prisma Client mit `pnpm exec prisma generate` erzeugen und die Anwendung regulär bauen. Die SQL-Datei entfernt keine vorhandenen Tabellen oder Datensätze.
-
-Für die isolierten Planungstests sind Node.js und die installierten Abhängigkeiten nötig. Ohne echte Datenbankverbindung:
+Die Planungstests verwenden eine nicht erreichbare lokale Testdatenbank-URL und
+benötigen keine echten Datenbankzugänge:
 
 ```sh
 SKIP_ENV_VALIDATION=1 DATABASE_URL=postgresql://test:test@localhost:5432/test pnpm test:planning
 ```
+
+## Trainingsplanung
+
+Trainingsvorhaben werden als versionierte Planungsstände mit Zyklen und Einheiten
+in der Datenbank gespeichert. Änderungen sind auf die Organisation der
+Trainingsgruppe beschränkt; konkurrierende Änderungen werden abgewiesen. Ein
+nicht gespeicherter Entwurf kann als JSON gesichert und in einer Zielgruppe
+importiert werden. Exportdateien können personenbezogene Daten enthalten und
+gehören nicht in Git.
+
+Die SQL-Datei `prisma/sql/20261222_training_planning.sql` ist eine additive
+Datenbankänderung. Vor der Anwendung müssen Zielsystem und Sicherung geprüft
+werden. Das Projekt hat keine Prisma-Migrationshistorie; die SQL-Datei darf
+nicht ungeprüft als erste Prisma-Migration ausgeführt werden.
+
+## Architektur und Lizenz
+
+`docs/REBUILD_SPEC.md` dokumentiert eine Architekturuntersuchung für einen
+möglichen späteren Umbau. Sie beschreibt Planungen und offene Entscheidungen,
+nicht den implementierten Stand des Standardbranches.
+
+Das Repository enthält keine Lizenz. Die öffentliche Sichtbarkeit dient der
+Projektansicht und Bewerbung; sie erteilt keine pauschale Erlaubnis zur
+Weiterverwendung des Codes.
