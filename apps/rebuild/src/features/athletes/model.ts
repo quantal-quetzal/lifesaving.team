@@ -48,6 +48,7 @@ export type Athlete = {
   address: AthleteAddress | null;
   organizationEntryDate: string | null;
   passportPhotoUrl: string | null;
+  passportPhotoStorageId?: string | null;
   passportPhotoMimeType: "image/jpeg" | "image/png" | null;
   archived: boolean;
 };

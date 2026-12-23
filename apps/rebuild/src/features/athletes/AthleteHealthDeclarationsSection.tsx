@@ -24,6 +24,7 @@ import {
 } from "@/components/ui/table";
 import { formatDateInput } from "./dateInput";
 import { HealthDeclarationFormDialog } from "./HealthDeclarationFormDialog";
+import { usePrivateFileUrl } from "@/convex/usePrivateFileUrl";
 import type {
   AthleteHealthDeclaration,
   HealthDeclarationMimeType,
@@ -43,6 +44,7 @@ type Props = {
     signedAt: string,
     file: {
       fileUrl: string;
+      storageId?: string;
       fileName: string;
       mimeType: HealthDeclarationMimeType;
     },
@@ -121,20 +123,7 @@ export function AthleteHealthDeclarationsSection({
                         {formatDateInput(declaration.signedAt)}
                       </TableCell>
                       <TableCell>
-                        <a
-                          className="inline-flex max-w-64 items-center gap-1 truncate font-semibold underline decoration-ink/40 underline-offset-2 hover:decoration-current"
-                          href={declaration.fileUrl}
-                          rel="noreferrer"
-                          target="_blank"
-                        >
-                          <span className="truncate">
-                            {declaration.fileName}
-                          </span>
-                          <ExternalLink
-                            aria-hidden="true"
-                            className="size-3.5 shrink-0"
-                          />
-                        </a>
+                        <DeclarationFileLink declaration={declaration} />
                       </TableCell>
                       <TableCell>
                         <span
@@ -214,5 +203,30 @@ export function AthleteHealthDeclarationsSection({
         </AlertDialogContent>
       </AlertDialog>
     </>
+  );
+}
+
+function DeclarationFileLink({ declaration }: { declaration: AthleteHealthDeclaration }) {
+  const protectedFile = usePrivateFileUrl(declaration.storageId
+    ? { kind: "health-declaration", declarationId: declaration.id, storageId: declaration.storageId }
+    : null);
+  const fileUrl = declaration.storageId ? protectedFile.url : declaration.fileUrl;
+  if (!fileUrl) {
+    return (
+      <span aria-busy={protectedFile.status === "loading"} className="text-ink-soft">
+        {protectedFile.status === "loading" ? "Datei wird geladen" : "Datei nicht verfügbar"}
+      </span>
+    );
+  }
+  return (
+    <a
+      className="inline-flex max-w-64 items-center gap-1 truncate font-semibold underline decoration-ink/40 underline-offset-2 hover:decoration-current"
+      href={fileUrl}
+      rel="noreferrer"
+      target="_blank"
+    >
+      <span className="truncate">{declaration.fileName}</span>
+      <ExternalLink aria-hidden="true" className="size-3.5 shrink-0" />
+    </a>
   );
 }

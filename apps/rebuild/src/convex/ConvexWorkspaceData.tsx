@@ -58,11 +58,22 @@ export function ConvexWorkspaceData() {
     membership: { organizationId: organization._id, role },
   })), [records]);
 
+  const data = useMemo(() => snapshot ? {
+    ...snapshot,
+    athletes: snapshot.athletes.map((athlete) => ({
+      ...athlete,
+      passportPhotoUrl: null,
+    })),
+    healthDeclarations: snapshot.healthDeclarations.map((declaration) => ({
+      ...declaration,
+      fileUrl: "",
+    })),
+  } : undefined, [snapshot]);
+
   if (isLoading || (isAuthenticated && records === undefined) || (organizationId && snapshot === undefined)) {
     return <main className="min-h-screen bg-paper" aria-busy="true" />;
   }
   if (!isAuthenticated) return null;
-  const data = snapshot;
   const orgId = organizationId;
 
   function uploadFile(organizationId: Id<"organizations">, fileUrl: string) {
@@ -125,7 +136,8 @@ export function ConvexWorkspaceData() {
     onSaveHealthDeclaration={(athleteId, declarationId, signedAt, file) => {
       if (!orgId) return false;
       const savedId = data?.healthDeclarations.some((item) => item.id === declarationId) ? declarationId as Id<"healthDeclarations"> : undefined;
-      report(uploadFile(orgId, file.fileUrl).then((storageId) => saveDeclaration({ organizationId: orgId, athleteId: athleteId as Id<"athletes">, ...(savedId ? { declarationId: savedId } : {}), signedAt, storageId, fileName: file.fileName, mimeType: file.mimeType })), "Gesundheitszeugnis konnte nicht gespeichert werden."); return true;
+      const save = (storageId: Id<"_storage">) => saveDeclaration({ organizationId: orgId, athleteId: athleteId as Id<"athletes">, ...(savedId ? { declarationId: savedId } : {}), signedAt, storageId, fileName: file.fileName, mimeType: file.mimeType });
+      report(file.storageId ? save(file.storageId as Id<"_storage">) : uploadFile(orgId, file.fileUrl).then(save), "Gesundheitszeugnis konnte nicht gespeichert werden."); return true;
     }}
     onDeleteHealthDeclaration={(athleteId, declarationId) => { void athleteId; report(deleteDeclaration({ declarationId: declarationId as Id<"healthDeclarations"> }), "Gesundheitszeugnis konnte nicht gelöscht werden."); return true; }}
     onSaveSquad={(id, name, year) => { if (!orgId) return false; const savedId = data?.squads.some((item) => item.id === id) ? id as Id<"squads"> : undefined; report(saveSquad({ organizationId: orgId, ...(savedId ? { squadId: savedId } : {}), name, year }), "Kader konnte nicht gespeichert werden."); return true; }}

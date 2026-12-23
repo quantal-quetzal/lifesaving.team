@@ -123,6 +123,7 @@ type WorkspaceProps = {
     signedAt: string,
     file: {
       fileUrl: string;
+      storageId?: string;
       fileName: string;
       mimeType: HealthDeclarationMimeType;
     },

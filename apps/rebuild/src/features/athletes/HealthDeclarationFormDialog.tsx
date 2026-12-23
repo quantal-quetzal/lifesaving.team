@@ -78,6 +78,7 @@ export function HealthDeclarationFormDialog({
     const nextUrl = file ? URL.createObjectURL(file) : declaration!.fileUrl;
     const nextFile = {
       fileUrl: nextUrl,
+      storageId: file ? undefined : declaration?.storageId,
       fileName: file?.name ?? declaration!.fileName,
       mimeType: (file?.type ??
         declaration!.mimeType) as AthleteHealthDeclaration["mimeType"],

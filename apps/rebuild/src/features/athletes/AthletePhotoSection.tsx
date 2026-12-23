@@ -2,6 +2,7 @@ import { useRef, useState } from "react";
 import { MoreHorizontal, Trash2, Upload } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { usePrivateFileUrl } from "@/convex/usePrivateFileUrl";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -23,6 +24,13 @@ type Props = {
 export function AthletePhotoSection({ athlete, onSavePhoto }: Props) {
   const inputRef = useRef<HTMLInputElement>(null);
   const [error, setError] = useState("");
+  const protectedPhoto = usePrivateFileUrl(athlete.passportPhotoStorageId
+    ? { kind: "athlete-photo", athleteId: athlete.id, storageId: athlete.passportPhotoStorageId }
+    : null);
+  const photoUrl = athlete.passportPhotoStorageId
+    ? protectedPhoto.url
+    : athlete.passportPhotoUrl;
+  const hasPhoto = Boolean(athlete.passportPhotoStorageId || athlete.passportPhotoUrl);
 
   function choosePhoto(file: File | undefined) {
     if (!file) return;
@@ -61,19 +69,24 @@ export function AthletePhotoSection({ athlete, onSavePhoto }: Props) {
 
   return (
     <div className="flex flex-wrap items-start gap-5">
-      {athlete.passportPhotoUrl ? (
+      {photoUrl ? (
         <img
           alt={`Passfoto von ${athlete.name}`}
           className="h-40 w-30 rounded-md border-2 border-ink object-cover"
-          src={athlete.passportPhotoUrl}
+          src={photoUrl}
         />
       ) : (
         <div
-          aria-label="Kein Passfoto vorhanden"
+          aria-busy={protectedPhoto.status === "loading"}
+          aria-label={protectedPhoto.status === "loading" ? "Passfoto wird geladen" : "Kein Passfoto vorhanden"}
           className="grid h-40 w-30 place-items-center rounded-md border-2 border-dashed border-ink/35 bg-paper text-center text-xs font-semibold text-ink-soft"
           role="img"
         >
-          Kein Foto
+          {protectedPhoto.status === "loading"
+            ? "Foto wird geladen"
+            : protectedPhoto.status === "unavailable"
+              ? "Foto nicht verfügbar"
+              : "Kein Foto"}
         </div>
       )}
       <div className="grid content-start gap-3">
@@ -90,9 +103,9 @@ export function AthletePhotoSection({ athlete, onSavePhoto }: Props) {
           />
           <Button onClick={() => inputRef.current?.click()} size="sm">
             <Upload aria-hidden="true" />
-            {athlete.passportPhotoUrl ? "Foto ersetzen" : "Foto hinzufügen"}
+            {hasPhoto ? "Foto ersetzen" : "Foto hinzufügen"}
           </Button>
-          {athlete.passportPhotoUrl && (
+          {hasPhoto && (
             <DropdownMenu>
               <DropdownMenuTrigger asChild>
                 <Button

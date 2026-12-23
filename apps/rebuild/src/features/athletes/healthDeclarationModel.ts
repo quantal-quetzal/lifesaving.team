@@ -9,6 +9,7 @@ export type AthleteHealthDeclaration = {
   athleteId: string;
   signedAt: string;
   fileUrl: string;
+  storageId?: string;
   fileName: string;
   mimeType: HealthDeclarationMimeType;
 };
