@@ -116,11 +116,11 @@ export function findStartAuthorizationCertificate(
 }
 
 function getAgeOn(birthDate: Date, referenceDate: Date): number {
-  const calendarYears = referenceDate.getFullYear() - birthDate.getFullYear();
+  const calendarYears = referenceDate.getUTCFullYear() - birthDate.getUTCFullYear();
   const hasHadBirthdayThisYear =
-    referenceDate.getMonth() > birthDate.getMonth() ||
-    (referenceDate.getMonth() === birthDate.getMonth() &&
-      referenceDate.getDate() >= birthDate.getDate());
+    referenceDate.getUTCMonth() > birthDate.getUTCMonth() ||
+    (referenceDate.getUTCMonth() === birthDate.getUTCMonth() &&
+      referenceDate.getUTCDate() >= birthDate.getUTCDate());
   return calendarYears - Number(!hasHadBirthdayThisYear);
 }
 
@@ -133,9 +133,9 @@ function isWithinMonths(
   const referenceDate = parseDate(validAt);
   if (!date || !referenceDate || date > referenceDate) return false;
   const calendarMonths =
-    (referenceDate.getFullYear() - date.getFullYear()) * 12 +
-    referenceDate.getMonth() -
-    date.getMonth();
+    (referenceDate.getUTCFullYear() - date.getUTCFullYear()) * 12 +
+    referenceDate.getUTCMonth() -
+    date.getUTCMonth();
   const completedMonths =
     addCalendarMonths(date, calendarMonths) > referenceDate
       ? calendarMonths - 1
@@ -144,11 +144,11 @@ function isWithinMonths(
 }
 
 function addCalendarMonths(date: Date, months: number): Date {
-  const absoluteMonth = date.getFullYear() * 12 + date.getMonth() + months;
+  const absoluteMonth = date.getUTCFullYear() * 12 + date.getUTCMonth() + months;
   const year = Math.floor(absoluteMonth / 12);
   const month = ((absoluteMonth % 12) + 12) % 12;
-  const lastDayOfMonth = new Date(year, month + 1, 0).getDate();
-  return new Date(year, month, Math.min(date.getDate(), lastDayOfMonth));
+  const lastDayOfMonth = new Date(Date.UTC(year, month + 1, 0)).getUTCDate();
+  return new Date(Date.UTC(year, month, Math.min(date.getUTCDate(), lastDayOfMonth)));
 }
 
 function parseDate(value: string): Date | null {
@@ -158,11 +158,11 @@ function parseDate(value: string): Date | null {
   const year = Number(yearText);
   const month = Number(monthText);
   const day = Number(dayText);
-  const date = new Date(year, month - 1, day);
+  const date = new Date(Date.UTC(year, month - 1, day));
   if (
-    date.getFullYear() !== year ||
-    date.getMonth() !== month - 1 ||
-    date.getDate() !== day
+    date.getUTCFullYear() !== year ||
+    date.getUTCMonth() !== month - 1 ||
+    date.getUTCDate() !== day
   ) {
     return null;
   }

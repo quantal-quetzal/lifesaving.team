@@ -46,19 +46,20 @@ export function parseDateInput(
 
   if (year < 1 || month < 1 || month > 12 || day < 1) return null;
 
-  const parsed = new Date(0);
-  parsed.setUTCHours(0, 0, 0, 0);
-  parsed.setUTCFullYear(year, month - 1, day);
-  if (
-    parsed.getUTCFullYear() !== year ||
-    parsed.getUTCMonth() !== month - 1 ||
-    parsed.getUTCDate() !== day
-  ) {
-    return null;
-  }
-
   const date = `${String(year).padStart(4, "0")}-${String(month).padStart(2, "0")}-${String(day).padStart(2, "0")}`;
-  return date <= getCurrentLocalDate(today) ? date : null;
+  return isCalendarDate(date) && date <= getCurrentLocalDate(today) ? date : null;
+}
+
+export function isCalendarDate(value: string): boolean {
+  const match = /^(\d{4})-(\d{2})-(\d{2})$/.exec(value);
+  if (!match) return false;
+  const year = Number(match[1]);
+  const month = Number(match[2]);
+  const day = Number(match[3]);
+  if (year < 1 || month < 1 || month > 12 || day < 1) return false;
+  const leapYear = year % 4 === 0 && (year % 100 !== 0 || year % 400 === 0);
+  const daysInMonth = [31, leapYear ? 29 : 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31];
+  return day <= daysInMonth[month - 1];
 }
 
 export function formatDateInput(date: string | null): string {
@@ -69,7 +70,13 @@ export function formatDateInput(date: string | null): string {
   return `${match[3]}.${match[2]}.${match[1]}`;
 }
 
+export function formatPlainDate(date: string | null): string {
+  if (!date) return "";
+  const match = /^(\d{4})-(\d{2})-(\d{2})$/.exec(date);
+  if (!match) return date;
+  return `${Number(match[3])}.${Number(match[2])}.${match[1]}`;
+}
+
 export function getCurrentLocalDate(now = new Date()): string {
-  const localDate = new Date(now.getTime() - now.getTimezoneOffset() * 60_000);
-  return localDate.toISOString().slice(0, 10);
+  return `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}-${String(now.getDate()).padStart(2, "0")}`;
 }

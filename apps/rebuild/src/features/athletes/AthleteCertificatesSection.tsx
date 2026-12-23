@@ -23,6 +23,7 @@ import {
   TableRow,
 } from "@/components/ui/table";
 import { CertificateFormDialog } from "./CertificateFormDialog";
+import { formatPlainDate } from "./dateInput";
 import { ExaminerManagerDialog } from "./ExaminerManagerDialog";
 import { getAthleteCertificates } from "./certificateState";
 import type {
@@ -137,9 +138,7 @@ export function AthleteCertificatesSection({
                     </TableHead>
                     <TableCell className="tabular-nums">
                       <p>
-                        {new Intl.DateTimeFormat("de-DE").format(
-                          new Date(`${certificate.date}T00:00:00`),
-                        )}
+                        {formatPlainDate(certificate.date)}
                       </p>
                       {certificate.examLocation && (
                         <p className="text-xs font-medium text-ink-soft">
@@ -226,7 +225,7 @@ export function AthleteCertificatesSection({
             <AlertDialogTitle>Abzeichen löschen?</AlertDialogTitle>
             <AlertDialogDescription>
               {deleteTarget &&
-                `${deleteTarget.type} vom ${new Intl.DateTimeFormat("de-DE").format(new Date(`${deleteTarget.date}T00:00:00`))} wird aus diesem Athletenprofil entfernt.`}
+                `${deleteTarget.type} vom ${formatPlainDate(deleteTarget.date)} wird aus diesem Athletenprofil entfernt.`}
             </AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>

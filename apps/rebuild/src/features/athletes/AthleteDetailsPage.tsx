@@ -11,6 +11,7 @@ import { AthleteFormDialog } from "./AthleteFormDialog";
 import { AthleteCertificatesSection } from "./AthleteCertificatesSection";
 import { AthletePhotoSection } from "./AthletePhotoSection";
 import { AthleteHealthDeclarationsSection } from "./AthleteHealthDeclarationsSection";
+import { formatPlainDate } from "./dateInput";
 import type {
   AthleteHealthDeclaration,
   HealthDeclarationMimeType,
@@ -120,11 +121,7 @@ export function AthleteDetailsPage({
                 Geburtsdatum
               </dt>
               <dd className="font-semibold tabular-nums">
-                {athlete.dateOfBirth
-                  ? new Intl.DateTimeFormat("de-DE").format(
-                      new Date(`${athlete.dateOfBirth}T00:00:00`),
-                    )
-                  : "–"}
+                {athlete.dateOfBirth ? formatPlainDate(athlete.dateOfBirth) : "–"}
               </dd>
             </div>
             <div className="grid content-start gap-1">
@@ -139,9 +136,7 @@ export function AthleteDetailsPage({
                   Eintrittsdatum
                 </dt>
                 <dd className="font-semibold tabular-nums">
-                  {new Intl.DateTimeFormat("de-DE").format(
-                    new Date(`${athlete.organizationEntryDate}T00:00:00`),
-                  )}
+                  {formatPlainDate(athlete.organizationEntryDate)}
                 </dd>
               </div>
             )}

@@ -1,5 +1,5 @@
 import type { Athlete, AthleteAddress, AthleteGender } from "./model";
-import { getCurrentLocalDate } from "./dateInput";
+import { getCurrentLocalDate, isCalendarDate } from "./dateInput";
 export { searchAthletes } from "./athleteSearch";
 
 export function getOrganizationAthletes(
@@ -133,13 +133,7 @@ export function updateDemoAthlete(
 }
 
 function isValidDate(value: string): boolean {
-  if (!/^\d{4}-\d{2}-\d{2}$/.test(value)) return false;
-  const date = new Date(`${value}T00:00:00.000Z`);
-  return (
-    !Number.isNaN(date.valueOf()) &&
-    date.toISOString().slice(0, 10) === value &&
-    value <= getCurrentLocalDate()
-  );
+  return isCalendarDate(value) && value <= getCurrentLocalDate();
 }
 
 function isGender(value: string): value is AthleteGender {

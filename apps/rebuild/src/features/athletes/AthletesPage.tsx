@@ -34,6 +34,7 @@ import {
 } from "@/components/ui/table";
 import { AthleteFormDialog } from "./AthleteFormDialog";
 import { searchAthletes } from "./athleteSearch";
+import { formatPlainDate } from "./dateInput";
 import type { Athlete } from "./model";
 import { toast } from "sonner";
 
@@ -161,11 +162,7 @@ export function AthletesPage({
                     </Button>
                   </TableHead>
                   <TableCell className="tabular-nums">
-                    {athlete.dateOfBirth
-                      ? new Intl.DateTimeFormat("de-DE").format(
-                          new Date(`${athlete.dateOfBirth}T00:00:00`),
-                        )
-                      : "–"}
+                    {athlete.dateOfBirth ? formatPlainDate(athlete.dateOfBirth) : "–"}
                   </TableCell>
                   <TableCell>{genderLabels[athlete.gender]}</TableCell>
                   <TableCell>

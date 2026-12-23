@@ -37,6 +37,7 @@ export default defineSchema({
     organizationId: v.id("organizations"),
     firstName: v.string(),
     lastName: v.string(),
+    // Calendar dates use YYYY-MM-DD strings. They are never timestamps.
     dateOfBirth: v.union(v.string(), v.null()),
     searchName: v.string(),
     address: v.optional(v.union(v.object({

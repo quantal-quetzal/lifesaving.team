@@ -43,6 +43,7 @@ import {
 import { RowActionsMenu } from "@/components/layout/row-actions-menu";
 import type { Athlete, AthleteAddress } from "@/features/athletes/model";
 import { AthleteFormDialog } from "@/features/athletes/AthleteFormDialog";
+import { formatPlainDate } from "@/features/athletes/dateInput";
 import type { AthleteCertificate } from "@/features/athletes/model";
 import {
   findStartAuthorizationCertificate,
@@ -511,11 +512,7 @@ export function SquadsPage({
                             </Button>
                           </TableHead>
                           <TableCell className="hidden tabular-nums sm:table-cell">
-                            {member.dateOfBirth
-                              ? new Intl.DateTimeFormat("de-DE").format(
-                                  new Date(`${member.dateOfBirth}T00:00:00`),
-                                )
-                              : "–"}
+                            {member.dateOfBirth ? formatPlainDate(member.dateOfBirth) : "–"}
                           </TableCell>
                           <TableCell>
                             {qualifyingCertificate ? (
@@ -523,20 +520,12 @@ export function SquadsPage({
                                 <p className="font-semibold">Vorhanden</p>
                                 <p className="text-xs text-ink-soft">
                                   {qualifyingCertificate.certificate.type} ·{" "}
-                                  {new Intl.DateTimeFormat("de-DE").format(
-                                    new Date(
-                                      `${qualifyingCertificate.certificate.date}T00:00:00`,
-                                    ),
-                                  )}
+                                  {formatPlainDate(qualifyingCertificate.certificate.date)}
                                 </p>
                                 {qualifyingCertificate.combinedExercise && (
                                   <p className="text-xs text-ink-soft">
                                     Kombi:{" "}
-                                    {new Intl.DateTimeFormat("de-DE").format(
-                                      new Date(
-                                        `${qualifyingCertificate.combinedExercise.date}T00:00:00`,
-                                      ),
-                                    )}
+                                    {formatPlainDate(qualifyingCertificate.combinedExercise.date)}
                                   </p>
                                 )}
                               </div>

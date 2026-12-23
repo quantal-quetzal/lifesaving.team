@@ -11,6 +11,7 @@ import {
 import { SearchInput } from "@/components/layout/ExpandableSearch";
 import type { Athlete } from "@/features/athletes/model";
 import { searchAthletes } from "@/features/athletes/athleteSearch";
+import { formatPlainDate } from "@/features/athletes/dateInput";
 
 type Props = {
   open: boolean;
@@ -107,11 +108,7 @@ export function AddSquadMembersDialog({
                         {athlete.name}
                       </span>
                       <span className="text-xs tabular-nums text-ink-soft">
-                        {athlete.dateOfBirth
-                          ? new Intl.DateTimeFormat("de-DE").format(
-                              new Date(`${athlete.dateOfBirth}T00:00:00`),
-                            )
-                          : ""}
+                        {athlete.dateOfBirth ? formatPlainDate(athlete.dateOfBirth) : ""}
                       </span>
                     </label>
                   );

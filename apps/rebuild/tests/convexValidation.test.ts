@@ -19,3 +19,9 @@ test("validates optional birth dates as real past or current calendar dates", ()
   assert.equal(isValidBirthDate("2027-01-01", today), false);
   assert.equal(isValidBirthDate("12.01.2012", today), false);
 });
+
+test("validates birthdays against the German local calendar date, not UTC", () => {
+  const afterBerlinMidnight = new Date("2026-03-29T22:30:00.000Z");
+  assert.equal(isValidBirthDate("2026-03-30", afterBerlinMidnight), true);
+  assert.equal(isValidBirthDate("2026-03-31", afterBerlinMidnight), false);
+});

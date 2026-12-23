@@ -1,12 +1,6 @@
 import { ConvexError, v } from "convex/values";
 import { mutation } from "./_generated/server";
-import { requireMembership, normalizeRequiredName } from "./lib/authorization";
-
-const validDate = (value: string) => {
-  if (!/^\d{4}-\d{2}-\d{2}$/.test(value)) return false;
-  const date = new Date(`${value}T00:00:00.000Z`);
-  return !Number.isNaN(date.getTime()) && date.toISOString().slice(0, 10) === value && value <= new Date().toISOString().slice(0, 10);
-};
+import { isValidPlainDate, requireMembership, normalizeRequiredName } from "./lib/authorization";
 
 export const generateUploadUrl = mutation({
   args: { organizationId: v.id("organizations") },
@@ -34,7 +28,7 @@ export const saveCertificate = mutation({
     await requireMembership(ctx, input.organizationId);
     const athlete = await ctx.db.get(input.athleteId);
     if (!athlete || athlete.organizationId !== input.organizationId) throw new ConvexError("ATHLETE_NOT_FOUND");
-    if (!normalizeRequiredName(input.type) || !validDate(input.date)) throw new ConvexError("INVALID_CERTIFICATE");
+    if (!normalizeRequiredName(input.type) || !isValidPlainDate(input.date)) throw new ConvexError("INVALID_CERTIFICATE");
     if (input.examinerId) {
       const examiner = await ctx.db.get(input.examinerId);
       if (!examiner || examiner.organizationId !== input.organizationId) throw new ConvexError("EXAMINER_NOT_FOUND");
@@ -66,7 +60,7 @@ export const saveHealthDeclaration = mutation({
     await requireMembership(ctx, input.organizationId);
     const athlete = await ctx.db.get(input.athleteId);
     if (!athlete || athlete.organizationId !== input.organizationId) throw new ConvexError("ATHLETE_NOT_FOUND");
-    if (!validDate(input.signedAt) || !normalizeRequiredName(input.fileName)) throw new ConvexError("INVALID_HEALTH_DECLARATION");
+    if (!isValidPlainDate(input.signedAt) || !normalizeRequiredName(input.fileName)) throw new ConvexError("INVALID_HEALTH_DECLARATION");
     const values = { organizationId: input.organizationId, athleteId: input.athleteId, signedAt: input.signedAt, storageId: input.storageId, fileName: input.fileName.trim(), mimeType: input.mimeType, updatedAt: Date.now() };
     if (input.declarationId) {
       const current = await ctx.db.get(input.declarationId);

@@ -2,7 +2,7 @@ import { ConvexError } from "convex/values";
 import { getAuthUserId } from "@convex-dev/auth/server";
 import type { MutationCtx, QueryCtx } from "../_generated/server";
 import type { Id } from "../_generated/dataModel";
-export { isValidBirthDate, normalizeRequiredName } from "./validation";
+export { isValidBirthDate, isValidPlainDate, normalizeRequiredName } from "./validation";
 
 export async function requireMembership(
   ctx: QueryCtx | MutationCtx,
