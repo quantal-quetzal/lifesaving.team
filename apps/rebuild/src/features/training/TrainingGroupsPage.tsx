@@ -56,11 +56,24 @@ type Group = {
   year: number;
   memberIds: string[];
 };
-type Props = { organizationId: string; athletes: Athlete[] };
+type Props = {
+  organizationId: string;
+  athletes: Athlete[];
+  year: number;
+  selectedGroupId: string | null;
+  onYearChange: (year: number) => void;
+  onSelectionChange: (groupId: string | null, year: number) => void;
+};
 
-export function TrainingGroupsPage({ organizationId, athletes }: Props) {
+export function TrainingGroupsPage({
+  organizationId,
+  athletes,
+  year,
+  selectedGroupId,
+  onYearChange,
+  onSelectionChange,
+}: Props) {
   const currentYear = new Date().getFullYear();
-  const [year, setYear] = useState(currentYear);
   const groups = useQuery(api.training.listGroups, {
     organizationId: organizationId as Id<"organizations">,
     year,
@@ -72,12 +85,11 @@ export function TrainingGroupsPage({ organizationId, athletes }: Props) {
   const copyGroupToYear = useMutation(api.training.copyGroupToYear);
   const deleteGroup = useMutation(api.training.deleteGroup);
   const changeMembers = useMutation(api.training.changeMembers);
-  const [selectedId, setSelectedId] = useState<string | null>(null);
   const [editing, setEditing] = useState<Group | null>(null);
   const [deleteTarget, setDeleteTarget] = useState<Group | null>(null);
   const [groupFormOpen, setGroupFormOpen] = useState(false);
   const [membersOpen, setMembersOpen] = useState(false);
-  const group = groups?.find((item) => item.id === selectedId) ?? null;
+  const group = groups?.find((item) => item.id === selectedGroupId) ?? null;
   const athleteById = new Map(athletes.map((item) => [item.id, item]));
   const availableYears = [
     ...new Set([
@@ -151,7 +163,7 @@ export function TrainingGroupsPage({ organizationId, athletes }: Props) {
         <>
           <PageHeader
             backLabel={`Trainingsgruppen · ${group.year}`}
-            onBack={() => setSelectedId(null)}
+            onBack={() => onSelectionChange(null, group.year)}
             title={group.name}
             actions={
               <div className="flex items-center gap-2">
@@ -259,7 +271,7 @@ export function TrainingGroupsPage({ organizationId, athletes }: Props) {
             actions={
               <div className="flex items-center gap-2">
                 <Select
-                  onValueChange={(value) => setYear(Number(value))}
+                  onValueChange={(value) => onYearChange(Number(value))}
                   value={String(year)}
                 >
                   <SelectTrigger aria-label="Jahr auswählen" className="w-28">
@@ -299,7 +311,7 @@ export function TrainingGroupsPage({ organizationId, athletes }: Props) {
                         <button
                           aria-label={`Trainingsgruppe öffnen: ${item.name}`}
                           className="text-left font-bold underline-offset-4 hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
-                          onClick={() => setSelectedId(item.id)}
+                          onClick={() => onSelectionChange(item.id, item.year)}
                           type="button"
                         >
                           {item.name}
@@ -369,7 +381,7 @@ export function TrainingGroupsPage({ organizationId, athletes }: Props) {
                 report(
                   deleteGroup({
                     groupId: deleteTarget.id as Id<"trainingGroups">,
-                  }).then(() => setSelectedId(null)),
+                  }).then(() => onSelectionChange(null, year)),
                   "Gruppe kann nach Beginn der Planung nicht gelöscht werden.",
                 );
                 setDeleteTarget(null);

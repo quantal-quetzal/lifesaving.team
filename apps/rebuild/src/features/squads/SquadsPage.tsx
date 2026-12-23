@@ -25,6 +25,13 @@ import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Input } from "@/components/ui/input";
 import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
+import {
   Dialog,
   DialogContent,
   DialogDescription,
@@ -53,14 +60,23 @@ import {
   PageSection,
 } from "@/components/layout/page-layout";
 import { RowActionsMenu } from "@/components/layout/row-actions-menu";
-import type { Athlete, AthleteAddress, AthleteCertificate, CertificateExaminer, CertificateType } from "@/features/athletes/model";
+import type {
+  Athlete,
+  AthleteAddress,
+  AthleteCertificate,
+  CertificateExaminer,
+  CertificateType,
+} from "@/features/athletes/model";
 import {
   findStartAuthorizationCertificate,
   getMissingStartAuthorizationData,
   getStartAuthorizationProfileChecks,
 } from "@/features/athletes/startAuthorization";
 import type { Organization } from "@/features/organizations/model";
-import type { AthleteHealthDeclaration, HealthDeclarationMimeType } from "@/features/athletes/healthDeclarationModel";
+import type {
+  AthleteHealthDeclaration,
+  HealthDeclarationMimeType,
+} from "@/features/athletes/healthDeclarationModel";
 import { getValidHealthDeclaration } from "@/features/athletes/healthDeclarationState";
 import { fetchPrivateFileBlob } from "@/convex/usePrivateFileUrl";
 import { api } from "../../../convex/_generated/api";
@@ -91,6 +107,9 @@ type Props = {
   onRemoveMembers: (squadId: string, athleteIds: string[]) => boolean;
   onOpenAthlete: (athleteId: string, squadId: string) => void;
   initialSelectedSquadId?: string | null;
+  onSelectionChange: (squadId: string | null) => void;
+  year: number;
+  onYearChange: (year: number) => void;
   onUpdateAthlete: (
     athleteId: string,
     name: string,
@@ -99,9 +118,30 @@ type Props = {
     address: AthleteAddress | null,
     organizationEntryDate: string | null,
   ) => boolean;
-  onSaveCertificate: (athleteId: string, id: string, type: CertificateType, date: string, location: string, examinerId: string | null) => boolean;
-  onSaveAthletePhoto: (athleteId: string, photoUrl: string | null, mimeType: Athlete["passportPhotoMimeType"]) => boolean;
-  onSaveHealthDeclaration: (athleteId: string, id: string, signedAt: string, file: { fileUrl: string; storageId?: string; fileName: string; mimeType: HealthDeclarationMimeType }) => boolean;
+  onSaveCertificate: (
+    athleteId: string,
+    id: string,
+    type: CertificateType,
+    date: string,
+    location: string,
+    examinerId: string | null,
+  ) => boolean;
+  onSaveAthletePhoto: (
+    athleteId: string,
+    photoUrl: string | null,
+    mimeType: Athlete["passportPhotoMimeType"],
+  ) => boolean;
+  onSaveHealthDeclaration: (
+    athleteId: string,
+    id: string,
+    signedAt: string,
+    file: {
+      fileUrl: string;
+      storageId?: string;
+      fileName: string;
+      mimeType: HealthDeclarationMimeType;
+    },
+  ) => boolean;
 };
 
 function safeDownloadName(value: string, fallback: string): string {
@@ -186,6 +226,9 @@ export function SquadsPage({
   onRemoveMembers,
   onOpenAthlete,
   initialSelectedSquadId = null,
+  onSelectionChange,
+  year,
+  onYearChange,
   onUpdateAthlete,
   onSaveCertificate,
   onSaveAthletePhoto,
@@ -194,16 +237,16 @@ export function SquadsPage({
   const authToken = useAuthToken();
   const generateUploadUrl = useMutation(api.records.generateUploadUrl);
   const publishSignaturePacket = useMutation(api.signatures.publish);
-  const [selectedSquadId, setSelectedSquadId] = useState<string | null>(
-    initialSelectedSquadId,
-  );
+  const selectedSquadId = initialSelectedSquadId ?? null;
   const [formOpen, setFormOpen] = useState(false);
   const [editingSquad, setEditingSquad] = useState<CompetitionSquad>();
   const [deleteTarget, setDeleteTarget] = useState<CompetitionSquad>();
   const [addMembersOpen, setAddMembersOpen] = useState(false);
   const [selectedMemberIds, setSelectedMemberIds] = useState<string[]>([]);
   const [removeMembersOpen, setRemoveMembersOpen] = useState(false);
-  const [completingMemberId, setCompletingMemberId] = useState<string | null>(null);
+  const [completingMemberId, setCompletingMemberId] = useState<string | null>(
+    null,
+  );
   const [bulkPrintPending, setBulkPrintPending] = useState(false);
   const [signaturePending, setSignaturePending] = useState(false);
   const [signatureLink, setSignatureLink] = useState<string | null>(null);
@@ -219,6 +262,14 @@ export function SquadsPage({
     (item) =>
       item.id === selectedSquadId && item.organizationId === organizationId,
   );
+  const visibleSquads = squads.filter((item) => item.year === year);
+  const availableYears = [
+    ...new Set([
+      new Date().getFullYear(),
+      ...(new Date().getMonth() >= 11 ? [new Date().getFullYear() + 1] : []),
+      ...squads.map((item) => item.year),
+    ]),
+  ].sort((a, b) => b - a);
   const signaturePackets = useQuery(
     api.signatures.listForSquad,
     squad ? { squadId: squad.id as Id<"squads"> } : "skip",
@@ -228,7 +279,7 @@ export function SquadsPage({
     ? getSquadMembers(memberships, athletes, organizationId, squad.id)
     : [];
   const completingMember = completingMemberId
-    ? athletes.find((athlete) => athlete.id === completingMemberId) ?? null
+    ? (athletes.find((athlete) => athlete.id === completingMemberId) ?? null)
     : null;
   const memberIds = new Set(
     memberships
@@ -251,6 +302,10 @@ export function SquadsPage({
     setFormOpen(true);
   }
 
+  function selectSquad(squadId: string | null) {
+    onSelectionChange(squadId);
+  }
+
   function startEdit(target: CompetitionSquad) {
     setEditingSquad(target);
     setFormOpen(true);
@@ -264,7 +319,7 @@ export function SquadsPage({
   function confirmDeleteSquad() {
     if (!deleteTarget) return;
     if (onDeleteSquad(deleteTarget.id) && selectedSquadId === deleteTarget.id)
-      setSelectedSquadId(null);
+      selectSquad(null);
     setDeleteTarget(undefined);
   }
 
@@ -294,7 +349,8 @@ export function SquadsPage({
     if (!qualifyingCertificate) return;
 
     let preparedFiles:
-      Awaited<ReturnType<typeof prepareStartAuthorizationFiles>> | undefined;
+      | Awaited<ReturnType<typeof prepareStartAuthorizationFiles>>
+      | undefined;
     try {
       const response = await fetch("/forms/start-authorization-template.pdf");
       if (!response.ok) throw new Error("Vorlage konnte nicht geladen werden.");
@@ -303,8 +359,9 @@ export function SquadsPage({
         member,
         healthDeclaration,
       );
-      const { createStartAuthorizationPdf } =
-        await import("@/features/athletes/startAuthorizationPdf");
+      const { createStartAuthorizationPdf } = await import(
+        "@/features/athletes/startAuthorizationPdf"
+      );
       const pdfBytes = await createStartAuthorizationPdf(
         new Uint8Array(await response.arrayBuffer()),
         {
@@ -387,8 +444,9 @@ export function SquadsPage({
     try {
       const response = await fetch("/forms/start-authorization-template.pdf");
       if (!response.ok) throw new Error("Vorlage konnte nicht geladen werden.");
-      const { createCombinedStartAuthorizationPdf } =
-        await import("@/features/athletes/startAuthorizationPdf");
+      const { createCombinedStartAuthorizationPdf } = await import(
+        "@/features/athletes/startAuthorizationPdf"
+      );
       const readyRecords = selectedRecords.flatMap(
         ({ athlete, qualifyingCertificate, healthDeclaration }) =>
           qualifyingCertificate
@@ -486,7 +544,8 @@ export function SquadsPage({
     }
     setSignaturePending(true);
     let preparedFiles:
-      Awaited<ReturnType<typeof prepareStartAuthorizationFiles>> | undefined;
+      | Awaited<ReturnType<typeof prepareStartAuthorizationFiles>>
+      | undefined;
     try {
       const [startTemplateResponse, healthTemplateResponse] = await Promise.all(
         [
@@ -501,8 +560,9 @@ export function SquadsPage({
         member,
         null,
       );
-      const { createStartAuthorizationPdf } =
-        await import("@/features/athletes/startAuthorizationPdf");
+      const { createStartAuthorizationPdf } = await import(
+        "@/features/athletes/startAuthorizationPdf"
+      );
       const [startBytes, healthBytes] = await Promise.all([
         createStartAuthorizationPdf(
           new Uint8Array(await startTemplateResponse.arrayBuffer()),
@@ -591,7 +651,7 @@ export function SquadsPage({
             backLabel="Kader"
             description={`Wettkampfjahr ${squad.year}`}
             onBack={() => {
-              setSelectedSquadId(null);
+              selectSquad(null);
               setSelectedMemberIds([]);
             }}
             title={squad.name}
@@ -709,7 +769,7 @@ export function SquadsPage({
                       );
                       const photoAvailable = Boolean(
                         member.passportPhotoStorageId ||
-                        member.passportPhotoUrl,
+                          member.passportPhotoUrl,
                       );
                       const packet = signaturePackets?.find(
                         (item) => item.athleteId === member.id,
@@ -744,7 +804,9 @@ export function SquadsPage({
                               healthDeclaration,
                             )
                           }
-                          onCompleteRequirements={() => setCompletingMemberId(member.id)}
+                          onCompleteRequirements={() =>
+                            setCompletingMemberId(member.id)
+                          }
                           onOpen={() => onOpenAthlete(member.id, squad.id)}
                           onSelect={(checked) =>
                             setSelectedMemberIds((current) =>
@@ -809,17 +871,52 @@ export function SquadsPage({
           </AlertDialog>
           {completingMember && squad && (
             <AthleteRequirementDialog
-              addressComplete={getStartAuthorizationProfileChecks(completingMember.address, completingMember.organizationEntryDate).addressComplete}
+              addressComplete={
+                getStartAuthorizationProfileChecks(
+                  completingMember.address,
+                  completingMember.organizationEntryDate,
+                ).addressComplete
+              }
               athlete={completingMember}
               examiners={examiners}
-              hasCertificate={Boolean(findStartAuthorizationCertificate(completingMember.dateOfBirth, certificates.filter((item) => item.organizationId === organizationId && item.athleteId === completingMember.id), `${squad.year}-12-31`))}
-              hasHealthDeclaration={Boolean(getValidHealthDeclaration(healthDeclarations, organizationId, completingMember.id, squad.year))}
+              hasCertificate={Boolean(
+                findStartAuthorizationCertificate(
+                  completingMember.dateOfBirth,
+                  certificates.filter(
+                    (item) =>
+                      item.organizationId === organizationId &&
+                      item.athleteId === completingMember.id,
+                  ),
+                  `${squad.year}-12-31`,
+                ),
+              )}
+              hasHealthDeclaration={Boolean(
+                getValidHealthDeclaration(
+                  healthDeclarations,
+                  organizationId,
+                  completingMember.id,
+                  squad.year,
+                ),
+              )}
               key={`${completingMember.id}-${completingMember.dateOfBirth}-${completingMember.organizationEntryDate}-${completingMember.passportPhotoStorageId}-${certificates.length}-${healthDeclarations.length}`}
-              onOpenChange={(open) => { if (!open) setCompletingMemberId(null); }}
+              onOpenChange={(open) => {
+                if (!open) setCompletingMemberId(null);
+              }}
               onSaveCertificate={onSaveCertificate}
               onSaveHealthDeclaration={onSaveHealthDeclaration}
-              onSavePhoto={(athleteId, url, mimeType) => onSaveAthletePhoto(athleteId, url, mimeType)}
-              onSaveProfile={(athlete, dateOfBirth, address, entryDate) => onUpdateAthlete(athlete.id, athlete.name, dateOfBirth, athlete.gender, address, entryDate)}
+              onSavePhoto={(athleteId, url, mimeType) =>
+                onSaveAthletePhoto(athleteId, url, mimeType)
+              }
+              onSaveProfile={(athlete, dateOfBirth, address, entryDate) =>
+                onUpdateAthlete(
+                  athlete.id,
+                  athlete.name,
+                  dateOfBirth,
+                  athlete.gender,
+                  address,
+                  entryDate,
+                )
+              }
               open
               year={squad.year}
             />
@@ -829,15 +926,35 @@ export function SquadsPage({
         <>
           <PageHeader
             actions={
-              <Button onClick={startCreate} size="sm">
-                <Plus aria-hidden="true" />
-                Kader anlegen
-              </Button>
+              <div className="flex items-center gap-2">
+                <Select
+                  onValueChange={(value) => onYearChange(Number(value))}
+                  value={String(year)}
+                >
+                  <SelectTrigger
+                    aria-label="Kaderjahr auswählen"
+                    className="w-28"
+                  >
+                    <SelectValue />
+                  </SelectTrigger>
+                  <SelectContent>
+                    {availableYears.map((item) => (
+                      <SelectItem key={item} value={String(item)}>
+                        {item}
+                      </SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
+                <Button onClick={startCreate} size="sm">
+                  <Plus aria-hidden="true" />
+                  Kader anlegen
+                </Button>
+              </div>
             }
             description="Wettkämpfe und Startberechtigungen organisieren"
             title="Kader"
           />
-          {squads.length ? (
+          {visibleSquads.length ? (
             <ContentPanel padded={false}>
               <Table aria-label="Kader">
                 <TableHeader>
@@ -851,7 +968,7 @@ export function SquadsPage({
                   </TableRow>
                 </TableHeader>
                 <TableBody>
-                  {squads.map((item) => {
+                  {visibleSquads.map((item) => {
                     const count = memberships.filter(
                       (membership) =>
                         membership.organizationId === organizationId &&
@@ -861,7 +978,7 @@ export function SquadsPage({
                       <TableRow
                         className="cursor-pointer"
                         key={item.id}
-                        onClick={() => setSelectedSquadId(item.id)}
+                        onClick={() => selectSquad(item.id)}
                       >
                         <TableHead scope="row">
                           <Button
@@ -869,7 +986,7 @@ export function SquadsPage({
                             className="h-auto min-h-0 p-0 font-bold text-ink underline decoration-transparent underline-offset-2 hover:decoration-current"
                             onClick={(event) => {
                               event.stopPropagation();
-                              setSelectedSquadId(item.id);
+                              selectSquad(item.id);
                             }}
                             size="sm"
                             variant="link"
@@ -905,7 +1022,9 @@ export function SquadsPage({
             </ContentPanel>
           ) : (
             <ContentPanel className="max-w-3xl">
-              <p className="font-semibold text-ink-soft">Keine Kader</p>
+              <p className="font-semibold text-ink-soft">
+                Keine Kader für {year}
+              </p>
             </ContentPanel>
           )}
         </>
@@ -913,6 +1032,7 @@ export function SquadsPage({
 
       {formOpen && (
         <SquadFormDialog
+          defaultYear={year}
           onOpenChange={closeForm}
           onSave={onSaveSquad}
           open={formOpen}

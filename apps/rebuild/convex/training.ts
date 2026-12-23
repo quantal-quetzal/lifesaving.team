@@ -64,6 +64,35 @@ export const listYears = query({
   },
 });
 
+export const listNavigationGroups = query({
+  args: {
+    organizationId: v.id("organizations"),
+    years: v.array(v.number()),
+  },
+  handler: async (ctx, { organizationId, years }) => {
+    await requireMembership(ctx, organizationId);
+    const groups = await Promise.all(
+      [...new Set(years)]
+        .filter((year) => Number.isInteger(year) && year >= 1900 && year <= 2200)
+        .map((year) =>
+          ctx.db
+            .query("trainingGroups")
+            .withIndex("by_organization_and_year_and_name", (q) =>
+              q.eq("organizationId", organizationId).eq("year", year),
+            )
+            .collect(),
+        ),
+    );
+    return groups.flatMap((rows) =>
+      rows.map((group) => ({
+        id: group._id,
+        name: group.name,
+        year: group.year,
+      })),
+    );
+  },
+});
+
 export const saveGroup = mutation({
   args: {
     organizationId: v.id("organizations"),

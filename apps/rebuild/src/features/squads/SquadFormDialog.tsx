@@ -13,15 +13,20 @@ import type { CompetitionSquad } from "./model";
 type Props = {
   open: boolean;
   squad?: CompetitionSquad;
+  defaultYear?: number;
   onOpenChange: (open: boolean) => void;
   onSave: (id: string, name: string, year: number) => boolean;
 };
 
-export function SquadFormDialog({ open, squad, onOpenChange, onSave }: Props) {
+export function SquadFormDialog({
+  open,
+  squad,
+  defaultYear = new Date().getFullYear(),
+  onOpenChange,
+  onSave,
+}: Props) {
   const [name, setName] = useState(squad?.name ?? "");
-  const [year, setYear] = useState(
-    String(squad?.year ?? new Date().getFullYear()),
-  );
+  const [year, setYear] = useState(String(squad?.year ?? defaultYear));
   const [error, setError] = useState("");
 
   function submit(event: FormEvent<HTMLFormElement>) {

@@ -1,4 +1,6 @@
 import { lazy, Suspense, useState } from "react";
+import { useNavigate } from "@tanstack/react-router";
+import { useQuery } from "convex/react";
 import {
   Check,
   ChevronsUpDown,
@@ -29,6 +31,9 @@ import {
   SidebarMenu,
   SidebarMenuButton,
   SidebarMenuItem,
+  SidebarMenuSub,
+  SidebarMenuSubButton,
+  SidebarMenuSubItem,
   SidebarProvider,
   SidebarTrigger,
 } from "@/components/ui/sidebar";
@@ -59,11 +64,12 @@ import type {
   CompetitionSquad,
   SquadMembership,
 } from "@/features/squads/model";
-import type { Doc } from "../../../convex/_generated/dataModel";
+import type { Doc, Id } from "../../../convex/_generated/dataModel";
 import type { FunctionReturnType } from "convex/server";
 import { api } from "../../../convex/_generated/api";
 import { OrganizationAdministration } from "@/features/organizations/OrganizationAdministration";
 import { OverviewPage } from "@/features/workspace/OverviewPage";
+import type { WorkspaceRouteState } from "@/features/workspace/routeState";
 
 const SquadsPage = lazy(() =>
   import("@/features/squads/SquadsPage").then((module) => ({
@@ -77,6 +83,7 @@ const TrainingGroupsPage = lazy(() =>
 );
 
 type WorkspaceProps = {
+  route: WorkspaceRouteState;
   organizations: OrganizationAccess[];
   activeOrganization: OrganizationAccess | null;
   athletes: Athlete[];
@@ -153,6 +160,7 @@ type WorkspaceProps = {
 };
 
 export function Workspace({
+  route,
   organizations,
   activeOrganization,
   athletes,
@@ -183,23 +191,60 @@ export function Workspace({
   organizationMembers,
   organizationInvitations,
 }: WorkspaceProps) {
-  const [createOrganizationOpen, setCreateOrganizationOpen] = useState(false);
-  const [activeSection, setActiveSection] = useState<
-    "overview" | "athletes" | "squads" | "organization" | "training"
-  >("overview");
-  const [selectedAthleteId, setSelectedAthleteId] = useState<string | null>(
-    null,
+  const navigate = useNavigate();
+  const now = new Date();
+  const currentYear = now.getFullYear();
+  const navigationYears =
+    now.getMonth() >= 11 ? [currentYear, currentYear + 1] : [currentYear];
+  const navigationTrainingGroups = useQuery(
+    api.training.listNavigationGroups,
+    activeOrganization
+      ? {
+          organizationId: activeOrganization.organization
+            .id as Id<"organizations">,
+          years: navigationYears,
+        }
+      : "skip",
   );
-  const [athleteReturn, setAthleteReturn] = useState<
-    { section: "athletes" } | { section: "squads"; squadId: string }
-  >({ section: "athletes" });
+  const [createOrganizationOpen, setCreateOrganizationOpen] = useState(false);
+  const activeSection = route.section;
   const selectedAthlete =
-    athletes.find(({ id }) => id === selectedAthleteId) ?? null;
+    route.section === "athletes" && route.athleteId
+      ? (athletes.find(({ id }) => id === route.athleteId) ?? null)
+      : null;
+  const navigationTarget =
+    route.section === "squads" && route.squadId
+      ? { type: "squad" as const, id: route.squadId }
+      : route.section === "training" && route.groupId
+        ? { type: "training" as const, id: route.groupId }
+        : null;
+  const navigationSquads = squads
+    .filter((squad) => navigationYears.includes(squad.year))
+    .sort((a, b) => b.year - a.year || a.name.localeCompare(b.name, "de"));
 
   function changeOrganization(organizationId: string) {
-    setSelectedAthleteId(null);
-    setAthleteReturn({ section: "athletes" });
+    void navigate({ to: "/" });
     onOrganizationChange(organizationId);
+  }
+
+  function openSquad(squad?: { id: string; year: number }) {
+    if (squad)
+      void navigate({
+        to: "/squads/$squadId",
+        params: { squadId: squad.id },
+        search: { year: squad.year },
+      });
+    else void navigate({ to: "/squads", search: { year: currentYear } });
+  }
+
+  function openTrainingGroup(group?: { id: string; year: number }) {
+    if (group)
+      void navigate({
+        to: "/training/$groupId",
+        params: { groupId: group.id },
+        search: { year: group.year },
+      });
+    else void navigate({ to: "/training", search: { year: currentYear } });
   }
 
   return (
@@ -277,10 +322,7 @@ export function Workspace({
                   Organisation erstellen
                 </DropdownMenuItem>
                 <DropdownMenuItem
-                  onSelect={() => {
-                    setActiveSection("organization");
-                    setSelectedAthleteId(null);
-                  }}
+                  onSelect={() => void navigate({ to: "/organization" })}
                 >
                   <Settings aria-hidden="true" />
                   Organisation verwalten
@@ -294,10 +336,7 @@ export function Workspace({
             <SidebarMenuItem>
               <SidebarMenuButton
                 isActive={activeSection === "overview"}
-                onClick={() => {
-                  setActiveSection("overview");
-                  setSelectedAthleteId(null);
-                }}
+                onClick={() => void navigate({ to: "/" })}
               >
                 <LayoutDashboard aria-hidden="true" />
                 <span>Übersicht</span>
@@ -306,11 +345,7 @@ export function Workspace({
             <SidebarMenuItem>
               <SidebarMenuButton
                 isActive={activeSection === "athletes"}
-                onClick={() => {
-                  setActiveSection("athletes");
-                  setSelectedAthleteId(null);
-                  setAthleteReturn({ section: "athletes" });
-                }}
+                onClick={() => void navigate({ to: "/athletes" })}
               >
                 <UsersRound aria-hidden="true" />
                 <span>Athlet:innen</span>
@@ -319,26 +354,79 @@ export function Workspace({
             <SidebarMenuItem>
               <SidebarMenuButton
                 isActive={activeSection === "squads"}
-                onClick={() => {
-                  setActiveSection("squads");
-                  setSelectedAthleteId(null);
-                }}
+                onClick={() => openSquad()}
               >
                 <Trophy aria-hidden="true" />
                 <span>Kader</span>
               </SidebarMenuButton>
+              {navigationSquads.length > 0 && (
+                <SidebarMenuSub>
+                  {navigationSquads.map((squad) => (
+                    <SidebarMenuSubItem key={squad.id}>
+                      <SidebarMenuSubButton
+                        asChild
+                        isActive={
+                          navigationTarget?.type === "squad" &&
+                          navigationTarget.id === squad.id
+                        }
+                        title={`${squad.name} · ${squad.year}`}
+                      >
+                        <button
+                          onClick={() =>
+                            openSquad({ id: squad.id, year: squad.year })
+                          }
+                          type="button"
+                        >
+                          <span>{squad.name}</span>
+                          <span className="ml-auto shrink-0 text-[10px] text-sidebar-foreground/60">
+                            {squad.year}
+                          </span>
+                        </button>
+                      </SidebarMenuSubButton>
+                    </SidebarMenuSubItem>
+                  ))}
+                </SidebarMenuSub>
+              )}
             </SidebarMenuItem>
             <SidebarMenuItem>
               <SidebarMenuButton
                 isActive={activeSection === "training"}
-                onClick={() => {
-                  setActiveSection("training");
-                  setSelectedAthleteId(null);
-                }}
+                onClick={() => openTrainingGroup()}
               >
                 <Dumbbell aria-hidden="true" />
                 <span>Trainingsgruppen</span>
               </SidebarMenuButton>
+              {!!navigationTrainingGroups?.length && (
+                <SidebarMenuSub>
+                  {navigationTrainingGroups.map((group) => (
+                    <SidebarMenuSubItem key={group.id}>
+                      <SidebarMenuSubButton
+                        asChild
+                        isActive={
+                          navigationTarget?.type === "training" &&
+                          navigationTarget.id === group.id
+                        }
+                        title={`${group.name} · ${group.year}`}
+                      >
+                        <button
+                          onClick={() =>
+                            openTrainingGroup({
+                              id: group.id,
+                              year: group.year,
+                            })
+                          }
+                          type="button"
+                        >
+                          <span>{group.name}</span>
+                          <span className="ml-auto shrink-0 text-[10px] text-sidebar-foreground/60">
+                            {group.year}
+                          </span>
+                        </button>
+                      </SidebarMenuSubButton>
+                    </SidebarMenuSubItem>
+                  ))}
+                </SidebarMenuSub>
+              )}
             </SidebarMenuItem>
           </SidebarMenu>
         </SidebarContent>
@@ -386,11 +474,12 @@ export function Workspace({
               certificates={certificates}
               squads={squads}
               memberships={squadMemberships}
-              onOpenAthlete={(athleteId) => {
-                setAthleteReturn({ section: "athletes" });
-                setActiveSection("athletes");
-                setSelectedAthleteId(athleteId);
-              }}
+              onOpenAthlete={(athleteId) =>
+                void navigate({
+                  to: "/athletes/$athleteId",
+                  params: { athleteId },
+                })
+              }
             />
           ) : activeSection === "athletes" && selectedAthlete ? (
             <AthleteDetailsPage
@@ -434,16 +523,25 @@ export function Workspace({
                 onSaveAthletePhoto(selectedAthlete.id, photoUrl, mimeType)
               }
               backLabel={
-                athleteReturn.section === "squads" ? "Kader" : "Athlet:innen"
+                route.section === "athletes" && route.from === "squads"
+                  ? "Kader"
+                  : "Athlet:innen"
               }
               canAccessSignedDocuments={
                 activeOrganization.membership.role !== "COACH"
               }
               onBack={() => {
-                setSelectedAthleteId(null);
-                if (athleteReturn.section === "squads") {
-                  setActiveSection("squads");
-                }
+                if (
+                  route.section === "athletes" &&
+                  route.from === "squads" &&
+                  route.squadId
+                )
+                  void navigate({
+                    to: "/squads/$squadId",
+                    params: { squadId: route.squadId },
+                    search: { year: route.year ?? currentYear },
+                  });
+                else void navigate({ to: "/athletes" });
               }}
             />
           ) : activeSection === "athletes" ? (
@@ -451,10 +549,12 @@ export function Workspace({
               athletes={athletes}
               onCreateAthlete={onCreateAthlete}
               onSetArchived={onSetAthleteArchived}
-              onSelectAthlete={(athleteId) => {
-                setAthleteReturn({ section: "athletes" });
-                setSelectedAthleteId(athleteId);
-              }}
+              onSelectAthlete={(athleteId) =>
+                void navigate({
+                  to: "/athletes/$athleteId",
+                  params: { athleteId },
+                })
+              }
             />
           ) : activeSection === "organization" && activeOrganizationDoc ? (
             <OrganizationAdministration
@@ -473,11 +573,34 @@ export function Workspace({
               }
             >
               <TrainingGroupsPage
+                key={`${activeOrganization.organization.id}:${route.section === "training" ? route.year : currentYear}`}
                 organizationId={activeOrganization.organization.id}
                 athletes={getOrganizationAthletes(
                   athletes,
                   activeOrganization.organization.id,
                 )}
+                year={route.section === "training" ? route.year : currentYear}
+                selectedGroupId={
+                  route.section === "training" ? (route.groupId ?? null) : null
+                }
+                onYearChange={(nextYear) =>
+                  void navigate({
+                    to: "/training",
+                    search: { year: nextYear },
+                  })
+                }
+                onSelectionChange={(id, selectedYear) =>
+                  id
+                    ? void navigate({
+                        to: "/training/$groupId",
+                        params: { groupId: id },
+                        search: { year: selectedYear },
+                      })
+                    : void navigate({
+                        to: "/training",
+                        search: { year: selectedYear },
+                      })
+                }
               />
             </Suspense>
           ) : (
@@ -492,7 +615,7 @@ export function Workspace({
                 certificates={certificates}
                 examiners={examiners}
                 healthDeclarations={healthDeclarations}
-                key={activeOrganization.organization.id}
+                key={`${activeOrganization.organization.id}:${route.section === "squads" ? `${route.year}:${route.squadId ?? "list"}` : currentYear}`}
                 athletes={getOrganizationAthletes(
                   athletes,
                   activeOrganization.organization.id,
@@ -502,17 +625,32 @@ export function Workspace({
                 onAddMembers={onAddSquadMembers}
                 onDeleteSquad={onDeleteSquad}
                 onOpenAthlete={(athleteId, squadId) => {
-                  setAthleteReturn({
-                    section: "squads",
-                    squadId,
+                  const squad = squads.find((item) => item.id === squadId);
+                  void navigate({
+                    to: "/athletes/$athleteId",
+                    params: { athleteId },
+                    search: {
+                      from: "squads",
+                      squadId,
+                      year: squad?.year ?? currentYear,
+                    },
                   });
-                  setActiveSection("athletes");
-                  setSelectedAthleteId(athleteId);
                 }}
                 initialSelectedSquadId={
-                  athleteReturn.section === "squads"
-                    ? athleteReturn.squadId
-                    : null
+                  route.section === "squads" ? (route.squadId ?? null) : null
+                }
+                onSelectionChange={(id) =>
+                  id
+                    ? openSquad(squads.find((item) => item.id === id))
+                    : void navigate({
+                        to: "/squads",
+                        search: {
+                          year:
+                            route.section === "squads"
+                              ? route.year
+                              : currentYear,
+                        },
+                      })
                 }
                 onUpdateAthlete={onUpdateAthlete}
                 onSaveCertificate={onSaveCertificate}
@@ -521,6 +659,10 @@ export function Workspace({
                 onRemoveMembers={onRemoveSquadMembers}
                 onSaveSquad={onSaveSquad}
                 organizationId={activeOrganization.organization.id}
+                year={route.section === "squads" ? route.year : currentYear}
+                onYearChange={(nextYear) =>
+                  void navigate({ to: "/squads", search: { year: nextYear } })
+                }
                 squads={getOrganizationSquads(
                   squads,
                   activeOrganization.organization.id,
