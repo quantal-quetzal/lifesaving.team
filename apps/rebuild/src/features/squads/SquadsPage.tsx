@@ -1,10 +1,16 @@
 import { useState } from "react";
 import { useAuthToken } from "@convex-dev/auth/react";
 import {
+  BookUser,
+  Cake,
+  Camera,
   Download,
+  HeartPulse,
+  LogIn,
   MoreHorizontal,
   Pencil,
   Plus,
+  ShieldCheck,
   Trash2,
   Trophy,
   UserPlus,
@@ -91,6 +97,28 @@ function safeDownloadName(value: string, fallback: string): string {
       .normalize("NFKD")
       .replace(/[^a-zA-Z0-9-]+/g, "-")
       .replace(/^-|-$/g, "") || fallback
+  );
+}
+
+function RequirementStatusIcon({
+  label,
+  complete,
+  icon: Icon,
+}: {
+  label: string;
+  complete: boolean;
+  icon: typeof BookUser;
+}) {
+  const statusLabel = `${label}: ${complete ? "vollständig" : "fehlt"}`;
+  return (
+    <span
+      aria-label={statusLabel}
+      className={complete ? "text-emerald-700" : "text-muted-foreground"}
+      role="listitem"
+      title={statusLabel}
+    >
+      <Icon aria-hidden="true" className="size-4" />
+    </span>
   );
 }
 
@@ -513,8 +541,7 @@ export function SquadsPage({
                       <TableHead className="hidden sm:table-cell">
                         Geburtsdatum
                       </TableHead>
-                      <TableHead>Abzeichen ({squad.year})</TableHead>
-                      <TableHead>Weitere Angaben</TableHead>
+                      <TableHead>Unterlagen ({squad.year})</TableHead>
                       <TableHead>
                         <span className="sr-only">Dokumente</span>
                       </TableHead>
@@ -542,6 +569,17 @@ export function SquadsPage({
                         organizationId,
                         member.id,
                         squad.year,
+                      );
+                      const photoAvailable = Boolean(
+                        member.passportPhotoStorageId || member.passportPhotoUrl,
+                      );
+                      const profileComplete = Boolean(
+                        profileChecks.addressComplete &&
+                          profileChecks.organizationEntryDateSet &&
+                          member.dateOfBirth,
+                      );
+                      const documentsComplete = Boolean(
+                        qualifyingCertificate && photoAvailable && healthDeclaration,
                       );
 
                       return (
@@ -574,66 +612,57 @@ export function SquadsPage({
                             {member.dateOfBirth ? formatPlainDate(member.dateOfBirth) : "–"}
                           </TableCell>
                           <TableCell>
-                            {qualifyingCertificate ? (
-                              <div>
-                                <p className="font-semibold">Vorhanden</p>
-                                <p className="text-xs text-ink-soft">
-                                  {qualifyingCertificate.certificate.type} ·{" "}
-                                  {formatPlainDate(qualifyingCertificate.certificate.date)}
-                                </p>
+                            <div
+                              aria-label={`${member.name}: Vollständigkeit der Unterlagen`}
+                              className="flex items-center gap-2"
+                              role="list"
+                            >
+                              <RequirementStatusIcon
+                                complete={Boolean(member.dateOfBirth)}
+                                icon={Cake}
+                                label="Geburtsdatum"
+                              />
+                              <RequirementStatusIcon
+                                complete={profileChecks.addressComplete}
+                                icon={BookUser}
+                                label="Adresse"
+                              />
+                              <RequirementStatusIcon
+                                complete={profileChecks.organizationEntryDateSet}
+                                icon={LogIn}
+                                label="Eintrittsdatum"
+                              />
+                              <RequirementStatusIcon
+                                complete={photoAvailable}
+                                icon={Camera}
+                                label="Foto"
+                              />
+                              <RequirementStatusIcon
+                                complete={Boolean(qualifyingCertificate)}
+                                icon={ShieldCheck}
+                                label="Gültiges Abzeichen"
+                              />
+                              <RequirementStatusIcon
+                                complete={Boolean(healthDeclaration)}
+                                icon={HeartPulse}
+                                label="Gültige Gesundheitserklärung"
+                              />
+                            </div>
+                            {qualifyingCertificate && (
+                              <p className="mt-1 text-xs text-ink-soft">
+                                {qualifyingCertificate.certificate.type} ·{" "}
+                                {formatPlainDate(qualifyingCertificate.certificate.date)}
                                 {qualifyingCertificate.combinedExercise && (
-                                  <p className="text-xs text-ink-soft">
-                                    Kombi:{" "}
+                                  <>
+                                    {" · Kombi "}
                                     {formatPlainDate(qualifyingCertificate.combinedExercise.date)}
-                                  </p>
+                                  </>
                                 )}
-                              </div>
-                            ) : (
-                              <div>
-                                <p className="font-semibold text-destructive">
-                                  Fehlt
-                                </p>
-                                <p className="text-xs text-ink-soft">
-                                  {member.dateOfBirth
-                                    ? "Kein gültiges Abzeichen"
-                                    : "Geburtsdatum fehlt"}
-                                </p>
-                              </div>
+                              </p>
                             )}
-                          </TableCell>
-                          <TableCell>
-                            <dl className="grid gap-1 text-xs">
-                              <div className="flex flex-wrap gap-x-1">
-                                <dt className="text-ink-soft">Adresse:</dt>
-                                <dd
-                                  className={
-                                    profileChecks.addressComplete
-                                      ? "font-semibold text-green-800"
-                                      : "font-semibold text-destructive"
-                                  }
-                                >
-                                  {profileChecks.addressComplete
-                                    ? "vollständig"
-                                    : "unvollständig"}
-                                </dd>
-                              </div>
-                              <div className="flex flex-wrap gap-x-1">
-                                <dt className="text-ink-soft">Eintritt:</dt>
-                                <dd
-                                  className={
-                                    profileChecks.organizationEntryDateSet
-                                      ? "font-semibold text-green-800"
-                                      : "font-semibold text-destructive"
-                                  }
-                                >
-                                  {profileChecks.organizationEntryDateSet
-                                    ? "gesetzt"
-                                    : "fehlt"}
-                                </dd>
-                              </div>
-                            </dl>
-                            {(!profileChecks.addressComplete ||
-                              !profileChecks.organizationEntryDateSet) && (
+                            {(!profileComplete || !documentsComplete) && (
+                              <div className="mt-1 flex flex-wrap gap-x-3 gap-y-1">
+                                {!profileComplete && (
                               <Button
                                 className="mt-1 h-auto min-h-0 px-0 py-0 text-xs"
                                 onClick={() => setEditingMember(member)}
@@ -643,6 +672,18 @@ export function SquadsPage({
                                 <Pencil aria-hidden="true" />
                                 Angaben ergänzen
                               </Button>
+                                )}
+                                {!documentsComplete && (
+                                  <Button
+                                    className="mt-1 h-auto min-h-0 px-0 py-0 text-xs"
+                                    onClick={() => onOpenAthlete(member.id, squad.id)}
+                                    size="sm"
+                                    variant="link"
+                                  >
+                                    Unterlagen öffnen
+                                  </Button>
+                                )}
+                              </div>
                             )}
                           </TableCell>
                           <TableCell>
