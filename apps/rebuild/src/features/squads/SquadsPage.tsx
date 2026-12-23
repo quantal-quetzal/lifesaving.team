@@ -1,19 +1,23 @@
 import { useState } from "react";
+import { useMutation, useQuery } from "convex/react";
 import { useAuthToken } from "@convex-dev/auth/react";
 import {
   BookUser,
   Cake,
   Camera,
   Download,
+  FileSignature,
   HeartPulse,
   LogIn,
   MoreHorizontal,
+  PenLine,
   Pencil,
   Plus,
   ShieldCheck,
   Trash2,
   Trophy,
   UserPlus,
+  UsersRound,
 } from "lucide-react";
 import {
   AlertDialog,
@@ -27,6 +31,15 @@ import {
 } from "@/components/ui/alert-dialog";
 import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
+import { Input } from "@/components/ui/input";
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+} from "@/components/ui/dialog";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -61,6 +74,9 @@ import type { Organization } from "@/features/organizations/model";
 import type { AthleteHealthDeclaration } from "@/features/athletes/healthDeclarationModel";
 import { getValidHealthDeclaration } from "@/features/athletes/healthDeclarationState";
 import { fetchPrivateFileBlob } from "@/convex/usePrivateFileUrl";
+import { api } from "../../../convex/_generated/api";
+import type { Id } from "../../../convex/_generated/dataModel";
+import { createHealthDeclarationDraftPdf } from "@/features/signatures/createHealthDeclarationDraftPdf";
 import { toast } from "sonner";
 import { AddSquadMembersDialog } from "./AddSquadMembersDialog";
 import type { CompetitionSquad, SquadMembership } from "./model";
@@ -146,7 +162,8 @@ async function prepareStartAuthorizationFiles(
     let preparedAthlete = athlete;
     let preparedDeclaration = healthDeclaration;
     if (athlete.passportPhotoStorageId) {
-      if (!authToken) throw new Error("Anmeldung für privaten Fotoabruf fehlt.");
+      if (!authToken)
+        throw new Error("Anmeldung für privaten Fotoabruf fehlt.");
       const photoBlob = await fetchPrivateFileBlob(authToken, {
         kind: "athlete-photo",
         athleteId: athlete.id,
@@ -157,7 +174,8 @@ async function prepareStartAuthorizationFiles(
       preparedAthlete = { ...athlete, passportPhotoUrl };
     }
     if (healthDeclaration?.storageId) {
-      if (!authToken) throw new Error("Anmeldung für privaten Dokumentabruf fehlt.");
+      if (!authToken)
+        throw new Error("Anmeldung für privaten Dokumentabruf fehlt.");
       const fileBlob = await fetchPrivateFileBlob(authToken, {
         kind: "health-declaration",
         declarationId: healthDeclaration.id,
@@ -195,6 +213,8 @@ export function SquadsPage({
   onUpdateAthlete,
 }: Props) {
   const authToken = useAuthToken();
+  const generateUploadUrl = useMutation(api.records.generateUploadUrl);
+  const publishSignaturePacket = useMutation(api.signatures.publish);
   const [selectedSquadId, setSelectedSquadId] = useState<string | null>(
     initialSelectedSquadId,
   );
@@ -206,10 +226,25 @@ export function SquadsPage({
   const [removeMembersOpen, setRemoveMembersOpen] = useState(false);
   const [editingMember, setEditingMember] = useState<Athlete>();
   const [bulkPrintPending, setBulkPrintPending] = useState(false);
+  const [signaturePending, setSignaturePending] = useState(false);
+  const [signatureLink, setSignatureLink] = useState<string | null>(null);
+  const [signatureManagerOpen, setSignatureManagerOpen] = useState(false);
+  const [rejectingPacketId, setRejectingPacketId] = useState<string | null>(
+    null,
+  );
+  const [rejectionReason, setRejectionReason] = useState("");
+  const [previewDocumentUrl, setPreviewDocumentUrl] = useState<string | null>(
+    null,
+  );
   const squad = squads.find(
     (item) =>
       item.id === selectedSquadId && item.organizationId === organizationId,
   );
+  const signaturePackets = useQuery(
+    api.signatures.listForSquad,
+    squad ? { squadId: squad.id as Id<"squads"> } : "skip",
+  );
+  const reviewSignaturePacket = useMutation(api.signatures.review);
   const members = squad
     ? getSquadMembers(memberships, athletes, organizationId, squad.id)
     : [];
@@ -276,14 +311,18 @@ export function SquadsPage({
     }
     if (!qualifyingCertificate) return;
 
-    let preparedFiles: Awaited<ReturnType<typeof prepareStartAuthorizationFiles>> | undefined;
+    let preparedFiles:
+      Awaited<ReturnType<typeof prepareStartAuthorizationFiles>> | undefined;
     try {
       const response = await fetch("/forms/start-authorization-template.pdf");
       if (!response.ok) throw new Error("Vorlage konnte nicht geladen werden.");
-      preparedFiles = await prepareStartAuthorizationFiles(authToken, member, healthDeclaration);
-      const { createStartAuthorizationPdf } = await import(
-        "@/features/athletes/startAuthorizationPdf"
+      preparedFiles = await prepareStartAuthorizationFiles(
+        authToken,
+        member,
+        healthDeclaration,
       );
+      const { createStartAuthorizationPdf } =
+        await import("@/features/athletes/startAuthorizationPdf");
       const pdfBytes = await createStartAuthorizationPdf(
         new Uint8Array(await response.arrayBuffer()),
         {
@@ -360,13 +399,14 @@ export function SquadsPage({
     }
 
     setBulkPrintPending(true);
-    const preparedFiles: Awaited<ReturnType<typeof prepareStartAuthorizationFiles>>[] = [];
+    const preparedFiles: Awaited<
+      ReturnType<typeof prepareStartAuthorizationFiles>
+    >[] = [];
     try {
       const response = await fetch("/forms/start-authorization-template.pdf");
       if (!response.ok) throw new Error("Vorlage konnte nicht geladen werden.");
-      const { createCombinedStartAuthorizationPdf } = await import(
-        "@/features/athletes/startAuthorizationPdf"
-      );
+      const { createCombinedStartAuthorizationPdf } =
+        await import("@/features/athletes/startAuthorizationPdf");
       const readyRecords = selectedRecords.flatMap(
         ({ athlete, qualifyingCertificate, healthDeclaration }) =>
           qualifyingCertificate
@@ -378,25 +418,28 @@ export function SquadsPage({
       }
 
       for (const record of readyRecords) {
-        preparedFiles.push(await prepareStartAuthorizationFiles(
-          authToken,
-          record.athlete,
-          record.healthDeclaration,
-        ));
+        preparedFiles.push(
+          await prepareStartAuthorizationFiles(
+            authToken,
+            record.athlete,
+            record.healthDeclaration,
+          ),
+        );
       }
 
       const pdfBytes = await createCombinedStartAuthorizationPdf(
         new Uint8Array(await response.arrayBuffer()),
-        readyRecords.map(
-          ({ qualifyingCertificate }, index) => ({
-            athlete: preparedFiles[index].athlete,
-            organization,
-            year: squad.year,
-            qualifyingCertificate,
-            healthDeclarationValid: Boolean(preparedFiles[index].healthDeclaration),
-            healthDeclaration: preparedFiles[index].healthDeclaration ?? undefined,
-          }),
-        ),
+        readyRecords.map(({ qualifyingCertificate }, index) => ({
+          athlete: preparedFiles[index].athlete,
+          organization,
+          year: squad.year,
+          qualifyingCertificate,
+          healthDeclarationValid: Boolean(
+            preparedFiles[index].healthDeclaration,
+          ),
+          healthDeclaration:
+            preparedFiles[index].healthDeclaration ?? undefined,
+        })),
         `${squad.name} · Wettkampfjahr ${squad.year}`,
       );
       downloadPdfFile(
@@ -413,6 +456,95 @@ export function SquadsPage({
     } finally {
       preparedFiles.forEach(({ cleanup }) => cleanup());
       setBulkPrintPending(false);
+    }
+  }
+
+  async function uploadPdf(bytes: Uint8Array) {
+    const uploadUrl = await generateUploadUrl({
+      organizationId: organizationId as Id<"organizations">,
+    });
+    const response = await fetch(uploadUrl, {
+      method: "POST",
+      headers: { "Content-Type": "application/pdf" },
+      body: new Blob([new Uint8Array(bytes)], { type: "application/pdf" }),
+    });
+    if (!response.ok) throw new Error("PDF konnte nicht hochgeladen werden.");
+    const result = (await response.json()) as { storageId: Id<"_storage"> };
+    return result.storageId;
+  }
+
+  async function publishSignatureLink(
+    member: Athlete,
+    qualifyingCertificate: ReturnType<typeof findStartAuthorizationCertificate>,
+  ) {
+    if (!squad || signaturePending) return;
+    const missing = getMissingStartAuthorizationData(
+      member,
+      qualifyingCertificate,
+    );
+    if (missing.length || !qualifyingCertificate) {
+      toast.error("Unterschriftslink kann nicht erstellt werden", {
+        description: "Bitte ergänzen: " + missing.join(", ") + ".",
+      });
+      return;
+    }
+    setSignaturePending(true);
+    let preparedFiles:
+      Awaited<ReturnType<typeof prepareStartAuthorizationFiles>> | undefined;
+    try {
+      const [startTemplateResponse, healthTemplateResponse] = await Promise.all(
+        [
+          fetch("/forms/start-authorization-template.pdf"),
+          fetch("/forms/health-declaration-template.pdf"),
+        ],
+      );
+      if (!startTemplateResponse.ok || !healthTemplateResponse.ok)
+        throw new Error("Dokumentvorlage fehlt.");
+      preparedFiles = await prepareStartAuthorizationFiles(
+        authToken,
+        member,
+        null,
+      );
+      const { createStartAuthorizationPdf } =
+        await import("@/features/athletes/startAuthorizationPdf");
+      const [startBytes, healthBytes] = await Promise.all([
+        createStartAuthorizationPdf(
+          new Uint8Array(await startTemplateResponse.arrayBuffer()),
+          {
+            athlete: preparedFiles.athlete,
+            organization,
+            year: squad.year,
+            qualifyingCertificate,
+            healthDeclarationValid: false,
+          },
+        ),
+        createHealthDeclarationDraftPdf(
+          new Uint8Array(await healthTemplateResponse.arrayBuffer()),
+          member,
+        ),
+      ]);
+      const [startDraftStorageId, healthDraftStorageId] = await Promise.all([
+        uploadPdf(startBytes),
+        uploadPdf(healthBytes),
+      ]);
+      const [published] = await publishSignaturePacket({
+        squadId: squad.id as Id<"squads">,
+        entries: [
+          {
+            athleteId: member.id as Id<"athletes">,
+            startDraftStorageId,
+            healthDraftStorageId,
+          },
+        ],
+      });
+      if (!published)
+        throw new Error("Unterschriftslink wurde nicht erstellt.");
+      setSignatureLink(window.location.origin + "/sign/" + published.token);
+    } catch {
+      toast.error("Unterschriftslink konnte nicht erstellt werden");
+    } finally {
+      preparedFiles?.cleanup();
+      setSignaturePending(false);
     }
   }
 
@@ -446,6 +578,14 @@ export function SquadsPage({
                     </DropdownMenuItem>
                   </DropdownMenuContent>
                 </DropdownMenu>
+                <Button
+                  onClick={() => setSignatureManagerOpen(true)}
+                  size="sm"
+                  variant="outline"
+                >
+                  <FileSignature aria-hidden="true" />
+                  Unterschriften
+                </Button>
                 <Button onClick={() => setAddMembersOpen(true)} size="sm">
                   <UserPlus aria-hidden="true" />
                   Athlet:innen hinzufügen
@@ -541,6 +681,7 @@ export function SquadsPage({
                       <TableHead className="hidden sm:table-cell">
                         Geburtsdatum
                       </TableHead>
+                      <TableHead>Unterschriften</TableHead>
                       <TableHead>Unterlagen ({squad.year})</TableHead>
                       <TableHead>
                         <span className="sr-only">Dokumente</span>
@@ -571,15 +712,31 @@ export function SquadsPage({
                         squad.year,
                       );
                       const photoAvailable = Boolean(
-                        member.passportPhotoStorageId || member.passportPhotoUrl,
+                        member.passportPhotoStorageId ||
+                        member.passportPhotoUrl,
                       );
                       const profileComplete = Boolean(
                         profileChecks.addressComplete &&
-                          profileChecks.organizationEntryDateSet &&
-                          member.dateOfBirth,
+                        profileChecks.organizationEntryDateSet &&
+                        member.dateOfBirth,
                       );
                       const documentsComplete = Boolean(
-                        qualifyingCertificate && photoAvailable && healthDeclaration,
+                        qualifyingCertificate &&
+                        photoAvailable &&
+                        healthDeclaration,
+                      );
+                      const packet = signaturePackets?.find(
+                        (item) => item.athleteId === member.id,
+                      );
+                      const athleteSigned = Boolean(
+                        packet?.signatures.some(
+                          (signature) => signature.role === "ATHLETE",
+                        ),
+                      );
+                      const guardianSigned = Boolean(
+                        packet?.signatures.some(
+                          (signature) => signature.role === "GUARDIAN",
+                        ),
                       );
 
                       return (
@@ -609,7 +766,83 @@ export function SquadsPage({
                             </Button>
                           </TableHead>
                           <TableCell className="hidden tabular-nums sm:table-cell">
-                            {member.dateOfBirth ? formatPlainDate(member.dateOfBirth) : "–"}
+                            {member.dateOfBirth
+                              ? formatPlainDate(member.dateOfBirth)
+                              : "–"}
+                          </TableCell>
+                          <TableCell>
+                            <div className="flex items-center gap-2">
+                              <span
+                                aria-label={
+                                  "Athlet:in " +
+                                  (athleteSigned
+                                    ? "hat unterschrieben"
+                                    : "hat noch nicht unterschrieben")
+                                }
+                                className={
+                                  athleteSigned
+                                    ? "text-emerald-700"
+                                    : "text-muted-foreground"
+                                }
+                                title={
+                                  "Athlet:in " +
+                                  (athleteSigned
+                                    ? "hat unterschrieben"
+                                    : "hat noch nicht unterschrieben")
+                                }
+                              >
+                                <PenLine
+                                  aria-hidden="true"
+                                  className="size-4"
+                                />
+                              </span>
+                              <span
+                                aria-label={
+                                  !packet
+                                    ? "Noch keine Unterschriftsanfrage"
+                                    : packet.requiresGuardian
+                                      ? "Sorgeberechtigte:r " +
+                                        (guardianSigned
+                                          ? "hat unterschrieben"
+                                          : "hat noch nicht unterschrieben")
+                                      : "Keine Unterschrift einer sorgeberechtigten Person erforderlich"
+                                }
+                                className={
+                                  !packet
+                                    ? "text-muted-foreground"
+                                    : packet.requiresGuardian
+                                      ? guardianSigned
+                                        ? "text-emerald-700"
+                                        : "text-muted-foreground"
+                                      : "text-muted-foreground/30"
+                                }
+                                title={
+                                  !packet
+                                    ? "Noch keine Unterschriftsanfrage"
+                                    : packet.requiresGuardian
+                                      ? "Sorgeberechtigte:r " +
+                                        (guardianSigned
+                                          ? "hat unterschrieben"
+                                          : "hat noch nicht unterschrieben")
+                                      : "Keine Unterschrift einer sorgeberechtigten Person erforderlich"
+                                }
+                              >
+                                <UsersRound
+                                  aria-hidden="true"
+                                  className="size-4"
+                                />
+                              </span>
+                              {packet?.status === "REJECTED" && (
+                                <span className="text-xs font-semibold text-destructive">
+                                  Überarbeitung
+                                </span>
+                              )}
+                              {packet?.status === "READY_FOR_REVIEW" && (
+                                <span className="text-xs font-semibold">
+                                  Prüfung
+                                </span>
+                              )}
+                            </div>
                           </TableCell>
                           <TableCell>
                             <div
@@ -628,7 +861,9 @@ export function SquadsPage({
                                 label="Adresse"
                               />
                               <RequirementStatusIcon
-                                complete={profileChecks.organizationEntryDateSet}
+                                complete={
+                                  profileChecks.organizationEntryDateSet
+                                }
                                 icon={LogIn}
                                 label="Eintrittsdatum"
                               />
@@ -651,11 +886,16 @@ export function SquadsPage({
                             {qualifyingCertificate && (
                               <p className="mt-1 text-xs text-ink-soft">
                                 {qualifyingCertificate.certificate.type} ·{" "}
-                                {formatPlainDate(qualifyingCertificate.certificate.date)}
+                                {formatPlainDate(
+                                  qualifyingCertificate.certificate.date,
+                                )}
                                 {qualifyingCertificate.combinedExercise && (
                                   <>
                                     {" · Kombi "}
-                                    {formatPlainDate(qualifyingCertificate.combinedExercise.date)}
+                                    {formatPlainDate(
+                                      qualifyingCertificate.combinedExercise
+                                        .date,
+                                    )}
                                   </>
                                 )}
                               </p>
@@ -663,20 +903,22 @@ export function SquadsPage({
                             {(!profileComplete || !documentsComplete) && (
                               <div className="mt-1 flex flex-wrap gap-x-3 gap-y-1">
                                 {!profileComplete && (
-                              <Button
-                                className="mt-1 h-auto min-h-0 px-0 py-0 text-xs"
-                                onClick={() => setEditingMember(member)}
-                                size="sm"
-                                variant="link"
-                              >
-                                <Pencil aria-hidden="true" />
-                                Angaben ergänzen
-                              </Button>
+                                  <Button
+                                    className="mt-1 h-auto min-h-0 px-0 py-0 text-xs"
+                                    onClick={() => setEditingMember(member)}
+                                    size="sm"
+                                    variant="link"
+                                  >
+                                    <Pencil aria-hidden="true" />
+                                    Angaben ergänzen
+                                  </Button>
                                 )}
                                 {!documentsComplete && (
                                   <Button
                                     className="mt-1 h-auto min-h-0 px-0 py-0 text-xs"
-                                    onClick={() => onOpenAthlete(member.id, squad.id)}
+                                    onClick={() =>
+                                      onOpenAthlete(member.id, squad.id)
+                                    }
                                     size="sm"
                                     variant="link"
                                   >
@@ -701,6 +943,24 @@ export function SquadsPage({
                             >
                               <Download aria-hidden="true" />
                               PDF
+                            </Button>
+                            <Button
+                              aria-label={
+                                "Unterschriftslink für " +
+                                member.name +
+                                " erstellen"
+                              }
+                              disabled={signaturePending}
+                              onClick={() =>
+                                void publishSignatureLink(
+                                  member,
+                                  qualifyingCertificate,
+                                )
+                              }
+                              size="icon-sm"
+                              variant="outline"
+                            >
+                              <FileSignature aria-hidden="true" />
                             </Button>
                           </TableCell>
                         </TableRow>
@@ -865,6 +1125,283 @@ export function SquadsPage({
           squad={editingSquad}
         />
       )}
+      <Dialog
+        open={Boolean(signatureLink)}
+        onOpenChange={(open) => {
+          if (!open) setSignatureLink(null);
+        }}
+      >
+        <DialogContent>
+          <DialogHeader>
+            <DialogTitle>Unterschriftslink bereit</DialogTitle>
+            <DialogDescription>
+              Teile den Link mit Athlet:in und gegebenenfalls einer
+              sorgeberechtigten Person. Er ist 14 Tage gültig.
+            </DialogDescription>
+          </DialogHeader>
+          <Input
+            aria-label="Unterschriftslink"
+            readOnly
+            value={signatureLink ?? ""}
+          />
+          <DialogFooter>
+            <Button
+              onClick={async () => {
+                if (!signatureLink) return;
+                try {
+                  await navigator.clipboard.writeText(signatureLink);
+                  toast.success("Link kopiert");
+                } catch {
+                  toast.error("Link konnte nicht kopiert werden");
+                }
+              }}
+            >
+              Link kopieren
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
+      <Dialog
+        open={signatureManagerOpen}
+        onOpenChange={setSignatureManagerOpen}
+      >
+        <DialogContent className="max-h-[85vh] overflow-y-auto sm:max-w-2xl">
+          <DialogHeader>
+            <DialogTitle>Unterschriften · {squad?.name}</DialogTitle>
+            <DialogDescription>
+              Offene Unterschriften prüfen und freigeben. Links kannst du über
+              das Symbol in der Kaderliste neu erstellen.
+            </DialogDescription>
+          </DialogHeader>
+          {!signaturePackets?.length ? (
+            <p className="text-sm text-ink-soft">
+              Noch keine Unterschriftsanfragen.
+            </p>
+          ) : (
+            <ul className="divide-y rounded-md border">
+              {signaturePackets.map((packet) => {
+                const status = packet.status;
+                return (
+                  <li className="space-y-2 p-3" key={packet.id}>
+                    <div className="flex flex-wrap items-center justify-between gap-2">
+                      <div>
+                        <p className="font-bold">{packet.athleteName}</p>
+                        <p className="text-xs text-ink-soft">
+                          Version {packet.revision} ·{" "}
+                          {new Date(packet.expiresAt).toLocaleDateString(
+                            "de-DE",
+                          )}
+                        </p>
+                      </div>
+                      <span className="text-sm font-semibold">
+                        {status === "AWAITING_SIGNATURES"
+                          ? "Wartet auf Unterschrift"
+                          : status === "SIGNING"
+                            ? "Wird verarbeitet"
+                            : status === "READY_FOR_REVIEW"
+                              ? "Prüfung erforderlich"
+                              : status === "APPROVED"
+                                ? "Freigegeben"
+                                : status === "REJECTED"
+                                  ? "Abgelehnt"
+                                  : status === "EXPIRED"
+                                    ? "Abgelaufen"
+                                    : "Ersetzt"}
+                      </span>
+                    </div>
+                    {packet.signatures.length > 0 && (
+                      <p className="text-sm text-ink-soft">
+                        Unterschrieben:{" "}
+                        {packet.signatures
+                          .map(
+                            (signature) =>
+                              signature.signerName +
+                              " (" +
+                              (signature.role === "ATHLETE"
+                                ? "Athlet:in"
+                                : "Sorgeberechtigte:r") +
+                              ")",
+                          )
+                          .join(", ")}
+                      </p>
+                    )}
+                    {status === "READY_FOR_REVIEW" &&
+                      packet.healthHasRestrictions && (
+                        <p className="text-sm font-semibold">
+                          Gesundheitliche Einschränkungen:{" "}
+                          {packet.healthRestrictions}
+                        </p>
+                      )}
+                    {status === "READY_FOR_REVIEW" && packet.canReview && (
+                      <div className="flex flex-wrap gap-2">
+                        <Button
+                          onClick={async () => {
+                            try {
+                              if (!authToken) throw new Error();
+                              const url = new URL(
+                                import.meta.env.VITE_CONVEX_SITE_URL +
+                                  "/signed-document",
+                              );
+                              url.searchParams.set("packetId", packet.id);
+                              url.searchParams.set(
+                                "type",
+                                "START_AUTHORIZATION",
+                              );
+                              const response = await fetch(url, {
+                                headers: {
+                                  Authorization: "Bearer " + authToken,
+                                },
+                              });
+                              if (!response.ok) throw new Error();
+                              setSignatureManagerOpen(false);
+                              setPreviewDocumentUrl(
+                                URL.createObjectURL(await response.blob()),
+                              );
+                            } catch {
+                              toast.error(
+                                "Dokument konnte nicht geladen werden",
+                              );
+                            }
+                          }}
+                          size="sm"
+                          variant="outline"
+                        >
+                          Startberechtigung ansehen
+                        </Button>
+                        <Button
+                          onClick={async () => {
+                            try {
+                              if (!authToken) throw new Error();
+                              const url = new URL(
+                                import.meta.env.VITE_CONVEX_SITE_URL +
+                                  "/signed-document",
+                              );
+                              url.searchParams.set("packetId", packet.id);
+                              url.searchParams.set(
+                                "type",
+                                "HEALTH_SELF_DECLARATION",
+                              );
+                              const response = await fetch(url, {
+                                headers: {
+                                  Authorization: "Bearer " + authToken,
+                                },
+                              });
+                              if (!response.ok) throw new Error();
+                              setSignatureManagerOpen(false);
+                              setPreviewDocumentUrl(
+                                URL.createObjectURL(await response.blob()),
+                              );
+                            } catch {
+                              toast.error(
+                                "Dokument konnte nicht geladen werden",
+                              );
+                            }
+                          }}
+                          size="sm"
+                          variant="outline"
+                        >
+                          Gesundheit ansehen
+                        </Button>
+                        <Button
+                          onClick={() =>
+                            void reviewSignaturePacket({
+                              packetId: packet.id as Id<"signaturePackets">,
+                              approve: true,
+                            })
+                              .then(() =>
+                                toast.success("Dokumente freigegeben"),
+                              )
+                              .catch(() =>
+                                toast.error("Freigabe fehlgeschlagen"),
+                              )
+                          }
+                          size="sm"
+                        >
+                          Freigeben
+                        </Button>
+                        <Button
+                          onClick={() => {
+                            setRejectingPacketId(packet.id);
+                            setRejectionReason("");
+                          }}
+                          size="sm"
+                          variant="outline"
+                        >
+                          Ablehnen
+                        </Button>
+                      </div>
+                    )}
+                    {rejectingPacketId === packet.id && (
+                      <div className="flex flex-wrap gap-2">
+                        <Input
+                          aria-label={
+                            "Ablehnungsgrund für " + packet.athleteName
+                          }
+                          onChange={(event) =>
+                            setRejectionReason(event.target.value)
+                          }
+                          placeholder="Grund der Ablehnung"
+                          value={rejectionReason}
+                        />
+                        <Button
+                          disabled={!rejectionReason.trim()}
+                          onClick={() =>
+                            void reviewSignaturePacket({
+                              packetId: packet.id as Id<"signaturePackets">,
+                              approve: false,
+                              reason: rejectionReason,
+                            })
+                              .then(() => {
+                                setRejectingPacketId(null);
+                                toast.success("Dokumente abgelehnt");
+                              })
+                              .catch(() =>
+                                toast.error("Ablehnung fehlgeschlagen"),
+                              )
+                          }
+                          size="sm"
+                          variant="destructive"
+                        >
+                          Ablehnen
+                        </Button>
+                        <Button
+                          onClick={() => setRejectingPacketId(null)}
+                          size="sm"
+                          variant="ghost"
+                        >
+                          Abbrechen
+                        </Button>
+                      </div>
+                    )}
+                  </li>
+                );
+              })}
+            </ul>
+          )}
+        </DialogContent>
+      </Dialog>
+      <Dialog
+        open={Boolean(previewDocumentUrl)}
+        onOpenChange={(open) => {
+          if (!open && previewDocumentUrl) {
+            URL.revokeObjectURL(previewDocumentUrl);
+            setPreviewDocumentUrl(null);
+          }
+        }}
+      >
+        <DialogContent className="grid h-[85vh] max-w-5xl grid-rows-[auto_1fr]">
+          <DialogHeader>
+            <DialogTitle>Unterschriebenes Dokument</DialogTitle>
+          </DialogHeader>
+          {previewDocumentUrl && (
+            <iframe
+              className="h-full min-h-0 w-full rounded-md border"
+              src={previewDocumentUrl}
+              title="Unterschriebenes PDF"
+            />
+          )}
+        </DialogContent>
+      </Dialog>
       <AlertDialog
         open={Boolean(deleteTarget)}
         onOpenChange={(open) => {
