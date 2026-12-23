@@ -9,6 +9,11 @@ export const planLabels = {
 } as const;
 
 export type PlanKind = keyof typeof planLabels;
+export type SeasonHighlight = {
+  title: string;
+  startDate: string;
+  endDate: string;
+};
 export type PlanNode = {
   id: Id<"trainingPlans">;
   groupId: Id<"trainingGroups">;
@@ -17,6 +22,7 @@ export type PlanNode = {
   startDate: string;
   endDate: string;
   updatedAt: number;
+  highlights?: SeasonHighlight[];
 };
 export type PlanDraft = {
   nodeId?: Id<"trainingPlans">;

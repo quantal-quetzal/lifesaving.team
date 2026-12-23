@@ -193,6 +193,15 @@ export default defineSchema({
     ),
     startDate: v.optional(v.string()),
     endDate: v.optional(v.string()),
+    highlights: v.optional(
+      v.array(
+        v.object({
+          title: v.string(),
+          startDate: v.string(),
+          endDate: v.string(),
+        }),
+      ),
+    ),
     createdAt: v.number(),
     updatedAt: v.number(),
   })

@@ -1,6 +1,6 @@
 import { useMemo, useState } from "react";
 import { useMutation, useQuery } from "convex/react";
-import { ChevronRight, Pencil, Plus, Trash2 } from "lucide-react";
+import { ChevronRight, Pencil, Plus, Sparkles, Trash2 } from "lucide-react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { ContentPanel, PageSection } from "@/components/layout/page-layout";
@@ -16,6 +16,7 @@ import type {
 } from "@/features/training/planningModel";
 import { plainDate, plainDay } from "@/features/training/planningDates";
 import { PlanningTimeline } from "@/features/training/PlanningTimeline";
+import { MacroPlanningWizard } from "@/features/training/MacroPlanningWizard";
 import { api } from "../../../convex/_generated/api";
 import type { Id } from "../../../convex/_generated/dataModel";
 
@@ -74,6 +75,7 @@ export function TrainingPlanning({
   const deletePlanNode = useMutation(api.training.deletePlanNode);
   const [draft, setDraft] = useState<PlanDraft | null>(null);
   const [deleteTarget, setDeleteTarget] = useState<PlanNode | null>(null);
+  const [macroWizardOpen, setMacroWizardOpen] = useState(false);
   const ordered = useMemo(() => {
     const source = nodes ?? [];
     const result: PlanNode[] = [];
@@ -260,6 +262,15 @@ export function TrainingPlanning({
                   )}
                 </div>
                 <div className="flex gap-2">
+                  {selected?.kind === "SEASON" && (
+                    <Button
+                      variant="outline"
+                      size="sm"
+                      onClick={() => setMacroWizardOpen(true)}
+                    >
+                      <Sparkles aria-hidden="true" /> Highlights & Makros
+                    </Button>
+                  )}
                   {selected && (
                     <Button
                       variant="outline"
@@ -390,6 +401,17 @@ export function TrainingPlanning({
             );
         }}
       />
+      {macroWizardOpen && season && (
+        <MacroPlanningWizard
+          key={season.id}
+          groupId={groupId}
+          season={season}
+          existingMacros={ordered.filter(
+            (node) => node.kind === "MACRO" && node.parentId === season.id,
+          )}
+          onClose={() => setMacroWizardOpen(false)}
+        />
+      )}
     </PageSection>
   );
 }
