@@ -2,6 +2,7 @@ import { lazy, Suspense, useState } from "react";
 import {
   Check,
   ChevronsUpDown,
+  LayoutDashboard,
   LogOut,
   Plus,
   Trophy,
@@ -60,6 +61,7 @@ import type { Doc } from "../../../convex/_generated/dataModel";
 import type { FunctionReturnType } from "convex/server";
 import { api } from "../../../convex/_generated/api";
 import { OrganizationAdministration } from "@/features/organizations/OrganizationAdministration";
+import { OverviewPage } from "@/features/workspace/OverviewPage";
 
 const SquadsPage = lazy(() =>
   import("@/features/squads/SquadsPage").then((module) => ({
@@ -171,8 +173,10 @@ export function Workspace({
   organizationInvitations,
 }: WorkspaceProps) {
   const [createOrganizationOpen, setCreateOrganizationOpen] = useState(false);
-  const [activeSection, setActiveSection] = useState<"athletes" | "squads" | "organization">(
-    "athletes",
+  const [activeSection, setActiveSection] = useState<
+    "overview" | "athletes" | "squads" | "organization"
+  >(
+    "overview",
   );
   const [selectedAthleteId, setSelectedAthleteId] = useState<string | null>(
     null,
@@ -270,6 +274,18 @@ export function Workspace({
           <SidebarMenu>
             <SidebarMenuItem>
               <SidebarMenuButton
+                isActive={activeSection === "overview"}
+                onClick={() => {
+                  setActiveSection("overview");
+                  setSelectedAthleteId(null);
+                }}
+              >
+                <LayoutDashboard aria-hidden="true" />
+                <span>Übersicht</span>
+              </SidebarMenuButton>
+            </SidebarMenuItem>
+            <SidebarMenuItem>
+              <SidebarMenuButton
                 isActive={activeSection === "athletes"}
                 onClick={() => {
                   setActiveSection("athletes");
@@ -333,7 +349,7 @@ export function Workspace({
           <SidebarTrigger aria-label="Navigation umschalten" />
           <Separator orientation="vertical" className="h-5 bg-ink/20" />
         </header>
-        <main className="flex flex-1 items-center justify-center p-6 sm:p-10">
+        <main className="flex flex-1 items-start justify-center p-6 sm:p-10">
           {!activeOrganization ? (
             <section className="grid justify-items-start gap-5 rounded-lg border-2 border-ink bg-white p-6 shadow-[6px_6px_0_var(--color-ink)] sm:p-8">
               <h1 className="text-2xl font-black tracking-[-0.05em]">
@@ -344,6 +360,19 @@ export function Workspace({
                 Organisation erstellen
               </Button>
             </section>
+          ) : activeSection === "overview" ? (
+            <OverviewPage
+              organizationId={activeOrganization.organization.id}
+              athletes={athletes}
+              certificates={certificates}
+              squads={squads}
+              memberships={squadMemberships}
+              onOpenAthlete={(athleteId) => {
+                setAthleteReturn({ section: "athletes" });
+                setActiveSection("athletes");
+                setSelectedAthleteId(athleteId);
+              }}
+            />
           ) : activeSection === "athletes" && selectedAthlete ? (
             <AthleteDetailsPage
               athlete={selectedAthlete}
