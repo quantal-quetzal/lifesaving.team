@@ -353,7 +353,7 @@ export function Workspace({
             </SidebarMenuItem>
             <SidebarMenuItem>
               <SidebarMenuButton
-                isActive={activeSection === "squads"}
+                isActive={activeSection === "squads" && !route.squadId}
                 onClick={() => openSquad()}
               >
                 <Trophy aria-hidden="true" />
@@ -390,7 +390,7 @@ export function Workspace({
             </SidebarMenuItem>
             <SidebarMenuItem>
               <SidebarMenuButton
-                isActive={activeSection === "training"}
+                isActive={activeSection === "training" && !route.groupId}
                 onClick={() => openTrainingGroup()}
               >
                 <Dumbbell aria-hidden="true" />
