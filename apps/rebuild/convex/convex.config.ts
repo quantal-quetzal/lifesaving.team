@@ -9,6 +9,10 @@ const app = defineApp({
     RESEND_API_KEY: v.optional(v.string()),
     SENDER_EMAIL: v.optional(v.string()),
     SENDER_NAME: v.optional(v.string()),
+    EMAIL_SERVER_HOST: v.optional(v.string()),
+    EMAIL_SERVER_PORT: v.optional(v.string()),
+    EMAIL_SERVER_USER: v.optional(v.string()),
+    EMAIL_SERVER_PASSWORD: v.optional(v.string()),
     SITE_URL: v.optional(v.string()),
   },
 });

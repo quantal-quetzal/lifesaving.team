@@ -10,6 +10,8 @@
 
 import type * as athletes from "../athletes.js";
 import type * as auth from "../auth.js";
+import type * as brevoEmail from "../brevoEmail.js";
+import type * as brevoEmailAction from "../brevoEmailAction.js";
 import type * as lib_authorization from "../lib/authorization.js";
 import type * as lib_validation from "../lib/validation.js";
 import type * as organizations from "../organizations.js";
@@ -24,6 +26,8 @@ import type {
 declare const fullApi: ApiFromModules<{
   athletes: typeof athletes;
   auth: typeof auth;
+  brevoEmail: typeof brevoEmail;
+  brevoEmailAction: typeof brevoEmailAction;
   "lib/authorization": typeof lib_authorization;
   "lib/validation": typeof lib_validation;
   organizations: typeof organizations;
