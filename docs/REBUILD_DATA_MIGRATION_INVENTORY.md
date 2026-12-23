@@ -34,12 +34,25 @@ Stand: 23.12.2026. Die Zahlen stammen aus einer lesenden `COUNT(*)`-Inventur der
 
 ## Dateiablage
 
-Der konfigurierte S3-Bucket enthält **500 Objekte mit 408.412.662 Bytes**. Diese Zählung enthält keine Objekt-Keys oder Inhalte. Convex hat aktuell Dateiablage für Passfotos, Gesundheitsdeklarationen und Signaturdokumente; die Legacy-Keys müssen vor dem Kopieren anhand ihrer DB-Beziehungen klassifiziert werden. Nicht zuordenbare Objekte dürfen nicht still ausgelassen werden.
+Der konfigurierte S3-Bucket enthält **500 Objekte mit 408.412.662 Bytes**. Diese Zählung enthält keine Objekt-Keys oder Inhalte.
+
+| S3-Präfix | Objekte |
+| --- | ---: |
+| organizations/athletes | 219 |
+| organizations/competition-squads | 18 |
+| organizations/shop | 39 |
+| organizations/signature-packets | 154 |
+| organizations/uploads | 68 |
+| system | 2 |
+
+Die DB referenziert 270 unterschiedliche Objekte über Passfotos, Uploads, signierte PDFs und Signaturentwürfe; alle 270 existieren. Weitere **230 Objekte haben keine Referenz in den bekannten DB-Keyfeldern**: 161 unter `athletes`, 18 unter `competition-squads`, 39 unter `shop`, 8 unter `uploads`, 2 unter `signature-packets` und 2 unter `system`. S3-Keyinhalte wurden nicht ausgegeben. Convex hat aktuell Dateiablage für Passfotos, Gesundheitsdeklarationen und Signaturdokumente; nicht referenzierte Dateien dürfen nicht still ausgelassen werden.
 
 ## Migrationslücken und Gate
 
 - Das Convex-Schema deckt Organisationen, Nutzer-Mitgliedschaften, Athlet:innen, Abzeichen, Kader und Signaturdaten ab. Kontakte, Leistungen/Disziplinen, Upload-Review, Anwesenheit und Trainingsplanung fehlen als Zielmodelle.
+- Es existieren 39 Dateien im `shop`-Präfix, aber weder ein Shop-Modell im Prisma-Schema noch ein Shop-Zielmodell in Convex. Das bestätigt keine aktive Shop-Nutzung. Shop-UI bleibt außerhalb des Scopes; die Dateien gehören trotzdem in den Aufbewahrungsplan.
 - Die Oberfläche darf weiterhin bewusst auf einzelne Bereiche verzichten. Das entscheidet jedoch nicht über die Aufbewahrung der vorhandenen Quelldaten. Für jeden nicht migrierten Datensatz braucht es vorab ein vereinbartes, überprüfbares Archivformat und einen Wiederherstellungsweg.
+- Der vorgeschlagene, noch nicht implementierte Archivpfad steht in [LEGACY_DATA_RETENTION_CONCEPT.md](LEGACY_DATA_RETENTION_CONCEPT.md). Er erhält Daten, ohne dadurch Shop-, Bestzeiten- oder Trainings-Screens wieder einzuführen.
 - Es wurde kein lokaler Datenbankdump oder S3-Inventar im Workspace gefunden. Ein wiederholbarer Importlauf ist daher noch nicht gegen eine isolierte Staging-Kopie erprobt.
 - Vor dem Import: konsistente DB-Kopie und S3-Key-Inventar erstellen, Quell-IDs im Crosswalk erhalten, Dry Run gegen ein isoliertes Convex-Deployment ausführen und Datensatz-/Objektzahlen sowie Datei-Hashes vergleichen.
 - Auth-Sessions und Verifikations-Tokens werden verworfen. Migrierte Nutzer müssen sich neu anmelden; Memberships bleiben erhalten.
