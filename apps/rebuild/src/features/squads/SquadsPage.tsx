@@ -181,7 +181,7 @@ export function SquadsPage({
   async function downloadStartAuthorization(
     member: Athlete,
     qualifyingCertificate: ReturnType<typeof findStartAuthorizationCertificate>,
-    healthDeclarationValid: boolean,
+    healthDeclaration: AthleteHealthDeclaration | null,
   ) {
     if (!squad) return;
     const missing = getMissingStartAuthorizationData(
@@ -210,7 +210,8 @@ export function SquadsPage({
           organization,
           year: squad.year,
           qualifyingCertificate,
-          healthDeclarationValid,
+          healthDeclarationValid: Boolean(healthDeclaration),
+          healthDeclaration: healthDeclaration ?? undefined,
         },
       );
       downloadPdfFile(
@@ -243,13 +244,11 @@ export function SquadsPage({
           memberCertificates,
           `${squad.year}-12-31`,
         ),
-        healthDeclarationValid: Boolean(
-          getValidHealthDeclaration(
-            healthDeclarations,
-            organizationId,
-            member.id,
-            squad.year,
-          ),
+        healthDeclaration: getValidHealthDeclaration(
+          healthDeclarations,
+          organizationId,
+          member.id,
+          squad.year,
         ),
       };
     });
@@ -285,8 +284,10 @@ export function SquadsPage({
         "@/features/athletes/startAuthorizationPdf"
       );
       const readyRecords = selectedRecords.flatMap(
-        ({ athlete, qualifyingCertificate }) =>
-          qualifyingCertificate ? [{ athlete, qualifyingCertificate }] : [],
+        ({ athlete, qualifyingCertificate, healthDeclaration }) =>
+          qualifyingCertificate
+            ? [{ athlete, qualifyingCertificate, healthDeclaration }]
+            : [],
       );
       if (readyRecords.length !== selectedRecords.length) {
         throw new Error("Unvollständige Auswahl.");
@@ -294,20 +295,16 @@ export function SquadsPage({
 
       const pdfBytes = await createCombinedStartAuthorizationPdf(
         new Uint8Array(await response.arrayBuffer()),
-        readyRecords.map(({ athlete, qualifyingCertificate }) => ({
-          athlete,
-          organization,
-          year: squad.year,
-          qualifyingCertificate,
-          healthDeclarationValid: Boolean(
-            getValidHealthDeclaration(
-              healthDeclarations,
-              organizationId,
-              athlete.id,
-              squad.year,
-            ),
-          ),
-        })),
+        readyRecords.map(
+          ({ athlete, qualifyingCertificate, healthDeclaration }) => ({
+            athlete,
+            organization,
+            year: squad.year,
+            qualifyingCertificate,
+            healthDeclarationValid: Boolean(healthDeclaration),
+            healthDeclaration: healthDeclaration ?? undefined,
+          }),
+        ),
         `${squad.name} · Wettkampfjahr ${squad.year}`,
       );
       downloadPdfFile(
@@ -476,13 +473,11 @@ export function SquadsPage({
                         member.address,
                         member.organizationEntryDate,
                       );
-                      const healthDeclarationValid = Boolean(
-                        getValidHealthDeclaration(
-                          healthDeclarations,
-                          organizationId,
-                          member.id,
-                          squad.year,
-                        ),
+                      const healthDeclaration = getValidHealthDeclaration(
+                        healthDeclarations,
+                        organizationId,
+                        member.id,
+                        squad.year,
                       );
 
                       return (
@@ -605,7 +600,7 @@ export function SquadsPage({
                                 void downloadStartAuthorization(
                                   member,
                                   qualifyingCertificate,
-                                  healthDeclarationValid,
+                                  healthDeclaration,
                                 )
                               }
                               size="sm"

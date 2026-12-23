@@ -8,6 +8,7 @@ import {
 } from "pdf-lib";
 import type { Organization } from "@/features/organizations/model";
 import type { Athlete, AthleteCertificate } from "./model";
+import type { AthleteHealthDeclaration } from "./healthDeclarationModel";
 import {
   getStartAuthorizationProfileChecks,
   type StartAuthorizationCertificate,
@@ -19,6 +20,10 @@ export type StartAuthorizationPdfInput = {
   year: number;
   qualifyingCertificate: StartAuthorizationCertificate;
   healthDeclarationValid: boolean;
+  healthDeclaration?: Pick<
+    AthleteHealthDeclaration,
+    "fileUrl" | "fileName" | "mimeType" | "signedAt"
+  >;
 };
 
 export type StartAuthorizationPdfFields = {
@@ -34,15 +39,14 @@ export type StartAuthorizationPdfFields = {
   badgeType: string;
   badgeDate: string;
   combinedExerciseDate: string;
+  healthDeclarationDate: string;
   landesverband: string;
 };
 
-export function getStartAuthorizationPdfFields({
-  athlete,
-  organization,
-  year,
-  qualifyingCertificate,
-}: StartAuthorizationPdfInput): StartAuthorizationPdfFields {
+export function getStartAuthorizationPdfFields(
+  input: StartAuthorizationPdfInput,
+): StartAuthorizationPdfFields {
+  const { athlete, organization, year, qualifyingCertificate } = input;
   const certificate = qualifyingCertificate.certificate;
   return {
     name: athlete.name,
@@ -62,6 +66,9 @@ export function getStartAuthorizationPdfFields({
     badgeDate: formatGermanDate(certificate.date),
     combinedExerciseDate: formatGermanDate(
       qualifyingCertificate.combinedExercise?.date ?? null,
+    ),
+    healthDeclarationDate: formatGermanDate(
+      input.healthDeclaration?.signedAt ?? null,
     ),
     landesverband: organization.landesverband,
   };
@@ -87,7 +94,7 @@ export async function createStartAuthorizationPdf(
     Eintritt_af_date: values.entryDate,
     "abgelegt am_af_date": values.badgeDate,
     "Kombinierte Übung am_af_date": values.combinedExerciseDate,
-    "Datum der Untersuchung / Erklärung_af_date": "",
+    "Datum der Untersuchung / Erklärung_af_date": values.healthDeclarationDate,
   };
 
   for (const [fieldName, value] of Object.entries(textValues)) {
@@ -132,7 +139,45 @@ export async function createStartAuthorizationPdf(
       height,
     });
   }
+  if (input.healthDeclaration) {
+    await appendHealthDeclaration(pdf, input.healthDeclaration);
+  }
   return pdf.save();
+}
+
+async function appendHealthDeclaration(
+  target: PDFDocument,
+  declaration: NonNullable<StartAuthorizationPdfInput["healthDeclaration"]>,
+) {
+  const response = await fetch(declaration.fileUrl);
+  if (!response.ok) {
+    throw new Error("Gesundheitsdeklaration konnte nicht geladen werden.");
+  }
+  const bytes = new Uint8Array(await response.arrayBuffer());
+
+  if (declaration.mimeType === "application/pdf") {
+    const source = await PDFDocument.load(bytes);
+    const pages = await target.copyPages(source, source.getPageIndices());
+    pages.forEach((page) => target.addPage(page));
+    return;
+  }
+
+  const image =
+    declaration.mimeType === "image/jpeg"
+      ? await target.embedJpg(bytes)
+      : await target.embedPng(bytes);
+  const pageWidth = 595.28;
+  const pageHeight = 841.89;
+  const scale = Math.min(pageWidth / image.width, pageHeight / image.height);
+  const width = image.width * scale;
+  const height = image.height * scale;
+  const page = target.addPage([pageWidth, pageHeight]);
+  page.drawImage(image, {
+    x: (pageWidth - width) / 2,
+    y: (pageHeight - height) / 2,
+    width,
+    height,
+  });
 }
 
 export async function createCombinedStartAuthorizationPdf(

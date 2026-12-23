@@ -81,8 +81,24 @@ describe("start authorization PDF", () => {
       badgeType: "DRSA Silber",
       badgeDate: "04.03.2025",
       combinedExerciseDate: "01.12.2025",
+      healthDeclarationDate: "",
       landesverband: "Schleswig-Holstein",
     });
+  });
+
+  it("maps the attached health declaration date into the start authorization", () => {
+    assert.equal(
+      getStartAuthorizationPdfFields({
+        ...input,
+        healthDeclaration: {
+          fileUrl: "blob:health",
+          fileName: "gesundheit.pdf",
+          mimeType: "application/pdf",
+          signedAt: "2026-04-03",
+        },
+      }).healthDeclarationDate,
+      "03.04.2026",
+    );
   });
 
   it("fills and flattens the original template into a valid single-page PDF", async () => {
@@ -179,6 +195,113 @@ describe("start authorization PDF", () => {
     }
   });
 
+  it("appends a health declaration PDF after its start authorization", async () => {
+    const [template, declaration] = await Promise.all([
+      readFile(
+        new URL(
+          "../public/forms/start-authorization-template.pdf",
+          import.meta.url,
+        ),
+      ),
+      (async () => {
+        const pdf = await PDFDocument.create();
+        pdf.addPage();
+        pdf.addPage();
+        return pdf.save();
+      })(),
+    ]);
+    const fileUrl = URL.createObjectURL(
+      new Blob([new Uint8Array(declaration)], { type: "application/pdf" }),
+    );
+
+    try {
+      const output = await createStartAuthorizationPdf(
+        new Uint8Array(template),
+        {
+          ...input,
+          healthDeclaration: {
+            fileUrl,
+            fileName: "gesundheit.pdf",
+            mimeType: "application/pdf",
+            signedAt: "2026-04-03",
+          },
+        },
+      );
+      const pdf = await PDFDocument.load(output);
+      assert.equal(pdf.getPageCount(), 3);
+    } finally {
+      URL.revokeObjectURL(fileUrl);
+    }
+  });
+
+  it("renders an image health declaration on its own page", async () => {
+    const [template, imageBytes] = await Promise.all([
+      readFile(
+        new URL(
+          "../public/forms/start-authorization-template.pdf",
+          import.meta.url,
+        ),
+      ),
+      readFile(new URL("./fixtures/athlete-photo.png", import.meta.url)),
+    ]);
+    const fileUrl = URL.createObjectURL(
+      new Blob([new Uint8Array(imageBytes)], { type: "image/png" }),
+    );
+
+    try {
+      const output = await createStartAuthorizationPdf(
+        new Uint8Array(template),
+        {
+          ...input,
+          healthDeclaration: {
+            fileUrl,
+            fileName: "gesundheit.png",
+            mimeType: "image/png",
+            signedAt: "2026-04-03",
+          },
+        },
+      );
+      const pdf = await PDFDocument.load(output);
+      assert.equal(pdf.getPageCount(), 2);
+    } finally {
+      URL.revokeObjectURL(fileUrl);
+    }
+  });
+
+  it("renders a JPEG health declaration on its own page", async () => {
+    const [template, imageBytes] = await Promise.all([
+      readFile(
+        new URL(
+          "../public/forms/start-authorization-template.pdf",
+          import.meta.url,
+        ),
+      ),
+      readFile(new URL("./fixtures/athlete-photo.jpg", import.meta.url)),
+    ]);
+    const fileUrl = URL.createObjectURL(
+      new Blob([new Uint8Array(imageBytes)], { type: "image/jpeg" }),
+    );
+
+    try {
+      const output = await createStartAuthorizationPdf(
+        new Uint8Array(template),
+        {
+          ...input,
+          healthDeclaration: {
+            fileUrl,
+            fileName: "gesundheit.jpg",
+            mimeType: "image/jpeg",
+            signedAt: "2026-04-03",
+          },
+        },
+      );
+      const pdf = await PDFDocument.load(output);
+      assert.equal(pdf.getPageCount(), 2);
+    } finally {
+      URL.revokeObjectURL(fileUrl);
+    }
+  });
+
   it("creates one ordered PDF page per selected squad member", async () => {
     const template = await readFile(
       new URL(
@@ -216,6 +339,59 @@ describe("start authorization PDF", () => {
         "Küstenverein",
       ),
     );
+  });
+
+  it("keeps each health declaration beside the correct squad member", async () => {
+    const [template, declaration] = await Promise.all([
+      readFile(
+        new URL(
+          "../public/forms/start-authorization-template.pdf",
+          import.meta.url,
+        ),
+      ),
+      (async () => {
+        const pdf = await PDFDocument.create();
+        pdf.addPage([180, 240]);
+        pdf.addPage([220, 280]);
+        return pdf.save();
+      })(),
+    ]);
+    const fileUrl = URL.createObjectURL(
+      new Blob([new Uint8Array(declaration)], { type: "application/pdf" }),
+    );
+
+    try {
+      const output = await createCombinedStartAuthorizationPdf(
+        new Uint8Array(template),
+        [
+          {
+            ...input,
+            healthDeclaration: {
+              fileUrl,
+              fileName: "gesundheit.pdf",
+              mimeType: "application/pdf",
+              signedAt: "2026-04-03",
+            },
+          },
+          {
+            ...input,
+            athlete: { ...athlete, id: "athlete-2", name: "Sam Beispiel" },
+            healthDeclaration: undefined,
+          },
+        ],
+        "Küstenverein · Wettkampfjahr 2026",
+      );
+      const pdf = await PDFDocument.load(output);
+      assert.equal(pdf.getPageCount(), 5);
+      const pageSizes = pdf.getPages().map((page) => page.getSize());
+      assert.deepEqual(pageSizes.slice(2, 4), [
+        { width: 180, height: 240 },
+        { width: 220, height: 280 },
+      ]);
+      assert.deepEqual(pageSizes[1], pageSizes[4]);
+    } finally {
+      URL.revokeObjectURL(fileUrl);
+    }
   });
 
   it("paginates cover tables without splitting roster rows", async () => {
