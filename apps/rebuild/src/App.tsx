@@ -39,6 +39,15 @@ import type {
   HealthDeclarationMimeType,
 } from "@/features/athletes/healthDeclarationModel";
 import { DemoWorkspace } from "@/features/demo/DemoWorkspace";
+import {
+  DEMO_ATHLETES,
+  DEMO_CERTIFICATES,
+  DEMO_EXAMINERS,
+  DEMO_ORGANIZATION_ID,
+  DEMO_ORGANIZATIONS,
+  DEMO_SQUAD_MEMBERSHIPS,
+  DEMO_SQUADS,
+} from "@/features/demo/demoData";
 import { LandingPage } from "@/features/landing/LandingPage";
 import type {
   Landesverband,
@@ -52,20 +61,23 @@ import {
 
 function App() {
   const [demoSignedIn, setDemoSignedIn] = useState(false);
-  const [organizations, setOrganizations] = useState<OrganizationAccess[]>([]);
-  const [athletes, setAthletes] = useState<Athlete[]>([]);
-  const [certificates, setCertificates] = useState<AthleteCertificate[]>([]);
-  const [examiners, setExaminers] = useState<CertificateExaminer[]>([]);
+  const [organizations, setOrganizations] =
+    useState<OrganizationAccess[]>(DEMO_ORGANIZATIONS);
+  const [athletes, setAthletes] = useState<Athlete[]>(DEMO_ATHLETES);
+  const [certificates, setCertificates] =
+    useState<AthleteCertificate[]>(DEMO_CERTIFICATES);
+  const [examiners, setExaminers] =
+    useState<CertificateExaminer[]>(DEMO_EXAMINERS);
   const [healthDeclarations, setHealthDeclarations] = useState<
     AthleteHealthDeclaration[]
   >([]);
-  const [squads, setSquads] = useState<CompetitionSquad[]>([]);
+  const [squads, setSquads] = useState<CompetitionSquad[]>(DEMO_SQUADS);
   const [squadMemberships, setSquadMemberships] = useState<SquadMembership[]>(
-    [],
+    DEMO_SQUAD_MEMBERSHIPS,
   );
   const [activeOrganizationId, setActiveOrganizationId] = useState<
     string | null
-  >(null);
+  >(DEMO_ORGANIZATION_ID);
   const activeOrganization = getActiveOrganization(
     organizations,
     activeOrganizationId,
