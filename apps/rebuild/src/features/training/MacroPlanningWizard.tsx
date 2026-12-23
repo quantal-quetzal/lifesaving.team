@@ -329,33 +329,21 @@ export function MacroPlanningWizard({
                 {macros.map((macro, index) => (
                   <li
                     key={macro.id ?? index}
-                    className={`min-w-0 rounded border px-1.5 py-1 ${selectedIndex === index ? "border-ink bg-lime/15" : "border-ink/20 bg-white"}`}
+                    className={`grid min-w-0 grid-cols-[minmax(0,1fr)_2rem] items-center gap-1 rounded border px-1.5 py-1 ${selectedIndex === index ? "border-ink bg-lime/15" : "border-ink/20 bg-white"} min-[430px]:grid-cols-[minmax(72px,0.65fr)_minmax(0,1.15fr)_minmax(0,1.15fr)_2rem] min-[430px]:items-end`}
                   >
-                    <div className="mb-1 flex min-w-0 items-center justify-between gap-2">
-                      <button
-                        type="button"
-                        className="min-w-0 truncate text-left text-sm font-extrabold"
-                        aria-current={selectedIndex === index ? "true" : undefined}
-                        onClick={() => setSelectedIndex(index)}
-                      >
-                        Makrozyklus {index + 1}
-                      </button>
-                      <Button
-                        type="button"
-                        variant="ghost"
-                        size="icon"
-                        className="h-8 w-8 shrink-0"
-                        aria-label={`Makrozyklus ${index + 1} entfernen`}
-                        onClick={() => setMacros((current) => current.filter((_, i) => i !== index))}
-                      >
-                        <Trash2 aria-hidden="true" />
-                      </Button>
-                    </div>
-                    <div className="grid min-w-0 gap-1.5 min-[460px]:grid-cols-2">
-                      <label className="grid min-w-0 gap-0.5 text-xs font-bold">
+                    <button
+                      type="button"
+                      className="min-w-0 truncate text-left text-sm font-extrabold"
+                      aria-current={selectedIndex === index ? "true" : undefined}
+                      onClick={() => setSelectedIndex(index)}
+                    >
+                      Makro {index + 1}
+                    </button>
+                    <div className="col-span-2 grid min-w-0 grid-cols-2 gap-1 min-[430px]:col-span-2">
+                      <label className="grid min-w-0 gap-0 text-[10px] font-bold leading-tight">
                         Beginn
                         <Input
-                          className="h-8 min-w-0 px-2"
+                          className="h-8 min-w-0 px-1.5 text-sm"
                           type="date"
                           value={macro.startDate}
                           onChange={(event) =>
@@ -365,10 +353,10 @@ export function MacroPlanningWizard({
                           }
                         />
                       </label>
-                      <label className="grid min-w-0 gap-0.5 text-xs font-bold">
+                      <label className="grid min-w-0 gap-0 text-[10px] font-bold leading-tight">
                         Ende
                         <Input
-                          className="h-8 min-w-0 px-2"
+                          className="h-8 min-w-0 px-1.5 text-sm"
                           type="date"
                           value={macro.endDate}
                           onChange={(event) =>
@@ -379,6 +367,16 @@ export function MacroPlanningWizard({
                         />
                       </label>
                     </div>
+                    <Button
+                      type="button"
+                      variant="ghost"
+                      size="icon"
+                      className="col-start-2 row-start-1 h-8 w-8 shrink-0 justify-self-end min-[430px]:col-start-4"
+                      aria-label={`Makrozyklus ${index + 1} entfernen`}
+                      onClick={() => setMacros((current) => current.filter((_, i) => i !== index))}
+                    >
+                      <Trash2 aria-hidden="true" />
+                    </Button>
                   </li>
                 ))}
               </ol>
