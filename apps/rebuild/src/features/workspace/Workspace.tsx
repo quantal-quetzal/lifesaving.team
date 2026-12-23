@@ -6,6 +6,7 @@ import {
   LayoutDashboard,
   LogOut,
   Plus,
+  Settings,
   Trophy,
   UsersRound,
   UserRound,
@@ -211,6 +212,7 @@ export function Workspace({
               <DropdownMenuTrigger asChild>
                 <SidebarMenuButton
                   className="mt-3 h-auto min-h-12 border-2 border-sidebar-border bg-white px-2 py-2 data-[state=open]:bg-sidebar-accent"
+                  isActive={activeSection === "organization"}
                   size="lg"
                 >
                   <span className="grid size-8 shrink-0 place-items-center rounded border border-ink bg-lime text-xs font-black">
@@ -274,6 +276,15 @@ export function Workspace({
                   <Plus aria-hidden="true" />
                   Organisation erstellen
                 </DropdownMenuItem>
+                <DropdownMenuItem
+                  onSelect={() => {
+                    setActiveSection("organization");
+                    setSelectedAthleteId(null);
+                  }}
+                >
+                  <Settings aria-hidden="true" />
+                  Organisation verwalten
+                </DropdownMenuItem>
               </DropdownMenuContent>
             </DropdownMenu>
           )}
@@ -303,18 +314,6 @@ export function Workspace({
               >
                 <UsersRound aria-hidden="true" />
                 <span>Athlet:innen</span>
-              </SidebarMenuButton>
-            </SidebarMenuItem>
-            <SidebarMenuItem>
-              <SidebarMenuButton
-                isActive={activeSection === "organization"}
-                onClick={() => {
-                  setActiveSection("organization");
-                  setSelectedAthleteId(null);
-                }}
-              >
-                <UserRound aria-hidden="true" />
-                <span>Organisation</span>
               </SidebarMenuButton>
             </SidebarMenuItem>
             <SidebarMenuItem>
