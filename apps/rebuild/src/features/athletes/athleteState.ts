@@ -4,15 +4,38 @@ import { getCurrentLocalDate } from "./dateInput";
 export function getOrganizationAthletes(
   athletes: Athlete[],
   organizationId: string | null,
+  includeArchived = false,
 ): Athlete[] {
   if (!organizationId) return [];
 
   return athletes
     .filter(
       (athlete) =>
-        athlete.organizationId === organizationId && !athlete.archived,
+        athlete.organizationId === organizationId &&
+        (includeArchived || !athlete.archived),
     )
     .sort((left, right) => left.name.localeCompare(right.name, "de"));
+}
+
+export function setDemoAthleteArchived(
+  athletes: Athlete[],
+  organizationId: string,
+  athleteId: string,
+  archived: boolean,
+): Athlete[] | null {
+  if (!organizationId || typeof archived !== "boolean") return null;
+  const athlete = athletes.find(
+    (candidate) =>
+      candidate.id === athleteId && candidate.organizationId === organizationId,
+  );
+  if (!athlete) return null;
+  if (athlete.archived === archived) return athletes;
+
+  return athletes.map((candidate) =>
+    candidate.id === athleteId && candidate.organizationId === organizationId
+      ? { ...candidate, archived }
+      : candidate,
+  );
 }
 
 export function searchAthletes(athletes: Athlete[], query: string): Athlete[] {

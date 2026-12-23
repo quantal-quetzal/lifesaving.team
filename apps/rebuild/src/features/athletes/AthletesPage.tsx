@@ -1,6 +1,29 @@
 import { useState } from "react";
-import { Plus, Search } from "lucide-react";
+import {
+  Archive,
+  ArchiveRestore,
+  MoreHorizontal,
+  Plus,
+  Search,
+} from "lucide-react";
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+} from "@/components/ui/alert-dialog";
 import { Button } from "@/components/ui/button";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
+import { RowActionsMenu } from "@/components/layout/row-actions-menu";
 import { Input } from "@/components/ui/input";
 import {
   ContentPanel,
@@ -18,10 +41,12 @@ import {
 import { AthleteFormDialog } from "./AthleteFormDialog";
 import { searchAthletes } from "./athleteState";
 import type { Athlete } from "./model";
+import { toast } from "sonner";
 
 type AthletesPageProps = {
   athletes: Athlete[];
   onSelectAthlete: (athleteId: string) => void;
+  onSetArchived: (athleteId: string, archived: boolean) => boolean;
   onCreateAthlete: (
     name: string,
     dateOfBirth: string | null,
@@ -39,19 +64,49 @@ const genderLabels: Record<Athlete["gender"], string> = {
 export function AthletesPage({
   athletes,
   onSelectAthlete,
+  onSetArchived,
   onCreateAthlete,
 }: AthletesPageProps) {
   const [createOpen, setCreateOpen] = useState(false);
   const [query, setQuery] = useState("");
   const [searchOpen, setSearchOpen] = useState(false);
-  const filteredAthletes = searchAthletes(athletes, query);
+  const [showArchived, setShowArchived] = useState(false);
+  const [archiveTarget, setArchiveTarget] = useState<Athlete>();
+  const archivedCount = athletes.filter(({ archived }) => archived).length;
+  const visibleAthletes = athletes.filter(
+    ({ archived }) => archived === showArchived,
+  );
+  const filteredAthletes = searchAthletes(visibleAthletes, query);
 
   return (
     <PageLayout>
       <PageHeader
         actions={
           <div className="flex items-center gap-2">
-            {athletes.length > 0 && (
+            <DropdownMenu>
+              <DropdownMenuTrigger asChild>
+                <Button
+                  aria-label="Weitere Athlet:innenaktionen"
+                  size="sm"
+                  variant="outline"
+                >
+                  <MoreHorizontal aria-hidden="true" />
+                </Button>
+              </DropdownMenuTrigger>
+              <DropdownMenuContent align="end">
+                <DropdownMenuItem
+                  onSelect={() => {
+                    setShowArchived((current) => !current);
+                    setQuery("");
+                  }}
+                >
+                  {showArchived
+                    ? "Aktive Athlet:innen anzeigen"
+                    : `Archivierte anzeigen${archivedCount ? ` (${archivedCount})` : ""}`}
+                </DropdownMenuItem>
+              </DropdownMenuContent>
+            </DropdownMenu>
+            {visibleAthletes.length > 0 && (
               <>
                 <Button
                   aria-expanded={searchOpen}
@@ -89,12 +144,16 @@ export function AthletesPage({
             </Button>
           </div>
         }
-        title="Athlet:innen"
+        title={showArchived ? "Archivierte Athlet:innen" : "Athlet:innen"}
       />
       {filteredAthletes.length === 0 ? (
         <ContentPanel className="max-w-3xl">
           <p className="text-sm font-medium text-ink-soft">
-            {athletes.length === 0 ? "Keine Athlet:innen" : "Keine Treffer"}
+            {visibleAthletes.length === 0
+              ? showArchived
+                ? "Keine archivierten Athlet:innen"
+                : "Keine Athlet:innen"
+              : "Keine Treffer"}
           </p>
         </ContentPanel>
       ) : (
@@ -105,6 +164,9 @@ export function AthletesPage({
                 <TableHead>Name</TableHead>
                 <TableHead>Geburtsdatum</TableHead>
                 <TableHead>Geschlecht</TableHead>
+                <TableHead>
+                  <span className="sr-only">Aktionen</span>
+                </TableHead>
               </TableRow>
             </TableHeader>
             <TableBody>
@@ -136,6 +198,33 @@ export function AthletesPage({
                       : "–"}
                   </TableCell>
                   <TableCell>{genderLabels[athlete.gender]}</TableCell>
+                  <TableCell>
+                    <RowActionsMenu label={`Aktionen für ${athlete.name}`}>
+                      {showArchived ? (
+                        <DropdownMenuItem
+                          onSelect={() => {
+                            if (onSetArchived(athlete.id, false)) {
+                              toast.success("Athlet:in wiederhergestellt");
+                            } else {
+                              toast.error(
+                                "Athlet:in konnte nicht wiederhergestellt werden",
+                              );
+                            }
+                          }}
+                        >
+                          <ArchiveRestore aria-hidden="true" />
+                          Wiederherstellen
+                        </DropdownMenuItem>
+                      ) : (
+                        <DropdownMenuItem
+                          onSelect={() => setArchiveTarget(athlete)}
+                        >
+                          <Archive aria-hidden="true" />
+                          Archivieren
+                        </DropdownMenuItem>
+                      )}
+                    </RowActionsMenu>
+                  </TableCell>
                 </TableRow>
               ))}
             </TableBody>
@@ -147,6 +236,39 @@ export function AthletesPage({
         onOpenChange={setCreateOpen}
         onSave={onCreateAthlete}
       />
+      <AlertDialog
+        open={Boolean(archiveTarget)}
+        onOpenChange={(open) => {
+          if (!open) setArchiveTarget(undefined);
+        }}
+      >
+        <AlertDialogContent>
+          <AlertDialogHeader>
+            <AlertDialogTitle>Athlet:in archivieren?</AlertDialogTitle>
+            <AlertDialogDescription>
+              {archiveTarget?.name} bleibt erhalten, wird aus aktiven Kadern
+              ausgeblendet und kann jederzeit wiederhergestellt werden.
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel onClick={() => setArchiveTarget(undefined)}>
+              Abbrechen
+            </AlertDialogCancel>
+            <AlertDialogAction
+              onClick={() => {
+                if (archiveTarget && !onSetArchived(archiveTarget.id, true)) {
+                  toast.error("Athlet:in konnte nicht archiviert werden");
+                } else if (archiveTarget) {
+                  toast.success("Athlet:in archiviert");
+                }
+                setArchiveTarget(undefined);
+              }}
+            >
+              Archivieren
+            </AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
     </PageLayout>
   );
 }

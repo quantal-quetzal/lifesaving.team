@@ -40,6 +40,7 @@ import {
   PageLayout,
   PageSection,
 } from "@/components/layout/page-layout";
+import { RowActionsMenu } from "@/components/layout/row-actions-menu";
 import type { Athlete, AthleteAddress } from "@/features/athletes/model";
 import { AthleteFormDialog } from "@/features/athletes/AthleteFormDialog";
 import type { AthleteCertificate } from "@/features/athletes/model";
@@ -739,32 +740,19 @@ export function SquadsPage({
                         </TableCell>
                         <TableCell>{count}</TableCell>
                         <TableCell>
-                          <DropdownMenu>
-                            <DropdownMenuTrigger asChild>
-                              <Button
-                                aria-label={`Aktionen für ${item.name}`}
-                                onClick={(event) => event.stopPropagation()}
-                                size="icon-sm"
-                                variant="ghost"
-                              >
-                                <MoreHorizontal aria-hidden="true" />
-                              </Button>
-                            </DropdownMenuTrigger>
-                            <DropdownMenuContent align="end">
-                              <DropdownMenuItem
-                                onSelect={() => startEdit(item)}
-                              >
-                                Bearbeiten
-                              </DropdownMenuItem>
-                              <DropdownMenuItem
-                                className="text-destructive focus:text-destructive"
-                                onSelect={() => setDeleteTarget(item)}
-                              >
-                                <Trash2 aria-hidden="true" />
-                                Löschen
-                              </DropdownMenuItem>
-                            </DropdownMenuContent>
-                          </DropdownMenu>
+                          <RowActionsMenu label={`Aktionen für ${item.name}`}>
+                            <DropdownMenuItem onSelect={() => startEdit(item)}>
+                              <Pencil aria-hidden="true" />
+                              Bearbeiten
+                            </DropdownMenuItem>
+                            <DropdownMenuItem
+                              onSelect={() => setDeleteTarget(item)}
+                              variant="destructive"
+                            >
+                              <Trash2 aria-hidden="true" />
+                              Löschen
+                            </DropdownMenuItem>
+                          </RowActionsMenu>
                         </TableCell>
                       </TableRow>
                     );

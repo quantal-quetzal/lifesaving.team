@@ -11,6 +11,8 @@ import {
   AlertDialogTitle,
 } from "@/components/ui/alert-dialog";
 import { Button } from "@/components/ui/button";
+import { DropdownMenuItem } from "@/components/ui/dropdown-menu";
+import { RowActionsMenu } from "@/components/layout/row-actions-menu";
 import { ContentPanel, PageSection } from "@/components/layout/page-layout";
 import {
   Table,
@@ -160,24 +162,23 @@ export function AthleteCertificatesSection({
                       )}
                     </TableCell>
                     <TableCell>
-                      <div className="flex justify-end gap-1">
-                        <Button
-                          aria-label={`${certificate.type} bearbeiten`}
-                          onClick={() => editCertificate(certificate)}
-                          size="icon-sm"
-                          variant="ghost"
+                      <RowActionsMenu
+                        label={`Aktionen für ${certificate.type}`}
+                      >
+                        <DropdownMenuItem
+                          onSelect={() => editCertificate(certificate)}
                         >
                           <Pencil aria-hidden="true" />
-                        </Button>
-                        <Button
-                          aria-label={`${certificate.type} löschen`}
-                          onClick={() => setDeleteTarget(certificate)}
-                          size="icon-sm"
-                          variant="ghost"
+                          Bearbeiten
+                        </DropdownMenuItem>
+                        <DropdownMenuItem
+                          onSelect={() => setDeleteTarget(certificate)}
+                          variant="destructive"
                         >
                           <Trash2 aria-hidden="true" />
-                        </Button>
-                      </div>
+                          Löschen
+                        </DropdownMenuItem>
+                      </RowActionsMenu>
                     </TableCell>
                   </TableRow>
                 );

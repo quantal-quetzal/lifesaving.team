@@ -28,6 +28,7 @@ import {
   addDemoAthlete,
   updateDemoAthletePhoto,
   getOrganizationAthletes,
+  setDemoAthleteArchived,
   updateDemoAthlete,
 } from "@/features/athletes/athleteState";
 import {
@@ -153,6 +154,19 @@ function App() {
     if (!updatedAthletes) return false;
 
     setAthletes(updatedAthletes);
+    return true;
+  }
+
+  function setAthleteArchived(athleteId: string, archived: boolean): boolean {
+    if (!activeOrganization) return false;
+    const updated = setDemoAthleteArchived(
+      athletes,
+      activeOrganization.organization.id,
+      athleteId,
+      archived,
+    );
+    if (!updated) return false;
+    setAthletes(updated);
     return true;
   }
 
@@ -382,6 +396,7 @@ function App() {
           athletes={getOrganizationAthletes(
             athletes,
             activeOrganization?.organization.id ?? null,
+            true,
           )}
           certificates={certificates}
           examiners={examiners}
@@ -392,6 +407,7 @@ function App() {
           onCreateOrganization={addOrganization}
           onCreateAthlete={addAthlete}
           onUpdateAthlete={editAthlete}
+          onSetAthleteArchived={setAthleteArchived}
           onSaveAthletePhoto={saveAthletePhoto}
           onSaveHealthDeclaration={saveHealthDeclaration}
           onDeleteHealthDeclaration={removeHealthDeclaration}

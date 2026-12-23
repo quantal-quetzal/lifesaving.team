@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { ExternalLink, MoreHorizontal, Plus, Trash2 } from "lucide-react";
+import { ExternalLink, Plus, Trash2 } from "lucide-react";
 import {
   AlertDialog,
   AlertDialogAction,
@@ -11,12 +11,8 @@ import {
   AlertDialogTitle,
 } from "@/components/ui/alert-dialog";
 import { Button } from "@/components/ui/button";
-import {
-  DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuItem,
-  DropdownMenuTrigger,
-} from "@/components/ui/dropdown-menu";
+import { DropdownMenuItem } from "@/components/ui/dropdown-menu";
+import { RowActionsMenu } from "@/components/layout/row-actions-menu";
 import { ContentPanel, PageSection } from "@/components/layout/page-layout";
 import {
   Table,
@@ -154,31 +150,22 @@ export function AthleteHealthDeclarationsSection({
                         </span>
                       </TableCell>
                       <TableCell>
-                        <DropdownMenu>
-                          <DropdownMenuTrigger asChild>
-                            <Button
-                              aria-label={`Aktionen für ${declaration.fileName}`}
-                              size="icon-sm"
-                              variant="ghost"
-                            >
-                              <MoreHorizontal aria-hidden="true" />
-                            </Button>
-                          </DropdownMenuTrigger>
-                          <DropdownMenuContent align="end">
-                            <DropdownMenuItem
-                              onSelect={() => startEdit(declaration)}
-                            >
-                              Bearbeiten
-                            </DropdownMenuItem>
-                            <DropdownMenuItem
-                              onSelect={() => setDeleteTarget(declaration)}
-                              variant="destructive"
-                            >
-                              <Trash2 aria-hidden="true" />
-                              Löschen
-                            </DropdownMenuItem>
-                          </DropdownMenuContent>
-                        </DropdownMenu>
+                        <RowActionsMenu
+                          label={`Aktionen für ${declaration.fileName}`}
+                        >
+                          <DropdownMenuItem
+                            onSelect={() => startEdit(declaration)}
+                          >
+                            Bearbeiten
+                          </DropdownMenuItem>
+                          <DropdownMenuItem
+                            onSelect={() => setDeleteTarget(declaration)}
+                            variant="destructive"
+                          >
+                            <Trash2 aria-hidden="true" />
+                            Löschen
+                          </DropdownMenuItem>
+                        </RowActionsMenu>
                       </TableCell>
                     </TableRow>
                   );

@@ -104,6 +104,7 @@ export function AthleteDetailsPage({
           </Button>
         }
         backLabel={backLabel}
+        description={athlete.archived ? "Archiviert" : undefined}
         onBack={onBack}
         title={athlete.name}
       />

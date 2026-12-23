@@ -4,6 +4,7 @@ import {
   addDemoAthlete,
   getOrganizationAthletes,
   searchAthletes,
+  setDemoAthleteArchived,
   updateDemoAthlete,
   updateDemoAthletePhoto,
 } from "../src/features/athletes/athleteState.ts";
@@ -69,6 +70,29 @@ describe("athlete demo state", () => {
     );
     assert.deepEqual(getOrganizationAthletes(athletes, null), []);
     assert.deepEqual(getOrganizationAthletes(athletes, "missing"), []);
+  });
+
+  it("archives and restores only athletes in the selected organization", () => {
+    const archived = setDemoAthleteArchived(athletes, "org-a", "1", true);
+    assert.equal(archived?.find(({ id }) => id === "1")?.archived, true);
+    assert.deepEqual(
+      getOrganizationAthletes(archived ?? [], "org-a").map(({ id }) => id),
+      ["2"],
+    );
+    assert.deepEqual(
+      getOrganizationAthletes(archived ?? [], "org-a", true).map(
+        ({ id }) => id,
+      ),
+      ["1", "3", "2"],
+    );
+    assert.equal(setDemoAthleteArchived(athletes, "org-a", "4", true), null);
+    const restored = setDemoAthleteArchived(
+      archived ?? [],
+      "org-a",
+      "1",
+      false,
+    );
+    assert.equal(restored?.find(({ id }) => id === "1")?.archived, false);
   });
 
   it("trims names and accepts optional dates and unknown gender", () => {

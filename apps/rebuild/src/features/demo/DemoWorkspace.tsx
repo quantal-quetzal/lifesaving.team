@@ -106,6 +106,7 @@ type DemoWorkspaceProps = {
     address: AthleteAddress | null,
     organizationEntryDate: string | null,
   ) => boolean;
+  onSetAthleteArchived: (athleteId: string, archived: boolean) => boolean;
   onSaveAthletePhoto: (
     athleteId: string,
     photoUrl: string | null,
@@ -141,6 +142,7 @@ export function DemoWorkspace({
   onCreateOrganization,
   onCreateAthlete,
   onUpdateAthlete,
+  onSetAthleteArchived,
   onSaveAthletePhoto,
   onSaveHealthDeclaration,
   onDeleteHealthDeclaration,
@@ -371,6 +373,7 @@ export function DemoWorkspace({
             <AthletesPage
               athletes={athletes}
               onCreateAthlete={onCreateAthlete}
+              onSetArchived={onSetAthleteArchived}
               onSelectAthlete={(athleteId) => {
                 setAthleteReturn({ section: "athletes" });
                 setSelectedAthleteId(athleteId);
