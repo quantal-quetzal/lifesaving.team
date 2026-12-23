@@ -5,7 +5,7 @@ Dieser Stand ist der Wiedereinstieg nach der vom Nutzer gewünschten Pause. Neue
 ## Git- und Arbeitsstand
 
 - Branch: `rebuild`
-- HEAD: `a4c365e Document legacy data retention plan`
+- Aktuelle dokumentierte Slice-Commits: `22c18f6` Kaderstatus-/Aktionshierarchie, `b33a382` Legacy→Convex-Crosswalk.
 - Die letzten Rebuild-Slices wurden einzeln committed: `b6d7f59` Dashboard, `a0d22a2` freigegebene Dokumente, `6683d2d` optionale Brevo-Kopie, `c21c4de` Dateninventar, `a4c365e` Datenaufbewahrungskonzept.
 - **Achtung beim Wiederaufnehmen:** `README.md` ist derzeit geändert, aber nicht committed. Die Änderung stammt aus einem parallelen Prozess. Nicht verwerfen und nicht in einen anderen Commit aufnehmen, bevor ihr Eigentümer bzw. Scope geklärt ist.
 - Der Screenshot aus dem Chat liegt nicht als Repo-Datei vor; seine Befunde sind unten festgehalten.
@@ -45,6 +45,7 @@ Am 23.12.2026 wurde dies in `apps/rebuild/src/features/squads/SquadsPage.tsx` um
 - Lint, TypeScript/Vite-Build, 13 Logiktests und zwei bestehende Browsertests waren im letzten Produktgate erfolgreich. Der lokale Convex-CLI-Deploy meldete `Convex functions ready`. Das beweist nicht, dass die Kaderdetailansicht den visuellen UX-Gate bestanden hat.
 - `pnpm exec convex dev` lief am Pausenzeitpunkt als lokaler Dev-Prozess auf Port 3210 (Tool-Session 51862). Eine Woche später Zustand neu prüfen; bei Bedarf aus `apps/rebuild` neu starten. Playwrights Vite-Server auf Port 4174 war temporär und ist nach dem Test beendet.
 - Die lesende Legacy-Inventur steht in `docs/REBUILD_DATA_MIGRATION_INVENTORY.md`; das Aufbewahrungskonzept in `docs/LEGACY_DATA_RETENTION_CONCEPT.md`. Quellen: 63 Organisationen, 171 Athlet:innen und 500 S3-Objekte (408.412.662 Bytes). 270 DB-Referenzen passen; 230 Objekte sind nicht über bekannte DB-Keyfelder referenziert, darunter 39 im `shop`-Präfix.
+- Der feldweise Legacy→Convex-Crosswalk steht in `docs/REBUILD_MIGRATION_CROSSWALK.md`. Er definiert IDs, Plain Dates, Datei-Hashes, Auth-Abgleich und Roharchivierung. Das ist Mappingvorbereitung, kein Importfreigabe-Gate; ohne isolierte Quellkopie und Key-Inventar ist kein Dry Run möglich.
 - Es gab keinen lokalen DB-Dump bzw. kein S3-Inventar als isolierte Staging-Kopie. Es ist kein Import gelaufen. Die vorhandenen `.env`-Datenbankzugänge nicht für einen Testimport in das genutzte lokale Convex verwenden.
 - Nach bestandenem Kader-Gate folgt die isolierte Legacy-Datenkopie samt Crosswalk und Erhalt nicht modellierter Quelldaten, danach Dry Run. Siehe die aktualisierte Reihenfolge in `docs/REBUILD_MIGRATION_PLAN.md`.
 
