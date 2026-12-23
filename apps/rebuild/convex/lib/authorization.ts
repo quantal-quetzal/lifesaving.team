@@ -19,3 +19,14 @@ export async function requireMembership(
   if (!membership) throw new ConvexError("ORGANIZATION_ACCESS_DENIED");
   return { userId, membership };
 }
+
+export async function requireOrganizationAdmin(
+  ctx: QueryCtx | MutationCtx,
+  organizationId: Id<"organizations">,
+) {
+  const result = await requireMembership(ctx, organizationId);
+  if (result.membership.role === "COACH") {
+    throw new ConvexError("ORGANIZATION_ADMIN_REQUIRED");
+  }
+  return result;
+}

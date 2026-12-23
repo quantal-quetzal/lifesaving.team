@@ -19,6 +19,20 @@ export default defineSchema({
   })
     .index("by_user", ["userId"])
     .index("by_organization_and_user", ["organizationId", "userId"]),
+  invitations: defineTable({
+    organizationId: v.id("organizations"),
+    token: v.string(),
+    createdBy: v.id("users"),
+    createdAt: v.number(),
+    expiresAt: v.number(),
+  }).index("by_token", ["token"]).index("by_organization", ["organizationId"]),
+  examiners: defineTable({
+    organizationId: v.id("organizations"),
+    name: v.string(),
+    licenseNumber: v.string(),
+    createdAt: v.number(),
+    updatedAt: v.number(),
+  }).index("by_organization_and_name", ["organizationId", "name"]),
   athletes: defineTable({
     organizationId: v.id("organizations"),
     firstName: v.string(),

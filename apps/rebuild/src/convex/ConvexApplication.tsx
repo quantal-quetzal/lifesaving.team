@@ -74,7 +74,7 @@ import { ExpandableSearch } from "@/components/layout/ExpandableSearch";
 import { Brand } from "@/components/brand/Brand";
 import { Toaster } from "@/components/ui/sonner";
 import { toast } from "sonner";
-import { Archive, ChevronDown, Pencil, Plus, RotateCcw } from "lucide-react";
+import { Archive, ChevronDown, Pencil, Plus, RotateCcw, Trash2 } from "lucide-react";
 import {
   landesverbaende,
   type Landesverband,
@@ -105,10 +105,14 @@ function ConvexWorkspace() {
   const { isAuthenticated, isLoading } = useConvexAuth();
   const code = new URLSearchParams(window.location.search).get("code");
   if (code) return <MagicLinkLanding code={code} />;
+  const inviteToken = window.location.pathname.match(/^\/invite\/([a-f0-9]+)$/)?.[1];
   if (isLoading)
     return <main className="min-h-screen bg-paper" aria-busy="true" />;
-  if (!isAuthenticated) return <SignInPage />;
-  return <OrganizationWorkspace />;
+  if (!isAuthenticated) {
+    if (inviteToken) sessionStorage.setItem("inviteReturnPath", `/invite/${inviteToken}`);
+    return <SignInPage />;
+  }
+  return inviteToken ? <AcceptInvitation token={inviteToken} /> : <OrganizationWorkspace />;
 }
 
 function SignInPage() {
@@ -182,6 +186,11 @@ function MagicLinkLanding({ code }: { code: string }) {
   useEffect(() => {
     if (state.status === "complete") {
       window.history.replaceState({}, "", window.location.pathname);
+      const returnPath = sessionStorage.getItem("inviteReturnPath");
+      if (returnPath) {
+        sessionStorage.removeItem("inviteReturnPath");
+        window.location.replace(returnPath);
+      }
     }
   }, [state.status]);
   if (state.status === "complete") {
@@ -218,13 +227,28 @@ function MagicLinkLanding({ code }: { code: string }) {
   );
 }
 
+function AcceptInvitation({ token }: { token: string }) {
+  const invitation = useQuery(api.organizations.invitationByToken, { token });
+  const accept = useMutation(api.organizations.acceptInvitation);
+  const [accepting, setAccepting] = useState(false);
+  if (invitation === undefined) return <main className="min-h-screen bg-paper" aria-busy="true" />;
+  if (!invitation) return <main className="grid min-h-screen place-items-center bg-paper p-6"><div className="max-w-md rounded-xl border-2 border-ink bg-white p-7"><h1 className="text-2xl font-black">Einladung nicht verfügbar</h1><p className="mt-3">Der Link ist ungültig, abgelaufen oder wurde widerrufen.</p><Button className="mt-5" onClick={() => window.location.replace("/")}>Zur Anwendung</Button></div></main>;
+  return <main className="grid min-h-screen place-items-center bg-paper p-6"><div className="max-w-md rounded-xl border-2 border-ink bg-white p-7 shadow-[5px_5px_0_var(--color-ink)]"><h1 className="text-2xl font-black">Einladung annehmen</h1><p className="mt-3">Du wirst zu <strong>{invitation.organizationName}</strong> hinzugefügt.</p><Button className="mt-5" disabled={accepting} onClick={async () => { setAccepting(true); try { await accept({ token }); window.location.replace("/"); } catch { toast.error("Einladung konnte nicht angenommen werden."); setAccepting(false); } }}>{accepting ? "Wird hinzugefügt …" : "Beitreten"}</Button></div></main>;
+}
+
 function OrganizationWorkspace() {
   const organizations = useQuery(api.organizations.listMine);
-  const [activeId, setActiveId] = useState<Id<"organizations"> | null>(null);
+  const [activeId, setActiveId] = useState<Id<"organizations"> | null>(() => {
+    const saved = sessionStorage.getItem("activeOrganizationId");
+    return saved ? saved as Id<"organizations"> : null;
+  });
+  const [view, setView] = useState<"athletes" | "organization">("athletes");
   const [showCreate, setShowCreate] = useState(false);
-  const activeOrganization =
-    organizations?.find((organization) => organization._id === activeId) ??
-    organizations?.[0];
+  const activeMembership = organizations?.find((item) => item.organization._id === activeId) ?? organizations?.[0];
+  const activeOrganization = activeMembership?.organization;
+  useEffect(() => {
+    if (activeOrganization) sessionStorage.setItem("activeOrganizationId", activeOrganization._id);
+  }, [activeOrganization]);
   const { signOut } = useAuthActions();
 
   if (organizations === undefined)
@@ -262,7 +286,7 @@ function OrganizationWorkspace() {
                       setActiveId(id as Id<"organizations">)
                     }
                   >
-                    {organizations.map((organization) => (
+                    {organizations.map(({ organization }) => (
                       <DropdownMenuRadioItem
                         key={organization._id}
                         value={organization._id}
@@ -279,6 +303,10 @@ function OrganizationWorkspace() {
             </Button>
           </div>
         </div>
+        <nav className="mx-auto flex max-w-6xl gap-2 px-4 pb-3 sm:px-8" aria-label="Organisationsbereich">
+          <Button size="sm" variant={view === "athletes" ? "secondary" : "ghost"} onClick={() => setView("athletes")}>Athlet:innen</Button>
+          <Button size="sm" variant={view === "organization" ? "secondary" : "ghost"} onClick={() => setView("organization")}>Organisation</Button>
+        </nav>
       </header>
       <div className="mx-auto px-4 py-8 sm:px-8">
         <PageLayout>
@@ -296,7 +324,7 @@ function OrganizationWorkspace() {
                   </Button>
                 }
               />
-              <AthleteList organization={activeOrganization} />
+              {view === "athletes" ? <AthleteList organization={activeOrganization} /> : <OrganizationManagement key={activeOrganization._id} organization={activeOrganization} role={activeMembership.role} />}
             </>
           )}
         </PageLayout>
@@ -419,6 +447,65 @@ function OrganizationForm({
       </form>
     </main>
   );
+}
+
+function OrganizationManagement({ organization, role }: { organization: Doc<"organizations">; role: "OWNER" | "ADMIN" | "COACH" }) {
+  const isAdmin = role !== "COACH";
+  const members = useQuery(api.organizations.members, { organizationId: organization._id });
+  const invitations = useQuery(api.organizations.listInvitations, isAdmin ? { organizationId: organization._id } : "skip");
+  const examiners = useQuery(api.organizations.examiners, { organizationId: organization._id });
+  const updateOrganization = useMutation(api.organizations.update);
+  const changeRole = useMutation(api.organizations.changeRole);
+  const createInvitation = useMutation(api.organizations.createInvitation);
+  const revokeInvitation = useMutation(api.organizations.revokeInvitation);
+  const saveExaminer = useMutation(api.organizations.saveExaminer);
+  const deleteExaminer = useMutation(api.organizations.deleteExaminer);
+  const [values, setValues] = useState({ name: organization.name, landesverband: organization.landesverband, bezirk: organization.bezirk, gliederung: organization.gliederung });
+  const [examinerDialog, setExaminerDialog] = useState<Doc<"examiners"> | "new" | null>(null);
+  const [examinerDeleteTarget, setExaminerDeleteTarget] = useState<Doc<"examiners"> | null>(null);
+  const [examinerName, setExaminerName] = useState("");
+  const [examinerLicense, setExaminerLicense] = useState("");
+  const [saving, setSaving] = useState(false);
+  async function saveOrg(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault(); setSaving(true);
+    try { await updateOrganization({ organizationId: organization._id, ...values }); toast.success("Organisationsdaten gespeichert."); }
+    catch { toast.error("Organisationsdaten konnten nicht gespeichert werden."); }
+    finally { setSaving(false); }
+  }
+  async function invite() {
+    try { const created = await createInvitation({ organizationId: organization._id }); try { await navigator.clipboard.writeText(`${window.location.origin}/invite/${created.token}`); toast.success("Einladungslink erstellt und kopiert."); } catch { toast.success("Einladungslink erstellt. Kopiere ihn aus der Liste."); } }
+    catch { toast.error("Einladung konnte nicht erstellt werden."); }
+  }
+  function openExaminer(item: Doc<"examiners"> | "new") { setExaminerDialog(item); setExaminerName(item === "new" ? "" : item.name); setExaminerLicense(item === "new" ? "" : item.licenseNumber); }
+  async function saveExaminerForm(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault(); if (!examinerDialog) return; setSaving(true);
+    try { await saveExaminer({ organizationId: organization._id, ...(examinerDialog === "new" ? {} : { examinerId: examinerDialog._id }), name: examinerName, licenseNumber: examinerLicense }); toast.success("Prüfer:in gespeichert."); setExaminerDialog(null); }
+    catch { toast.error("Prüfer:in konnte nicht gespeichert werden."); }
+    finally { setSaving(false); }
+  }
+  return <div className="space-y-8">
+    <PageHeader title="Organisation verwalten" description={organization.name} />
+    <PageSection id="organization-details" title="Gliederungsinfos">
+      <ContentPanel><form onSubmit={saveOrg} className="grid gap-4 sm:grid-cols-2">
+        <Field label="Organisationsname" className="sm:col-span-2"><Input required maxLength={255} disabled={!isAdmin} value={values.name} onChange={(e) => setValues({ ...values, name: e.target.value })}/></Field>
+        <label className="block space-y-2 text-sm font-bold">Landesverband<Select disabled={!isAdmin} value={values.landesverband} onValueChange={(value) => setValues({ ...values, landesverband: value })}><SelectTrigger><SelectValue placeholder="Auswählen"/></SelectTrigger><SelectContent>{landesverbaende.map((item) => <SelectItem key={item} value={item}>{item}</SelectItem>)}</SelectContent></Select></label>
+        <Field label="Bezirk"><Input required maxLength={255} disabled={!isAdmin} value={values.bezirk} onChange={(e) => setValues({ ...values, bezirk: e.target.value })}/></Field>
+        <Field label="Gliederung"><Input required maxLength={255} disabled={!isAdmin} value={values.gliederung} onChange={(e) => setValues({ ...values, gliederung: e.target.value })}/></Field>
+        {isAdmin && <div className="sm:col-span-2 flex justify-end"><Button disabled={saving}>Änderungen speichern</Button></div>}
+      </form></ContentPanel>
+    </PageSection>
+    <PageSection id="organization-members" title="Mitglieder">
+      <ContentPanel padded={false}><Table aria-label="Organisationsmitglieder"><TableHeader><TableRow><TableHead>Mitglied</TableHead><TableHead>Rolle</TableHead></TableRow></TableHeader><TableBody>{members?.map((member) => <TableRow key={member._id}><TableCell>{member.email ?? `Mitglied ${member.userId.slice(-6)}`}</TableCell><TableCell>{member.role === "OWNER" ? "Eigentümer:in" : isAdmin ? <Select value={member.role} onValueChange={async (value) => { try { await changeRole({ membershipId: member._id, role: value as "ADMIN" | "COACH" }); toast.success("Rolle geändert."); } catch { toast.error("Rolle konnte nicht geändert werden."); } }}><SelectTrigger className="w-40"><SelectValue/></SelectTrigger><SelectContent><SelectItem value="ADMIN">Admin</SelectItem><SelectItem value="COACH">Mitglied</SelectItem></SelectContent></Select> : member.role === "ADMIN" ? "Admin" : "Mitglied"}</TableCell></TableRow>)}</TableBody></Table></ContentPanel>
+    </PageSection>
+    {isAdmin && <PageSection id="organization-invitations" title="Einladungen" actions={<Button onClick={() => void invite()}><Plus aria-hidden="true"/> Einladungslink erstellen</Button>}>
+      <ContentPanel padded={false}><Table aria-label="Einladungslinks"><TableHeader><TableRow><TableHead>Link</TableHead><TableHead>Läuft ab</TableHead><TableHead><span className="sr-only">Aktionen</span></TableHead></TableRow></TableHeader><TableBody>{invitations?.map((item) => <TableRow key={item._id}><TableCell><button className="max-w-[26rem] truncate text-left font-semibold underline underline-offset-2" onClick={async () => { await navigator.clipboard.writeText(`${window.location.origin}/invite/${item.token}`); toast.success("Einladungslink kopiert."); }}>{window.location.origin}/invite/{item.token}</button></TableCell><TableCell>{new Intl.DateTimeFormat("de-DE", { dateStyle: "medium" }).format(item.expiresAt)}</TableCell><TableCell className="text-right"><Button variant="outline" size="sm" onClick={() => void revokeInvitation({ invitationId: item._id }).then(() => toast.success("Einladung widerrufen.")).catch(() => toast.error("Einladung konnte nicht widerrufen werden."))}>Widerrufen</Button></TableCell></TableRow>)}</TableBody></Table>{invitations?.length === 0 && <p className="p-5 text-sm text-muted-foreground">Keine aktiven Einladungen.</p>}</ContentPanel>
+    </PageSection>}
+    <PageSection id="organization-examiners" title="Prüfer:innen" actions={isAdmin ? <Button onClick={() => openExaminer("new")}><Plus aria-hidden="true"/> Prüfer:in hinzufügen</Button> : undefined}>
+      <ContentPanel padded={false}><Table aria-label="Prüfer:innen"><TableHeader><TableRow><TableHead>Name</TableHead><TableHead>Prüfernummer</TableHead><TableHead><span className="sr-only">Aktionen</span></TableHead></TableRow></TableHeader><TableBody>{examiners?.map((item) => <TableRow key={item._id}><TableCell className="font-semibold">{item.name}</TableCell><TableCell>{item.licenseNumber || "–"}</TableCell><TableCell className="text-right">{isAdmin && <div className="flex justify-end gap-1"><Button variant="ghost" size="icon-sm" aria-label={`${item.name} bearbeiten`} onClick={() => openExaminer(item)}><Pencil aria-hidden="true"/></Button><Button variant="ghost" size="icon-sm" aria-label={`${item.name} löschen`} onClick={() => setExaminerDeleteTarget(item)}><Trash2 aria-hidden="true"/></Button></div>}</TableCell></TableRow>)}</TableBody></Table>{examiners?.length === 0 && <p className="p-5 text-sm text-muted-foreground">Noch keine Prüfer:innen eingetragen.</p>}</ContentPanel>
+    </PageSection>
+    <Dialog open={examinerDialog !== null} onOpenChange={(open) => { if (!open) setExaminerDialog(null); }}><DialogContent><form onSubmit={(event) => void saveExaminerForm(event)}><DialogHeader><DialogTitle>{examinerDialog === "new" ? "Prüfer:in hinzufügen" : "Prüfer:in bearbeiten"}</DialogTitle></DialogHeader><div className="mt-5 space-y-4"><Field label="Name"><Input required autoFocus maxLength={255} value={examinerName} onChange={(event) => setExaminerName(event.target.value)}/></Field><Field label="Prüfernummer"><Input maxLength={255} value={examinerLicense} onChange={(event) => setExaminerLicense(event.target.value)}/></Field></div><DialogFooter className="mt-6"><Button type="button" variant="outline" onClick={() => setExaminerDialog(null)}>Abbrechen</Button><Button disabled={saving}>Speichern</Button></DialogFooter></form></DialogContent></Dialog>
+    <AlertDialog open={examinerDeleteTarget !== null} onOpenChange={(open) => { if (!open) setExaminerDeleteTarget(null); }}><AlertDialogContent><AlertDialogHeader><AlertDialogTitle>Prüfer:in löschen?</AlertDialogTitle><AlertDialogDescription>{examinerDeleteTarget?.name} wird dauerhaft aus dieser Organisation entfernt.</AlertDialogDescription></AlertDialogHeader><AlertDialogFooter><AlertDialogCancel>Abbrechen</AlertDialogCancel><AlertDialogAction onClick={() => { const target = examinerDeleteTarget; setExaminerDeleteTarget(null); if (target) void deleteExaminer({ examinerId: target._id }).then(() => toast.success("Prüfer:in gelöscht.")).catch(() => toast.error("Prüfer:in konnte nicht gelöscht werden.")); }}>Löschen</AlertDialogAction></AlertDialogFooter></AlertDialogContent></AlertDialog>
+  </div>;
 }
 
 function AthleteList({ organization }: { organization: Doc<"organizations"> }) {
