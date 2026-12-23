@@ -11,6 +11,7 @@ import { AthleteFormDialog } from "./AthleteFormDialog";
 import { AthleteCertificatesSection } from "./AthleteCertificatesSection";
 import { AthletePhotoSection } from "./AthletePhotoSection";
 import { AthleteHealthDeclarationsSection } from "./AthleteHealthDeclarationsSection";
+import { AthleteSignedDocumentsSection } from "./AthleteSignedDocumentsSection";
 import { formatPlainDate } from "./dateInput";
 import type {
   AthleteHealthDeclaration,
@@ -52,6 +53,7 @@ type AthleteDetailsPageProps = {
   onDeleteHealthDeclaration: (id: string) => boolean;
   onBack: () => void;
   backLabel: string;
+  canAccessSignedDocuments: boolean;
   onSavePhoto: (
     photoUrl: string | null,
     mimeType: Athlete["passportPhotoMimeType"],
@@ -86,6 +88,7 @@ export function AthleteDetailsPage({
   onDeleteHealthDeclaration,
   onBack,
   backLabel,
+  canAccessSignedDocuments,
   onSavePhoto,
   onUpdate,
 }: AthleteDetailsPageProps) {
@@ -183,6 +186,9 @@ export function AthleteDetailsPage({
         organizationId={organizationId}
         athleteId={athlete.id}
       />
+      {canAccessSignedDocuments && (
+        <AthleteSignedDocumentsSection athleteId={athlete.id} />
+      )}
       <AthleteCertificatesSection
         certificates={certificates}
         examiners={examiners}

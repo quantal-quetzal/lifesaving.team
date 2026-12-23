@@ -249,6 +249,46 @@ export const listForSquad = query({
   },
 });
 
+export const listApprovedForAthlete = query({
+  args: { athleteId: v.id("athletes") },
+  handler: async (ctx, { athleteId }) => {
+    const athlete = await ctx.db.get(athleteId);
+    if (!athlete) return [];
+    const { membership } = await requireMembership(ctx, athlete.organizationId);
+    if (membership.role === "COACH") return [];
+
+    const documents = await ctx.db
+      .query("signedDocuments")
+      .withIndex("by_organization_and_athlete", (q) =>
+        q
+          .eq("organizationId", athlete.organizationId)
+          .eq("athleteId", athleteId),
+      )
+      .collect();
+    const approvedDocuments = await Promise.all(
+      documents.map(async (document) => {
+        const packet = await ctx.db.get(document.packetId);
+        if (!packet || packet.status !== "APPROVED") return null;
+        const source = packet.sourceSnapshot as {
+          squad?: { name?: string; year?: number };
+        };
+        return {
+          id: document._id,
+          packetId: document.packetId,
+          type: document.type,
+          signedAt: document.signedAt,
+          validUntil: document.validUntil ?? null,
+          squadName: source.squad?.name ?? "Kader",
+          squadYear: source.squad?.year ?? null,
+        };
+      }),
+    );
+    return approvedDocuments
+      .filter((document) => document !== null)
+      .sort((left, right) => right.signedAt - left.signedAt);
+  },
+});
+
 async function activePacket(ctx: QueryCtx | MutationCtx, token: string) {
   if (!isValidSignatureToken(token)) return null;
   const tokenHash = await hash(token);

@@ -417,6 +417,9 @@ export function Workspace({
               backLabel={
                 athleteReturn.section === "squads" ? "Kader" : "Athlet:innen"
               }
+              canAccessSignedDocuments={
+                activeOrganization.membership.role !== "COACH"
+              }
               onBack={() => {
                 setSelectedAthleteId(null);
                 if (athleteReturn.section === "squads") {

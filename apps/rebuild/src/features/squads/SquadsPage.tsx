@@ -77,6 +77,8 @@ import { fetchPrivateFileBlob } from "@/convex/usePrivateFileUrl";
 import { api } from "../../../convex/_generated/api";
 import type { Id } from "../../../convex/_generated/dataModel";
 import { createHealthDeclarationDraftPdf } from "@/features/signatures/createHealthDeclarationDraftPdf";
+import { fetchSignedDocumentBlob } from "@/features/signatures/signedDocumentClient";
+import type { SignedDocumentType } from "@/features/signatures/signedDocumentClient";
 import { toast } from "sonner";
 import { AddSquadMembersDialog } from "./AddSquadMembersDialog";
 import type { CompetitionSquad, SquadMembership } from "./model";
@@ -471,6 +473,20 @@ export function SquadsPage({
     if (!response.ok) throw new Error("PDF konnte nicht hochgeladen werden.");
     const result = (await response.json()) as { storageId: Id<"_storage"> };
     return result.storageId;
+  }
+
+  async function previewSignedDocument(
+    packetId: string,
+    type: SignedDocumentType,
+  ) {
+    try {
+      if (!authToken) throw new Error("Authentication is unavailable.");
+      const blob = await fetchSignedDocumentBlob(authToken, packetId, type);
+      setSignatureManagerOpen(false);
+      setPreviewDocumentUrl(URL.createObjectURL(blob));
+    } catch {
+      toast.error("Dokument konnte nicht geladen werden");
+    }
   }
 
   async function publishSignatureLink(
@@ -1235,68 +1251,24 @@ export function SquadsPage({
                     {status === "READY_FOR_REVIEW" && packet.canReview && (
                       <div className="flex flex-wrap gap-2">
                         <Button
-                          onClick={async () => {
-                            try {
-                              if (!authToken) throw new Error();
-                              const url = new URL(
-                                import.meta.env.VITE_CONVEX_SITE_URL +
-                                  "/signed-document",
-                              );
-                              url.searchParams.set("packetId", packet.id);
-                              url.searchParams.set(
-                                "type",
-                                "START_AUTHORIZATION",
-                              );
-                              const response = await fetch(url, {
-                                headers: {
-                                  Authorization: "Bearer " + authToken,
-                                },
-                              });
-                              if (!response.ok) throw new Error();
-                              setSignatureManagerOpen(false);
-                              setPreviewDocumentUrl(
-                                URL.createObjectURL(await response.blob()),
-                              );
-                            } catch {
-                              toast.error(
-                                "Dokument konnte nicht geladen werden",
-                              );
-                            }
-                          }}
+                          onClick={() =>
+                            void previewSignedDocument(
+                              packet.id,
+                              "START_AUTHORIZATION",
+                            )
+                          }
                           size="sm"
                           variant="outline"
                         >
                           Startberechtigung ansehen
                         </Button>
                         <Button
-                          onClick={async () => {
-                            try {
-                              if (!authToken) throw new Error();
-                              const url = new URL(
-                                import.meta.env.VITE_CONVEX_SITE_URL +
-                                  "/signed-document",
-                              );
-                              url.searchParams.set("packetId", packet.id);
-                              url.searchParams.set(
-                                "type",
-                                "HEALTH_SELF_DECLARATION",
-                              );
-                              const response = await fetch(url, {
-                                headers: {
-                                  Authorization: "Bearer " + authToken,
-                                },
-                              });
-                              if (!response.ok) throw new Error();
-                              setSignatureManagerOpen(false);
-                              setPreviewDocumentUrl(
-                                URL.createObjectURL(await response.blob()),
-                              );
-                            } catch {
-                              toast.error(
-                                "Dokument konnte nicht geladen werden",
-                              );
-                            }
-                          }}
+                          onClick={() =>
+                            void previewSignedDocument(
+                              packet.id,
+                              "HEALTH_SELF_DECLARATION",
+                            )
+                          }
                           size="sm"
                           variant="outline"
                         >
