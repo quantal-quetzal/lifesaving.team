@@ -182,21 +182,20 @@ export function MacroPlanningWizard({
 
   return (
     <Dialog open onOpenChange={(open) => !open && onClose()}>
-      <DialogContent className="max-h-[90svh] w-[calc(100vw-1rem)] max-w-5xl overflow-x-hidden overflow-y-auto p-4 sm:p-5">
+      <DialogContent className="max-h-[90svh] w-[calc(100vw-1rem)] max-w-5xl gap-3 overflow-x-hidden overflow-y-auto p-3 sm:p-4">
         <DialogHeader>
           <DialogTitle>Highlights zur Makrozyklusplanung</DialogTitle>
           <DialogDescription>
-            Highlights setzen die zeitlichen Anker. Makrozyklen werden darum
-            vorgeschlagen und können danach angepasst werden.
+            Highlights setzen die Planungsanker für Makrozyklen.
           </DialogDescription>
         </DialogHeader>
-        <nav aria-label="Planungsschritte" className="border-b-2 border-ink/15 pb-2">
-          <ol className="flex items-center gap-2 text-sm">
+        <nav aria-label="Planungsschritte" className="border-b border-ink/15 pb-1.5">
+          <ol className="flex items-center gap-1.5 text-sm">
             <li
               aria-current={step === "highlights" ? "step" : undefined}
-              className={`flex min-w-0 items-center gap-2 rounded-md border px-2 py-1.5 ${step === "highlights" ? "border-ink bg-lime font-extrabold" : "border-ink/15 text-ink-soft"}`}
+              className={`flex min-w-0 items-center gap-1.5 rounded-md border px-2 py-1 ${step === "highlights" ? "border-ink bg-lime font-extrabold" : "border-ink/15 text-ink-soft"}`}
             >
-              <span className="grid size-5 shrink-0 place-items-center rounded-full border border-current text-xs">
+              <span className="grid size-4 shrink-0 place-items-center rounded-full border border-current text-[10px]">
                 1
               </span>
               Highlights
@@ -204,9 +203,9 @@ export function MacroPlanningWizard({
             <li aria-hidden="true" className="h-px min-w-3 flex-1 bg-ink/20" />
             <li
               aria-current={step === "macros" ? "step" : undefined}
-              className={`flex min-w-0 items-center gap-2 rounded-md border px-2 py-1.5 ${step === "macros" ? "border-ink bg-lime font-extrabold" : "border-ink/15 text-ink-soft"}`}
+              className={`flex min-w-0 items-center gap-1.5 rounded-md border px-2 py-1 ${step === "macros" ? "border-ink bg-lime font-extrabold" : "border-ink/15 text-ink-soft"}`}
             >
-              <span className="grid size-5 shrink-0 place-items-center rounded-full border border-current text-xs">
+              <span className="grid size-4 shrink-0 place-items-center rounded-full border border-current text-[10px]">
                 2
               </span>
               Makros
@@ -217,26 +216,24 @@ export function MacroPlanningWizard({
         {step === "highlights" ? (
           <section
             aria-labelledby="macro-highlights-title"
-            className="min-w-0 space-y-3 rounded-lg border border-ink/20 bg-white p-3"
+            className="min-w-0 space-y-2 rounded-md border border-ink/20 bg-white p-2"
           >
             <div>
-              <h3 id="macro-highlights-title" className="font-extrabold">
+              <h3 id="macro-highlights-title" className="text-sm font-extrabold">
                 Saisonhighlights
               </h3>
-              <p className="mt-0.5 text-sm text-ink-soft">
-                Makrozyklen richten sich an diesen Stichtagen aus.
-              </p>
             </div>
             {highlights.length ? (
-              <ol className="space-y-3">
+              <ol className="space-y-1">
                 {highlights.map((highlight, index) => (
                   <li
                     key={index}
-                    className="grid min-w-0 grid-cols-[minmax(0,1fr)_2.25rem] gap-2 rounded-md border border-ink/15 bg-paper/50 p-2 min-[720px]:grid-cols-[minmax(0,1.2fr)_minmax(0,1fr)_2.25rem] min-[720px]:items-end"
+                    className="grid min-w-0 grid-cols-[minmax(0,1fr)_2.25rem] gap-1.5 rounded border border-ink/15 bg-paper/50 p-1.5 min-[390px]:grid-cols-[minmax(0,1.2fr)_minmax(0,1fr)_2rem] min-[390px]:items-end"
                   >
-                    <label className="grid gap-1 text-sm font-bold">
+                    <label className="grid min-w-0 gap-0.5 text-[11px] font-bold leading-tight">
                       Highlight
                       <Input
+                        className="h-8 min-w-0 px-2 text-sm"
                         autoComplete="off"
                         placeholder="Name des Highlights"
                         value={highlight.title}
@@ -245,9 +242,10 @@ export function MacroPlanningWizard({
                         }
                       />
                     </label>
-                    <label className="grid gap-1 text-sm font-bold">
+                    <label className="grid min-w-0 gap-0.5 text-[11px] font-bold leading-tight">
                       Datum
                       <Input
+                        className="h-8 min-w-0 px-2 text-sm"
                         type="date"
                         min={seasonStart}
                         max={seasonEnd}
@@ -261,7 +259,7 @@ export function MacroPlanningWizard({
                       type="button"
                       variant="ghost"
                       size="icon"
-                      className="row-span-2 h-9 w-9 self-center justify-self-end"
+                      className="row-span-2 h-8 w-8 self-center justify-self-end min-[390px]:row-span-1"
                       aria-label={`Highlight ${index + 1} entfernen`}
                       onClick={() =>
                         setHighlights((current) =>
@@ -275,13 +273,14 @@ export function MacroPlanningWizard({
                 ))}
               </ol>
             ) : (
-              <p className="rounded-lg border-2 border-dashed border-ink/25 p-4 text-sm text-ink-soft">
+              <p className="rounded border border-dashed border-ink/25 p-2 text-sm text-ink-soft">
                 Noch keine Highlights
               </p>
             )}
             <Button
               type="button"
               variant="outline"
+              size="sm"
               onClick={() =>
                 setHighlights((current) => [
                   ...current,
@@ -293,13 +292,13 @@ export function MacroPlanningWizard({
             </Button>
           </section>
         ) : (
-          <section className="min-w-0 space-y-3" aria-labelledby="macro-editor-title">
+          <section className="min-w-0 space-y-2" aria-labelledby="macro-editor-title">
             <div className="min-w-0">
               <h3 id="macro-editor-title" className="text-sm font-extrabold">
                 Makrozyklen im Zeitverlauf
               </h3>
               <p className="mt-0.5 text-xs text-ink-soft">
-                Aufbau ab 15 Wochen vor dem ersten Highlight; Grenzen liegen sonntags nach den Stichtagen.
+                Aufbau ab 15 Wochen vorher · Grenzen sonntags nach den Highlights
               </p>
             </div>
             <MacroProposalTimeline
@@ -326,11 +325,11 @@ export function MacroPlanningWizard({
               </ul>
             )}
             {macros.length ? (
-              <ol className="space-y-1.5">
+              <ol className="space-y-1">
                 {macros.map((macro, index) => (
                   <li
                     key={macro.id ?? index}
-                    className={`min-w-0 rounded-md border p-2 ${selectedIndex === index ? "border-ink bg-lime/15" : "border-ink/20 bg-white"}`}
+                    className={`min-w-0 rounded border px-1.5 py-1 ${selectedIndex === index ? "border-ink bg-lime/15" : "border-ink/20 bg-white"}`}
                   >
                     <div className="mb-1 flex min-w-0 items-center justify-between gap-2">
                       <button
@@ -352,11 +351,11 @@ export function MacroPlanningWizard({
                         <Trash2 aria-hidden="true" />
                       </Button>
                     </div>
-                    <div className="grid min-w-0 gap-2 min-[720px]:grid-cols-2">
+                    <div className="grid min-w-0 gap-1.5 min-[460px]:grid-cols-2">
                       <label className="grid min-w-0 gap-0.5 text-xs font-bold">
                         Beginn
                         <Input
-                          className="min-w-0"
+                          className="h-8 min-w-0 px-2"
                           type="date"
                           value={macro.startDate}
                           onChange={(event) =>
@@ -369,7 +368,7 @@ export function MacroPlanningWizard({
                       <label className="grid min-w-0 gap-0.5 text-xs font-bold">
                         Ende
                         <Input
-                          className="min-w-0"
+                          className="h-8 min-w-0 px-2"
                           type="date"
                           value={macro.endDate}
                           onChange={(event) =>
