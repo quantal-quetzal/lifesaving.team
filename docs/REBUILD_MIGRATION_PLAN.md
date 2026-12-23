@@ -120,7 +120,7 @@ Jede Iteration ist ein kleiner, reviewbarer PR mit nur einem gekapselten Use Cas
 
 CRUD-Prüfung gehört von Anfang an zur Planung jedes veränderbaren Datentyps: Create, Read, Update und Delete werden als zusammenhängender Lebenszyklus mitgedacht. Ein Slice muss nicht alle vier Operationen auf einmal liefern, aber Bearbeiten und Löschen dürfen nicht aus dem Modell oder der UX herausfallen. Wenn eine Operation fachlich nicht sinnvoll ist (zum Beispiel hartes Löschen bei archivierten Athlet:innen), wird die passende Alternative samt Abnahmekriterium dokumentiert.
 
-Die Tabelle ist keine pauschale Freigabe zur Umsetzung. Bereiche ohne bestätigten Nutzen oder mit ungelöstem Bedienkonzept (derzeit insbesondere Trainingsgruppen) bleiben Konzept-/Entscheidungspunkte, bis sie fachlich bestätigt sind.
+Die Tabelle ist keine pauschale Freigabe zur Umsetzung. Bereiche ohne bestätigten Nutzen oder mit ungelöstem Bedienkonzept bleiben Konzept-/Entscheidungspunkte, bis sie fachlich bestätigt sind.
 
 | Slice | Sichtbares Ergebnis und Scope | Abnahme |
 |---|---|---|
@@ -141,7 +141,7 @@ Die Tabelle ist keine pauschale Freigabe zur Umsetzung. Bereiche ohne bestätigt
 | 15. Kaderkonzept | [Bestätigtes Konzept für Athlet:innenzuordnung und Kaderlebenszyklus](KADER_UX_KONZEPT.md); bisherige Bedienung nicht ungeprüft übernehmen | Mehrfachmitgliedschaft auch innerhalb desselben Jahres; UX und CRUD-Lebenszyklus in kleinen Slices prüfen |
 | 16. Kaderdetails und Mitgliedschaften | `/squads/[id]`: Mitglieder zuordnen/entfernen, Abzeichen-, Adress- und Eintrittsdaten je Wettkampfjahr prüfen und fehlende Stammdaten direkt vervollständigen | nur Athlet:innen derselben Organisation; Mehrfachmitgliedschaften; Abzeichenalter und Altersklasse werden zum 31.12. des Kaderjahres korrekt berechnet; fehlende Geburtsdaten/Abzeichen und unvollständige Adresse/Eintrittsdaten sind klar benannt und über das bestehende Athletenformular bearbeitbar |
 | 17. Kader verwalten | Kader vollständig lesen, anlegen, bearbeiten und löschen | Löschbestätigung und klare Folge; keine stillen Fremdbeziehungen |
-| 18. Trainingsgruppen und Trainingsplanung | [Konzept für integrierte Gruppen-/Saisonplanung](TRAINING_GROUPS_AND_PLANNING_CONCEPT.md): Saison → Makro → Meso → Mikro/Planwoche → Trainingsplan; saisonaler Roster und minimales Convex-Modell | Konzept vor Schemaänderung fachlich prüfen; keine Legacy-Planung automatisch umdeuten |
+| 18. Trainingsgruppen und Trainingsplanung | [Konzept für integrierte Gruppen-/Saisonplanung](TRAINING_GROUPS_AND_PLANNING_CONCEPT.md): Jahresgruppen mit Mehrfachzuordnung, Saison als eigene Planungswurzel; nächste Slices bauen Makro → Meso → Mikro/Planwoche → Trainingsplan | Gruppen-CRUD und Jahresübernahme umgesetzt; Planning-Knoten einzeln validieren; keine Legacy-Planung automatisch umdeuten |
 | 19. Trainingsplanung: Laden/Speichern | Vorhaben öffnen, bearbeiten, speichern, Revision-/Konfliktzustand | Snapshot-Rundlauf erhält Plan-JSON; konkurrierendes Update wird sichtbar abgewiesen |
 | 20. Trainingsplanung: Teilfeatures | Import/Export, Kalender, Makro-/Wochenansichten und Druck einzeln als Folge-Slices | pro Slice Referenzbeispiele und stabile JSON-Kompatibilität |
 | 21. Upload/Review | Öffentlicher Upload, Admin-Zuordnung und Prüfung | Slug-Ablauf, private Datei, Zuordnung und Fehlerfälle funktionieren |

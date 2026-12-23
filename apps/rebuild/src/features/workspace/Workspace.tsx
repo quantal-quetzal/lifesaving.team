@@ -2,6 +2,7 @@ import { lazy, Suspense, useState } from "react";
 import {
   Check,
   ChevronsUpDown,
+  Dumbbell,
   LayoutDashboard,
   LogOut,
   Plus,
@@ -66,6 +67,11 @@ import { OverviewPage } from "@/features/workspace/OverviewPage";
 const SquadsPage = lazy(() =>
   import("@/features/squads/SquadsPage").then((module) => ({
     default: module.SquadsPage,
+  })),
+);
+const TrainingGroupsPage = lazy(() =>
+  import("@/features/training/TrainingGroupsPage").then((module) => ({
+    default: module.TrainingGroupsPage,
   })),
 );
 
@@ -137,8 +143,12 @@ type WorkspaceProps = {
   onSignOut: () => void;
   userLabel?: string;
   activeOrganizationDoc: Doc<"organizations"> | null;
-  organizationMembers: FunctionReturnType<typeof api.organizations.members> | undefined;
-  organizationInvitations: FunctionReturnType<typeof api.organizations.listInvitations> | undefined;
+  organizationMembers:
+    | FunctionReturnType<typeof api.organizations.members>
+    | undefined;
+  organizationInvitations:
+    | FunctionReturnType<typeof api.organizations.listInvitations>
+    | undefined;
 };
 
 export function Workspace({
@@ -174,10 +184,8 @@ export function Workspace({
 }: WorkspaceProps) {
   const [createOrganizationOpen, setCreateOrganizationOpen] = useState(false);
   const [activeSection, setActiveSection] = useState<
-    "overview" | "athletes" | "squads" | "organization"
-  >(
-    "overview",
-  );
+    "overview" | "athletes" | "squads" | "organization" | "training"
+  >("overview");
   const [selectedAthleteId, setSelectedAthleteId] = useState<string | null>(
     null,
   );
@@ -321,6 +329,18 @@ export function Workspace({
                 <span>Kader</span>
               </SidebarMenuButton>
             </SidebarMenuItem>
+            <SidebarMenuItem>
+              <SidebarMenuButton
+                isActive={activeSection === "training"}
+                onClick={() => {
+                  setActiveSection("training");
+                  setSelectedAthleteId(null);
+                }}
+              >
+                <Dumbbell aria-hidden="true" />
+                <span>Trainingsgruppen</span>
+              </SidebarMenuButton>
+            </SidebarMenuItem>
           </SidebarMenu>
         </SidebarContent>
         <SidebarFooter className="border-t-2 border-sidebar-border p-3">
@@ -445,6 +465,22 @@ export function Workspace({
               members={organizationMembers}
               invitations={organizationInvitations}
             />
+          ) : activeSection === "training" ? (
+            <Suspense
+              fallback={
+                <div className="min-h-24" role="status">
+                  Trainingsgruppen werden geladen …
+                </div>
+              }
+            >
+              <TrainingGroupsPage
+                organizationId={activeOrganization.organization.id}
+                athletes={getOrganizationAthletes(
+                  athletes,
+                  activeOrganization.organization.id,
+                )}
+              />
+            </Suspense>
           ) : (
             <Suspense
               fallback={

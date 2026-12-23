@@ -20,6 +20,7 @@ import type * as organizations from "../organizations.js";
 import type * as records from "../records.js";
 import type * as signatureActions from "../signatureActions.js";
 import type * as signatures from "../signatures.js";
+import type * as training from "../training.js";
 import type * as users from "../users.js";
 import type * as workspace from "../workspace.js";
 
@@ -42,6 +43,7 @@ declare const fullApi: ApiFromModules<{
   records: typeof records;
   signatureActions: typeof signatureActions;
   signatures: typeof signatures;
+  training: typeof training;
   users: typeof users;
   workspace: typeof workspace;
 }>;

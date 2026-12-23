@@ -1,6 +1,6 @@
 # Trainingsgruppen und Trainingsplanung
 
-**Status:** Architektur- und Produktkonzept für den Rebuild. Noch keine Trainingsgruppen- oder Planungs-UI und keine Änderung am Convex-Schema. Die Legacy-Planungsdaten bleiben bis zur gesonderten Mappingentscheidung unverändert archiviert.
+**Status:** Gruppen und Mitglieder sind umgesetzt. Die Planungsebenen unterhalb der Saison bleiben Folge-Slices. Legacy-Planungsdaten bleiben bis zur gesonderten Mappingentscheidung unverändert archiviert.
 
 ## Ziel und Begriffe
 
@@ -8,7 +8,7 @@ Eine Trainingsgruppe verbindet einen ausgewählten Athlet:innenkreis mit einer �
 
 Die Planung hat immer dieselbe fachliche Ordnung:
 
-1. **Saison** – Zeitraum und Arbeitskontext einer Trainingsgruppe.
+1. **Saison** – Jahreskontext einer Trainingsgruppe.
 2. **Makrozyklus** – große Trainingsphase mit übergeordnetem Ziel.
 3. **Mesozyklus** – kompakter Trainingsblock innerhalb eines Makrozyklus.
 4. **Mikrozyklus** – Planwoche innerhalb eines Mesozyklus.
@@ -20,18 +20,18 @@ Eine Saison enthält Makrozyklen; jeder Makrozyklus enthält Mesozyklen; jeder M
 
 ### Einstieg
 
-„Trainingsgruppen“ steht als eigener Arbeitsbereich in der bestehenden Navigation. Die Seite zeigt aktive Gruppen der aktuellen Organisation als kompakte Liste mit Name, aktiver Saison und Athlet:innenzahl. Primäraktion: **Trainingsgruppe anlegen**. Leere Ansicht hat nur diese Aktion und keinen erklärenden Leertext.
+„Trainingsgruppen“ steht als eigener Arbeitsbereich in der bestehenden Navigation. Die Seite zeigt standardmäßig Gruppen des aktuellen Jahres als kompakte Liste mit Name und Athlet:innenzahl. Der Jahreswähler öffnet frühere oder nächste Jahre. Primäraktion: **Gruppe anlegen**.
 
-Gruppenerstellung fragt nach Name und Athlet:innen. Die Auswahl ist Mehrfachauswahl mit Suche und Checkboxen, da mehrere Mitglieder gleichzeitig gewählt werden. Kein implizites Erzeugen einer Gruppe pro Trainingsplan.
+Eine Trainingsgruppe gehört genau zu einem Jahr; dieses ist ihr Saisonkontext. Anlage fragt nur nach Name und Jahr. Mitglieder werden anschließend über die Gruppenansicht zugeordnet, mit Mehrfachauswahl und Suche. Ein Athlet kann in mehreren Gruppen desselben Jahres sein.
 
 ### Gruppendetail
 
 Der Gruppentitel ist immer sichtbar. Darunter sind zwei gleichrangige, klar getrennte Bereiche:
 
 - **Mitglieder**: Suche, Hinzufügen, Entfernen, Athlet:innenprofil öffnen. Entfernen aus einer Gruppe löscht niemals das Athlet:innenprofil oder Pläne.
-- **Planung**: Saisonliste und darin die Hierarchie Makro → Meso → Mikro → Training. Saisonwechsel wechseln den Planungs-Kontext, ohne die Gruppe zu wechseln.
+- **Planung**: die zur Gruppe gehörende Saison und darin die Hierarchie Makro → Meso → Mikro → Training.
 
-Eine neue Gruppe ohne Saison zeigt eine knappe Aktion **Saison anlegen**. Dafür werden nur Beginn und Ende eingegeben. Der Saisonname ist eine abgeleitete Anzeige aus diesen Daten, etwa `2027/28`; es gibt kein zusätzliches Namensfeld. Der initiale Kader der Saison wird als Saisonroster gespeichert; spätere Änderungen an Gruppenmitgliedern schreiben alte Saisonroster nicht still um.
+Eine neue Gruppe erzeugt im Datenmodell zugleich eine Saison-Entität. Das Jahr bleibt in der Gruppenoberfläche, damit die Bedienung dem Kader folgt. **In {Jahr} übernehmen** erzeugt eine neue Jahresgruppe samt Saison und kopiert die Mitglieder. Die neue Gruppe ist danach unabhängig; spätere Änderungen an einer Jahresgruppe schreiben andere Jahre nicht um. Die Standardansicht bleibt beim aktuellen Jahr, ein Archiv-Schalter ist nicht nötig.
 
 ### Navigation durch Planung
 
@@ -60,12 +60,13 @@ Trainingspläne gehören genau zu einer Planwoche. Mehrere Einheiten pro Woche s
 
 Drei fachliche Tabellen reichen für den ersten vollständigen vertikalen Flow. Keine separate Tabelle für Makro-, Meso-, Mikro- und Trainingsebene:
 
-### `trainingGroups`
+### `trainingGroups` – Gruppe eines Jahres
 
 - `organizationId: Id<"organizations">`
 - `name: string`
+- `year: number`
 - `createdAt`, `updatedAt`
-- Index `by_organization_and_name`
+- Index `by_organization_and_year_and_name`; die Mutation hält Name/Jahr innerhalb einer Organisation eindeutig.
 
 ### `trainingPlans` – Saison, Zyklen, Woche und Einheit als typisierte Baumknoten
 
@@ -73,7 +74,6 @@ Drei fachliche Tabellen reichen für den ersten vollständigen vertikalen Flow. 
 - `groupId: Id<"trainingGroups">`
 - `parentId: Id<"trainingPlans"> | null`
 - `kind: "SEASON" | "MACRO" | "MESO" | "MICRO" | "SESSION"`
-- `startsOn`, `endsOn`: Plain Date strings
 - `weekStart`: optional, nur bei `MICRO`, stets Montag
 - `position: number`
 - keine generischen `title`, `description` oder `notes`-Felder. Zykluslabels werden aus Daten und Ebene abgeleitet.
@@ -91,21 +91,11 @@ Drei fachliche Tabellen reichen für den ersten vollständigen vertikalen Flow. 
 - Rekursive Löschungen sind keine Clientoperation: Gruppe/Saison und abhängige Nachfahren werden serverseitig kontrolliert, mit sichtbarer Bestätigung für den betroffenen Umfang.
 - Alle Query- und Mutationpfade prüfen Membership und `organizationId` an jedem übergebenen Knoten. Ein Client darf keine Gruppe mit fremdem Parent oder Organisations-ID verbinden.
 
-### `trainingSeasonAthletes` – eingefrorener Saisonroster
-
-- `organizationId: Id<"organizations">`
-- `seasonId: Id<"trainingPlans">` (muss `kind = SEASON` sein)
-- `athleteId: Id<"athletes">`
-- `createdAt`
-- Indexe `by_season`, `by_organization_and_athlete`, eindeutiger Paarcheck in Mutationen
-
-Diese Tabelle verhindert, dass eine spätere Gruppenänderung rückwirkend Planungszusammenhänge verändert. Gruppenmitglieder sind die aktuelle Zuordnung; Saisonmitglieder sind der explizite historische Arbeitskader. Saisonerstellung kopiert aktuelle Gruppenmitglieder atomar in den Roster. Hinzufügen/Entfernen danach ist eine bewusste Saisonaktion.
-
-Eine erste Version speichert keine einzelnen Anwesenheiten, Bestzeiten oder Belastungsdaten. Sie bildet Saisonplanung und Gruppenzugehörigkeit ab. Solche fachlich anderen Use Cases bekommen erst bei bestätigtem Bedarf eigene Slices und Datenmodelle.
+Die Jahresgruppe selbst ist die Mitgliederliste dieser Saison. Eine separate Saison-Entität bleibt als Wurzel des Planungsbaums bestehen. Ein späteres Aufteilen von Gruppe und Saison kann dadurch erfolgen, ohne die Planungsknoten umzudeuten.
 
 ## CRUD und Lebenszyklus
 
-- Gruppe: anlegen, umbenennen, Mitglieder bearbeiten, archivieren/wiederherstellen. Hart löschen nur ohne Planungshistorie; andernfalls Archivierung.
+- Gruppe: anlegen, umbenennen, Jahresgruppe übernehmen, Mitglieder bearbeiten und löschen. Eine Gruppe mit Planungsinhalten kann nicht still gelöscht werden.
 - Saison/Zyklus/Woche/Training: erstellen, lesen, bearbeiten, löschen mit Auswirkungen auf Nachfahren explizit anzeigen.
 - Datumsänderung eines übergeordneten Zyklus darf Kinder nicht still aus dem Zeitfenster schieben. Mutation entweder mit nachvollziehbarer Anpassung der Nachfahren bestätigen oder mit konkretem Konflikt ablehnen.
 - Gleichzeitige Änderungen verwenden `updatedAt`/Revision und weisen veraltete Bearbeitungen ab; kein stilles Überschreiben des Planungsbaums.
@@ -113,9 +103,9 @@ Eine erste Version speichert keine einzelnen Anwesenheiten, Bestzeiten oder Bela
 
 ## Slice-Reihenfolge
 
-1. **Gruppen-CRUD**: Listen-/Detailrahmen, Gruppe anlegen/bearbeiten/archivieren; noch ohne Saisonplanung.
-2. **Mitglieder**: Suche, Mehrfachauswahl, Hinzufügen/Entfernen und Profil-Quicklink; Mehrfachgruppenmitgliedschaft prüfen.
-3. **Saison**: Saison CRUD und atomarer Saisonroster aus Gruppenmitgliedern; leere Gruppe/Saison und Plain Dates prüfen.
+1. **Gruppe und Mitglieder (umgesetzt)**: Jahresgruppe anlegen/bearbeiten/löschen, Mehrfachzuordnung und Mitgliederverwaltung.
+2. **Jahresübernahme (umgesetzt)**: neue Gruppe samt Saison fürs aktuelle oder nächste Jahr erzeugen und Mitglieder kopieren.
+3. **Saisonplanung**: Saison als eigene Planungswurzel lesen und weiter zu Makrozyklen.
 4. **Makrozyklen**: CRUD, Datumsfenster und Sortierung innerhalb Saison.
 5. **Mesozyklen**: CRUD und Kind-im-Elternzeitraum-Prüfung.
 6. **Mikrozyklen/Planwochen**: Montag-basierte Planwoche, doppelte/überlappende Wochen verhindern, Kalenderansicht der Woche.
@@ -125,7 +115,7 @@ Eine erste Version speichert keine einzelnen Anwesenheiten, Bestzeiten oder Bela
 
 ## Gate vor Implementierung
 
-- Fachlich: Gruppenzuordnung, Mehrfachmitgliedschaft, Saisonroster und Datumsgrenzen an Beispielen bestätigen.
+- Fachlich: Gruppenzuordnung, Saisonkopie, saisonale Mitglieder und Organisationsgrenzen an Beispielen bestätigen.
 - Modell: Convex-Validatoren und Mutationen lassen Cross-Organization-IDs, falsche Ebenen, invalid dates, fehlende Wochenstarts, Doppelwochen und Orphans zuverlässig scheitern.
 - UX: jede Ebene hat einen klaren Kontext, knappe Liste, eindeutige Primäraktion und einen nachvollziehbaren Zurückpfad. Keine Tabellen-/Formularüberladung.
 - Accessibility: Tastaturbedienbare Baum-/Listenaktionen, sichtbarer Fokus, Checkboxen für Gruppen-/Saisonmehrfachauswahl; Radio nur für eine exklusive Wahl.
@@ -134,4 +124,4 @@ Eine erste Version speichert keine einzelnen Anwesenheiten, Bestzeiten oder Bela
 
 ## Offene Produktentscheidungen vor späteren Slices
 
-Nicht im Schema vorwegnehmen: Definition einer Saison (Kalenderjahr, Schuljahr oder frei), ob mehrere aktive Saisons pro Gruppe parallel erlaubt sind, welche minimale Eingabe eine nutzbare Trainingseinheit definiert und ob Trainingszeit überhaupt zu Beginn erfasst werden muss. Der erste Saison-Slice verwendet frei gesetzte Start-/Enddaten und erlaubt parallele Saisons, solange keine bestätigte Regel dagegen spricht; UI zeigt die Datumsrange eindeutig. Sobald Daten aus der Altplanung vorliegen, konkrete Beispiele vor einem weitergehenden Inhaltsmodell prüfen.
+Jede Trainingsgruppe ist einer Jahresgruppe zugeordnet und enthält eine Saison-Entität. Noch offen bleiben die minimale Eingabe einer nutzbaren Trainingseinheit und ob Trainingszeit dafür erforderlich ist. Sobald Daten aus der Altplanung vorliegen, konkrete Beispiele vor einem weitergehenden Inhaltsmodell prüfen.

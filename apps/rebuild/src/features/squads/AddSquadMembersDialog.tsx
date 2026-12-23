@@ -15,6 +15,7 @@ import { formatPlainDate } from "@/features/athletes/dateInput";
 
 type Props = {
   open: boolean;
+  contextLabel?: string;
   athletes: Athlete[];
   existingIds: Set<string>;
   onOpenChange: (open: boolean) => void;
@@ -23,6 +24,7 @@ type Props = {
 
 export function AddSquadMembersDialog({
   open,
+  contextLabel = "Kader",
   athletes,
   existingIds,
   onOpenChange,
@@ -62,7 +64,7 @@ export function AddSquadMembersDialog({
     <Dialog open={open} onOpenChange={close}>
       <DialogContent className="max-h-[calc(100dvh-2rem)] overflow-y-auto">
         <DialogHeader>
-          <DialogTitle>Athlet:innen zum Kader hinzufügen</DialogTitle>
+          <DialogTitle>Athlet:innen zu {contextLabel} hinzufügen</DialogTitle>
         </DialogHeader>
         {availableAthletes.length > 0 ? (
           <>
@@ -108,7 +110,9 @@ export function AddSquadMembersDialog({
                         {athlete.name}
                       </span>
                       <span className="text-xs tabular-nums text-ink-soft">
-                        {athlete.dateOfBirth ? formatPlainDate(athlete.dateOfBirth) : ""}
+                        {athlete.dateOfBirth
+                          ? formatPlainDate(athlete.dateOfBirth)
+                          : ""}
                       </span>
                     </label>
                   );

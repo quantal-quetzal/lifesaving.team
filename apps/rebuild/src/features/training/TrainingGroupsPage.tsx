@@ -1,0 +1,457 @@
+import { useState, type FormEvent } from "react";
+import { useMutation, useQuery } from "convex/react";
+import { Copy, Pencil, Plus, Trash2 } from "lucide-react";
+import { Button } from "@/components/ui/button";
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+} from "@/components/ui/alert-dialog";
+import {
+  Dialog,
+  DialogContent,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+} from "@/components/ui/dialog";
+import { DropdownMenuItem } from "@/components/ui/dropdown-menu";
+import { Input } from "@/components/ui/input";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from "@/components/ui/table";
+import {
+  ContentPanel,
+  PageHeader,
+  PageLayout,
+  PageSection,
+} from "@/components/layout/page-layout";
+import { RowActionsMenu } from "@/components/layout/row-actions-menu";
+import { AddSquadMembersDialog } from "@/features/squads/AddSquadMembersDialog";
+import { formatPlainDate } from "@/features/athletes/dateInput";
+import type { Athlete } from "@/features/athletes/model";
+import { toast } from "sonner";
+import { api } from "../../../convex/_generated/api";
+import type { Id } from "../../../convex/_generated/dataModel";
+
+type Group = {
+  id: string;
+  name: string;
+  year: number;
+  memberIds: string[];
+};
+type Props = { organizationId: string; athletes: Athlete[] };
+
+export function TrainingGroupsPage({ organizationId, athletes }: Props) {
+  const currentYear = new Date().getFullYear();
+  const [year, setYear] = useState(currentYear);
+  const groups = useQuery(api.training.listGroups, {
+    organizationId: organizationId as Id<"organizations">,
+    year,
+  }) as Group[] | undefined;
+  const savedYears = useQuery(api.training.listYears, {
+    organizationId: organizationId as Id<"organizations">,
+  }) as number[] | undefined;
+  const saveGroup = useMutation(api.training.saveGroup);
+  const copyGroupToYear = useMutation(api.training.copyGroupToYear);
+  const deleteGroup = useMutation(api.training.deleteGroup);
+  const changeMembers = useMutation(api.training.changeMembers);
+  const [selectedId, setSelectedId] = useState<string | null>(null);
+  const [editing, setEditing] = useState<Group | null>(null);
+  const [deleteTarget, setDeleteTarget] = useState<Group | null>(null);
+  const [groupFormOpen, setGroupFormOpen] = useState(false);
+  const [membersOpen, setMembersOpen] = useState(false);
+  const group = groups?.find((item) => item.id === selectedId) ?? null;
+  const athleteById = new Map(athletes.map((item) => [item.id, item]));
+  const availableYears = [
+    ...new Set([
+      currentYear - 1,
+      currentYear,
+      currentYear + 1,
+      ...(savedYears ?? []),
+    ]),
+  ].sort((a, b) => b - a);
+
+  const report = (operation: Promise<unknown>, message: string) => {
+    void operation.catch(() => toast.error(message));
+  };
+  function openCreate() {
+    setEditing(null);
+    setGroupFormOpen(true);
+  }
+  function openEdit(item: Group) {
+    setEditing(item);
+    setGroupFormOpen(true);
+  }
+  function groupMenu(item: Group) {
+    const carryYears = [...new Set([currentYear, currentYear + 1])].filter(
+      (targetYear) => targetYear !== item.year,
+    );
+    return (
+      <RowActionsMenu label={`Aktionen für ${item.name} ${item.year}`}>
+        {carryYears.map((targetYear) => (
+          <DropdownMenuItem
+            key={targetYear}
+            onSelect={() =>
+              report(
+                copyGroupToYear({
+                  groupId: item.id as Id<"trainingGroups">,
+                  year: targetYear,
+                }),
+                `Gruppe konnte nicht in ${targetYear} übernommen werden.`,
+              )
+            }
+          >
+            <Copy aria-hidden="true" />
+            In {targetYear} übernehmen
+          </DropdownMenuItem>
+        ))}
+        <DropdownMenuItem onSelect={() => openEdit(item)}>
+          <Pencil aria-hidden="true" />
+          Bearbeiten
+        </DropdownMenuItem>
+        <DropdownMenuItem
+          onSelect={() => setDeleteTarget(item)}
+          variant="destructive"
+        >
+          <Trash2 aria-hidden="true" />
+          Löschen
+        </DropdownMenuItem>
+      </RowActionsMenu>
+    );
+  }
+
+  return (
+    <PageLayout>
+      {group ? (
+        <>
+          <PageHeader
+            backLabel={`Trainingsgruppen · ${group.year}`}
+            onBack={() => setSelectedId(null)}
+            title={group.name}
+            actions={
+              <div className="flex items-center gap-2">
+                {groupMenu(group)}
+                <Button onClick={() => setMembersOpen(true)} size="sm">
+                  <Plus aria-hidden="true" />
+                  Mitglieder
+                </Button>
+              </div>
+            }
+          />
+          <PageSection
+            id="training-group-members"
+            title={`Saison ${group.year} · Mitglieder`}
+            actions={
+              <span className="text-sm font-semibold text-ink-soft">
+                {group.memberIds.length} Athlet:innen
+              </span>
+            }
+          >
+            <ContentPanel padded={false}>
+              {group.memberIds.length ? (
+                <Table
+                  aria-label={`Mitglieder von ${group.name} ${group.year}`}
+                >
+                  <TableHeader>
+                    <TableRow>
+                      <TableHead>Name</TableHead>
+                      <TableHead>Geburtsdatum</TableHead>
+                      <TableHead>
+                        <span className="sr-only">Aktionen</span>
+                      </TableHead>
+                    </TableRow>
+                  </TableHeader>
+                  <TableBody>
+                    {group.memberIds
+                      .map((id) => athleteById.get(id))
+                      .filter((item): item is Athlete => Boolean(item))
+                      .map((athlete) => (
+                        <TableRow key={athlete.id}>
+                          <TableHead scope="row">{athlete.name}</TableHead>
+                          <TableCell>
+                            {athlete.dateOfBirth
+                              ? formatPlainDate(athlete.dateOfBirth)
+                              : "–"}
+                          </TableCell>
+                          <TableCell className="text-right">
+                            <RowActionsMenu
+                              label={`Aktionen für ${athlete.name}`}
+                            >
+                              <DropdownMenuItem
+                                onSelect={() =>
+                                  report(
+                                    changeMembers({
+                                      groupId: group.id as Id<"trainingGroups">,
+                                      athleteIds: [
+                                        athlete.id as Id<"athletes">,
+                                      ],
+                                      add: false,
+                                    }),
+                                    "Athlet:in konnte nicht entfernt werden.",
+                                  )
+                                }
+                                variant="destructive"
+                              >
+                                <Trash2 aria-hidden="true" />
+                                Aus Gruppe entfernen
+                              </DropdownMenuItem>
+                            </RowActionsMenu>
+                          </TableCell>
+                        </TableRow>
+                      ))}
+                  </TableBody>
+                </Table>
+              ) : (
+                <p className="p-5 text-sm font-semibold text-ink-soft">
+                  Keine Mitglieder
+                </p>
+              )}
+            </ContentPanel>
+          </PageSection>
+          <AddSquadMembersDialog
+            contextLabel="Trainingsgruppe"
+            open={membersOpen}
+            athletes={athletes.filter((item) => !item.archived)}
+            existingIds={new Set(group.memberIds)}
+            onOpenChange={setMembersOpen}
+            onAdd={(ids) => {
+              report(
+                changeMembers({
+                  groupId: group.id as Id<"trainingGroups">,
+                  athleteIds: ids as Id<"athletes">[],
+                  add: true,
+                }),
+                "Mitglieder konnten nicht gespeichert werden.",
+              );
+              return true;
+            }}
+          />
+        </>
+      ) : (
+        <>
+          <PageHeader
+            title="Trainingsgruppen"
+            actions={
+              <div className="flex items-center gap-2">
+                <Select
+                  onValueChange={(value) => setYear(Number(value))}
+                  value={String(year)}
+                >
+                  <SelectTrigger aria-label="Jahr auswählen" className="w-28">
+                    <SelectValue />
+                  </SelectTrigger>
+                  <SelectContent>
+                    {availableYears.map((item) => (
+                      <SelectItem key={item} value={String(item)}>
+                        {item}
+                      </SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
+                <Button onClick={openCreate} size="sm">
+                  <Plus aria-hidden="true" />
+                  Gruppe anlegen
+                </Button>
+              </div>
+            }
+          />
+          {groups?.length ? (
+            <ContentPanel padded={false}>
+              <Table aria-label={`Trainingsgruppen ${year}`}>
+                <TableHeader>
+                  <TableRow>
+                    <TableHead>Name</TableHead>
+                    <TableHead>Athlet:innen</TableHead>
+                    <TableHead>
+                      <span className="sr-only">Aktionen</span>
+                    </TableHead>
+                  </TableRow>
+                </TableHeader>
+                <TableBody>
+                  {groups.map((item) => (
+                    <TableRow key={item.id}>
+                      <TableHead scope="row">
+                        <button
+                          aria-label={`Trainingsgruppe öffnen: ${item.name}`}
+                          className="text-left font-bold underline-offset-4 hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
+                          onClick={() => setSelectedId(item.id)}
+                          type="button"
+                        >
+                          {item.name}
+                        </button>
+                      </TableHead>
+                      <TableCell>{item.memberIds.length}</TableCell>
+                      <TableCell className="text-right">
+                        {groupMenu(item)}
+                      </TableCell>
+                    </TableRow>
+                  ))}
+                </TableBody>
+              </Table>
+            </ContentPanel>
+          ) : groups ? (
+            <ContentPanel>
+              <Button onClick={openCreate} size="sm">
+                <Plus aria-hidden="true" />
+                Gruppe anlegen
+              </Button>
+            </ContentPanel>
+          ) : null}
+        </>
+      )}
+      {groupFormOpen && (
+        <GroupDialog
+          key={editing?.id ?? `new-${year}`}
+          group={editing}
+          defaultYear={year}
+          onClose={() => setGroupFormOpen(false)}
+          onSave={(name, groupYear) => {
+            report(
+              saveGroup({
+                organizationId: organizationId as Id<"organizations">,
+                ...(editing
+                  ? { groupId: editing.id as Id<"trainingGroups"> }
+                  : {}),
+                name,
+                year: groupYear,
+              }),
+              "Trainingsgruppe konnte nicht gespeichert werden.",
+            );
+            setGroupFormOpen(false);
+          }}
+        />
+      )}
+      <AlertDialog
+        open={deleteTarget !== null}
+        onOpenChange={(open) => {
+          if (!open) setDeleteTarget(null);
+        }}
+      >
+        <AlertDialogContent>
+          <AlertDialogHeader>
+            <AlertDialogTitle>Trainingsgruppe löschen?</AlertDialogTitle>
+            <AlertDialogDescription>
+              {deleteTarget?.name} · {deleteTarget?.year}. Die
+              Mitgliederzuordnungen und die Saisonwurzel werden gelöscht.
+              Athlet:innen bleiben erhalten.
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel>Abbrechen</AlertDialogCancel>
+            <AlertDialogAction
+              onClick={() => {
+                if (!deleteTarget) return;
+                report(
+                  deleteGroup({
+                    groupId: deleteTarget.id as Id<"trainingGroups">,
+                  }).then(() => setSelectedId(null)),
+                  "Gruppe kann nach Beginn der Planung nicht gelöscht werden.",
+                );
+                setDeleteTarget(null);
+              }}
+            >
+              Löschen
+            </AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
+    </PageLayout>
+  );
+}
+
+function GroupDialog({
+  group,
+  defaultYear,
+  onClose,
+  onSave,
+}: {
+  group: Group | null;
+  defaultYear: number;
+  onClose: () => void;
+  onSave: (name: string, year: number) => void;
+}) {
+  const [name, setName] = useState(group?.name ?? "");
+  const [year, setYear] = useState(String(group?.year ?? defaultYear));
+  const [error, setError] = useState("");
+  function submit(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    const numericYear = Number(year);
+    if (!name.trim()) return setError("Name erforderlich.");
+    if (
+      !Number.isInteger(numericYear) ||
+      numericYear < 1900 ||
+      numericYear > 2200
+    )
+      return setError("Bitte ein gültiges Jahr eingeben.");
+    onSave(name.trim(), numericYear);
+  }
+  return (
+    <Dialog
+      open
+      onOpenChange={(open) => {
+        if (!open) onClose();
+      }}
+    >
+      <DialogContent>
+        <DialogHeader>
+          <DialogTitle>
+            {group ? "Trainingsgruppe bearbeiten" : "Trainingsgruppe anlegen"}
+          </DialogTitle>
+        </DialogHeader>
+        <form className="grid gap-4" onSubmit={submit}>
+          <label className="grid gap-2 text-sm font-bold">
+            Name
+            <Input
+              autoFocus
+              maxLength={255}
+              value={name}
+              onChange={(event) => {
+                setName(event.target.value);
+                setError("");
+              }}
+            />
+          </label>
+          <label className="grid gap-2 text-sm font-bold">
+            Jahr
+            <Input
+              inputMode="numeric"
+              type="number"
+              min="1900"
+              max="2200"
+              value={year}
+              onChange={(event) => setYear(event.target.value)}
+            />
+          </label>
+          {error && (
+            <p className="text-sm font-semibold text-destructive" role="alert">
+              {error}
+            </p>
+          )}
+          <DialogFooter>
+            <Button onClick={onClose} type="button" variant="outline">
+              Abbrechen
+            </Button>
+            <Button type="submit">{group ? "Speichern" : "Anlegen"}</Button>
+          </DialogFooter>
+        </form>
+      </DialogContent>
+    </Dialog>
+  );
+}

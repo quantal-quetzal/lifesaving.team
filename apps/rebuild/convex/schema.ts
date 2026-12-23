@@ -161,6 +161,36 @@ export default defineSchema({
     .index("by_squad", ["squadId"])
     .index("by_organization_and_athlete", ["organizationId", "athleteId"])
     .index("by_squad_and_athlete", ["squadId", "athleteId"]),
+  trainingGroups: defineTable({
+    organizationId: v.id("organizations"),
+    name: v.string(),
+    year: v.number(),
+    createdAt: v.number(),
+    updatedAt: v.number(),
+  }).index("by_organization_and_year_and_name", [
+    "organizationId",
+    "year",
+    "name",
+  ]),
+  trainingGroupMembers: defineTable({
+    organizationId: v.id("organizations"),
+    groupId: v.id("trainingGroups"),
+    athleteId: v.id("athletes"),
+    createdAt: v.number(),
+  })
+    .index("by_group", ["groupId"])
+    .index("by_group_and_athlete", ["groupId", "athleteId"])
+    .index("by_organization_and_athlete", ["organizationId", "athleteId"]),
+  trainingPlans: defineTable({
+    organizationId: v.id("organizations"),
+    groupId: v.id("trainingGroups"),
+    parentId: v.union(v.id("trainingPlans"), v.null()),
+    kind: v.literal("SEASON"),
+    createdAt: v.number(),
+    updatedAt: v.number(),
+  })
+    .index("by_group_and_parent", ["groupId", "parentId"])
+    .index("by_organization_and_group", ["organizationId", "groupId"]),
   signaturePackets: defineTable({
     organizationId: v.id("organizations"),
     squadId: v.id("squads"),

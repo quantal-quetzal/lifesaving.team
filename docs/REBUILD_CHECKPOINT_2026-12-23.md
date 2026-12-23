@@ -1,6 +1,16 @@
 # Rebuild-Checkpoint — 23.12.2026
 
-Dieser Stand ist der Wiedereinstieg nach der vom Nutzer gewünschten Pause. Neue Produktfeatures bleiben pausiert, bis das Screenshot-Gate der Kaderdetailansicht geschlossen ist.
+Dieser Stand dokumentiert die Pause und die anschließende explizite Wiederaufnahme mit einem Trainingsgruppen-Slice. Das ursprüngliche visuelle Kader-Gate bleibt offen, wurde aber durch den späteren expliziten Auftrag nicht zum Blocker für diesen Slice.
+
+## Fortsetzung: Jahresgruppen (23.12.2026)
+
+Der Nutzer hat anschließend explizit den Slice **Gruppe und Mitglieder** beauftragt. Die Trainingsgruppe trägt jetzt das Jahr direkt und steht damit für eine Jahresbesetzung. Die Standardansicht zeigt das aktuelle Jahr; frühere und nächste Jahre bleiben auswählbar. „In {Jahr} übernehmen“ legt eine neue Gruppe samt separater Saisonwurzel und kopiert aktive Mitglieder. Mitgliederzuordnungen sind unabhängig je Jahresgruppe. Ein Archivzustand ist nicht vorgesehen.
+
+Das Modell bleibt bewusst erweiterbar: Die Saison bleibt als eigener `trainingPlans`-Knoten im Convex-Schema. Die Planungs-UI und Makro-/Meso-/Mikro-/Training-Knoten kommen erst in nachfolgenden Slices. Legacy-Planungsdaten werden nicht automatisch übernommen.
+
+Während des Convex-Gates wurde im lokalen Dev-Deployment inkompatibler alter Trainingsdatenbestand gefunden. Entsprechend der expliziten Freigabe des Nutzers wurden ausschließlich Trainingsgruppen-, Gruppenmitgliedschafts-, Saison- und Saisonmitgliedschaftsdaten gelöscht: 1 Gruppe, 2 Gruppenzuordnungen, 1 Saisonwurzel und 2 Saisonmitgliedschaften. Organisations-, Athlet:innen- und Kaderdaten blieben unberührt. Danach wurde das endgültige Schema mit `pnpm exec convex dev --once --typecheck=enable` bereitgestellt (`Convex functions ready`).
+
+Erste Gates für diesen Slice: Build, Lint, 13 Logiktests und 3 Browser-Tests bestanden. Die vorhandenen Browser-Tests decken Auth, Signaturlink und Kaderzeile ab, nicht den neuen Trainingsgruppenflow. Ein spezifischer browserbasierter Trainingsgruppen-CRUD-Test und visuelle Screenshots bei schmaler/mittlerer/großer Breite bleiben offen. Der vorher dokumentierte gemeinsame Kader-/UI-Hierarchie-Gate bleibt ebenfalls als offene visuelle Prüfung bestehen.
 
 ## Git- und Arbeitsstand
 
