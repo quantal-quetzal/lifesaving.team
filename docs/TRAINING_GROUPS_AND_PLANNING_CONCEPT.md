@@ -31,15 +31,22 @@ Der Gruppentitel ist immer sichtbar. Darunter sind zwei gleichrangige, klar getr
 - **Mitglieder**: Suche, Hinzufügen, Entfernen, Athlet:innenprofil öffnen. Entfernen aus einer Gruppe löscht niemals das Athlet:innenprofil oder Pläne.
 - **Planung**: Saisonliste und darin die Hierarchie Makro → Meso → Mikro → Training. Saisonwechsel wechseln den Planungs-Kontext, ohne die Gruppe zu wechseln.
 
-Eine neue Gruppe ohne Saison zeigt eine knappe Aktion **Saison anlegen**. Eine Saison erhält Name sowie Beginn und Ende. Der initiale Kader der Saison wird als Saisonroster gespeichert; spätere Änderungen an Gruppenmitgliedern schreiben alte Saisonroster nicht still um.
+Eine neue Gruppe ohne Saison zeigt eine knappe Aktion **Saison anlegen**. Dafür werden nur Beginn und Ende eingegeben. Der Saisonname ist eine abgeleitete Anzeige aus diesen Daten, etwa `2027/28`; es gibt kein zusätzliches Namensfeld. Der initiale Kader der Saison wird als Saisonroster gespeichert; spätere Änderungen an Gruppenmitgliedern schreiben alte Saisonroster nicht still um.
 
 ### Navigation durch Planung
+
+Die Hierarchie kommt **nicht** in die globale App-Navigation. Global bleibt genau ein Einstieg „Trainingsgruppen“. Nach Auswahl einer Gruppe öffnet sich deren eigener Arbeitsbereich:
+
+- Desktop: links innerhalb des Inhaltsbereichs eine schmale, einklappbare Baum-/Listenansicht; rechts der Inhalt des ausgewählten Knotens. Die globale Sidebar bleibt unverändert. Gruppenwechsel und Saisonwechsel bleiben im Gruppen-Kontext erreichbar.
+- Mobil: keine zweite dauerhaft schmale Sidebar. Saison und Planungspfad erscheinen als kompakte Auswahl oben im Inhalt; Auswahl öffnet eine shadcn-`Sheet`-Liste mit derselben Baumstruktur. Zurück führt zum Elternknoten, ohne den globalen Arbeitsbereich zu verlassen.
+- Der Baum beginnt bei Saison. Darunter erscheinen Makro, Meso und Mikro nach Datum sortiert; Trainingspläne erscheinen in der ausgewählten Mikro-Woche. Keine unbeschränkte Fünf-Ebenenliste in der globalen Sidebar.
+- Labels werden abgeleitet: Saison aus Zeitraum, Makro/Meso aus Zeitraum, Mikro aus Kalenderwoche, Training aus Datum und Startzeit, sobald Startzeit fachlich nötig ist. Keine Pflichtfelder `Titel`, `Beschreibung` oder `Notizen` nur zur Beschriftung der Baumknoten.
 
 - Saisonübersicht zeigt Zeitraum, Mitgliederzahl, Makrozyklen und deren Datumsbänder.
 - Makrodetail zeigt Mesozyklen als geordnete Liste/Timeline.
 - Mesodetail zeigt Planwochen mit Startdatum, Wochenziel und vorhandenen Trainingseinheiten.
 - Mikrodetail zeigt die Woche Montag bis Sonntag und konkrete Trainingseinheiten in zeitlicher Reihenfolge.
-- Trainingseinheit zeigt Datum, Dauer, Ort, Schwerpunkt, Inhalte und Notizen. Inline-Bearbeitung nur für kleine Felder; längere Inhalte in einem fokussierten Formular/Dialog.
+- Eine Trainingseinheit zeigt zunächst nur das, was für ihre konkrete Planung notwendig ist. Dauer, Ort, Schwerpunkt, Inhalte und Notizen sind keine vorsorglichen Pflichtfelder. Der erste Trainingsplan-Slice muss mit dem Nutzerbedarf festlegen, was eine Einheit tatsächlich ausführbar macht; erst dann kommen genau diese Felder dazu.
 
 Zurücknavigation erhält Gruppe, Saison und ausgewählten Pfad. Breadcrumbs verändern nicht die Kopfzeilenhöhe. Pro Ebene steht eine eindeutige Primäraktion am rechten Rand; übrige Zeilenaktionen im Drei-Punkte-Menü.
 
@@ -66,11 +73,11 @@ Drei fachliche Tabellen reichen für den ersten vollständigen vertikalen Flow. 
 - `groupId: Id<"trainingGroups">`
 - `parentId: Id<"trainingPlans"> | null`
 - `kind: "SEASON" | "MACRO" | "MESO" | "MICRO" | "SESSION"`
-- `title: string`
 - `startsOn`, `endsOn`: Plain Date strings
 - `weekStart`: optional, nur bei `MICRO`, stets Montag
 - `position: number`
-- `details`: optional strukturierte Felder für Ziel/Schwerpunkt und später für eine Trainingseinheit (Dauer, Ort, Notiz, Inhalt); Validators je nach `kind`, keine beliebige JSON-Blase
+- keine generischen `title`, `description` oder `notes`-Felder. Zykluslabels werden aus Daten und Ebene abgeleitet.
+- Trainingsinhalte kommen erst im eigenen Trainingseinheiten-Slice als kleine, fachlich begründete Felder hinzu; kein optionaler JSON-Sammelcontainer.
 - `createdAt`, `updatedAt`
 - Indizes `by_group_and_parent_and_position`, `by_group_and_kind_and_start`, `by_parent_and_position`
 
@@ -127,4 +134,4 @@ Eine erste Version speichert keine einzelnen Anwesenheiten, Bestzeiten oder Bela
 
 ## Offene Produktentscheidungen vor späteren Slices
 
-Nicht im Schema vorwegnehmen: Definition einer Saison (Kalenderjahr, Schuljahr oder frei), ob mehrere aktive Saisons pro Gruppe parallel erlaubt sind, fachliche Trainingsinhaltsfelder und Belastungs-/Intensitätsmetriken. Der erste Saison-Slice verwendet frei gesetzte Start-/Enddaten und erlaubt parallele Saisons, solange keine bestätigte Regel dagegen spricht; UI zeigt die Datumsrange eindeutig. Sobald Daten aus der Altplanung vorliegen, konkrete Beispiele vor einem weitergehenden Inhaltsmodell prüfen.
+Nicht im Schema vorwegnehmen: Definition einer Saison (Kalenderjahr, Schuljahr oder frei), ob mehrere aktive Saisons pro Gruppe parallel erlaubt sind, welche minimale Eingabe eine nutzbare Trainingseinheit definiert und ob Trainingszeit überhaupt zu Beginn erfasst werden muss. Der erste Saison-Slice verwendet frei gesetzte Start-/Enddaten und erlaubt parallele Saisons, solange keine bestätigte Regel dagegen spricht; UI zeigt die Datumsrange eindeutig. Sobald Daten aus der Altplanung vorliegen, konkrete Beispiele vor einem weitergehenden Inhaltsmodell prüfen.
