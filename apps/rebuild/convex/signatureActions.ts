@@ -4,14 +4,19 @@ import { createHash } from "node:crypto";
 import { ConvexError, v } from "convex/values";
 import { PDFDocument, StandardFonts } from "pdf-lib";
 import { internal } from "./_generated/api";
-import { action } from "./_generated/server";
+import { action, env } from "./_generated/server";
 import {
   getBerlinPlainDate,
   getHealthDeclarationValidUntil,
+  isValidCopyEmail,
 } from "../src/features/signatures/signatureState";
 
 const hash = (bytes: Uint8Array) =>
   createHash("sha256").update(bytes).digest("hex");
+
+function safeFileName(value: string) {
+  return value.replace(/[\\/:*?"<>|\r\n]/g, " ").trim().slice(0, 100) || "Athlet";
+}
 
 function decodePng(value: string) {
   const prefix = "data:image/png;base64,";
@@ -51,12 +56,25 @@ export const complete = action({
     guardianSignature: v.optional(v.string()),
     healthHasRestrictions: v.boolean(),
     healthRestrictions: v.optional(v.string()),
+    copyEmail: v.optional(v.string()),
     confirmed: v.boolean(),
   },
   handler: async (ctx, input) => {
+    const copyEmail = input.copyEmail?.trim() || undefined;
+    if (copyEmail && !isValidCopyEmail(copyEmail))
+      throw new ConvexError("INVALID_COPY_EMAIL");
     const signing = await ctx.runMutation(
       internal.signatures.beginSigning,
-      input,
+      {
+        token: input.token,
+        athleteName: input.athleteName,
+        athleteSignature: input.athleteSignature,
+        guardianName: input.guardianName,
+        guardianSignature: input.guardianSignature,
+        healthHasRestrictions: input.healthHasRestrictions,
+        healthRestrictions: input.healthRestrictions,
+        confirmed: input.confirmed,
+      },
     );
     try {
       const [startBlob, healthBlob] = await Promise.all([
@@ -167,7 +185,40 @@ export const complete = action({
         healthHash: hash(new Uint8Array(healthBytes)),
         healthValidUntil: getHealthDeclarationValidUntil(new Date()),
       });
-      return { success: true };
+      let emailSent = false;
+      if (copyEmail) {
+        try {
+          await ctx.runAction(internal.brevoEmailAction.deliver, {
+            from: `${env.SENDER_NAME ?? "Lifesaving Team App"} <${env.SENDER_EMAIL ?? "app@lifesaving.team"}>`,
+            to: [copyEmail],
+            subject: `Unterschriebene Dokumente · ${safeFileName(signing.athleteName)}`,
+            text: [
+              `Hallo,`,
+              "",
+              `anbei findest du die unterschriebene Startberechtigung und Gesundheitserklärung für ${signing.athleteName}.`,
+              "",
+              "Die Dokumente wurden zur Prüfung an die Organisation übermittelt.",
+              "",
+              "Viele Grüße",
+              "Lifesaving Team",
+            ].join("\n"),
+            attachments: [
+              {
+                storageId: startSignedStorageId,
+                filename: `Startberechtigung-${safeFileName(signing.athleteName)}.pdf`,
+              },
+              {
+                storageId: healthSignedStorageId,
+                filename: `Gesundheitsdeklaration-${safeFileName(signing.athleteName)}.pdf`,
+              },
+            ],
+          });
+          emailSent = true;
+        } catch {
+          console.error("Signed document copy could not be sent");
+        }
+      }
+      return { success: true, emailRequested: Boolean(copyEmail), emailSent };
     } catch (error) {
       await ctx.runMutation(internal.signatures.resetFailedSigning, {
         packetId: signing.packetId,

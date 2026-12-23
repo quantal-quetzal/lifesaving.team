@@ -16,6 +16,15 @@ export function isValidSignatureToken(token: string) {
   return /^[a-f0-9]{64}$/.test(token);
 }
 
+export function isValidCopyEmail(value: string) {
+  const email = value.trim();
+  if (!email) return true;
+  return (
+    email.length <= 254 &&
+    /^[^\s@,;<>]+@[^\s@,;<>.]+(?:\.[^\s@,;<>.]+)+$/.test(email)
+  );
+}
+
 export function getSignaturePacketStatus(
   status: SignaturePacketStatus,
   expiresAt: number,

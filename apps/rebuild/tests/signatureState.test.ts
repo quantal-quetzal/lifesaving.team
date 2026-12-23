@@ -4,6 +4,7 @@ import {
   getBerlinPlainDate,
   getHealthDeclarationValidUntil,
   getSignaturePacketStatus,
+  isValidCopyEmail,
   isGuardianRequired,
   isValidSignatureToken,
 } from "../src/features/signatures/signatureState.ts";
@@ -19,6 +20,16 @@ test("signature links accept only the generated 32-byte hex token shape", () => 
   assert.equal(isValidSignatureToken("a".repeat(64)), true);
   assert.equal(isValidSignatureToken("a".repeat(63)), false);
   assert.equal(isValidSignatureToken("g".repeat(64)), false);
+});
+
+test("optional document-copy email accepts blank and one valid address only", () => {
+  assert.equal(isValidCopyEmail(""), true);
+  assert.equal(isValidCopyEmail("  "), true);
+  assert.equal(isValidCopyEmail(" felix@example.org "), true);
+  assert.equal(isValidCopyEmail("not-an-email"), false);
+  assert.equal(isValidCopyEmail("felix@example"), false);
+  assert.equal(isValidCopyEmail("one@example.org, two@example.org"), false);
+  assert.equal(isValidCopyEmail("a".repeat(250) + "@example.org"), false);
 });
 
 test("awaiting signature packets become expired at their local expiry instant", () => {

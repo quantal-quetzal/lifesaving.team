@@ -8,6 +8,7 @@ import { Checkbox } from "@/components/ui/checkbox";
 import { Input } from "@/components/ui/input";
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
 import { Textarea } from "@/components/ui/textarea";
+import { isValidCopyEmail } from "./signatureState";
 
 type Snapshot = {
   athlete: {
@@ -119,9 +120,14 @@ export function SignaturePublicPage({ token }: { token: string }) {
   const [healthRestrictions, setHealthRestrictions] = useState("");
   const [confirmed, setConfirmed] = useState(false);
   const [pending, setPending] = useState(false);
-  const [done, setDone] = useState(false);
+  const [copyEmail, setCopyEmail] = useState("");
+  const [done, setDone] = useState<{
+    emailRequested: boolean;
+    emailSent: boolean;
+  } | null>(null);
   const [error, setError] = useState("");
   const snapshot = packet?.snapshot as Snapshot | undefined;
+  const copyEmailInvalid = Boolean(copyEmail.trim()) && !isValidCopyEmail(copyEmail);
   const siteUrl = import.meta.env.VITE_CONVEX_SITE_URL;
   const draftUrl = (document: "start" | "health") =>
     siteUrl +
@@ -135,7 +141,7 @@ export function SignaturePublicPage({ token }: { token: string }) {
     setPending(true);
     setError("");
     try {
-      await complete({
+      const result = await complete({
         token,
         athleteName: athleteName ?? snapshot?.athlete.name ?? "",
         athleteSignature,
@@ -147,9 +153,13 @@ export function SignaturePublicPage({ token }: { token: string }) {
         healthRestrictions: healthHasRestrictions
           ? healthRestrictions
           : undefined,
+        copyEmail: copyEmail.trim() || undefined,
         confirmed,
       });
-      setDone(true);
+      setDone({
+        emailRequested: result.emailRequested,
+        emailSent: result.emailSent,
+      });
     } catch {
       setError(
         "Die Unterschrift konnte nicht gespeichert werden. Prüfe den Link und versuche es erneut.",
@@ -183,6 +193,13 @@ export function SignaturePublicPage({ token }: { token: string }) {
           Die Dokumente wurden zur Prüfung an {snapshot.organization.name}{" "}
           übermittelt.
         </p>
+        {done.emailRequested && (
+          <p className="mt-3 text-sm text-ink-soft">
+            {done.emailSent
+              ? "Die Dokumentkopie wurde per E-Mail versendet."
+              : "Die Unterschrift wurde gespeichert. Die E-Mail-Kopie konnte nicht versendet werden."}
+          </p>
+        )}
       </main>
     );
 
@@ -224,6 +241,7 @@ export function SignaturePublicPage({ token }: { token: string }) {
     (!packet.requiresGuardian ||
       (guardianName.trim().length > 1 && Boolean(guardianSignature))) &&
     (!healthHasRestrictions || Boolean(healthRestrictions.trim())) &&
+    isValidCopyEmail(copyEmail) &&
     confirmed;
   return (
     <main className="mx-auto max-w-3xl space-y-6 p-5 text-ink sm:p-10">
@@ -348,6 +366,30 @@ export function SignaturePublicPage({ token }: { token: string }) {
             einverstanden.
           </span>
         </label>
+        <label className="block space-y-2 text-sm font-bold" htmlFor="copy-email">
+          E-Mail-Kopie (optional)
+          <Input
+            aria-describedby={
+              copyEmailInvalid ? "copy-email-error" : undefined
+            }
+            aria-invalid={copyEmailInvalid}
+            autoComplete="email"
+            id="copy-email"
+            maxLength={254}
+            onChange={(event) => setCopyEmail(event.target.value)}
+            type="email"
+            value={copyEmail}
+          />
+        </label>
+        {copyEmailInvalid && (
+          <p
+            className="text-sm font-semibold text-destructive"
+            id="copy-email-error"
+            role="alert"
+          >
+            Bitte eine gültige E-Mail-Adresse eingeben.
+          </p>
+        )}
         {error && (
           <p className="text-sm font-semibold text-destructive" role="alert">
             {error}

@@ -10,8 +10,16 @@ export const deliver = internalAction({
     to: v.array(v.string()),
     subject: v.string(),
     text: v.string(),
+    attachments: v.optional(
+      v.array(
+        v.object({
+          storageId: v.id("_storage"),
+          filename: v.string(),
+        }),
+      ),
+    ),
   },
-  handler: async (_ctx, message) => {
+  handler: async (ctx, message) => {
     const host = env.EMAIL_SERVER_HOST;
     const port = Number(env.EMAIL_SERVER_PORT);
     const user = env.EMAIL_SERVER_USER;
@@ -25,11 +33,23 @@ export const deliver = internalAction({
       secure: port === 465,
       auth: { user, pass: password },
     });
+    const attachments = await Promise.all(
+      (message.attachments ?? []).map(async ({ storageId, filename }) => {
+        const file = await ctx.storage.get(storageId);
+        if (!file) throw new Error("Signed document file not found.");
+        return {
+          filename,
+          content: Buffer.from(await file.arrayBuffer()),
+          contentType: "application/pdf",
+        };
+      }),
+    );
     await transporter.sendMail({
       from: message.from,
       to: message.to,
       subject: message.subject,
       text: message.text,
+      attachments,
     });
   },
 });
