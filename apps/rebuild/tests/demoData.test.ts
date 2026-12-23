@@ -1,4 +1,5 @@
 import assert from "node:assert/strict";
+import { readFile } from "node:fs/promises";
 import { describe, it } from "node:test";
 import {
   DEMO_ATHLETES,
@@ -48,5 +49,18 @@ describe("demo data", () => {
           DEMO_ATHLETES.some(({ id }) => id === membership.athleteId),
       ),
     );
+  });
+
+  it("includes a loadable mock passport photo for profile layout", async () => {
+    const samplePhoto = await readFile(
+      new URL("../public/demo/athlete-photo.jpg", import.meta.url),
+    );
+    const athleteWithPhoto = DEMO_ATHLETES.find(
+      ({ passportPhotoUrl }) => passportPhotoUrl,
+    );
+
+    assert.ok(athleteWithPhoto);
+    assert.equal(athleteWithPhoto.passportPhotoMimeType, "image/jpeg");
+    assert.equal(samplePhoto.subarray(0, 3).toString("hex"), "ffd8ff");
   });
 });

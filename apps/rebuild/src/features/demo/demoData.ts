@@ -43,8 +43,8 @@ export const DEMO_ATHLETES: Athlete[] = [
       country: "Deutschland",
     },
     organizationEntryDate: "2018-05-01",
-    passportPhotoUrl: null,
-    passportPhotoMimeType: null,
+    passportPhotoUrl: "/demo/athlete-photo.jpg",
+    passportPhotoMimeType: "image/jpeg",
     archived: false,
   },
   {
