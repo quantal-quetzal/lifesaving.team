@@ -10,6 +10,11 @@ import {
 import { AthleteFormDialog } from "./AthleteFormDialog";
 import { AthleteCertificatesSection } from "./AthleteCertificatesSection";
 import { AthletePhotoSection } from "./AthletePhotoSection";
+import { AthleteHealthDeclarationsSection } from "./AthleteHealthDeclarationsSection";
+import type {
+  AthleteHealthDeclaration,
+  HealthDeclarationMimeType,
+} from "./healthDeclarationModel";
 import type {
   Athlete,
   AthleteAddress,
@@ -23,6 +28,7 @@ type AthleteDetailsPageProps = {
   organizationId: string;
   certificates: AthleteCertificate[];
   examiners: CertificateExaminer[];
+  healthDeclarations: AthleteHealthDeclaration[];
   onSaveCertificate: (
     id: string,
     type: CertificateType,
@@ -33,6 +39,16 @@ type AthleteDetailsPageProps = {
   onDeleteCertificate: (id: string) => boolean;
   onSaveExaminer: (id: string, name: string, licenseNumber: string) => boolean;
   onDeleteExaminer: (id: string) => boolean;
+  onSaveHealthDeclaration: (
+    id: string,
+    signedAt: string,
+    file: {
+      fileUrl: string;
+      fileName: string;
+      mimeType: HealthDeclarationMimeType;
+    },
+  ) => boolean;
+  onDeleteHealthDeclaration: (id: string) => boolean;
   onBack: () => void;
   onSavePhoto: (
     photoUrl: string | null,
@@ -59,10 +75,13 @@ export function AthleteDetailsPage({
   organizationId,
   certificates,
   examiners,
+  healthDeclarations,
   onSaveCertificate,
   onDeleteCertificate,
   onSaveExaminer,
   onDeleteExaminer,
+  onSaveHealthDeclaration,
+  onDeleteHealthDeclaration,
   onBack,
   onSavePhoto,
   onUpdate,
@@ -159,6 +178,13 @@ export function AthleteDetailsPage({
           <AthletePhotoSection athlete={athlete} onSavePhoto={onSavePhoto} />
         </ContentPanel>
       </PageSection>
+      <AthleteHealthDeclarationsSection
+        declarations={healthDeclarations}
+        onDelete={onDeleteHealthDeclaration}
+        onSave={onSaveHealthDeclaration}
+        organizationId={organizationId}
+        athleteId={athlete.id}
+      />
       <AthleteCertificatesSection
         certificates={certificates}
         examiners={examiners}

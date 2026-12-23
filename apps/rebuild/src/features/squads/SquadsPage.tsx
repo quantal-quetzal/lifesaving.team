@@ -49,6 +49,8 @@ import {
   getStartAuthorizationProfileChecks,
 } from "@/features/athletes/startAuthorization";
 import type { Organization } from "@/features/organizations/model";
+import type { AthleteHealthDeclaration } from "@/features/athletes/healthDeclarationModel";
+import { getValidHealthDeclaration } from "@/features/athletes/healthDeclarationState";
 import { toast } from "sonner";
 import { AddSquadMembersDialog } from "./AddSquadMembersDialog";
 import type { CompetitionSquad, SquadMembership } from "./model";
@@ -61,6 +63,7 @@ type Props = {
   squads: CompetitionSquad[];
   athletes: Athlete[];
   certificates: AthleteCertificate[];
+  healthDeclarations: AthleteHealthDeclaration[];
   memberships: SquadMembership[];
   onSaveSquad: (id: string, name: string, year: number) => boolean;
   onDeleteSquad: (id: string) => boolean;
@@ -106,6 +109,7 @@ export function SquadsPage({
   squads,
   athletes,
   certificates,
+  healthDeclarations,
   memberships,
   onSaveSquad,
   onDeleteSquad,
@@ -177,6 +181,7 @@ export function SquadsPage({
   async function downloadStartAuthorization(
     member: Athlete,
     qualifyingCertificate: ReturnType<typeof findStartAuthorizationCertificate>,
+    healthDeclarationValid: boolean,
   ) {
     if (!squad) return;
     const missing = getMissingStartAuthorizationData(
@@ -205,6 +210,7 @@ export function SquadsPage({
           organization,
           year: squad.year,
           qualifyingCertificate,
+          healthDeclarationValid,
         },
       );
       downloadPdfFile(
@@ -236,6 +242,14 @@ export function SquadsPage({
           member.dateOfBirth,
           memberCertificates,
           `${squad.year}-12-31`,
+        ),
+        healthDeclarationValid: Boolean(
+          getValidHealthDeclaration(
+            healthDeclarations,
+            organizationId,
+            member.id,
+            squad.year,
+          ),
         ),
       };
     });
@@ -285,6 +299,14 @@ export function SquadsPage({
           organization,
           year: squad.year,
           qualifyingCertificate,
+          healthDeclarationValid: Boolean(
+            getValidHealthDeclaration(
+              healthDeclarations,
+              organizationId,
+              athlete.id,
+              squad.year,
+            ),
+          ),
         })),
         `${squad.name} · Wettkampfjahr ${squad.year}`,
       );
@@ -454,6 +476,14 @@ export function SquadsPage({
                         member.address,
                         member.organizationEntryDate,
                       );
+                      const healthDeclarationValid = Boolean(
+                        getValidHealthDeclaration(
+                          healthDeclarations,
+                          organizationId,
+                          member.id,
+                          squad.year,
+                        ),
+                      );
 
                       return (
                         <TableRow key={member.id}>
@@ -575,6 +605,7 @@ export function SquadsPage({
                                 void downloadStartAuthorization(
                                   member,
                                   qualifyingCertificate,
+                                  healthDeclarationValid,
                                 )
                               }
                               size="sm"

@@ -18,6 +18,7 @@ export type StartAuthorizationPdfInput = {
   organization: Organization;
   year: number;
   qualifyingCertificate: StartAuthorizationCertificate;
+  healthDeclarationValid: boolean;
 };
 
 export type StartAuthorizationPdfFields = {
@@ -179,12 +180,13 @@ export async function addStartAuthorizationCoverPages(
   const font = await target.embedFont(StandardFonts.Helvetica);
   const boldFont = await target.embedFont(StandardFonts.HelveticaBold);
   const columns = [
-    { key: "name", label: "Name", width: 184 },
-    { key: "dateOfBirth", label: "Geburtsdatum", width: 77 },
-    { key: "entryDate", label: "Eintritt", width: 62 },
-    { key: "address", label: "Adresse", width: 62 },
-    { key: "photo", label: "Foto", width: 58 },
-    { key: "certificate", label: "Abzeichen", width: 80 },
+    { key: "name", label: "Name", width: 165 },
+    { key: "dateOfBirth", label: "Geburtsdatum", width: 72 },
+    { key: "entryDate", label: "Eintritt", width: 55 },
+    { key: "address", label: "Adresse", width: 55 },
+    { key: "photo", label: "Foto", width: 48 },
+    { key: "certificate", label: "Abzeichen", width: 63 },
+    { key: "health", label: "Gesundheit", width: 65 },
   ] as const;
   const tableWidth = columns.reduce((total, column) => total + column.width, 0);
 
@@ -310,6 +312,7 @@ export async function addStartAuthorizationCoverPages(
         profileChecks.addressComplete,
         Boolean(input.athlete.passportPhotoUrl),
         Boolean(input.qualifyingCertificate),
+        input.healthDeclarationValid,
       ];
       checks.forEach((checked, index) => {
         const column = columns[index + 2];

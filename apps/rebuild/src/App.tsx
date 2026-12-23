@@ -26,10 +26,18 @@ import {
 } from "@/features/athletes/certificateState";
 import {
   addDemoAthlete,
-  getOrganizationAthletes,
   updateDemoAthletePhoto,
+  getOrganizationAthletes,
   updateDemoAthlete,
 } from "@/features/athletes/athleteState";
+import {
+  deleteDemoHealthDeclaration,
+  saveDemoHealthDeclaration,
+} from "@/features/athletes/healthDeclarationState";
+import type {
+  AthleteHealthDeclaration,
+  HealthDeclarationMimeType,
+} from "@/features/athletes/healthDeclarationModel";
 import { DemoWorkspace } from "@/features/demo/DemoWorkspace";
 import { LandingPage } from "@/features/landing/LandingPage";
 import type {
@@ -48,6 +56,9 @@ function App() {
   const [athletes, setAthletes] = useState<Athlete[]>([]);
   const [certificates, setCertificates] = useState<AthleteCertificate[]>([]);
   const [examiners, setExaminers] = useState<CertificateExaminer[]>([]);
+  const [healthDeclarations, setHealthDeclarations] = useState<
+    AthleteHealthDeclaration[]
+  >([]);
   const [squads, setSquads] = useState<CompetitionSquad[]>([]);
   const [squadMemberships, setSquadMemberships] = useState<SquadMembership[]>(
     [],
@@ -149,6 +160,67 @@ function App() {
     if (!updatedAthletes) return false;
 
     setAthletes(updatedAthletes);
+    return true;
+  }
+
+  function saveHealthDeclaration(
+    athleteId: string,
+    id: string,
+    signedAt: string,
+    file: {
+      fileUrl: string;
+      fileName: string;
+      mimeType: HealthDeclarationMimeType;
+    },
+  ): boolean {
+    if (!activeOrganization) return false;
+    const previous = healthDeclarations.find((item) => item.id === id);
+    const updated = saveDemoHealthDeclaration(
+      healthDeclarations,
+      athletes,
+      activeOrganization.organization.id,
+      athleteId,
+      id,
+      signedAt,
+      file.fileUrl,
+      file.fileName,
+      file.mimeType,
+    );
+    if (!updated) return false;
+
+    setHealthDeclarations(updated);
+    if (
+      previous?.fileUrl !== file.fileUrl &&
+      previous?.fileUrl.startsWith("blob:")
+    ) {
+      URL.revokeObjectURL(previous.fileUrl);
+    }
+    return true;
+  }
+
+  function removeHealthDeclaration(
+    athleteId: string,
+    declarationId: string,
+  ): boolean {
+    if (!activeOrganization) return false;
+    const previous = healthDeclarations.find(
+      (item) =>
+        item.id === declarationId &&
+        item.athleteId === athleteId &&
+        item.organizationId === activeOrganization.organization.id,
+    );
+    const updated = deleteDemoHealthDeclaration(
+      healthDeclarations,
+      activeOrganization.organization.id,
+      athleteId,
+      declarationId,
+    );
+    if (!updated || !previous) return false;
+
+    setHealthDeclarations(updated);
+    if (previous.fileUrl.startsWith("blob:")) {
+      URL.revokeObjectURL(previous.fileUrl);
+    }
     return true;
   }
 
@@ -301,6 +373,7 @@ function App() {
           )}
           certificates={certificates}
           examiners={examiners}
+          healthDeclarations={healthDeclarations}
           squads={squads}
           squadMemberships={squadMemberships}
           onOrganizationChange={changeOrganization}
@@ -308,6 +381,8 @@ function App() {
           onCreateAthlete={addAthlete}
           onUpdateAthlete={editAthlete}
           onSaveAthletePhoto={saveAthletePhoto}
+          onSaveHealthDeclaration={saveHealthDeclaration}
+          onDeleteHealthDeclaration={removeHealthDeclaration}
           onSaveCertificate={saveCertificate}
           onDeleteCertificate={removeCertificate}
           onSaveExaminer={saveExaminer}

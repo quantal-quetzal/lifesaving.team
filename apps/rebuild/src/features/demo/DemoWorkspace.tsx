@@ -36,6 +36,10 @@ import type {
   Landesverband,
   OrganizationAccess,
 } from "@/features/organizations/model";
+import type {
+  AthleteHealthDeclaration,
+  HealthDeclarationMimeType,
+} from "@/features/athletes/healthDeclarationModel";
 import { AthletesPage } from "@/features/athletes/AthletesPage";
 import { AthleteDetailsPage } from "@/features/athletes/AthleteDetailsPage";
 import { getOrganizationAthletes } from "@/features/athletes/athleteState";
@@ -64,6 +68,7 @@ type DemoWorkspaceProps = {
   athletes: Athlete[];
   certificates: AthleteCertificate[];
   examiners: CertificateExaminer[];
+  healthDeclarations: AthleteHealthDeclaration[];
   squads: CompetitionSquad[];
   squadMemberships: SquadMembership[];
   onOrganizationChange: (organizationId: string) => void;
@@ -106,6 +111,20 @@ type DemoWorkspaceProps = {
     photoUrl: string | null,
     mimeType: Athlete["passportPhotoMimeType"],
   ) => boolean;
+  onSaveHealthDeclaration: (
+    athleteId: string,
+    id: string,
+    signedAt: string,
+    file: {
+      fileUrl: string;
+      fileName: string;
+      mimeType: HealthDeclarationMimeType;
+    },
+  ) => boolean;
+  onDeleteHealthDeclaration: (
+    athleteId: string,
+    declarationId: string,
+  ) => boolean;
   onCloseDemo: () => void;
 };
 
@@ -115,6 +134,7 @@ export function DemoWorkspace({
   athletes,
   certificates,
   examiners,
+  healthDeclarations,
   squads,
   squadMemberships,
   onOrganizationChange,
@@ -122,6 +142,8 @@ export function DemoWorkspace({
   onCreateAthlete,
   onUpdateAthlete,
   onSaveAthletePhoto,
+  onSaveHealthDeclaration,
+  onDeleteHealthDeclaration,
   onSaveCertificate,
   onDeleteCertificate,
   onSaveExaminer,
@@ -295,6 +317,7 @@ export function DemoWorkspace({
               organizationId={activeOrganization.organization.id}
               certificates={certificates}
               examiners={examiners}
+              healthDeclarations={healthDeclarations}
               onSaveCertificate={(id, type, date, location, examinerId) =>
                 onSaveCertificate(
                   selectedAthlete.id,
@@ -310,6 +333,12 @@ export function DemoWorkspace({
               }
               onSaveExaminer={onSaveExaminer}
               onDeleteExaminer={onDeleteExaminer}
+              onSaveHealthDeclaration={(id, signedAt, file) =>
+                onSaveHealthDeclaration(selectedAthlete.id, id, signedAt, file)
+              }
+              onDeleteHealthDeclaration={(id) =>
+                onDeleteHealthDeclaration(selectedAthlete.id, id)
+              }
               onUpdate={(name, dateOfBirth, gender, address, entryDate) =>
                 onUpdateAthlete(
                   selectedAthlete.id,
@@ -341,6 +370,7 @@ export function DemoWorkspace({
             >
               <SquadsPage
                 certificates={certificates}
+                healthDeclarations={healthDeclarations}
                 key={activeOrganization.organization.id}
                 athletes={getOrganizationAthletes(
                   athletes,

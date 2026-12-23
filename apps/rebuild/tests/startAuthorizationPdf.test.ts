@@ -54,6 +54,7 @@ const input: StartAuthorizationPdfInput = {
     gliederung: "Ortsgruppe Kiel",
   },
   year: 2026,
+  healthDeclarationValid: true,
   qualifyingCertificate: {
     certificate,
     combinedExercise: {
