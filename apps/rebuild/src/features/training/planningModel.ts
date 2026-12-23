@@ -11,8 +11,7 @@ export const planLabels = {
 export type PlanKind = keyof typeof planLabels;
 export type SeasonHighlight = {
   title: string;
-  startDate: string;
-  endDate: string;
+  date: string;
 };
 export type PlanNode = {
   id: Id<"trainingPlans">;

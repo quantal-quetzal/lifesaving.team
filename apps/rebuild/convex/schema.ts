@@ -197,8 +197,9 @@ export default defineSchema({
       v.array(
         v.object({
           title: v.string(),
-          startDate: v.string(),
-          endDate: v.string(),
+          date: v.optional(v.string()),
+          startDate: v.optional(v.string()),
+          endDate: v.optional(v.string()),
         }),
       ),
     ),

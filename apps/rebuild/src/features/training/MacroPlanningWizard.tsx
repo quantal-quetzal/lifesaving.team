@@ -66,16 +66,9 @@ export function MacroPlanningWizard({
 
   function updateHighlight(index: number, patch: Partial<SeasonHighlight>) {
     setHighlights((current) =>
-      current.map((highlight, i) => {
-        if (i !== index) return highlight;
-        const next = { ...highlight, ...patch };
-        if (
-          patch.startDate &&
-          (!next.endDate || next.endDate < patch.startDate)
-        )
-          next.endDate = patch.startDate;
-        return next;
-      }),
+      current.map((highlight, i) =>
+        i === index ? { ...highlight, ...patch } : highlight,
+      ),
     );
     setError(null);
   }
@@ -156,10 +149,9 @@ export function MacroPlanningWizard({
         groupId: groupId as Id<"trainingGroups">,
         seasonId: season.id,
         expectedUpdatedAt: season.updatedAt,
-        highlights: highlights.map(({ title, startDate, endDate }) => ({
+        highlights: highlights.map(({ title, date }) => ({
           title: title.trim(),
-          startDate,
-          endDate,
+          date,
         })),
         macros: macros.map(({ id, expectedUpdatedAt, startDate, endDate }) => ({
           ...(id ? { id, expectedUpdatedAt } : {}),
@@ -171,8 +163,8 @@ export function MacroPlanningWizard({
       onClose();
     } catch (saveError) {
       const code = saveError instanceof Error ? saveError.message : "";
-      const message = code.includes("OVERLAPPING_SEASON_HIGHLIGHTS")
-        ? "Highlights dürfen sich nicht überschneiden."
+      const message = code.includes("DUPLICATE_SEASON_HIGHLIGHT_DATE")
+        ? "Pro Datum kann nur ein Highlight angelegt werden."
         : code.includes("HIGHLIGHT_NOT_COVERED_BY_MACRO")
           ? "Jedes Highlight muss vollständig in einem Makrozyklus liegen."
           : code.includes("MACRO_HAS_CHILD_PLANS")
@@ -198,28 +190,36 @@ export function MacroPlanningWizard({
             vorgeschlagen und können danach angepasst werden.
           </DialogDescription>
         </DialogHeader>
-        <ol
+        <nav
           aria-label="Planungsschritte"
-          className="flex gap-2 text-sm font-bold"
+          className="rounded-lg border-2 border-ink/15 bg-paper p-3"
         >
-          <li
-            aria-current={step === "highlights" ? "step" : undefined}
-            className={`rounded-md border-2 border-ink px-3 py-1 ${step === "highlights" ? "bg-lime" : "bg-white"}`}
-          >
-            1 · Highlights
-          </li>
-          <li
-            aria-current={step === "macros" ? "step" : undefined}
-            className={`rounded-md border-2 border-ink px-3 py-1 ${step === "macros" ? "bg-lime" : "bg-white"}`}
-          >
-            2 · Makrozyklen
-          </li>
-        </ol>
+          <ol className="grid gap-2 text-sm sm:grid-cols-2">
+            <li
+              aria-current={step === "highlights" ? "step" : undefined}
+              className={`rounded-md border-2 p-3 ${step === "highlights" ? "border-ink bg-lime" : "border-ink/15 bg-white"}`}
+            >
+              <span className="block text-xs font-bold uppercase tracking-wide text-ink-soft">
+                Schritt 1
+              </span>
+              <span className="font-extrabold">Highlights</span>
+            </li>
+            <li
+              aria-current={step === "macros" ? "step" : undefined}
+              className={`rounded-md border-2 p-3 ${step === "macros" ? "border-ink bg-lime" : "border-ink/15 bg-white"}`}
+            >
+              <span className="block text-xs font-bold uppercase tracking-wide text-ink-soft">
+                Schritt 2
+              </span>
+              <span className="font-extrabold">Makrozyklen</span>
+            </li>
+          </ol>
+        </nav>
 
         {step === "highlights" ? (
           <section
             aria-labelledby="macro-highlights-title"
-            className="space-y-4"
+            className="space-y-4 rounded-xl border-2 border-ink/20 bg-white p-4 sm:p-5"
           >
             <div>
               <h3 id="macro-highlights-title" className="font-extrabold">
@@ -235,7 +235,7 @@ export function MacroPlanningWizard({
                 {highlights.map((highlight, index) => (
                   <li
                     key={index}
-                    className="grid gap-3 rounded-lg border-2 border-ink/20 p-3 sm:grid-cols-[minmax(0,1.2fr)_minmax(150px,1fr)_minmax(150px,1fr)_40px] sm:items-end"
+                    className="grid gap-3 rounded-lg border-2 border-ink/15 bg-paper/50 p-4 sm:grid-cols-[minmax(0,1.2fr)_minmax(170px,1fr)_40px] sm:items-end"
                   >
                     <label className="grid gap-1 text-sm font-bold">
                       Highlight
@@ -249,37 +249,21 @@ export function MacroPlanningWizard({
                       />
                     </label>
                     <label className="grid gap-1 text-sm font-bold">
-                      Von
+                      Datum
                       <Input
                         type="date"
                         min={seasonStart}
                         max={seasonEnd}
-                        value={highlight.startDate}
+                        value={highlight.date}
                         onChange={(event) =>
-                          updateHighlight(index, {
-                            startDate: event.target.value,
-                          })
-                        }
-                      />
-                    </label>
-                    <label className="grid gap-1 text-sm font-bold">
-                      Bis
-                      <Input
-                        type="date"
-                        min={highlight.startDate || seasonStart}
-                        max={seasonEnd}
-                        value={highlight.endDate}
-                        onChange={(event) =>
-                          updateHighlight(index, {
-                            endDate: event.target.value,
-                          })
+                          updateHighlight(index, { date: event.target.value })
                         }
                       />
                     </label>
                     <Button
                       type="button"
                       variant="ghost"
-                      size="icon-sm"
+                      size="icon"
                       aria-label={`Highlight ${index + 1} entfernen`}
                       onClick={() =>
                         setHighlights((current) =>
@@ -303,7 +287,7 @@ export function MacroPlanningWizard({
               onClick={() =>
                 setHighlights((current) => [
                   ...current,
-                  { title: "", startDate: "", endDate: "" },
+                  { title: "", date: "" },
                 ])
               }
             >
@@ -340,10 +324,7 @@ export function MacroPlanningWizard({
                     key={`${highlight.title}-${index}`}
                     className="rounded-md border border-coral/50 bg-coral/5 px-2 py-1 text-xs font-semibold"
                   >
-                    {highlight.title} · {highlight.startDate}
-                    {highlight.endDate !== highlight.startDate
-                      ? ` – ${highlight.endDate}`
-                      : ""}
+                    {highlight.title} · {highlight.date}
                   </li>
                 ))}
               </ul>

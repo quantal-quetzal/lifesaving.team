@@ -6,11 +6,10 @@ import {
 } from "../src/features/training/macroSuggestions";
 import type { SeasonHighlight } from "../src/features/training/planningModel";
 
-const highlight = (
-  title: string,
-  startDate: string,
-  endDate = startDate,
-): SeasonHighlight => ({ title, startDate, endDate });
+const highlight = (title: string, date: string): SeasonHighlight => ({
+  title,
+  date,
+});
 
 test("without highlights the wizard does not invent a season-long macrocycle", () => {
   assert.deepEqual(proposeMacroRanges("2027-01-01", "2027-12-31", []), []);
@@ -26,7 +25,7 @@ test("a spring highlight starts its macrocycle in the prior November", () => {
 
 test("widely spaced highlights create focused nonoverlapping macrocycles", () => {
   const highlights = [
-    highlight("Frühjahr", "2027-03-20", "2027-03-21"),
+    highlight("Frühjahr", "2027-03-20"),
     highlight("Herbst", "2027-09-10"),
   ];
   const macros = proposeMacroRanges("2027-01-01", "2027-12-31", highlights);
@@ -48,13 +47,13 @@ test("nearby highlights share one focused macrocycle instead of spanning the sea
   assert.equal(macros[0]?.endDate, "2027-06-20");
 });
 
-test("overlapping highlight ranges cannot produce an ambiguous proposal", () => {
+test("duplicate highlight dates cannot produce an ambiguous proposal", () => {
   assert.throws(
     () =>
       proposeMacroRanges("2027-01-01", "2027-12-31", [
-        highlight("A", "2027-03-01", "2027-03-08"),
-        highlight("B", "2027-03-08", "2027-03-10"),
+        highlight("A", "2027-03-01"),
+        highlight("B", "2027-03-01"),
       ]),
-    /OVERLAPPING_HIGHLIGHTS/,
+    /DUPLICATE_HIGHLIGHT_DATE/,
   );
 });

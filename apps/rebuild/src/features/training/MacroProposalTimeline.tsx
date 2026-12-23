@@ -97,22 +97,14 @@ export function MacroProposalTimeline({
             ))}
             {highlights.map((highlight, index) => {
               const left =
-                ((plainDay(highlight.startDate) - start) / span) * 100;
-              const width = Math.max(
-                0.7,
-                ((plainDay(highlight.endDate) -
-                  plainDay(highlight.startDate) +
-                  1) /
-                  span) *
-                  100,
-              );
+                ((plainDay(highlight.date) - start) / span) * 100;
               return (
                 <i
                   key={`${highlight.title}-${index}`}
                   aria-hidden="true"
-                  title={`${highlight.title} · ${highlight.startDate} – ${highlight.endDate}`}
+                  title={`${highlight.title} · ${highlight.date}`}
                   className="pointer-events-none absolute top-0 z-10 h-20 border-l-2 border-coral"
-                  style={{ left: `${left}%`, width: `${width}%` }}
+                  style={{ left: `${left}%` }}
                 />
               );
             })}

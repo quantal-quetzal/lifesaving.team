@@ -21,14 +21,14 @@ export function proposeMacroRanges(
   const issues = validateHighlights(seasonStart, seasonEnd, highlights);
   if (issues)
     throw new Error(
-      issues === "Highlights überschneiden sich."
-        ? "OVERLAPPING_HIGHLIGHTS"
+      issues === "Pro Datum kann nur ein Highlight angelegt werden."
+        ? "DUPLICATE_HIGHLIGHT_DATE"
         : "INVALID_HIGHLIGHTS",
     );
   const events = highlights
     .map((highlight) => ({
-      start: plainDay(highlight.startDate),
-      end: plainDay(highlight.endDate),
+      start: plainDay(highlight.date),
+      end: plainDay(highlight.date),
     }))
     .sort((a, b) => a.start - b.start);
   if (!events.length) return [];
@@ -62,26 +62,24 @@ export function validateHighlights(
     return "Der Saisonzeitraum ist ungültig.";
   if (
     highlights.some(
-      ({ title, startDate, endDate }) =>
+      ({ title, date }) =>
         !title.trim() ||
-        !Number.isFinite(plainDay(startDate)) ||
-        !Number.isFinite(plainDay(endDate)) ||
-        startDate > endDate ||
-        startDate < seasonStart ||
-        endDate > seasonEnd,
+        !Number.isFinite(plainDay(date)) ||
+        date < seasonStart ||
+        date > seasonEnd,
     )
   )
     return "Jedes Highlight braucht Name und gültigen Zeitraum innerhalb der Saison.";
   const sorted = [...highlights].sort((a, b) =>
-    a.startDate.localeCompare(b.startDate),
+    a.date.localeCompare(b.date),
   );
   if (
     sorted.some(
       (highlight, index) =>
-        index > 0 && sorted[index - 1]!.endDate >= highlight.startDate,
+        index > 0 && sorted[index - 1]!.date === highlight.date,
     )
   )
-    return "Highlights überschneiden sich.";
+    return "Pro Datum kann nur ein Highlight angelegt werden.";
   return null;
 }
 
@@ -107,8 +105,8 @@ export function validateMacroRanges(
       (highlight) =>
         !sorted.some(
           (range) =>
-            range.startDate <= highlight.startDate &&
-            range.endDate >= highlight.endDate,
+            range.startDate <= highlight.date &&
+            range.endDate >= highlight.date,
         ),
     )
   )

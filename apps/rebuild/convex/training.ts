@@ -141,7 +141,14 @@ export const listPlanNodes = query({
         node.startDate ?? (node.kind === "SEASON" ? fallbackStart : ""),
       endDate: node.endDate ?? (node.kind === "SEASON" ? fallbackEnd : ""),
       updatedAt: node.updatedAt,
-      ...(node.kind === "SEASON" ? { highlights: node.highlights ?? [] } : {}),
+      ...(node.kind === "SEASON"
+        ? {
+            highlights: (node.highlights ?? []).map((highlight) => ({
+              title: highlight.title,
+              date: highlight.date ?? highlight.startDate ?? highlight.endDate ?? "",
+            })),
+          }
+        : {}),
     }));
   },
 });
@@ -303,8 +310,7 @@ export const saveMacroPlan = mutation({
     highlights: v.array(
       v.object({
         title: v.string(),
-        startDate: v.string(),
-        endDate: v.string(),
+        date: v.string(),
       }),
     ),
     macros: v.array(
@@ -338,10 +344,9 @@ export const saveMacroPlan = mutation({
       planError("INVALID_SEASON_RANGE");
 
     const rawHighlights = input.highlights.map(
-      ({ title, startDate, endDate }) => ({
+      ({ title, date }) => ({
         title: normalizeRequiredName(title),
-        startDate,
-        endDate,
+        date,
       }),
     );
     if (
@@ -349,10 +354,9 @@ export const saveMacroPlan = mutation({
       rawHighlights.some(
         (item) =>
           !item.title ||
-          !isValidPlainDate(item.startDate) ||
-          !isValidPlainDate(item.endDate) ||
-          item.startDate > item.endDate ||
-          !containsRange(seasonStart, seasonEnd, item.startDate, item.endDate),
+          !isValidPlainDate(item.date) ||
+          item.date < seasonStart ||
+          item.date > seasonEnd,
       )
     )
       planError("INVALID_SEASON_HIGHLIGHT");
@@ -360,21 +364,19 @@ export const saveMacroPlan = mutation({
       if (!item.title) planError("INVALID_SEASON_HIGHLIGHT");
       return {
         title: item.title,
-        startDate: item.startDate,
-        endDate: item.endDate,
+        date: item.date,
       };
     });
     const sortedHighlights = [...highlights].sort((a, b) =>
-      a.startDate.localeCompare(b.startDate),
+      a.date.localeCompare(b.date),
     );
     if (
       sortedHighlights.some(
         (highlight, index) =>
-          index > 0 &&
-          sortedHighlights[index - 1]!.endDate >= highlight.startDate,
+          index > 0 && sortedHighlights[index - 1]!.date === highlight.date,
       )
     )
-      planError("OVERLAPPING_SEASON_HIGHLIGHTS");
+      planError("DUPLICATE_SEASON_HIGHLIGHT_DATE");
 
     const macros = [...input.macros].sort((a, b) =>
       a.startDate.localeCompare(b.startDate),
@@ -396,8 +398,8 @@ export const saveMacroPlan = mutation({
             containsRange(
               macro.startDate,
               macro.endDate,
-              highlight.startDate,
-              highlight.endDate,
+              highlight.date,
+              highlight.date,
             ),
           ),
       )
