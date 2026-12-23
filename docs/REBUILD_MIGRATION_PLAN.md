@@ -110,6 +110,8 @@ Codequalitätsregeln:
 
 Jede Iteration ist ein kleiner, reviewbarer PR mit nur einem gekapselten Use Case oder einem klaren Teil davon. Jede Preview zeigt sofort ein sichtbares Ergebnis. Die Liste unten ist bewusst kleinteilig; bei Bedarf kann ein Eintrag weiter zerlegt werden, aber nicht mit anderen Features zu einem Big Bang bündeln.
 
+**Aktueller Rebuild-Stand:** `apps/rebuild` enthält jetzt einen lokalen Convex-Durchstich für Convex Auth Magic Link, Organisationserstellung mit Owner-Membership, organisationsgebundene und paginierte Athlet:innenliste, indexierte Namenssuche sowie Erstellen, Bearbeiten, Archivieren und Wiederherstellen. Organisations- und Athlet:innenfunktionen prüfen die Membership serverseitig. Der bestehende Demo-Modus bleibt Standard und unverändert. Dieser Slice belegt den Stack-Pfad, aber schließt den Convex-Spike noch nicht ab: Legacy-Datenimport, Export/Restore-Probe, Produktionsauth-Mailtext und Stagingbetrieb sind offen. Reale Anmeldemail braucht Resend-Deploymentwerte; die installierte Magic-Link-Methode sendet aktuell einen festen englischen E-Mail-Text.
+
 ### Iterationsfolge
 
 CRUD-Prüfung gehört von Anfang an zur Planung jedes veränderbaren Datentyps: Create, Read, Update und Delete werden als zusammenhängender Lebenszyklus mitgedacht. Ein Slice muss nicht alle vier Operationen auf einmal liefern, aber Bearbeiten und Löschen dürfen nicht aus dem Modell oder der UX herausfallen. Wenn eine Operation fachlich nicht sinnvoll ist (zum Beispiel hartes Löschen bei archivierten Athlet:innen), wird die passende Alternative samt Abnahmekriterium dokumentiert.
