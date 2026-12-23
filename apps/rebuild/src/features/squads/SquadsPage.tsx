@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { useAuthToken } from "@convex-dev/auth/react";
 import {
   Download,
   MoreHorizontal,
@@ -53,6 +54,7 @@ import {
 import type { Organization } from "@/features/organizations/model";
 import type { AthleteHealthDeclaration } from "@/features/athletes/healthDeclarationModel";
 import { getValidHealthDeclaration } from "@/features/athletes/healthDeclarationState";
+import { fetchPrivateFileBlob } from "@/convex/usePrivateFileUrl";
 import { toast } from "sonner";
 import { AddSquadMembersDialog } from "./AddSquadMembersDialog";
 import type { CompetitionSquad, SquadMembership } from "./model";
@@ -106,6 +108,48 @@ function downloadPdfFile(pdfBytes: Uint8Array, fileName: string) {
   window.setTimeout(() => URL.revokeObjectURL(url), 1_000);
 }
 
+async function prepareStartAuthorizationFiles(
+  authToken: string | null,
+  athlete: Athlete,
+  healthDeclaration: AthleteHealthDeclaration | null,
+) {
+  const objectUrls: string[] = [];
+  try {
+    let preparedAthlete = athlete;
+    let preparedDeclaration = healthDeclaration;
+    if (athlete.passportPhotoStorageId) {
+      if (!authToken) throw new Error("Anmeldung für privaten Fotoabruf fehlt.");
+      const photoBlob = await fetchPrivateFileBlob(authToken, {
+        kind: "athlete-photo",
+        athleteId: athlete.id,
+        storageId: athlete.passportPhotoStorageId,
+      });
+      const passportPhotoUrl = URL.createObjectURL(photoBlob);
+      objectUrls.push(passportPhotoUrl);
+      preparedAthlete = { ...athlete, passportPhotoUrl };
+    }
+    if (healthDeclaration?.storageId) {
+      if (!authToken) throw new Error("Anmeldung für privaten Dokumentabruf fehlt.");
+      const fileBlob = await fetchPrivateFileBlob(authToken, {
+        kind: "health-declaration",
+        declarationId: healthDeclaration.id,
+        storageId: healthDeclaration.storageId,
+      });
+      const fileUrl = URL.createObjectURL(fileBlob);
+      objectUrls.push(fileUrl);
+      preparedDeclaration = { ...healthDeclaration, fileUrl };
+    }
+    return {
+      athlete: preparedAthlete,
+      healthDeclaration: preparedDeclaration,
+      cleanup: () => objectUrls.forEach((url) => URL.revokeObjectURL(url)),
+    };
+  } catch (error) {
+    objectUrls.forEach((url) => URL.revokeObjectURL(url));
+    throw error;
+  }
+}
+
 export function SquadsPage({
   organizationId,
   organization,
@@ -122,6 +166,7 @@ export function SquadsPage({
   initialSelectedSquadId = null,
   onUpdateAthlete,
 }: Props) {
+  const authToken = useAuthToken();
   const [selectedSquadId, setSelectedSquadId] = useState<string | null>(
     initialSelectedSquadId,
   );
@@ -203,21 +248,23 @@ export function SquadsPage({
     }
     if (!qualifyingCertificate) return;
 
+    let preparedFiles: Awaited<ReturnType<typeof prepareStartAuthorizationFiles>> | undefined;
     try {
       const response = await fetch("/forms/start-authorization-template.pdf");
       if (!response.ok) throw new Error("Vorlage konnte nicht geladen werden.");
+      preparedFiles = await prepareStartAuthorizationFiles(authToken, member, healthDeclaration);
       const { createStartAuthorizationPdf } = await import(
         "@/features/athletes/startAuthorizationPdf"
       );
       const pdfBytes = await createStartAuthorizationPdf(
         new Uint8Array(await response.arrayBuffer()),
         {
-          athlete: member,
+          athlete: preparedFiles.athlete,
           organization,
           year: squad.year,
           qualifyingCertificate,
           healthDeclarationValid: Boolean(healthDeclaration),
-          healthDeclaration: healthDeclaration ?? undefined,
+          healthDeclaration: preparedFiles.healthDeclaration ?? undefined,
         },
       );
       downloadPdfFile(
@@ -227,6 +274,8 @@ export function SquadsPage({
       toast.success("Startberechtigung heruntergeladen");
     } catch {
       toast.error("Startberechtigung konnte nicht erstellt werden");
+    } finally {
+      preparedFiles?.cleanup();
     }
   }
 
@@ -283,6 +332,7 @@ export function SquadsPage({
     }
 
     setBulkPrintPending(true);
+    const preparedFiles: Awaited<ReturnType<typeof prepareStartAuthorizationFiles>>[] = [];
     try {
       const response = await fetch("/forms/start-authorization-template.pdf");
       if (!response.ok) throw new Error("Vorlage konnte nicht geladen werden.");
@@ -299,16 +349,24 @@ export function SquadsPage({
         throw new Error("Unvollständige Auswahl.");
       }
 
+      for (const record of readyRecords) {
+        preparedFiles.push(await prepareStartAuthorizationFiles(
+          authToken,
+          record.athlete,
+          record.healthDeclaration,
+        ));
+      }
+
       const pdfBytes = await createCombinedStartAuthorizationPdf(
         new Uint8Array(await response.arrayBuffer()),
         readyRecords.map(
-          ({ athlete, qualifyingCertificate, healthDeclaration }) => ({
-            athlete,
+          ({ qualifyingCertificate }, index) => ({
+            athlete: preparedFiles[index].athlete,
             organization,
             year: squad.year,
             qualifyingCertificate,
-            healthDeclarationValid: Boolean(healthDeclaration),
-            healthDeclaration: healthDeclaration ?? undefined,
+            healthDeclarationValid: Boolean(preparedFiles[index].healthDeclaration),
+            healthDeclaration: preparedFiles[index].healthDeclaration ?? undefined,
           }),
         ),
         `${squad.name} · Wettkampfjahr ${squad.year}`,
@@ -325,6 +383,7 @@ export function SquadsPage({
     } catch {
       toast.error("Sammel-PDF konnte nicht erstellt werden");
     } finally {
+      preparedFiles.forEach(({ cleanup }) => cleanup());
       setBulkPrintPending(false);
     }
   }
