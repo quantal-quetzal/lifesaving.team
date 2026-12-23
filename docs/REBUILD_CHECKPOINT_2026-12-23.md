@@ -10,7 +10,7 @@ Dieser Stand ist der Wiedereinstieg nach der vom Nutzer gewünschten Pause. Neue
 - **Achtung beim Wiederaufnehmen:** `README.md` ist derzeit geändert, aber nicht committed. Die Änderung stammt aus einem parallelen Prozess. Nicht verwerfen und nicht in einen anderen Commit aufnehmen, bevor ihr Eigentümer bzw. Scope geklärt ist.
 - Der Screenshot aus dem Chat liegt nicht als Repo-Datei vor; seine Befunde sind unten festgehalten.
 
-## Aktueller UX-Befund: Kaderdetailtabelle
+## Kaderdetailtabelle: Umsetzung des offenen Gates
 
 Der Screenshot zeigt, dass mehrere Status- und Aktionsmuster zusammenlaufen, ohne dass ihre Hierarchie auf den ersten Blick eindeutig ist:
 
@@ -21,7 +21,9 @@ Der Screenshot zeigt, dass mehrere Status- und Aktionsmuster zusammenlaufen, ohn
 - Conditional Actions verändern die Zeileninhalte und erschweren das Scannen/den Vergleich zwischen Athlet:innen.
 - Im Code liegen die Muster in `apps/rebuild/src/features/squads/SquadsPage.tsx`: `RequirementStatusIcon`, Statusdarstellung für `signaturePackets`, konditionale Quicklinks sowie PDF-/Unterschriftsaktionen.
 
-Die vorher bestätigte „beide Welten“-Lösung bleibt bestehen: kompakte Iconübersicht plus direkte Ergänzungsaktion. Das Iconband darf bleiben, braucht aber eine knappe sichtbare Statuszusammenfassung und klar benannte Aktionen. Nicht die nützlichen Quicklinks entfernen; ihre Zuordnung und Reihenfolge verbessern.
+Die vorher bestätigte „beide Welten“-Lösung bleibt bestehen: kompakte Iconübersicht plus direkte Ergänzungsaktion. Die Icons bleiben; darunter wird die Vollständigkeit als sichtbarer Zähler ausgegeben. Signaturstatus zeigt zusätzlich kurze sichtbare Zustände. Der Signaturlink ist im Drei-Punkte-Menü, links neben der primären PDF-Aktion. Ergänzungslinks bleiben bei den Unterlagen.
+
+Am 23.12.2026 wurde dies in `apps/rebuild/src/features/squads/SquadsPage.tsx` umgesetzt. Lint, Build, 13 Logiktests und 2 bestehende Browser-Tests sind erfolgreich. Die Browser-Tests decken den Kaderflow weiterhin nicht ab. CUA war nicht erreichbar (`browser access host is unavailable`), daher fehlt der Live-Screenshotvergleich bei schmaler, mittlerer und großer Breite sowie die erneute Sichtprüfung der gemeinsamen Screens. Dieses Teilgate ist offen; vor dem nächsten Slice ist die Kaderdetailansicht visuell zu prüfen und ein Kader-Browser-Test zu ergänzen.
 
 ## Vor dem nächsten Produktslice: Kader-Gate
 
@@ -34,7 +36,7 @@ Die vorher bestätigte „beide Welten“-Lösung bleibt bestehen: kompakte Icon
 7. **Responsive und visuelle Prüfung:** Kaderdetail bei schmaler, mittlerer und großer Breite prüfen. Tabellenkopf, Zeilenhöhen, Aktionen und Quicklinks müssen stabil ausgerichtet sein. Screenshots nach Änderungen an gemeinsamen Komponenten auch bei Athletenliste, Kaderliste, Athletenprofil, Organisation und Übersicht erneut ansehen.
 8. **Qualitätsgates:** `pnpm --filter @lifesaving/rebuild lint`, `build`, `test:logic`, `test:browser`, Convex-CLI-Deploy und Logprüfung. Browsertests müssen neben Auth/Token mindestens den betroffenen Kaderflow sichtbar prüfen; die bisherigen zwei Browsertests prüfen diesen Screenshot nicht.
 
-**Kein nächster Produkt- oder Migrationsslice, bis dieser Gate-Befund behoben, visuell geprüft und committed ist.** Den Screenshot als Ausgangsreferenz verwenden.
+**Kein nächster Produkt- oder Migrationsslice, bis der Kaderflow im Browser ergänzt und visuell geprüft wurde.** Den Screenshot als Ausgangsreferenz verwenden.
 
 ## Produkt- und Migrationsstand
 

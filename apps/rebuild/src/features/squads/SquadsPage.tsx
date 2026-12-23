@@ -859,6 +859,11 @@ export function SquadsPage({
                                 </span>
                               )}
                             </div>
+                            <p className="mt-1 text-xs text-ink-soft">
+                              {packet
+                                ? `${athleteSigned ? "Athlet:in unterschrieben" : "Athlet:in offen"}${packet.requiresGuardian ? ` · ${guardianSigned ? "Sorgeberechtigte:r unterschrieben" : "Sorgeberechtigte:r offen"}` : ""}`
+                                : "Keine Anfrage"}
+                            </p>
                           </TableCell>
                           <TableCell>
                             <div
@@ -899,6 +904,9 @@ export function SquadsPage({
                                 label="Gültige Gesundheitserklärung"
                               />
                             </div>
+                            <p className="mt-1 text-xs text-ink-soft">
+                              {[member.dateOfBirth, profileChecks.addressComplete, profileChecks.organizationEntryDateSet, photoAvailable, qualifyingCertificate, healthDeclaration].filter(Boolean).length}/6 vollständig
+                            </p>
                             {qualifyingCertificate && (
                               <p className="mt-1 text-xs text-ink-soft">
                                 {qualifyingCertificate.certificate.type} ·{" "}
@@ -917,7 +925,7 @@ export function SquadsPage({
                               </p>
                             )}
                             {(!profileComplete || !documentsComplete) && (
-                              <div className="mt-1 flex flex-wrap gap-x-3 gap-y-1">
+                              <div className="mt-1 flex flex-wrap items-center gap-x-3 gap-y-1">
                                 {!profileComplete && (
                                   <Button
                                     className="mt-1 h-auto min-h-0 px-0 py-0 text-xs"
@@ -945,39 +953,37 @@ export function SquadsPage({
                             )}
                           </TableCell>
                           <TableCell>
-                            <Button
-                              aria-label={`Startberechtigung für ${member.name} als PDF herunterladen`}
-                              onClick={() =>
-                                void downloadStartAuthorization(
-                                  member,
-                                  qualifyingCertificate,
-                                  healthDeclaration,
-                                )
-                              }
-                              size="sm"
-                              variant="outline"
-                            >
-                              <Download aria-hidden="true" />
-                              PDF
-                            </Button>
-                            <Button
-                              aria-label={
-                                "Unterschriftslink für " +
-                                member.name +
-                                " erstellen"
-                              }
-                              disabled={signaturePending}
-                              onClick={() =>
-                                void publishSignatureLink(
-                                  member,
-                                  qualifyingCertificate,
-                                )
-                              }
-                              size="icon-sm"
-                              variant="outline"
-                            >
-                              <FileSignature aria-hidden="true" />
-                            </Button>
+                            <div className="flex items-center justify-end gap-2 whitespace-nowrap">
+                              <RowActionsMenu label={`Weitere Aktionen für ${member.name}`}>
+                                <DropdownMenuItem
+                                  disabled={signaturePending}
+                                  onSelect={() =>
+                                    void publishSignatureLink(
+                                      member,
+                                      qualifyingCertificate,
+                                    )
+                                  }
+                                >
+                                  <FileSignature aria-hidden="true" />
+                                  Unterschriftslink erstellen
+                                </DropdownMenuItem>
+                              </RowActionsMenu>
+                              <Button
+                                aria-label={`Startberechtigung für ${member.name} als PDF herunterladen`}
+                                onClick={() =>
+                                  void downloadStartAuthorization(
+                                    member,
+                                    qualifyingCertificate,
+                                    healthDeclaration,
+                                  )
+                                }
+                                size="sm"
+                                variant="outline"
+                              >
+                                <Download aria-hidden="true" />
+                                PDF
+                              </Button>
+                            </div>
                           </TableCell>
                         </TableRow>
                       );
