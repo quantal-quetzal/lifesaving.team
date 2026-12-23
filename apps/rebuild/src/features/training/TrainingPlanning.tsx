@@ -263,12 +263,8 @@ export function TrainingPlanning({
                 </div>
                 <div className="flex gap-2">
                   {selected?.kind === "SEASON" && (
-                    <Button
-                      variant="outline"
-                      size="sm"
-                      onClick={() => setMacroWizardOpen(true)}
-                    >
-                      <Sparkles aria-hidden="true" /> Highlights & Makros
+                    <Button size="sm" onClick={() => setMacroWizardOpen(true)}>
+                      <Sparkles aria-hidden="true" /> Makrozyklen planen
                     </Button>
                   )}
                   {selected && (
@@ -300,7 +296,7 @@ export function TrainingPlanning({
                       <Trash2 aria-hidden="true" className="size-4" />
                     </Button>
                   )}
-                  {childKind && (
+                  {childKind && selected?.kind !== "SEASON" && (
                     <Button size="sm" onClick={createChild}>
                       <Plus aria-hidden="true" />
                       {labels[childKind]}

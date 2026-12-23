@@ -44,6 +44,7 @@ Die Hierarchie kommt **nicht** in die globale App-Navigation. Global bleibt gena
 
 - Saisonübersicht zeigt Zeitraum, Mitgliederzahl, Makrozyklen und deren Datumsbänder. Das Timeline-Fenster wächst mit den Makrozyklen, auch wenn sie vor der Saison beginnen oder danach enden.
 - **Saisonhighlights zur Makrozyklusplanung** sind benannte Datumszeiträume innerhalb der Saison. Makrozyklen werden nur aus diesen Highlights vorgeschlagen; ohne Highlights wird kein Zyklus automatisch erzeugt. Sonstige Ereignisarten bleiben aus diesem Slice heraus.
+- Makrozyklen werden aus der Saisonübersicht über diesen Wizard geplant; ein paralleler direkter „Makrozyklus anlegen“-Einstieg entfällt.
 - Jedes Highlight schlägt einen fokussierten Makrozyklus vor: ab dem Montag bis zu 15 Wochen davor bis zum Sonntag zwei Wochen danach. Überlappende Vorschläge werden zusammengeführt. Ungeplante Saisonlücken bleiben frei; ein Zyklus muss kein ganzes Jahr ausfüllen und kann über Saison- sowie Jahresgrenzen hinausreichen. Die Vorschau zeigt Saison, Highlights und Makrozyklen in einer Zeitachse; Zeiträume lassen sich ändern, Zyklen entfernen und vor Übernahme prüfen.
 - Makrodetail zeigt Mesozyklen als geordnete Liste/Timeline.
 - Mesodetail zeigt Planwochen mit Startdatum, Wochenziel und vorhandenen Trainingseinheiten.
