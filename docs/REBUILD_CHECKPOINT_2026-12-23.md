@@ -1,0 +1,56 @@
+# Rebuild-Checkpoint — 23.12.2026
+
+Dieser Stand ist der Wiedereinstieg nach der vom Nutzer gewünschten Pause. Neue Produktfeatures bleiben pausiert, bis das Screenshot-Gate der Kaderdetailansicht geschlossen ist.
+
+## Git- und Arbeitsstand
+
+- Branch: `rebuild`
+- HEAD: `a4c365e Document legacy data retention plan`
+- Die letzten Rebuild-Slices wurden einzeln committed: `b6d7f59` Dashboard, `a0d22a2` freigegebene Dokumente, `6683d2d` optionale Brevo-Kopie, `c21c4de` Dateninventar, `a4c365e` Datenaufbewahrungskonzept.
+- **Achtung beim Wiederaufnehmen:** `README.md` ist derzeit geändert, aber nicht committed. Die Änderung stammt aus einem parallelen Prozess. Nicht verwerfen und nicht in einen anderen Commit aufnehmen, bevor ihr Eigentümer bzw. Scope geklärt ist.
+- Der Screenshot aus dem Chat liegt nicht als Repo-Datei vor; seine Befunde sind unten festgehalten.
+
+## Aktueller UX-Befund: Kaderdetailtabelle
+
+Der Screenshot zeigt, dass mehrere Status- und Aktionsmuster zusammenlaufen, ohne dass ihre Hierarchie auf den ersten Blick eindeutig ist:
+
+- Die sechs Voraussetzungen erscheinen als grün/graue Icons. Tooltip und `aria-label` existieren, aber im normalen Blick fehlen sichtbare Statuswörter. Farbe und Iconwissen tragen zu viel Bedeutung.
+- Athlet:innen- und Sorgeberechtigtenunterschrift werden ebenfalls primär durch zwei Icons und Farbe dargestellt. Der Zustand „noch keine Anfrage“ sowie die nicht erforderliche Guardian-Unterschrift bleiben visuell schwer unterscheidbar.
+- „Angaben ergänzen“ und „Unterlagen öffnen“ sind sinnvolle Quicklinks, mischen sich aber direkt in die Statuszelle. Welche Aktion zu Stammdaten, Kaderunterlagen oder Dokumentvorgängen gehört, ist nicht klar genug.
+- Rechts folgen ein ausgeschriebener PDF-Button und ein Icon-only-Button zum Erstellen eines Unterschriftslinks. Die zweite Aktion hat für sehende Nutzer:innen kein sichtbares Label. Ein Drei-Punkte-Menü und die vereinbarte Reihenfolge „Menü links, primäre Aktion ganz rechts“ fehlen.
+- Conditional Actions verändern die Zeileninhalte und erschweren das Scannen/den Vergleich zwischen Athlet:innen.
+- Im Code liegen die Muster in `apps/rebuild/src/features/squads/SquadsPage.tsx`: `RequirementStatusIcon`, Statusdarstellung für `signaturePackets`, konditionale Quicklinks sowie PDF-/Unterschriftsaktionen.
+
+Die vorher bestätigte „beide Welten“-Lösung bleibt bestehen: kompakte Iconübersicht plus direkte Ergänzungsaktion. Das Iconband darf bleiben, braucht aber eine knappe sichtbare Statuszusammenfassung und klar benannte Aktionen. Nicht die nützlichen Quicklinks entfernen; ihre Zuordnung und Reihenfolge verbessern.
+
+## Vor dem nächsten Produktslice: Kader-Gate
+
+1. **Use-case-Integrität:** Anforderungen pro Kaderjahr, gültige Abzeichen, Gesundheitserklärung, Foto, Stammdaten und Unterschriften am Originalverhalten vergleichen. Mehrfachmitgliedschaften und bestehende Sammelaktionen erhalten.
+2. **Lesbare Statussemantik:** Icons bleiben unterstützend. Offene/vollständige Voraussetzungen und Signaturzustand erhalten einen knappen sichtbaren Text; Farbe ist nie alleiniger Zustandsträger.
+3. **Klare Entitätshierarchie:** Stammdaten ergänzen, Unterlagen einsehen, PDF laden und Signaturlink erzeugen visuell eindeutig den jeweiligen Aufgaben zuordnen.
+4. **Listenaktionen:** Zeilen-Checkboxen nur mit den bestehenden Sammelaktionen verwenden. Einzelaktionen folgen dem gemeinsamen Pattern: Drei-Punkte-Menü links, gleich hohe Buttons, primäre Aktion außen rechts. Kein unbeschrifteter Icon-Button ohne ersichtliche Funktion.
+5. **Streamline und Komponenten:** wiederverwendbare Table-/Status-/Row-Actions-Patterns nutzen; keinen neuen lokalen Layoutbau erfinden. Prüfen, ob bestehende Listen und Profile von einer gemeinsamen Komponente profitieren.
+6. **Komfort und Accessibility:** Keyboard-Flow, Fokus, verständliche Namen/Tooltips, Touchziele, Screenreader-Status und fehlende Werte prüfen. Status nicht nur über Farben vermitteln.
+7. **Responsive und visuelle Prüfung:** Kaderdetail bei schmaler, mittlerer und großer Breite prüfen. Tabellenkopf, Zeilenhöhen, Aktionen und Quicklinks müssen stabil ausgerichtet sein. Screenshots nach Änderungen an gemeinsamen Komponenten auch bei Athletenliste, Kaderliste, Athletenprofil, Organisation und Übersicht erneut ansehen.
+8. **Qualitätsgates:** `pnpm --filter @lifesaving/rebuild lint`, `build`, `test:logic`, `test:browser`, Convex-CLI-Deploy und Logprüfung. Browsertests müssen neben Auth/Token mindestens den betroffenen Kaderflow sichtbar prüfen; die bisherigen zwei Browsertests prüfen diesen Screenshot nicht.
+
+**Kein nächster Produkt- oder Migrationsslice, bis dieser Gate-Befund behoben, visuell geprüft und committed ist.** Den Screenshot als Ausgangsreferenz verwenden.
+
+## Produkt- und Migrationsstand
+
+- `apps/rebuild` hat Convex Auth/Brevo, Organisationen, Athlet:innen und Kader, private Convex-Dateien, Startberechtigungs-PDFs, digitale Signatur/Review, freigegebene Dokumente im Athletenprofil und optionale signierte Mailkopien.
+- Die Übersicht hat Geburtstags- und Abzeichenkacheln mit direkten Athletenlinks.
+- Lint, TypeScript/Vite-Build, 13 Logiktests und zwei bestehende Browsertests waren im letzten Produktgate erfolgreich. Der lokale Convex-CLI-Deploy meldete `Convex functions ready`. Das beweist nicht, dass die Kaderdetailansicht den visuellen UX-Gate bestanden hat.
+- `pnpm exec convex dev` lief am Pausenzeitpunkt als lokaler Dev-Prozess auf Port 3210 (Tool-Session 51862). Eine Woche später Zustand neu prüfen; bei Bedarf aus `apps/rebuild` neu starten. Playwrights Vite-Server auf Port 4174 war temporär und ist nach dem Test beendet.
+- Die lesende Legacy-Inventur steht in `docs/REBUILD_DATA_MIGRATION_INVENTORY.md`; das Aufbewahrungskonzept in `docs/LEGACY_DATA_RETENTION_CONCEPT.md`. Quellen: 63 Organisationen, 171 Athlet:innen und 500 S3-Objekte (408.412.662 Bytes). 270 DB-Referenzen passen; 230 Objekte sind nicht über bekannte DB-Keyfelder referenziert, darunter 39 im `shop`-Präfix.
+- Es gab keinen lokalen DB-Dump bzw. kein S3-Inventar als isolierte Staging-Kopie. Es ist kein Import gelaufen. Die vorhandenen `.env`-Datenbankzugänge nicht für einen Testimport in das genutzte lokale Convex verwenden.
+- Nach bestandenem Kader-Gate folgt die isolierte Legacy-Datenkopie samt Crosswalk und Erhalt nicht modellierter Quelldaten, danach Dry Run. Siehe die aktualisierte Reihenfolge in `docs/REBUILD_MIGRATION_PLAN.md`.
+
+## Arbeitsregeln beim Wiederaufnehmen
+
+- Pro Slice auf `rebuild` committen; keine Sammelcommits über unabhängige Features.
+- Vor jeder Umsetzung Scope und betroffene Use Cases festhalten; gegen Original und vorhandene Komponenten prüfen.
+- Nach jeder gemeinsamen Komponentenänderung alle betroffenen Screens erneut prüfen.
+- Lint, Build, Logik-/Edge-Tests und Browser-Automation gehören zu den Gates. Tests müssen den geänderten Screen tatsächlich abdecken; ein grüner, aber fachfremder Browsertest zählt nicht als visueller Nachweis.
+- Kein Platzhaltertext, keine zusätzlichen Erklärungen ohne konkreten Nutzen, keine unnötigen Icons/Actions. **Streamline** bleibt das Leitwort.
+- Wenn ein Altbereich fachlich unklar ist (u.a. Shop), keine UI bauen. Konzept dokumentieren und vorhandene Daten trotzdem erhalten.

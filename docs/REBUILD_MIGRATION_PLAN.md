@@ -114,6 +114,8 @@ Jede Iteration ist ein kleiner, reviewbarer PR mit nur einem gekapselten Use Cas
 
 **Nächster priorisierter Slice:** isolierte Legacy-Datenkopie und Crosswalk für alle Quelltabellen und S3-Objekte. Die aktuelle Inventur liegt in [REBUILD_DATA_MIGRATION_INVENTORY.md](REBUILD_DATA_MIGRATION_INVENTORY.md), die Aufbewahrung für noch nicht modellierte Bereiche in [LEGACY_DATA_RETENTION_CONCEPT.md](LEGACY_DATA_RETENTION_CONCEPT.md). Erst nach Staging-Kopie und festgelegtem Archivpfad folgt der wiederholbare Dry Run. Kein Import in das genutzte lokale Convex-Deployment.
 
+**Aktueller UX-Gate-Hold (23.12.2026):** Der Screenshot der Kaderdetailtabelle zeigt, dass die bestehenden Listen- und UI-Hierarchie-Gates dort noch nicht visuell bestanden sind. Vor dem nächsten Produktslice muss die Kaderdetailansicht überarbeitet und auf schmalen, mittleren und großen Ansichten erneut geprüft werden. Der Befund und die konkreten Kriterien stehen in [REBUILD_CHECKPOINT_2026-12-23.md](REBUILD_CHECKPOINT_2026-12-23.md). Dashboard-/Mail-/Dokumentprüfungen ersetzen dieses Gate nicht.
+
 ### Iterationsfolge
 
 CRUD-Prüfung gehört von Anfang an zur Planung jedes veränderbaren Datentyps: Create, Read, Update und Delete werden als zusammenhängender Lebenszyklus mitgedacht. Ein Slice muss nicht alle vier Operationen auf einmal liefern, aber Bearbeiten und Löschen dürfen nicht aus dem Modell oder der UX herausfallen. Wenn eine Operation fachlich nicht sinnvoll ist (zum Beispiel hartes Löschen bei archivierten Athlet:innen), wird die passende Alternative samt Abnahmekriterium dokumentiert.

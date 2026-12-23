@@ -1,6 +1,6 @@
 # Kader: UX-Konzept für den Rebuild
 
-**Status:** Fachliche Leitlinie bestätigt; UI- und CRUD-Konzept wird in kleinen Slices umgesetzt.
+**Status:** Fachliche Leitlinie bestätigt; der Screenshot vom 23.12.2026 zeigt ein noch offenes UI-Hierarchie- und Statuslesbarkeits-Gate. Siehe [Rebuild-Checkpoint](REBUILD_CHECKPOINT_2026-12-23.md). Kein nächster Produktslice, bis Kaderdetails die Kriterien dort erfüllen.
 
 ## Warum dieser Bereich zuerst ein Konzept braucht
 
