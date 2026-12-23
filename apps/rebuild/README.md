@@ -25,9 +25,12 @@ Magic links use the Brevo SMTP credentials configured on the local Convex deploy
 ```sh
 pnpm lint
 pnpm test:logic
+pnpm test:browser
 pnpm build
 pnpm exec tsc --noEmit -p convex/tsconfig.json
 ```
+
+`test:browser` runs a headless Chrome smoke test with Playwright and starts Vite on port 4174. Set `CHROME_PATH` to select another Chrome executable. It checks the public sign-in screen and keyboard form behavior without sending email.
 
 The app stays separate from the existing Next.js app at the repository root. Shared DLRG values live in `src/domain`; Convex is the only application data source.
 
