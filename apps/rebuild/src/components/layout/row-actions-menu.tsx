@@ -19,7 +19,8 @@ export function RowActionsMenu({ label, children }: RowActionsMenuProps) {
         <Button
           aria-label={label}
           onClick={(event) => event.stopPropagation()}
-          size="icon-sm"
+          className="h-10 w-10 min-h-10 p-0"
+          size="sm"
           variant="ghost"
         >
           <MoreHorizontal aria-hidden="true" />

@@ -2,22 +2,14 @@ import { useState } from "react";
 import { useMutation, useQuery } from "convex/react";
 import { useAuthToken } from "@convex-dev/auth/react";
 import {
-  BookUser,
-  Cake,
-  Camera,
   Download,
   FileSignature,
-  HeartPulse,
-  LogIn,
   MoreHorizontal,
-  PenLine,
   Pencil,
   Plus,
-  ShieldCheck,
   Trash2,
   Trophy,
   UserPlus,
-  UsersRound,
 } from "lucide-react";
 import {
   AlertDialog,
@@ -63,7 +55,6 @@ import {
 import { RowActionsMenu } from "@/components/layout/row-actions-menu";
 import type { Athlete, AthleteAddress } from "@/features/athletes/model";
 import { AthleteFormDialog } from "@/features/athletes/AthleteFormDialog";
-import { formatPlainDate } from "@/features/athletes/dateInput";
 import type { AthleteCertificate } from "@/features/athletes/model";
 import {
   findStartAuthorizationCertificate,
@@ -83,6 +74,7 @@ import { toast } from "sonner";
 import { AddSquadMembersDialog } from "./AddSquadMembersDialog";
 import type { CompetitionSquad, SquadMembership } from "./model";
 import { getSquadMembers } from "./squadState";
+import { SquadMemberRow } from "./SquadMemberRow";
 import { SquadFormDialog } from "./SquadFormDialog";
 
 type Props = {
@@ -115,28 +107,6 @@ function safeDownloadName(value: string, fallback: string): string {
       .normalize("NFKD")
       .replace(/[^a-zA-Z0-9-]+/g, "-")
       .replace(/^-|-$/g, "") || fallback
-  );
-}
-
-function RequirementStatusIcon({
-  label,
-  complete,
-  icon: Icon,
-}: {
-  label: string;
-  complete: boolean;
-  icon: typeof BookUser;
-}) {
-  const statusLabel = `${label}: ${complete ? "vollständig" : "fehlt"}`;
-  return (
-    <span
-      aria-label={statusLabel}
-      className={complete ? "text-emerald-700" : "text-muted-foreground"}
-      role="listitem"
-      title={statusLabel}
-    >
-      <Icon aria-hidden="true" className="size-4" />
-    </span>
   );
 }
 
@@ -731,16 +701,6 @@ export function SquadsPage({
                         member.passportPhotoStorageId ||
                         member.passportPhotoUrl,
                       );
-                      const profileComplete = Boolean(
-                        profileChecks.addressComplete &&
-                        profileChecks.organizationEntryDateSet &&
-                        member.dateOfBirth,
-                      );
-                      const documentsComplete = Boolean(
-                        qualifyingCertificate &&
-                        photoAvailable &&
-                        healthDeclaration,
-                      );
                       const packet = signaturePackets?.find(
                         (item) => item.athleteId === member.id,
                       );
@@ -756,236 +716,41 @@ export function SquadsPage({
                       );
 
                       return (
-                        <TableRow key={member.id}>
-                          <TableCell>
-                            <Checkbox
-                              aria-label={`${member.name} auswählen`}
-                              checked={selectedMemberIds.includes(member.id)}
-                              disabled={bulkPrintPending}
-                              onCheckedChange={(checked) =>
-                                setSelectedMemberIds((current) =>
-                                  checked
-                                    ? [...current, member.id]
-                                    : current.filter((id) => id !== member.id),
-                                )
-                              }
-                            />
-                          </TableCell>
-                          <TableHead scope="row">
-                            <Button
-                              className="h-auto min-h-0 p-0 font-bold text-ink underline decoration-transparent underline-offset-2 hover:decoration-current"
-                              onClick={() => onOpenAthlete(member.id, squad.id)}
-                              size="sm"
-                              variant="link"
-                            >
-                              {member.name}
-                            </Button>
-                          </TableHead>
-                          <TableCell className="hidden tabular-nums sm:table-cell">
-                            {member.dateOfBirth
-                              ? formatPlainDate(member.dateOfBirth)
-                              : "–"}
-                          </TableCell>
-                          <TableCell>
-                            <div className="flex items-center gap-2">
-                              <span
-                                aria-label={
-                                  "Athlet:in " +
-                                  (athleteSigned
-                                    ? "hat unterschrieben"
-                                    : "hat noch nicht unterschrieben")
-                                }
-                                className={
-                                  athleteSigned
-                                    ? "text-emerald-700"
-                                    : "text-muted-foreground"
-                                }
-                                title={
-                                  "Athlet:in " +
-                                  (athleteSigned
-                                    ? "hat unterschrieben"
-                                    : "hat noch nicht unterschrieben")
-                                }
-                              >
-                                <PenLine
-                                  aria-hidden="true"
-                                  className="size-4"
-                                />
-                              </span>
-                              <span
-                                aria-label={
-                                  !packet
-                                    ? "Noch keine Unterschriftsanfrage"
-                                    : packet.requiresGuardian
-                                      ? "Sorgeberechtigte:r " +
-                                        (guardianSigned
-                                          ? "hat unterschrieben"
-                                          : "hat noch nicht unterschrieben")
-                                      : "Keine Unterschrift einer sorgeberechtigten Person erforderlich"
-                                }
-                                className={
-                                  !packet
-                                    ? "text-muted-foreground"
-                                    : packet.requiresGuardian
-                                      ? guardianSigned
-                                        ? "text-emerald-700"
-                                        : "text-muted-foreground"
-                                      : "text-muted-foreground/30"
-                                }
-                                title={
-                                  !packet
-                                    ? "Noch keine Unterschriftsanfrage"
-                                    : packet.requiresGuardian
-                                      ? "Sorgeberechtigte:r " +
-                                        (guardianSigned
-                                          ? "hat unterschrieben"
-                                          : "hat noch nicht unterschrieben")
-                                      : "Keine Unterschrift einer sorgeberechtigten Person erforderlich"
-                                }
-                              >
-                                <UsersRound
-                                  aria-hidden="true"
-                                  className="size-4"
-                                />
-                              </span>
-                              {packet?.status === "REJECTED" && (
-                                <span className="text-xs font-semibold text-destructive">
-                                  Überarbeitung
-                                </span>
-                              )}
-                              {packet?.status === "READY_FOR_REVIEW" && (
-                                <span className="text-xs font-semibold">
-                                  Prüfung
-                                </span>
-                              )}
-                            </div>
-                            <p className="mt-1 text-xs text-ink-soft">
-                              {packet
-                                ? `${athleteSigned ? "Athlet:in unterschrieben" : "Athlet:in offen"}${packet.requiresGuardian ? ` · ${guardianSigned ? "Sorgeberechtigte:r unterschrieben" : "Sorgeberechtigte:r offen"}` : ""}`
-                                : "Keine Anfrage"}
-                            </p>
-                          </TableCell>
-                          <TableCell>
-                            <div
-                              aria-label={`${member.name}: Vollständigkeit der Unterlagen`}
-                              className="flex items-center gap-2"
-                              role="list"
-                            >
-                              <RequirementStatusIcon
-                                complete={Boolean(member.dateOfBirth)}
-                                icon={Cake}
-                                label="Geburtsdatum"
-                              />
-                              <RequirementStatusIcon
-                                complete={profileChecks.addressComplete}
-                                icon={BookUser}
-                                label="Adresse"
-                              />
-                              <RequirementStatusIcon
-                                complete={
-                                  profileChecks.organizationEntryDateSet
-                                }
-                                icon={LogIn}
-                                label="Eintrittsdatum"
-                              />
-                              <RequirementStatusIcon
-                                complete={photoAvailable}
-                                icon={Camera}
-                                label="Foto"
-                              />
-                              <RequirementStatusIcon
-                                complete={Boolean(qualifyingCertificate)}
-                                icon={ShieldCheck}
-                                label="Gültiges Abzeichen"
-                              />
-                              <RequirementStatusIcon
-                                complete={Boolean(healthDeclaration)}
-                                icon={HeartPulse}
-                                label="Gültige Gesundheitserklärung"
-                              />
-                            </div>
-                            <p className="mt-1 text-xs text-ink-soft">
-                              {[member.dateOfBirth, profileChecks.addressComplete, profileChecks.organizationEntryDateSet, photoAvailable, qualifyingCertificate, healthDeclaration].filter(Boolean).length}/6 vollständig
-                            </p>
-                            {qualifyingCertificate && (
-                              <p className="mt-1 text-xs text-ink-soft">
-                                {qualifyingCertificate.certificate.type} ·{" "}
-                                {formatPlainDate(
-                                  qualifyingCertificate.certificate.date,
-                                )}
-                                {qualifyingCertificate.combinedExercise && (
-                                  <>
-                                    {" · Kombi "}
-                                    {formatPlainDate(
-                                      qualifyingCertificate.combinedExercise
-                                        .date,
-                                    )}
-                                  </>
-                                )}
-                              </p>
-                            )}
-                            {(!profileComplete || !documentsComplete) && (
-                              <div className="mt-1 flex flex-wrap items-center gap-x-3 gap-y-1">
-                                {!profileComplete && (
-                                  <Button
-                                    className="mt-1 h-auto min-h-0 px-0 py-0 text-xs"
-                                    onClick={() => setEditingMember(member)}
-                                    size="sm"
-                                    variant="link"
-                                  >
-                                    <Pencil aria-hidden="true" />
-                                    Angaben ergänzen
-                                  </Button>
-                                )}
-                                {!documentsComplete && (
-                                  <Button
-                                    className="mt-1 h-auto min-h-0 px-0 py-0 text-xs"
-                                    onClick={() =>
-                                      onOpenAthlete(member.id, squad.id)
-                                    }
-                                    size="sm"
-                                    variant="link"
-                                  >
-                                    Unterlagen öffnen
-                                  </Button>
-                                )}
-                              </div>
-                            )}
-                          </TableCell>
-                          <TableCell>
-                            <div className="flex items-center justify-end gap-2 whitespace-nowrap">
-                              <RowActionsMenu label={`Weitere Aktionen für ${member.name}`}>
-                                <DropdownMenuItem
-                                  disabled={signaturePending}
-                                  onSelect={() =>
-                                    void publishSignatureLink(
-                                      member,
-                                      qualifyingCertificate,
-                                    )
-                                  }
-                                >
-                                  <FileSignature aria-hidden="true" />
-                                  Unterschriftslink erstellen
-                                </DropdownMenuItem>
-                              </RowActionsMenu>
-                              <Button
-                                aria-label={`Startberechtigung für ${member.name} als PDF herunterladen`}
-                                onClick={() =>
-                                  void downloadStartAuthorization(
-                                    member,
-                                    qualifyingCertificate,
-                                    healthDeclaration,
-                                  )
-                                }
-                                size="sm"
-                                variant="outline"
-                              >
-                                <Download aria-hidden="true" />
-                                PDF
-                              </Button>
-                            </div>
-                          </TableCell>
-                        </TableRow>
+                        <SquadMemberRow
+                          athlete={member}
+                          athleteSigned={athleteSigned}
+                          guardianSigned={guardianSigned}
+                          healthDeclaration={healthDeclaration}
+                          onCreateSignatureLink={() =>
+                            void publishSignatureLink(
+                              member,
+                              qualifyingCertificate,
+                            )
+                          }
+                          onDownloadPdf={() =>
+                            void downloadStartAuthorization(
+                              member,
+                              qualifyingCertificate,
+                              healthDeclaration,
+                            )
+                          }
+                          onEdit={() => setEditingMember(member)}
+                          onOpen={() => onOpenAthlete(member.id, squad.id)}
+                          onSelect={(checked) =>
+                            setSelectedMemberIds((current) =>
+                              checked
+                                ? [...current, member.id]
+                                : current.filter((id) => id !== member.id),
+                            )
+                          }
+                          packet={packet ?? null}
+                          photoAvailable={photoAvailable}
+                          profileChecks={profileChecks}
+                          qualifyingCertificate={qualifyingCertificate}
+                          selected={selectedMemberIds.includes(member.id)}
+                          selectionDisabled={bulkPrintPending}
+                          signaturePending={signaturePending}
+                        />
                       );
                     })}
                   </TableBody>
