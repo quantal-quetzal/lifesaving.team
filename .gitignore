@@ -12,6 +12,11 @@
 /prisma/db.sqlite
 /prisma/db.sqlite-journal
 /src/generated/prisma
+/database_backup/
+
+# Private athlete documents and photos
+/src/server/athletes/*.jpg
+/src/server/athletes/*.pdf
 
 # next.js
 /.next/

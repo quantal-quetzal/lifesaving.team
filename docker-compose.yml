@@ -12,7 +12,6 @@ services:
     ports:
       - "3310:3306"
     volumes:
-      - ./database_backup/latest:/docker-entrypoint-initdb.d
       - mysql_data:/var/lib/mysql
     command:
       - --character-set-server=utf8mb4

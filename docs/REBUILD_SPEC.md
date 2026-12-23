@@ -159,9 +159,9 @@ Root-Router in `src/server/api/root.ts`; die Router-Dateien enthalten Eingabeval
 
 ## 9. Datenübernahme und Erhalt
 
-Im Repository liegen mehrere CockroachDB/PlanetScale-Backups unter `database_backup/`; sie sind potenziell personenbezogen und nicht Teil dieser Spezifikation. Bei einer Reimplementierung ist die tatsächliche Zieldatenbank zu identifizieren und ein geprüftes Mapping zu erstellen. Keine Beispieldaten oder Zugangsdaten in Dokumentation/Prompt übernehmen. Kritische Daten sind Athleten, Kontakte, Leistungen, Abzeichen, Zuordnungen, Kader, Signaturen, Uploads und Planungs-Snapshots. Object-Storage-Objekte müssen anhand der gespeicherten Keys mit migriert werden; ein DB-only Export reicht nicht.
+Die zuvor unter `database_backup/` liegenden Datenbank-Backups wurden aus dem Repository entfernt, da sie personenbezogene Daten enthielten. Sie sind nicht Bestandteil dieser Spezifikation. Für eine Reimplementierung ist die tatsächliche Zieldatenbank zu identifizieren und ein geprüftes Mapping zu erstellen. Keine Beispieldaten oder Zugangsdaten in Dokumentation/Prompt übernehmen. Kritische Daten sind Athleten, Kontakte, Leistungen, Abzeichen, Zuordnungen, Kader, Signaturen, Uploads und Planungs-Snapshots. Object-Storage-Objekte müssen anhand der gespeicherten Keys mit migriert werden; ein DB-only Export reicht nicht.
 
-Das aktuelle Projekt hat laut README keine Prisma-Migrationshistorie; es gibt additive SQL-Dateien für Trainingsplanung und Entfernung alter Gruppenlinks unter `prisma/sql/`. Diese Dateien und Backups sind zusätzliche Belege, ersetzen aber kein Live-Schema-/Dateninventar.
+Das aktuelle Projekt hat laut README keine Prisma-Migrationshistorie; es gibt additive SQL-Dateien für Trainingsplanung und Entfernung alter Gruppenlinks unter `prisma/sql/`. Diese Dateien sind zusätzliche Belege, ersetzen aber kein Live-Schema-/Dateninventar.
 
 ## 10. Bekannte Kanten und offene Verifikationen
 
