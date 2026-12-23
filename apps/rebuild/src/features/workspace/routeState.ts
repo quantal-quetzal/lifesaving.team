@@ -9,7 +9,7 @@ export type WorkspaceRouteState =
       year?: number;
     }
   | { section: "squads"; squadId?: string; year: number }
-  | { section: "training"; groupId?: string; year: number };
+  | { section: "training"; groupId?: string; year: number; planId?: string };
 
 export function parseYear(search: Record<string, unknown>, fallback: number) {
   const year = Number(search.year);

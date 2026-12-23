@@ -1,7 +1,30 @@
 import { ConvexError, v } from "convex/values";
 import { mutation, query } from "./_generated/server";
 import { normalizeRequiredName, requireMembership } from "./lib/authorization";
+import {
+  containsRange,
+  isIsoWeekRange,
+  isValidPlainDate,
+  rangesOverlap,
+} from "./lib/trainingPlanning";
 import type { Id } from "./_generated/dataModel";
+
+const planKinds = ["SEASON", "MACRO", "MESO", "MICRO"] as const;
+type PlanKind = (typeof planKinds)[number];
+
+function planError(code: string): never {
+  throw new ConvexError(code);
+}
+
+function childKind(parent: PlanKind): PlanKind | null {
+  return parent === "SEASON"
+    ? "MACRO"
+    : parent === "MACRO"
+      ? "MESO"
+      : parent === "MESO"
+        ? "MICRO"
+        : null;
+}
 
 async function findGroupName(
   ctx: Parameters<typeof requireMembership>[0],
@@ -73,7 +96,9 @@ export const listNavigationGroups = query({
     await requireMembership(ctx, organizationId);
     const groups = await Promise.all(
       [...new Set(years)]
-        .filter((year) => Number.isInteger(year) && year >= 1900 && year <= 2200)
+        .filter(
+          (year) => Number.isInteger(year) && year >= 1900 && year <= 2200,
+        )
         .map((year) =>
           ctx.db
             .query("trainingGroups")
@@ -90,6 +115,212 @@ export const listNavigationGroups = query({
         year: group.year,
       })),
     );
+  },
+});
+
+export const listPlanNodes = query({
+  args: { groupId: v.id("trainingGroups") },
+  handler: async (ctx, { groupId }) => {
+    const group = await ctx.db.get(groupId);
+    if (!group) return null;
+    await requireMembership(ctx, group.organizationId);
+    const nodes = await ctx.db
+      .query("trainingPlans")
+      .withIndex("by_organization_and_group", (q) =>
+        q.eq("organizationId", group.organizationId).eq("groupId", groupId),
+      )
+      .collect();
+    const fallbackStart = `${group.year}-01-01`;
+    const fallbackEnd = `${group.year}-12-31`;
+    return nodes.map((node) => ({
+      id: node._id,
+      groupId: node.groupId,
+      parentId: node.parentId,
+      kind: node.kind,
+      startDate:
+        node.startDate ?? (node.kind === "SEASON" ? fallbackStart : ""),
+      endDate: node.endDate ?? (node.kind === "SEASON" ? fallbackEnd : ""),
+      updatedAt: node.updatedAt,
+    }));
+  },
+});
+
+export const savePlanNode = mutation({
+  args: {
+    groupId: v.id("trainingGroups"),
+    nodeId: v.optional(v.id("trainingPlans")),
+    expectedUpdatedAt: v.optional(v.number()),
+    parentId: v.union(v.id("trainingPlans"), v.null()),
+    kind: v.union(
+      v.literal("SEASON"),
+      v.literal("MACRO"),
+      v.literal("MESO"),
+      v.literal("MICRO"),
+    ),
+    startDate: v.string(),
+    endDate: v.string(),
+  },
+  handler: async (ctx, input) => {
+    const group = await ctx.db.get(input.groupId);
+    if (!group) planError("TRAINING_GROUP_NOT_FOUND");
+    await requireMembership(ctx, group.organizationId);
+    if (!isValidPlainDate(input.startDate) || !isValidPlainDate(input.endDate))
+      planError("INVALID_PLAN_DATE");
+    if (input.startDate > input.endDate) planError("INVALID_PLAN_RANGE");
+    if (
+      input.kind === "MICRO" &&
+      !isIsoWeekRange(input.startDate, input.endDate)
+    )
+      planError("MICRO_MUST_BE_ISO_WEEK");
+
+    let existing;
+    if (input.nodeId) {
+      existing = await ctx.db.get(input.nodeId);
+      if (
+        !existing ||
+        existing.groupId !== input.groupId ||
+        existing.organizationId !== group.organizationId ||
+        existing.kind !== input.kind
+      )
+        planError("PLAN_NODE_NOT_FOUND");
+      if (
+        input.expectedUpdatedAt !== undefined &&
+        existing.updatedAt !== input.expectedUpdatedAt
+      )
+        planError("PLAN_CHANGED_SINCE_OPEN");
+    }
+
+    if (input.kind === "SEASON") {
+      if (input.parentId !== null) planError("INVALID_PLAN_PARENT");
+      const seasons = await ctx.db
+        .query("trainingPlans")
+        .withIndex("by_group_and_parent", (q) =>
+          q.eq("groupId", input.groupId).eq("parentId", null),
+        )
+        .collect();
+      if (seasons.some((season) => season._id !== input.nodeId))
+        planError("TRAINING_SEASON_EXISTS");
+    } else {
+      if (!input.parentId) planError("INVALID_PLAN_PARENT");
+      const parent = await ctx.db.get(input.parentId);
+      if (
+        !parent ||
+        parent.groupId !== input.groupId ||
+        parent.organizationId !== group.organizationId ||
+        childKind(parent.kind) !== input.kind
+      )
+        planError("INVALID_PLAN_PARENT");
+      // Macrocycles deliberately may extend beyond the season date range.
+      if (
+        input.kind !== "MACRO" &&
+        (!parent.startDate ||
+          !parent.endDate ||
+          !containsRange(
+            parent.startDate,
+            parent.endDate,
+            input.startDate,
+            input.endDate,
+          ))
+      )
+        planError("PLAN_OUTSIDE_PARENT_RANGE");
+
+      const siblings = await ctx.db
+        .query("trainingPlans")
+        .withIndex("by_group_and_parent", (q) =>
+          q.eq("groupId", input.groupId).eq("parentId", input.parentId!),
+        )
+        .collect();
+      if (
+        siblings.some(
+          (sibling) =>
+            sibling._id !== input.nodeId &&
+            sibling.startDate &&
+            sibling.endDate &&
+            rangesOverlap(
+              input.startDate,
+              input.endDate,
+              sibling.startDate,
+              sibling.endDate,
+            ),
+        )
+      )
+        planError("PLAN_SIBLING_OVERLAP");
+
+      // Narrowing a parent must not strand existing children outside its range.
+      if (input.nodeId && input.kind !== "MICRO") {
+        const children = await ctx.db
+          .query("trainingPlans")
+          .withIndex("by_group_and_parent", (q) =>
+            q.eq("groupId", input.groupId).eq("parentId", input.nodeId!),
+          )
+          .collect();
+        if (
+          children.some(
+            (child) =>
+              !child.startDate ||
+              !child.endDate ||
+              !containsRange(
+                input.startDate,
+                input.endDate,
+                child.startDate,
+                child.endDate,
+              ),
+          )
+        )
+          planError("PLAN_HAS_CHILD_OUTSIDE_RANGE");
+      }
+    }
+
+    const now = Date.now();
+    if (input.nodeId) {
+      await ctx.db.patch(input.nodeId, {
+        parentId: input.parentId,
+        startDate: input.startDate,
+        endDate: input.endDate,
+        updatedAt: now,
+      });
+      return input.nodeId;
+    }
+    return ctx.db.insert("trainingPlans", {
+      organizationId: group.organizationId,
+      groupId: input.groupId,
+      parentId: input.parentId,
+      kind: input.kind,
+      startDate: input.startDate,
+      endDate: input.endDate,
+      createdAt: now,
+      updatedAt: now,
+    });
+  },
+});
+
+export const deletePlanNode = mutation({
+  args: {
+    nodeId: v.id("trainingPlans"),
+    expectedUpdatedAt: v.optional(v.number()),
+  },
+  handler: async (ctx, { nodeId, expectedUpdatedAt }) => {
+    const node = await ctx.db.get(nodeId);
+    if (!node) return;
+    await requireMembership(ctx, node.organizationId);
+    if (expectedUpdatedAt !== undefined && node.updatedAt !== expectedUpdatedAt)
+      planError("PLAN_CHANGED_SINCE_OPEN");
+    const pending = [node];
+    const descendants = [];
+    while (pending.length) {
+      const parent = pending.pop()!;
+      descendants.push(parent);
+      const children = await ctx.db
+        .query("trainingPlans")
+        .withIndex("by_group_and_parent", (q) =>
+          q.eq("groupId", node.groupId).eq("parentId", parent._id),
+        )
+        .collect();
+      pending.push(...children);
+    }
+    for (const descendant of descendants.reverse())
+      await ctx.db.delete(descendant._id);
+    return descendants.length;
   },
 });
 

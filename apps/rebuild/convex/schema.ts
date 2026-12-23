@@ -185,7 +185,14 @@ export default defineSchema({
     organizationId: v.id("organizations"),
     groupId: v.id("trainingGroups"),
     parentId: v.union(v.id("trainingPlans"), v.null()),
-    kind: v.literal("SEASON"),
+    kind: v.union(
+      v.literal("SEASON"),
+      v.literal("MACRO"),
+      v.literal("MESO"),
+      v.literal("MICRO"),
+    ),
+    startDate: v.optional(v.string()),
+    endDate: v.optional(v.string()),
     createdAt: v.number(),
     updatedAt: v.number(),
   })

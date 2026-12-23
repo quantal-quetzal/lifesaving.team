@@ -10,9 +10,11 @@ test("deep links preserve Kader and Trainingsgruppen year state through sign-in"
     await page.evaluate(() => sessionStorage.getItem("workspaceReturnPath")),
   ).toBe("/squads?year=2027");
 
-  await page.goto("/training/gruppen-id?year=2028");
-  await expect(page).toHaveURL(/\/training\/gruppen-id\?year=2028$/);
+  await page.goto("/training/gruppen-id?year=2028&plan=plan-id");
+  await expect(page).toHaveURL(
+    /\/training\/gruppen-id\?year=2028&plan=plan-id$/,
+  );
   expect(
     await page.evaluate(() => sessionStorage.getItem("workspaceReturnPath")),
-  ).toBe("/training/gruppen-id?year=2028");
+  ).toBe("/training/gruppen-id?year=2028&plan=plan-id");
 });

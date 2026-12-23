@@ -1,6 +1,6 @@
 # Trainingsgruppen und Trainingsplanung
 
-**Status:** Gruppen und Mitglieder sind umgesetzt. Die Planungsebenen unterhalb der Saison bleiben Folge-Slices. Legacy-Planungsdaten bleiben bis zur gesonderten Mappingentscheidung unverändert archiviert.
+**Status:** Gruppen, Mitglieder und die Planungs-Hierarchie Saison → Makro → Meso → Mikro sind in der Rebuild-App umgesetzt. Trainingsinhalte unterhalb der Planwoche bleiben ein eigener Folge-Slice. Legacy-Planungsdaten bleiben bis zur gesonderten Mappingentscheidung unverändert archiviert.
 
 ## Ziel und Begriffe
 
@@ -8,13 +8,13 @@ Eine Trainingsgruppe verbindet einen ausgewählten Athlet:innenkreis mit einer �
 
 Die Planung hat immer dieselbe fachliche Ordnung:
 
-1. **Saison** – Jahreskontext einer Trainingsgruppe.
-2. **Makrozyklus** – große Trainingsphase mit übergeordnetem Ziel.
+1. **Saison** – Planungszeitraum einer Jahresgruppe. Die Gruppensaison kann mehrere Kalenderjahre umfassen.
+2. **Makrozyklus** – große Trainingsphase, die eigenständig datiert ist und über den Saisonzeitraum hinausreichen darf.
 3. **Mesozyklus** – kompakter Trainingsblock innerhalb eines Makrozyklus.
 4. **Mikrozyklus** – Planwoche innerhalb eines Mesozyklus.
 5. **Trainingsplan** – konkrete Trainingseinheit innerhalb einer Planwoche.
 
-Eine Saison enthält Makrozyklen; jeder Makrozyklus enthält Mesozyklen; jeder Mesozyklus enthält Mikrozyklen; jede Planwoche enthält konkrete Trainingspläne. Keine Ebene darf die Reihenfolge überspringen. Ein einzelner Plan ist nie ein Kind einer Saison oder eines Makrozyklus.
+Eine Saison ordnet Makrozyklen; jeder Makrozyklus enthält Mesozyklen; jeder Mesozyklus enthält Mikrozyklen. Konkrete Trainingspläne folgen später unter einer Planwoche. Keine Ebene darf die Reihenfolge überspringen. Saison und Makrozyklus dürfen Jahresgrenzen überschreiten; Makrozyklen müssen weder in der Saison liegen noch diese vollständig ausfüllen. Mesozyklen liegen innerhalb ihres Makrozyklus, Planwochen vollständig innerhalb ihres Mesozyklus.
 
 ## Produktmodell und Bedienung
 
@@ -42,7 +42,7 @@ Die Hierarchie kommt **nicht** in die globale App-Navigation. Global bleibt gena
 - Der Baum beginnt bei Saison. Darunter erscheinen Makro, Meso und Mikro nach Datum sortiert; Trainingspläne erscheinen in der ausgewählten Mikro-Woche. Keine unbeschränkte Fünf-Ebenenliste in der globalen Sidebar.
 - Labels werden abgeleitet: Saison aus Zeitraum, Makro/Meso aus Zeitraum, Mikro aus Kalenderwoche, Training aus Datum und Startzeit, sobald Startzeit fachlich nötig ist. Keine Pflichtfelder `Titel`, `Beschreibung` oder `Notizen` nur zur Beschriftung der Baumknoten.
 
-- Saisonübersicht zeigt Zeitraum, Mitgliederzahl, Makrozyklen und deren Datumsbänder.
+- Saisonübersicht zeigt Zeitraum, Mitgliederzahl, Makrozyklen und deren Datumsbänder. Das Timeline-Fenster wächst mit den Makrozyklen, auch wenn sie vor der Saison beginnen oder danach enden.
 - Makrodetail zeigt Mesozyklen als geordnete Liste/Timeline.
 - Mesodetail zeigt Planwochen mit Startdatum, Wochenziel und vorhandenen Trainingseinheiten.
 - Mikrodetail zeigt die Woche Montag bis Sonntag und konkrete Trainingseinheiten in zeitlicher Reihenfolge.
@@ -68,13 +68,13 @@ Drei fachliche Tabellen reichen für den ersten vollständigen vertikalen Flow. 
 - `createdAt`, `updatedAt`
 - Index `by_organization_and_year_and_name`; die Mutation hält Name/Jahr innerhalb einer Organisation eindeutig.
 
-### `trainingPlans` – Saison, Zyklen, Woche und Einheit als typisierte Baumknoten
+### `trainingPlans` – Saison, Zyklen und Woche als typisierte Baumknoten
 
 - `organizationId: Id<"organizations">`
 - `groupId: Id<"trainingGroups">`
 - `parentId: Id<"trainingPlans"> | null`
-- `kind: "SEASON" | "MACRO" | "MESO" | "MICRO" | "SESSION"`
-- `weekStart`: optional, nur bei `MICRO`, stets Montag
+- `kind: "SEASON" | "MACRO" | "MESO" | "MICRO"`
+- `startDate`, `endDate`: optional for legacy season roots; new values are validated plain dates
 - `position: number`
 - keine generischen `title`, `description` oder `notes`-Felder. Zykluslabels werden aus Daten und Ebene abgeleitet.
 - Trainingsinhalte kommen erst im eigenen Trainingseinheiten-Slice als kleine, fachlich begründete Felder hinzu; kein optionaler JSON-Sammelcontainer.
@@ -84,10 +84,10 @@ Drei fachliche Tabellen reichen für den ersten vollständigen vertikalen Flow. 
 **Integritätsregeln** werden zentral in `convex/lib/trainingPlanning.ts` validiert und von jeder Mutation verwendet:
 
 - SEASON hat `parentId = null`; alle übrigen Ebenen haben einen Parent derselben Organisation und Gruppe.
-- Nur erlaubte Kanten: SEASON→MACRO→MESO→MICRO→SESSION.
+- Nur erlaubte Kanten: SEASON→MACRO→MESO→MICRO.
 - Start ≤ Ende; Kind-spezifische Pflichtfelder und Details werden streng geprüft.
-- `weekStart` liegt auf Montag, MICRO-Zeitraum entspricht exakt der Planwoche, und diese Woche überschneidet keine zweite Woche desselben MESO.
-- SESSION-Datum liegt innerhalb seiner MICRO-Woche.
+- Makrozyklen dürfen außerhalb der Saison liegen; Geschwisterzyklen auf jeder Ebene dürfen sich nicht überschneiden.
+- MESO liegt innerhalb von MACRO. MICRO ist eine vollständige ISO-Woche von Montag bis Sonntag und liegt innerhalb von MESO.
 - Rekursive Löschungen sind keine Clientoperation: Gruppe/Saison und abhängige Nachfahren werden serverseitig kontrolliert, mit sichtbarer Bestätigung für den betroffenen Umfang.
 - Alle Query- und Mutationpfade prüfen Membership und `organizationId` an jedem übergebenen Knoten. Ein Client darf keine Gruppe mit fremdem Parent oder Organisations-ID verbinden.
 
@@ -105,13 +105,10 @@ Die Jahresgruppe selbst ist die Mitgliederliste dieser Saison. Eine separate Sai
 
 1. **Gruppe und Mitglieder (umgesetzt)**: Jahresgruppe anlegen/bearbeiten/löschen, Mehrfachzuordnung und Mitgliederverwaltung.
 2. **Jahresübernahme (umgesetzt)**: neue Gruppe samt Saison fürs aktuelle oder nächste Jahr erzeugen und Mitglieder kopieren.
-3. **Saisonplanung**: Saison als eigene Planungswurzel lesen und weiter zu Makrozyklen.
-4. **Makrozyklen**: CRUD, Datumsfenster und Sortierung innerhalb Saison.
-5. **Mesozyklen**: CRUD und Kind-im-Elternzeitraum-Prüfung.
-6. **Mikrozyklen/Planwochen**: Montag-basierte Planwoche, doppelte/überlappende Wochen verhindern, Kalenderansicht der Woche.
-7. **Trainingseinheiten**: CRUD innerhalb Mikrozyklus, Datum/Dauer/Inhalt validieren.
-8. **Planungsqualität**: Konflikt- und Revisionstests, Tastatur-/Responsive-Prüfung aller betroffenen Ebenen.
-9. **Legacy-Abgleich**: `TrainingPlanningProject.snapshot` und alte Trainingsmodelle nur gegen isolierte Kopie inventarisieren; explizite Feldzuordnung und Archivbeleg, keine automatische Übernahme in die neue Hierarchie.
+3. **Saison, Makro, Meso und Mikro**: umgesetzt mit Datums-CRUD, URL-ausgewähltem Knoten, Timeline, Hierarchieprüfung, Jahreswechsel und geschütztem Unterzyklus-Löschen.
+4. **Trainingseinheiten**: CRUD innerhalb Mikrozyklus, Datum/Dauer/Inhalt validieren.
+5. **Planungsqualität**: Konflikt- und Revisionstests, Tastatur-/Responsive-Prüfung aller betroffenen Ebenen.
+6. **Legacy-Abgleich**: `TrainingPlanningProject.snapshot` und alte Trainingsmodelle nur gegen isolierte Kopie inventarisieren; explizite Feldzuordnung und Archivbeleg, keine automatische Übernahme in die neue Hierarchie.
 
 ## Gate vor Implementierung
 

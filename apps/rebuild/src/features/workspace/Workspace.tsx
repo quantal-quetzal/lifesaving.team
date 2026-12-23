@@ -583,6 +583,9 @@ export function Workspace({
                 selectedGroupId={
                   route.section === "training" ? (route.groupId ?? null) : null
                 }
+                selectedPlanId={
+                  route.section === "training" ? route.planId : undefined
+                }
                 onYearChange={(nextYear) =>
                   void navigate({
                     to: "/training",
@@ -601,6 +604,14 @@ export function Workspace({
                         search: { year: selectedYear },
                       })
                 }
+                onPlanSelectionChange={(planId) => {
+                  if (route.section === "training" && route.groupId)
+                    void navigate({
+                      to: "/training/$groupId",
+                      params: { groupId: route.groupId },
+                      search: { year: route.year, plan: planId },
+                    });
+                }}
               />
             </Suspense>
           ) : (

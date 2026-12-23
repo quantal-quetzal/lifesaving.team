@@ -1,0 +1,138 @@
+import type { FormEvent } from "react";
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+} from "@/components/ui/alert-dialog";
+import { Button } from "@/components/ui/button";
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+} from "@/components/ui/dialog";
+import { Input } from "@/components/ui/input";
+import { planLabels } from "@/features/training/planningModel";
+import type { PlanDraft } from "@/features/training/planningModel";
+
+export function PlanningDialogs({
+  draft,
+  onDraftChange,
+  onSave,
+  descendants,
+  onDeleteCancel,
+  onDelete,
+}: {
+  draft: PlanDraft | null;
+  onDraftChange: (draft: PlanDraft | null) => void;
+  onSave: (event: FormEvent<HTMLFormElement>) => void;
+  descendants: number;
+  onDeleteCancel: () => void;
+  onDelete: () => void;
+}) {
+  return (
+    <>
+      <Dialog
+        open={draft !== null}
+        onOpenChange={(open) => !open && onDraftChange(null)}
+      >
+        <DialogContent>
+          <form onSubmit={onSave} className="space-y-5">
+            <DialogHeader>
+              <DialogTitle>
+                {draft?.nodeId
+                  ? `${planLabels[draft.kind]} bearbeiten`
+                  : `${planLabels[draft?.kind ?? "SEASON"]} planen`}
+              </DialogTitle>
+              <DialogDescription className="sr-only">
+                Zeitraum mit lokalem Start- und Enddatum festlegen.
+              </DialogDescription>
+            </DialogHeader>
+            <div className="grid gap-4 sm:grid-cols-2">
+              <label className="grid gap-1.5 text-sm font-bold">
+                Beginn
+                <Input
+                  required
+                  type="date"
+                  value={draft?.startDate ?? ""}
+                  onChange={(event) =>
+                    draft &&
+                    onDraftChange({ ...draft, startDate: event.target.value })
+                  }
+                />
+              </label>
+              <label className="grid gap-1.5 text-sm font-bold">
+                Ende
+                <Input
+                  required
+                  type="date"
+                  value={draft?.endDate ?? ""}
+                  onChange={(event) =>
+                    draft &&
+                    onDraftChange({ ...draft, endDate: event.target.value })
+                  }
+                />
+              </label>
+            </div>
+            {draft?.kind === "MACRO" && (
+              <p className="text-sm text-ink-soft">
+                Der Makrozyklus darf über die Saison hinausreichen und über den
+                Jahreswechsel gehen.
+              </p>
+            )}
+            {draft?.kind === "MICRO" && (
+              <p className="text-sm text-ink-soft">
+                Planwochen beginnen am Montag und enden am Sonntag.
+              </p>
+            )}
+            <DialogFooter>
+              <Button
+                type="button"
+                variant="outline"
+                onClick={() => onDraftChange(null)}
+              >
+                Abbrechen
+              </Button>
+              <Button type="submit">Speichern</Button>
+            </DialogFooter>
+          </form>
+        </DialogContent>
+      </Dialog>
+      <AlertDialog
+        open={descendants > 0}
+        onOpenChange={(open) => !open && onDeleteCancel()}
+      >
+        <AlertDialogContent>
+          <AlertDialogHeader>
+            <AlertDialogTitle>
+              {descendants > 1
+                ? "Planung mit Unterzyklen löschen?"
+                : "Planung löschen?"}
+            </AlertDialogTitle>
+            <AlertDialogDescription>
+              {descendants > 1
+                ? `Diese Aktion entfernt ${descendants} Planungsebenen einschließlich aller darunterliegenden Zyklen.`
+                : "Diese Planungsebene wird dauerhaft entfernt."}
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel>Abbrechen</AlertDialogCancel>
+            <AlertDialogAction
+              className="bg-destructive text-destructive-foreground"
+              onClick={onDelete}
+            >
+              Löschen
+            </AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
+    </>
+  );
+}

@@ -44,6 +44,7 @@ import {
 } from "@/components/layout/page-layout";
 import { RowActionsMenu } from "@/components/layout/row-actions-menu";
 import { AddSquadMembersDialog } from "@/features/squads/AddSquadMembersDialog";
+import { TrainingPlanning } from "@/features/training/TrainingPlanning";
 import { formatPlainDate } from "@/features/athletes/dateInput";
 import type { Athlete } from "@/features/athletes/model";
 import { toast } from "sonner";
@@ -61,8 +62,10 @@ type Props = {
   athletes: Athlete[];
   year: number;
   selectedGroupId: string | null;
+  selectedPlanId?: string;
   onYearChange: (year: number) => void;
   onSelectionChange: (groupId: string | null, year: number) => void;
+  onPlanSelectionChange: (planId: string | undefined) => void;
 };
 
 export function TrainingGroupsPage({
@@ -70,8 +73,10 @@ export function TrainingGroupsPage({
   athletes,
   year,
   selectedGroupId,
+  selectedPlanId,
   onYearChange,
   onSelectionChange,
+  onPlanSelectionChange,
 }: Props) {
   const currentYear = new Date().getFullYear();
   const groups = useQuery(api.training.listGroups, {
@@ -245,6 +250,12 @@ export function TrainingGroupsPage({
               )}
             </ContentPanel>
           </PageSection>
+          <TrainingPlanning
+            groupId={group.id}
+            groupYear={group.year}
+            selectedPlanId={selectedPlanId}
+            onSelectionChange={onPlanSelectionChange}
+          />
           <AddSquadMembersDialog
             contextLabel="Trainingsgruppe"
             open={membersOpen}
