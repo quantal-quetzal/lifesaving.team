@@ -69,7 +69,8 @@ type Props = {
   onDeleteSquad: (id: string) => boolean;
   onAddMembers: (squadId: string, athleteIds: string[]) => boolean;
   onRemoveMembers: (squadId: string, athleteIds: string[]) => boolean;
-  onOpenAthlete: (athleteId: string) => void;
+  onOpenAthlete: (athleteId: string, squadId: string) => void;
+  initialSelectedSquadId?: string | null;
   onUpdateAthlete: (
     athleteId: string,
     name: string,
@@ -116,9 +117,12 @@ export function SquadsPage({
   onAddMembers,
   onRemoveMembers,
   onOpenAthlete,
+  initialSelectedSquadId = null,
   onUpdateAthlete,
 }: Props) {
-  const [selectedSquadId, setSelectedSquadId] = useState<string | null>(null);
+  const [selectedSquadId, setSelectedSquadId] = useState<string | null>(
+    initialSelectedSquadId,
+  );
   const [formOpen, setFormOpen] = useState(false);
   const [editingSquad, setEditingSquad] = useState<CompetitionSquad>();
   const [deleteTarget, setDeleteTarget] = useState<CompetitionSquad>();
@@ -499,7 +503,7 @@ export function SquadsPage({
                           <TableHead scope="row">
                             <Button
                               className="h-auto min-h-0 p-0 font-bold text-ink underline decoration-transparent underline-offset-2 hover:decoration-current"
-                              onClick={() => onOpenAthlete(member.id)}
+                              onClick={() => onOpenAthlete(member.id, squad.id)}
                               size="sm"
                               variant="link"
                             >

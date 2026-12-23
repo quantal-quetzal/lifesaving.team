@@ -161,11 +161,15 @@ export function DemoWorkspace({
   const [selectedAthleteId, setSelectedAthleteId] = useState<string | null>(
     null,
   );
+  const [athleteReturn, setAthleteReturn] = useState<
+    { section: "athletes" } | { section: "squads"; squadId: string }
+  >({ section: "athletes" });
   const selectedAthlete =
     athletes.find(({ id }) => id === selectedAthleteId) ?? null;
 
   function changeOrganization(organizationId: string) {
     setSelectedAthleteId(null);
+    setAthleteReturn({ section: "athletes" });
     onOrganizationChange(organizationId);
   }
 
@@ -254,6 +258,7 @@ export function DemoWorkspace({
                 onClick={() => {
                   setActiveSection("athletes");
                   setSelectedAthleteId(null);
+                  setAthleteReturn({ section: "athletes" });
                 }}
               >
                 <UsersRound aria-hidden="true" />
@@ -352,13 +357,24 @@ export function DemoWorkspace({
               onSavePhoto={(photoUrl, mimeType) =>
                 onSaveAthletePhoto(selectedAthlete.id, photoUrl, mimeType)
               }
-              onBack={() => setSelectedAthleteId(null)}
+              backLabel={
+                athleteReturn.section === "squads" ? "Kader" : "Athlet:innen"
+              }
+              onBack={() => {
+                setSelectedAthleteId(null);
+                if (athleteReturn.section === "squads") {
+                  setActiveSection("squads");
+                }
+              }}
             />
           ) : activeSection === "athletes" ? (
             <AthletesPage
               athletes={athletes}
               onCreateAthlete={onCreateAthlete}
-              onSelectAthlete={setSelectedAthleteId}
+              onSelectAthlete={(athleteId) => {
+                setAthleteReturn({ section: "athletes" });
+                setSelectedAthleteId(athleteId);
+              }}
             />
           ) : (
             <Suspense
@@ -380,10 +396,19 @@ export function DemoWorkspace({
                 organization={activeOrganization.organization}
                 onAddMembers={onAddSquadMembers}
                 onDeleteSquad={onDeleteSquad}
-                onOpenAthlete={(athleteId) => {
+                onOpenAthlete={(athleteId, squadId) => {
+                  setAthleteReturn({
+                    section: "squads",
+                    squadId,
+                  });
                   setActiveSection("athletes");
                   setSelectedAthleteId(athleteId);
                 }}
+                initialSelectedSquadId={
+                  athleteReturn.section === "squads"
+                    ? athleteReturn.squadId
+                    : null
+                }
                 onUpdateAthlete={onUpdateAthlete}
                 onRemoveMembers={onRemoveSquadMembers}
                 onSaveSquad={onSaveSquad}

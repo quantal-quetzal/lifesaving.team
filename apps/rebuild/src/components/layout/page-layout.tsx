@@ -37,21 +37,29 @@ export function PageHeader({
   actions,
 }: PageHeaderProps) {
   return (
-    <header className="space-y-4 border-b-2 border-ink pb-5">
-      {onBack && (
-        <Button onClick={onBack} size="sm" variant="ghost">
-          <ArrowLeft aria-hidden="true" />
-          {backLabel}
-        </Button>
-      )}
+    <header className="border-b-2 border-ink pb-5">
       <div className="flex min-h-16 flex-wrap items-end justify-between gap-4">
-        <div className="min-w-0 flex-1">
-          <h1 className="text-3xl font-black tracking-[-0.06em]">{title}</h1>
-          {description && (
-            <p className="mt-1 text-sm font-medium text-ink-soft">
-              {description}
-            </p>
+        <div className="flex min-w-0 flex-1 items-center gap-3 sm:gap-4">
+          {onBack && (
+            <Button
+              aria-label={`Zurück zu ${backLabel}`}
+              className="shrink-0"
+              onClick={onBack}
+              size="sm"
+              variant="ghost"
+            >
+              <ArrowLeft aria-hidden="true" />
+              {backLabel}
+            </Button>
           )}
+          <div className="min-w-0 flex-1">
+            <h1 className="text-3xl font-black tracking-[-0.06em]">{title}</h1>
+            {description && (
+              <p className="mt-1 text-sm font-medium text-ink-soft">
+                {description}
+              </p>
+            )}
+          </div>
         </div>
         {actions && (
           <div className="flex shrink-0 flex-wrap items-center gap-2">

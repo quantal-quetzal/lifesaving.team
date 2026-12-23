@@ -50,6 +50,7 @@ type AthleteDetailsPageProps = {
   ) => boolean;
   onDeleteHealthDeclaration: (id: string) => boolean;
   onBack: () => void;
+  backLabel: string;
   onSavePhoto: (
     photoUrl: string | null,
     mimeType: Athlete["passportPhotoMimeType"],
@@ -83,6 +84,7 @@ export function AthleteDetailsPage({
   onSaveHealthDeclaration,
   onDeleteHealthDeclaration,
   onBack,
+  backLabel,
   onSavePhoto,
   onUpdate,
 }: AthleteDetailsPageProps) {
@@ -101,7 +103,7 @@ export function AthleteDetailsPage({
             Bearbeiten
           </Button>
         }
-        backLabel="Athlet:innen"
+        backLabel={backLabel}
         onBack={onBack}
         title={athlete.name}
       />
