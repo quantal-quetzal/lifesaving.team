@@ -70,18 +70,11 @@ import {
   PageSection,
 } from "@/components/layout/page-layout";
 import { RowActionsMenu } from "@/components/layout/row-actions-menu";
+import { ExpandableSearch } from "@/components/layout/ExpandableSearch";
 import { Brand } from "@/components/brand/Brand";
 import { Toaster } from "@/components/ui/sonner";
 import { toast } from "sonner";
-import {
-  Archive,
-  ChevronDown,
-  Pencil,
-  Plus,
-  RotateCcw,
-  Search,
-  X,
-} from "lucide-react";
+import { Archive, ChevronDown, Pencil, Plus, RotateCcw } from "lucide-react";
 import {
   landesverbaende,
   type Landesverband,
@@ -430,7 +423,6 @@ function OrganizationForm({
 
 function AthleteList({ organization }: { organization: Doc<"organizations"> }) {
   const [showArchived, setShowArchived] = useState(false);
-  const [searchOpen, setSearchOpen] = useState(false);
   const [search, setSearch] = useState("");
   const debouncedSearch = useDebouncedValue(search, 180);
   const searchTerm = debouncedSearch.trim();
@@ -479,37 +471,13 @@ function AthleteList({ organization }: { organization: Doc<"organizations"> }) {
       title={showArchived ? "Archivierte Athlet:innen" : "Athlet:innen"}
       actions={
         <div className="flex flex-wrap items-center justify-end gap-2">
-          {searchOpen ? (
-            <div className="flex w-52 items-center gap-1">
-              <Input
-                aria-label="Athlet:innen suchen"
-                autoFocus
-                type="search"
-                placeholder="Name suchen"
-                value={search}
-                onChange={(event) => setSearch(event.target.value)}
-              />
-              <Button
-                aria-label="Suche schließen"
-                size="icon-sm"
-                variant="ghost"
-                onClick={() => {
-                  setSearch("");
-                  setSearchOpen(false);
-                }}
-              >
-                <X aria-hidden="true" />
-              </Button>
-            </div>
-          ) : (
-            <Button
-              size="sm"
-              variant="outline"
-              onClick={() => setSearchOpen(true)}
-            >
-              <Search aria-hidden="true" /> Suchen
-            </Button>
-          )}
+          <ExpandableSearch
+            id="convex-athlete-search"
+            label="Athlet:innen suchen"
+            onValueChange={setSearch}
+            placeholder="Name suchen"
+            value={search}
+          />
           <Button
             variant="outline"
             size="sm"

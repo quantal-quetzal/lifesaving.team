@@ -1,11 +1,5 @@
 import { useState } from "react";
-import {
-  Archive,
-  ArchiveRestore,
-  MoreHorizontal,
-  Plus,
-  Search,
-} from "lucide-react";
+import { Archive, ArchiveRestore, MoreHorizontal, Plus } from "lucide-react";
 import {
   AlertDialog,
   AlertDialogAction,
@@ -24,7 +18,7 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import { RowActionsMenu } from "@/components/layout/row-actions-menu";
-import { Input } from "@/components/ui/input";
+import { ExpandableSearch } from "@/components/layout/ExpandableSearch";
 import {
   ContentPanel,
   PageHeader,
@@ -39,7 +33,7 @@ import {
   TableRow,
 } from "@/components/ui/table";
 import { AthleteFormDialog } from "./AthleteFormDialog";
-import { searchAthletes } from "./athleteState";
+import { searchAthletes } from "./athleteSearch";
 import type { Athlete } from "./model";
 import { toast } from "sonner";
 
@@ -69,7 +63,6 @@ export function AthletesPage({
 }: AthletesPageProps) {
   const [createOpen, setCreateOpen] = useState(false);
   const [query, setQuery] = useState("");
-  const [searchOpen, setSearchOpen] = useState(false);
   const [showArchived, setShowArchived] = useState(false);
   const [archiveTarget, setArchiveTarget] = useState<Athlete>();
   const archivedCount = athletes.filter(({ archived }) => archived).length;
@@ -107,36 +100,13 @@ export function AthletesPage({
               </DropdownMenuContent>
             </DropdownMenu>
             {visibleAthletes.length > 0 && (
-              <>
-                <Button
-                  aria-expanded={searchOpen}
-                  aria-label={
-                    searchOpen ? "Suche schließen" : "Athlet:innen suchen"
-                  }
-                  onClick={() => {
-                    setSearchOpen((open) => !open);
-                    if (searchOpen) setQuery("");
-                  }}
-                  size="sm"
-                  title={searchOpen ? "Suche schließen" : "Suchen"}
-                  variant="outline"
-                >
-                  <Search aria-hidden="true" />
-                </Button>
-                {searchOpen && (
-                  <Input
-                    aria-label="Athlet:innen suchen"
-                    autoComplete="off"
-                    autoFocus
-                    className="h-10 w-48 sm:w-56"
-                    id="athlete-search"
-                    onChange={(event) => setQuery(event.target.value)}
-                    placeholder="Name suchen"
-                    type="search"
-                    value={query}
-                  />
-                )}
-              </>
+              <ExpandableSearch
+                id="athlete-search"
+                label="Athlet:innen suchen"
+                onValueChange={setQuery}
+                placeholder="Name suchen"
+                value={query}
+              />
             )}
             <Button onClick={() => setCreateOpen(true)} size="sm">
               <Plus aria-hidden="true" />

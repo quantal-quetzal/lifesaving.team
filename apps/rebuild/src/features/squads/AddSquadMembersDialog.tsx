@@ -8,8 +8,9 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog";
-import { Input } from "@/components/ui/input";
+import { SearchInput } from "@/components/layout/ExpandableSearch";
 import type { Athlete } from "@/features/athletes/model";
+import { searchAthletes } from "@/features/athletes/athleteSearch";
 
 type Props = {
   open: boolean;
@@ -33,13 +34,10 @@ export function AddSquadMembersDialog({
     () => athletes.filter((athlete) => !existingIds.has(athlete.id)),
     [athletes, existingIds],
   );
-  const filteredAthletes = useMemo(() => {
-    const search = query.trim().toLocaleLowerCase("de");
-    if (!search) return availableAthletes;
-    return availableAthletes.filter((athlete) =>
-      athlete.name.toLocaleLowerCase("de").includes(search),
-    );
-  }, [availableAthletes, query]);
+  const filteredAthletes = useMemo(
+    () => searchAthletes(availableAthletes, query),
+    [availableAthletes, query],
+  );
 
   function close(nextOpen: boolean) {
     if (!nextOpen) {
@@ -72,11 +70,9 @@ export function AddSquadMembersDialog({
               htmlFor="squad-athlete-search"
             >
               Suchen
-              <Input
-                autoComplete="off"
+              <SearchInput
                 id="squad-athlete-search"
-                onChange={(event) => setQuery(event.target.value)}
-                type="search"
+                onValueChange={setQuery}
                 value={query}
               />
             </label>

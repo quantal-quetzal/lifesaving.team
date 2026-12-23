@@ -1,5 +1,6 @@
 import type { Athlete, AthleteAddress, AthleteGender } from "./model";
 import { getCurrentLocalDate } from "./dateInput";
+export { searchAthletes } from "./athleteSearch";
 
 export function getOrganizationAthletes(
   athletes: Athlete[],
@@ -35,15 +36,6 @@ export function setDemoAthleteArchived(
     candidate.id === athleteId && candidate.organizationId === organizationId
       ? { ...candidate, archived }
       : candidate,
-  );
-}
-
-export function searchAthletes(athletes: Athlete[], query: string): Athlete[] {
-  const search = query.trim().toLocaleLowerCase("de");
-  if (!search) return athletes;
-
-  return athletes.filter((athlete) =>
-    athlete.name.toLocaleLowerCase("de").includes(search),
   );
 }
 
