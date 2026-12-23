@@ -103,7 +103,7 @@ export function AthleteHealthDeclarationsSection({
         {athleteDeclarations.length ? (
           <ContentPanel padded={false}>
             <Table aria-label="Gesundheitsdeklarationen">
-              <TableHeader className="bg-lime/40">
+              <TableHeader>
                 <TableRow>
                   <TableHead>Unterschrieben</TableHead>
                   <TableHead>Dokument</TableHead>

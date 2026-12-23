@@ -372,7 +372,6 @@ export function SquadsPage({
             title={squad.name}
           />
           <PageSection
-            className="max-w-4xl"
             actions={
               <>
                 <span className="text-sm font-semibold text-ink-soft">
@@ -431,7 +430,7 @@ export function SquadsPage({
             {members.length ? (
               <ContentPanel padded={false}>
                 <Table aria-label={`Mitglieder von ${squad.name}`}>
-                  <TableHeader className="bg-lime/40">
+                  <TableHeader>
                     <TableRow>
                       <TableHead className="w-12">
                         <Checkbox
@@ -697,7 +696,7 @@ export function SquadsPage({
           {squads.length ? (
             <ContentPanel padded={false}>
               <Table aria-label="Kader">
-                <TableHeader className="bg-lime/40">
+                <TableHeader>
                   <TableRow>
                     <TableHead>Name</TableHead>
                     <TableHead>Jahr</TableHead>

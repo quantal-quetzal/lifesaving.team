@@ -13,7 +13,15 @@ function Table({ className, ...props }: ComponentProps<"table">) {
 }
 
 function TableHeader({ className, ...props }: ComponentProps<"thead">) {
-  return <thead className={cn("border-b", className)} {...props} />;
+  return (
+    <thead
+      className={cn(
+        "border-b-2 border-ink bg-lime/40 [&_tr]:hover:bg-transparent",
+        className,
+      )}
+      {...props}
+    />
+  );
 }
 
 function TableBody({ className, ...props }: ComponentProps<"tbody">) {

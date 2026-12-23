@@ -98,10 +98,10 @@ export function AthletesPage({
           </p>
         </ContentPanel>
       ) : (
-        <ContentPanel className="max-w-5xl" padded={false}>
-          <Table aria-label="Athlet:innen" className="text-left">
-            <TableHeader className="border-b-2 border-ink bg-lime/50 text-xs uppercase tracking-wide">
-              <TableRow className="hover:bg-transparent">
+        <ContentPanel padded={false}>
+          <Table aria-label="Athlet:innen">
+            <TableHeader>
+              <TableRow>
                 <TableHead>Name</TableHead>
                 <TableHead>Geburtsdatum</TableHead>
                 <TableHead>Geschlecht</TableHead>

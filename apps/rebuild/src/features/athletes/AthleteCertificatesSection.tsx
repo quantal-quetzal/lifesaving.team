@@ -113,7 +113,7 @@ export function AthleteCertificatesSection({
       {athleteCertificates.length ? (
         <ContentPanel padded={false}>
           <Table aria-label="Abzeichen">
-            <TableHeader className="bg-lime/40">
+            <TableHeader>
               <TableRow>
                 <TableHead>Abzeichen</TableHead>
                 <TableHead>Datum und Ort</TableHead>
