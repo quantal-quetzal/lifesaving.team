@@ -30,7 +30,10 @@ export function ConvexWorkspaceData() {
   const snapshot = useQuery(api.workspace.snapshot, organizationId ? { organizationId } : "skip");
   const memberRows = useQuery(api.organizations.members, organizationId ? { organizationId } : "skip");
   const canManage = activeAccess?.role !== "COACH";
-  const inviteRows = useQuery(api.organizations.listInvitations, organizationId && canManage ? { organizationId } : "skip");
+  const invitationQueryArgs = activeAccess && canManage && activeAccess.organization._id
+    ? { organizationId: activeAccess.organization._id }
+    : "skip";
+  const inviteRows = useQuery(api.organizations.listInvitations, invitationQueryArgs);
 
   const createOrganization = useMutation(api.organizations.create);
   const createAthlete = useMutation(api.athletes.create);

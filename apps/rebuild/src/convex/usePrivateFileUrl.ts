@@ -24,8 +24,7 @@ export function usePrivateFileUrl(request: PrivateFileRequest | null) {
     if (!kind || !recordId || !key || !authToken) return;
     let active = true;
     let objectUrl: string | undefined;
-    const convexUrl = import.meta.env.VITE_CONVEX_URL;
-    const siteUrl = convexUrl.replace(/\.convex\.cloud\/?$/, ".convex.site").replace(/\/$/, "");
+    const siteUrl = import.meta.env.VITE_CONVEX_SITE_URL;
     const url = new URL(`${siteUrl}/private-file`);
     url.searchParams.set("kind", kind);
     url.searchParams.set(kind === "athlete-photo" ? "athleteId" : "declarationId", recordId);
