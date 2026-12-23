@@ -1,7 +1,9 @@
+import { useState } from "react";
 import { createRoot } from "react-dom/client";
 import "../../src/styles.css";
+import { Table, TableBody, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { SquadMemberRow } from "@/features/squads/SquadMemberRow";
-import { Table, TableBody, TableHeader, TableHead, TableRow } from "@/components/ui/table";
+import { AthleteRequirementDialog } from "@/features/squads/AthleteRequirementDialog";
 import type { Athlete } from "@/features/athletes/model";
 
 const athlete = {
@@ -15,35 +17,50 @@ const athlete = {
   archived: false,
   address: { addressLine1: "Musterweg 1", addressLine2: "", zipCode: "12345", city: "Wettringen", country: "DE" },
   organizationEntryDate: "2010-01-01",
-  passportPhotoUrl: "/demo/athlete-photo.jpg",
+  passportPhotoUrl: null,
   passportPhotoStorageId: null,
 } as Athlete;
-const certificate = {
-  certificate: { type: "DRSA Silber", date: "2026-12-01" },
-  combinedExercise: null,
-} as ReturnType<typeof import("@/features/athletes/startAuthorization").findStartAuthorizationCertificate>;
 const output = document.querySelector("#result")!;
 
-createRoot(document.querySelector("#root")!).render(
-  <Table aria-label="Kader-Mitglieder">
-    <TableHeader><TableRow><TableHead>Name</TableHead><TableHead>Geburtsdatum</TableHead><TableHead>Unterschriften</TableHead><TableHead>Unterlagen (2027)</TableHead><TableHead><span className="sr-only">Aktionen</span></TableHead></TableRow></TableHeader>
-    <TableBody><SquadMemberRow
-    athlete={athlete}
-    selected={false}
-    selectionDisabled={false}
-    signaturePending={false}
-    qualifyingCertificate={certificate}
-    healthDeclaration={null}
-    profileChecks={{ addressComplete: true, organizationEntryDateSet: true }}
-    photoAvailable
-    packet={{ status: "SIGNING", requiresGuardian: false }}
-    athleteSigned={false}
-    guardianSigned={false}
-    onSelect={() => {}}
-    onOpen={() => { output.textContent = "Athlet geöffnet"; }}
-    onEdit={() => { output.textContent = "Angaben bearbeiten"; }}
-    onDownloadPdf={() => { output.textContent = "PDF-Aktion"; }}
-    onCreateSignatureLink={() => { output.textContent = "Signaturlink-Aktion"; }}
-    /></TableBody>
-  </Table>,
-);
+export function Fixture() {
+  const [dialogOpen, setDialogOpen] = useState(false);
+  return <>
+    <Table aria-label="Kader-Mitglieder">
+      <TableHeader><TableRow><TableHead>Name</TableHead><TableHead>Geburtsdatum</TableHead><TableHead>Unterschriften</TableHead><TableHead>Unterlagen (2027)</TableHead><TableHead><span className="sr-only">Aktionen</span></TableHead></TableRow></TableHeader>
+      <TableBody><SquadMemberRow
+        athlete={athlete}
+        selected={false}
+        selectionDisabled={false}
+        signaturePending={false}
+        qualifyingCertificate={null}
+        healthDeclaration={null}
+        profileChecks={{ addressComplete: true, organizationEntryDateSet: true }}
+        photoAvailable={false}
+        packet={{ status: "SIGNING", requiresGuardian: false }}
+        athleteSigned={false}
+        guardianSigned={false}
+        onSelect={() => {}}
+        onOpen={() => { output.textContent = "Athlet geöffnet"; }}
+        onCompleteRequirements={() => setDialogOpen(true)}
+        onDownloadPdf={() => { output.textContent = "PDF-Aktion"; }}
+        onCreateSignatureLink={() => { output.textContent = "Signaturlink-Aktion"; }}
+      /></TableBody>
+    </Table>
+    {dialogOpen && <AthleteRequirementDialog
+      athlete={athlete}
+      addressComplete
+      examiners={[]}
+      hasCertificate={false}
+      hasHealthDeclaration={false}
+      onOpenChange={setDialogOpen}
+      onSaveProfile={() => true}
+      onSavePhoto={() => true}
+      onSaveCertificate={() => true}
+      onSaveHealthDeclaration={() => true}
+      open
+      year={2027}
+    />}
+  </>;
+}
+
+createRoot(document.querySelector("#root")!).render(<Fixture />);

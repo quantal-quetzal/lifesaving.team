@@ -53,16 +53,14 @@ import {
   PageSection,
 } from "@/components/layout/page-layout";
 import { RowActionsMenu } from "@/components/layout/row-actions-menu";
-import type { Athlete, AthleteAddress } from "@/features/athletes/model";
-import { AthleteFormDialog } from "@/features/athletes/AthleteFormDialog";
-import type { AthleteCertificate } from "@/features/athletes/model";
+import type { Athlete, AthleteAddress, AthleteCertificate, CertificateExaminer, CertificateType } from "@/features/athletes/model";
 import {
   findStartAuthorizationCertificate,
   getMissingStartAuthorizationData,
   getStartAuthorizationProfileChecks,
 } from "@/features/athletes/startAuthorization";
 import type { Organization } from "@/features/organizations/model";
-import type { AthleteHealthDeclaration } from "@/features/athletes/healthDeclarationModel";
+import type { AthleteHealthDeclaration, HealthDeclarationMimeType } from "@/features/athletes/healthDeclarationModel";
 import { getValidHealthDeclaration } from "@/features/athletes/healthDeclarationState";
 import { fetchPrivateFileBlob } from "@/convex/usePrivateFileUrl";
 import { api } from "../../../convex/_generated/api";
@@ -75,6 +73,7 @@ import { AddSquadMembersDialog } from "./AddSquadMembersDialog";
 import type { CompetitionSquad, SquadMembership } from "./model";
 import { getSquadMembers } from "./squadState";
 import { SquadMemberRow } from "./SquadMemberRow";
+import { AthleteRequirementDialog } from "./AthleteRequirementDialog";
 import { SquadFormDialog } from "./SquadFormDialog";
 
 type Props = {
@@ -83,6 +82,7 @@ type Props = {
   squads: CompetitionSquad[];
   athletes: Athlete[];
   certificates: AthleteCertificate[];
+  examiners: CertificateExaminer[];
   healthDeclarations: AthleteHealthDeclaration[];
   memberships: SquadMembership[];
   onSaveSquad: (id: string, name: string, year: number) => boolean;
@@ -99,6 +99,9 @@ type Props = {
     address: AthleteAddress | null,
     organizationEntryDate: string | null,
   ) => boolean;
+  onSaveCertificate: (athleteId: string, id: string, type: CertificateType, date: string, location: string, examinerId: string | null) => boolean;
+  onSaveAthletePhoto: (athleteId: string, photoUrl: string | null, mimeType: Athlete["passportPhotoMimeType"]) => boolean;
+  onSaveHealthDeclaration: (athleteId: string, id: string, signedAt: string, file: { fileUrl: string; storageId?: string; fileName: string; mimeType: HealthDeclarationMimeType }) => boolean;
 };
 
 function safeDownloadName(value: string, fallback: string): string {
@@ -174,6 +177,7 @@ export function SquadsPage({
   squads,
   athletes,
   certificates,
+  examiners,
   healthDeclarations,
   memberships,
   onSaveSquad,
@@ -183,6 +187,9 @@ export function SquadsPage({
   onOpenAthlete,
   initialSelectedSquadId = null,
   onUpdateAthlete,
+  onSaveCertificate,
+  onSaveAthletePhoto,
+  onSaveHealthDeclaration,
 }: Props) {
   const authToken = useAuthToken();
   const generateUploadUrl = useMutation(api.records.generateUploadUrl);
@@ -196,7 +203,7 @@ export function SquadsPage({
   const [addMembersOpen, setAddMembersOpen] = useState(false);
   const [selectedMemberIds, setSelectedMemberIds] = useState<string[]>([]);
   const [removeMembersOpen, setRemoveMembersOpen] = useState(false);
-  const [editingMember, setEditingMember] = useState<Athlete>();
+  const [completingMemberId, setCompletingMemberId] = useState<string | null>(null);
   const [bulkPrintPending, setBulkPrintPending] = useState(false);
   const [signaturePending, setSignaturePending] = useState(false);
   const [signatureLink, setSignatureLink] = useState<string | null>(null);
@@ -220,6 +227,9 @@ export function SquadsPage({
   const members = squad
     ? getSquadMembers(memberships, athletes, organizationId, squad.id)
     : [];
+  const completingMember = completingMemberId
+    ? athletes.find((athlete) => athlete.id === completingMemberId) ?? null
+    : null;
   const memberIds = new Set(
     memberships
       .filter(
@@ -734,7 +744,7 @@ export function SquadsPage({
                               healthDeclaration,
                             )
                           }
-                          onEdit={() => setEditingMember(member)}
+                          onCompleteRequirements={() => setCompletingMemberId(member.id)}
                           onOpen={() => onOpenAthlete(member.id, squad.id)}
                           onSelect={(checked) =>
                             setSelectedMemberIds((current) =>
@@ -797,24 +807,21 @@ export function SquadsPage({
               </AlertDialogFooter>
             </AlertDialogContent>
           </AlertDialog>
-          {editingMember && (
-            <AthleteFormDialog
-              athlete={editingMember}
-              expandOptionalFields
-              onOpenChange={(open) => {
-                if (!open) setEditingMember(undefined);
-              }}
-              onSave={(name, dateOfBirth, gender, address, entryDate) =>
-                onUpdateAthlete(
-                  editingMember.id,
-                  name,
-                  dateOfBirth,
-                  gender,
-                  address,
-                  entryDate,
-                )
-              }
+          {completingMember && squad && (
+            <AthleteRequirementDialog
+              addressComplete={getStartAuthorizationProfileChecks(completingMember.address, completingMember.organizationEntryDate).addressComplete}
+              athlete={completingMember}
+              examiners={examiners}
+              hasCertificate={Boolean(findStartAuthorizationCertificate(completingMember.dateOfBirth, certificates.filter((item) => item.organizationId === organizationId && item.athleteId === completingMember.id), `${squad.year}-12-31`))}
+              hasHealthDeclaration={Boolean(getValidHealthDeclaration(healthDeclarations, organizationId, completingMember.id, squad.year))}
+              key={`${completingMember.id}-${completingMember.dateOfBirth}-${completingMember.organizationEntryDate}-${completingMember.passportPhotoStorageId}-${certificates.length}-${healthDeclarations.length}`}
+              onOpenChange={(open) => { if (!open) setCompletingMemberId(null); }}
+              onSaveCertificate={onSaveCertificate}
+              onSaveHealthDeclaration={onSaveHealthDeclaration}
+              onSavePhoto={(athleteId, url, mimeType) => onSaveAthletePhoto(athleteId, url, mimeType)}
+              onSaveProfile={(athlete, dateOfBirth, address, entryDate) => onUpdateAthlete(athlete.id, athlete.name, dateOfBirth, athlete.gender, address, entryDate)}
               open
+              year={squad.year}
             />
           )}
         </>

@@ -455,6 +455,7 @@ export function Workspace({
             >
               <SquadsPage
                 certificates={certificates}
+                examiners={examiners}
                 healthDeclarations={healthDeclarations}
                 key={activeOrganization.organization.id}
                 athletes={getOrganizationAthletes(
@@ -479,6 +480,9 @@ export function Workspace({
                     : null
                 }
                 onUpdateAthlete={onUpdateAthlete}
+                onSaveCertificate={onSaveCertificate}
+                onSaveAthletePhoto={onSaveAthletePhoto}
+                onSaveHealthDeclaration={onSaveHealthDeclaration}
                 onRemoveMembers={onRemoveSquadMembers}
                 onSaveSquad={onSaveSquad}
                 organizationId={activeOrganization.organization.id}

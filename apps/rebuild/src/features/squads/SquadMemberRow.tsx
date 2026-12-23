@@ -6,7 +6,6 @@ import {
   FileSignature,
   HeartPulse,
   LogIn,
-  Pencil,
   ShieldCheck,
   UsersRound,
   PenLine,
@@ -43,7 +42,7 @@ type Props = {
   guardianSigned: boolean;
   onSelect: (selected: boolean) => void;
   onOpen: () => void;
-  onEdit: () => void;
+  onCompleteRequirements: () => void;
   onDownloadPdf: () => void;
   onCreateSignatureLink: () => void;
 };
@@ -84,7 +83,7 @@ export function SquadMemberRow({
   guardianSigned,
   onSelect,
   onOpen,
-  onEdit,
+  onCompleteRequirements,
   onDownloadPdf,
   onCreateSignatureLink,
 }: Props) {
@@ -197,20 +196,6 @@ export function SquadMemberRow({
             {qualifyingCertificate.combinedExercise && <> · Kombi {formatPlainDate(qualifyingCertificate.combinedExercise.date)}</>}
           </p>
         )}
-        {(!profileComplete || !documentsComplete) && (
-          <div className="mt-1 flex flex-wrap items-center gap-x-3 gap-y-1">
-            {!profileComplete && (
-              <Button className="mt-1 h-auto min-h-0 px-0 py-0 text-xs" onClick={onEdit} size="sm" variant="link">
-                <Pencil aria-hidden="true" />Angaben ergänzen
-              </Button>
-            )}
-            {!documentsComplete && (
-              <Button className="mt-1 h-auto min-h-0 px-0 py-0 text-xs" onClick={onOpen} size="sm" variant="link">
-                Unterlagen öffnen
-              </Button>
-            )}
-          </div>
-        )}
       </TableCell>
       <TableCell>
         <div className="flex items-center justify-end gap-2 whitespace-nowrap">
@@ -220,6 +205,11 @@ export function SquadMemberRow({
               Unterschriftslink erstellen
             </DropdownMenuItem>
           </RowActionsMenu>
+          {(!profileComplete || !documentsComplete) && (
+            <Button onClick={onCompleteRequirements} size="sm" variant="outline">
+              Angaben ergänzen
+            </Button>
+          )}
           <Button
             aria-label={`Startberechtigung für ${athlete.name} als PDF herunterladen`}
             onClick={onDownloadPdf}

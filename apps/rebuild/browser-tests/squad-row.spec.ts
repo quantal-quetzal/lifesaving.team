@@ -3,13 +3,15 @@ import { expect, test } from "@playwright/test";
 test("Kaderzeile zeigt Status und ordnet Menü vor PDF ein", async ({ page }) => {
   await page.goto("/browser-tests/fixtures/squad-row.html");
   await expect(page.getByRole("row", { name: /Felix Gehring/ })).toBeVisible();
-  await expect(page.getByText("5/6 vollständig")).toBeVisible();
+  await expect(page.getByText("3/6 vollständig")).toBeVisible();
   await expect(page.getByText("Athlet:in offen")).toBeVisible();
 
   const menu = page.getByRole("button", { name: "Weitere Aktionen für Felix Gehring" });
   const pdf = page.getByRole("button", { name: "Startberechtigung für Felix Gehring als PDF herunterladen" });
   await expect(menu).toBeVisible();
   await expect(pdf).toBeVisible();
+  const complete = page.getByRole("button", { name: "Angaben ergänzen" });
+  await expect(complete).toBeVisible();
   const menuBox = await menu.boundingBox();
   const pdfBox = await pdf.boundingBox();
   expect(menuBox).not.toBeNull();
@@ -34,4 +36,10 @@ test("Kaderzeile zeigt Status und ordnet Menü vor PDF ein", async ({ page }) =>
       await pdf.elementHandle(),
     ),
   ).toBe(true);
+  await complete.click();
+  await expect(page.getByRole("dialog")).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Passfoto" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Startberechtigungsabzeichen" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Gesundheitserklärung" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Stammdaten" })).toHaveCount(0);
 });
