@@ -57,6 +57,8 @@ import type {
   SquadMembership,
 } from "@/features/squads/model";
 import type { Doc } from "../../../convex/_generated/dataModel";
+import type { FunctionReturnType } from "convex/server";
+import { api } from "../../../convex/_generated/api";
 import { OrganizationAdministration } from "@/features/organizations/OrganizationAdministration";
 
 const SquadsPage = lazy(() =>
@@ -132,6 +134,8 @@ type WorkspaceProps = {
   onSignOut: () => void;
   userLabel?: string;
   activeOrganizationDoc: Doc<"organizations"> | null;
+  organizationMembers: FunctionReturnType<typeof api.organizations.members> | undefined;
+  organizationInvitations: FunctionReturnType<typeof api.organizations.listInvitations> | undefined;
 };
 
 export function Workspace({
@@ -162,6 +166,8 @@ export function Workspace({
   onSignOut,
   userLabel = "Konto",
   activeOrganizationDoc,
+  organizationMembers,
+  organizationInvitations,
 }: WorkspaceProps) {
   const [createOrganizationOpen, setCreateOrganizationOpen] = useState(false);
   const [activeSection, setActiveSection] = useState<"athletes" | "squads" | "organization">(
@@ -403,6 +409,8 @@ export function Workspace({
               key={activeOrganizationDoc._id}
               organization={activeOrganizationDoc}
               role={activeOrganization?.membership.role as MembershipRole}
+              members={organizationMembers}
+              invitations={organizationInvitations}
             />
           ) : (
             <Suspense

@@ -1,7 +1,8 @@
 import { useState, type FormEvent } from "react";
-import { useMutation, useQuery } from "convex/react";
+import { useMutation } from "convex/react";
 import { api } from "../../../convex/_generated/api";
 import type { Doc, Id } from "../../../convex/_generated/dataModel";
+import type { FunctionReturnType } from "convex/server";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
@@ -10,11 +11,10 @@ import { ContentPanel, PageHeader, PageSection } from "@/components/layout/page-
 import { toast } from "sonner";
 import { landesverbaende } from "@/domain/organizations";
 import type { MembershipRole } from "./model";
+import { Skeleton } from "@/components/ui/skeleton";
 
-export function OrganizationAdministration({ organization, role }: { organization: Doc<"organizations">; role: MembershipRole }) {
+export function OrganizationAdministration({ organization, role, members, invitations }: { organization: Doc<"organizations">; role: MembershipRole; members: FunctionReturnType<typeof api.organizations.members> | undefined; invitations: FunctionReturnType<typeof api.organizations.listInvitations> | undefined }) {
   const admin = role !== "COACH";
-  const members = useQuery(api.organizations.members, { organizationId: organization._id });
-  const invitations = useQuery(api.organizations.listInvitations, admin ? { organizationId: organization._id } : "skip");
   const update = useMutation(api.organizations.update);
   const changeRole = useMutation(api.organizations.changeRole);
   const createInvitation = useMutation(api.organizations.createInvitation);
@@ -50,7 +50,7 @@ export function OrganizationAdministration({ organization, role }: { organizatio
       <label className="block space-y-2 text-sm font-bold sm:col-span-2">Gliederung<Input required maxLength={255} disabled={!admin} value={values.gliederung} onChange={(event) => setValues({ ...values, gliederung: event.target.value })}/></label>
       {admin && <div className="flex justify-end sm:col-span-2"><Button disabled={saving}>{saving ? "Wird gespeichert …" : "Änderungen speichern"}</Button></div>}
     </form></ContentPanel></PageSection>
-    <PageSection id="organization-members" title="Mitglieder"><ContentPanel padded={false}><Table aria-label="Mitglieder"><TableHeader><TableRow><TableHead>Mitglied</TableHead><TableHead>Rolle</TableHead></TableRow></TableHeader><TableBody>{members?.map((member) => <TableRow key={member._id}><TableCell>{member.email ?? `Mitglied ${member.userId.slice(-6)}`}</TableCell><TableCell>{member.role === "OWNER" ? "Eigentümer:in" : admin ? <Select value={member.role} onValueChange={(value) => void setMemberRole(member._id, value as "ADMIN" | "COACH")}><SelectTrigger className="w-40"><SelectValue/></SelectTrigger><SelectContent><SelectItem value="ADMIN">Admin</SelectItem><SelectItem value="COACH">Mitglied</SelectItem></SelectContent></Select> : member.role === "ADMIN" ? "Admin" : "Mitglied"}</TableCell></TableRow>)}</TableBody></Table></ContentPanel></PageSection>
-    {admin && <PageSection id="organization-invites" title="Einladungen" actions={<Button onClick={() => void invite()}>Einladungslink erstellen</Button>}><ContentPanel padded={false}><Table aria-label="Einladungen"><TableHeader><TableRow><TableHead>Einladungslink</TableHead><TableHead>Gültig bis</TableHead><TableHead><span className="sr-only">Aktionen</span></TableHead></TableRow></TableHeader><TableBody>{invitations?.map((item) => <TableRow key={item._id}><TableCell><button className="max-w-[24rem] truncate text-left underline underline-offset-2" onClick={() => void navigator.clipboard.writeText(`${window.location.origin}/invite/${item.token}`).then(() => toast.success("Einladungslink kopiert."))}>{window.location.origin}/invite/{item.token}</button></TableCell><TableCell>{new Intl.DateTimeFormat("de-DE", { dateStyle: "medium" }).format(item.expiresAt)}</TableCell><TableCell className="text-right"><Button size="sm" variant="outline" onClick={() => void revoke(item._id)}>Widerrufen</Button></TableCell></TableRow>)}</TableBody></Table>{invitations?.length === 0 && <p className="p-5 text-sm text-muted-foreground">Keine aktiven Einladungen.</p>}</ContentPanel></PageSection>}
+    <PageSection id="organization-members" title="Mitglieder"><ContentPanel padded={false}><Table aria-label="Mitglieder" aria-busy={members === undefined}><TableHeader><TableRow><TableHead>Mitglied</TableHead><TableHead>Rolle</TableHead></TableRow></TableHeader><TableBody>{members === undefined ? <TableRow><TableCell colSpan={2}><Skeleton className="h-5 w-56"/></TableCell></TableRow> : members.map((member) => <TableRow key={member._id}><TableCell>{member.email ?? `Mitglied ${member.userId.slice(-6)}`}</TableCell><TableCell>{member.role === "OWNER" ? "Eigentümer:in" : admin ? <Select value={member.role} onValueChange={(value) => void setMemberRole(member._id, value as "ADMIN" | "COACH")}><SelectTrigger className="w-40"><SelectValue/></SelectTrigger><SelectContent><SelectItem value="ADMIN">Admin</SelectItem><SelectItem value="COACH">Mitglied</SelectItem></SelectContent></Select> : member.role === "ADMIN" ? "Admin" : "Mitglied"}</TableCell></TableRow>)}</TableBody></Table></ContentPanel></PageSection>
+    {admin && <PageSection id="organization-invites" title="Einladungen" actions={<Button onClick={() => void invite()}>Einladungslink erstellen</Button>}><ContentPanel padded={false}><Table aria-label="Einladungen" aria-busy={invitations === undefined}><TableHeader><TableRow><TableHead>Einladungslink</TableHead><TableHead>Gültig bis</TableHead><TableHead><span className="sr-only">Aktionen</span></TableHead></TableRow></TableHeader><TableBody>{invitations === undefined ? <TableRow><TableCell colSpan={3}><Skeleton className="h-5 w-56"/></TableCell></TableRow> : invitations.map((item) => <TableRow key={item._id}><TableCell><button className="max-w-[24rem] truncate text-left underline underline-offset-2" onClick={() => void navigator.clipboard.writeText(`${window.location.origin}/invite/${item.token}`).then(() => toast.success("Einladungslink kopiert."))}>{window.location.origin}/invite/{item.token}</button></TableCell><TableCell>{new Intl.DateTimeFormat("de-DE", { dateStyle: "medium" }).format(item.expiresAt)}</TableCell><TableCell className="text-right"><Button size="sm" variant="outline" onClick={() => void revoke(item._id)}>Widerrufen</Button></TableCell></TableRow>)}</TableBody></Table>{invitations?.length === 0 && <p className="p-5 text-sm text-muted-foreground">Keine aktiven Einladungen.</p>}</ContentPanel></PageSection>}
   </div>;
 }

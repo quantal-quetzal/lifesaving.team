@@ -3,6 +3,7 @@ import { useConvexAuth, useMutation, useQuery } from "convex/react";
 import { useAuthActions } from "@convex-dev/auth/react";
 import type { Id } from "../../convex/_generated/dataModel";
 import { api } from "../../convex/_generated/api";
+import type { FunctionReturnType } from "convex/server";
 import { toast } from "sonner";
 import type { Athlete, AthleteCertificate, CertificateExaminer } from "@/features/athletes/model";
 import type { AthleteHealthDeclaration } from "@/features/athletes/healthDeclarationModel";
@@ -27,6 +28,9 @@ export function ConvexWorkspaceData() {
   const activeAccess = records?.find((item) => item.organization._id === activeId) ?? records?.[0] ?? null;
   const organizationId = activeAccess?.organization._id;
   const snapshot = useQuery(api.workspace.snapshot, organizationId ? { organizationId } : "skip");
+  const memberRows = useQuery(api.organizations.members, organizationId ? { organizationId } : "skip");
+  const canManage = activeAccess?.role !== "COACH";
+  const inviteRows = useQuery(api.organizations.listInvitations, organizationId && canManage ? { organizationId } : "skip");
 
   const createOrganization = useMutation(api.organizations.create);
   const createAthlete = useMutation(api.athletes.create);
@@ -74,6 +78,8 @@ export function ConvexWorkspaceData() {
     organizations={organizations}
     activeOrganization={activeAccess ? organizations.find((item) => item.organization.id === activeAccess.organization._id) ?? null : null}
     activeOrganizationDoc={activeAccess?.organization ?? null}
+    organizationMembers={memberRows as FunctionReturnType<typeof api.organizations.members> | undefined}
+    organizationInvitations={inviteRows as FunctionReturnType<typeof api.organizations.listInvitations> | undefined}
     athletes={(data?.athletes ?? []) as Athlete[]}
     certificates={(data?.certificates ?? []) as AthleteCertificate[]}
     examiners={(data?.examiners ?? []) as CertificateExaminer[]}
