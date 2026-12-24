@@ -40,7 +40,6 @@ import {
   ContentPanel,
   PageHeader,
   PageLayout,
-  PageSection,
 } from "@/components/layout/page-layout";
 import { RowActionsMenu } from "@/components/layout/row-actions-menu";
 import { AddSquadMembersDialog } from "@/features/squads/AddSquadMembersDialog";
@@ -211,7 +210,13 @@ export function TrainingGroupsPage({
   }
 
   return (
-    <PageLayout>
+    <PageLayout
+      className={
+        group
+          ? "[&_h1]:[overflow-wrap:anywhere] max-sm:[&_header>div>div:first-child]:flex-col max-sm:[&_header>div>div:first-child]:items-start max-sm:[&_header>div]:items-start"
+          : undefined
+      }
+    >
       {group ? (
         <>
           <PageHeader
@@ -219,24 +224,32 @@ export function TrainingGroupsPage({
             onBack={() => onSelectionChange(null, group.year)}
             title={group.name}
             actions={
-              <div className="flex items-center gap-2">
-                {groupMenu(group)}
-                <Button onClick={() => setMembersOpen(true)} size="sm">
-                  <Plus aria-hidden="true" />
-                  Mitglieder
-                </Button>
-              </div>
+              <div className="flex items-center gap-2">{groupMenu(group)}</div>
             }
           />
-          <PageSection
-            id="training-group-members"
-            title={`Saison ${group.year} · Mitglieder`}
-            actions={
-              <span className="text-sm font-semibold text-ink-soft">
-                {group.memberIds.length} Athlet:innen
-              </span>
-            }
-          >
+          <TrainingPlanning
+            groupId={group.id}
+            groupYear={group.year}
+            selectedPlanId={selectedPlanId}
+            onSelectionChange={onPlanSelectionChange}
+            planningWizard={planningWizard}
+            planningWizardStep={planningWizardStep}
+            onPlanningWizardChange={onPlanningWizardChange}
+          />
+          <details className="group">
+            <summary className="cursor-pointer py-2 font-bold">
+              Mitglieder ({group.memberIds.length})
+            </summary>
+            <Button
+              onClick={() => setMembersOpen(true)}
+              size="sm"
+              variant="outline"
+              className="mb-3"
+            >
+              <Plus aria-hidden="true" />
+              Mitglieder hinzufügen
+            </Button>
+
             <ContentPanel padded={false}>
               {group.memberIds.length ? (
                 <Table
@@ -297,16 +310,7 @@ export function TrainingGroupsPage({
                 </p>
               )}
             </ContentPanel>
-          </PageSection>
-          <TrainingPlanning
-            groupId={group.id}
-            groupYear={group.year}
-            selectedPlanId={selectedPlanId}
-            onSelectionChange={onPlanSelectionChange}
-            planningWizard={planningWizard}
-            planningWizardStep={planningWizardStep}
-            onPlanningWizardChange={onPlanningWizardChange}
-          />
+          </details>
           <AddSquadMembersDialog
             contextLabel="Trainingsgruppe"
             open={membersOpen}

@@ -7,14 +7,10 @@ import {
 } from "@/components/ui/select";
 import { useState } from "react";
 import { useMutation } from "convex/react";
-import { ArrowRight, ChevronLeft, Plus, Trash2 } from "lucide-react";
+import { Plus, Trash2 } from "lucide-react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
-import {
-  ContentPanel,
-  PageHeader,
-  PageSection,
-} from "@/components/layout/page-layout";
+import { ContentPanel, PageHeader } from "@/components/layout/page-layout";
 import { Input } from "@/components/ui/input";
 import { CycleTimeline } from "@/features/training/CycleTimeline";
 import type {
@@ -24,8 +20,6 @@ import type {
 import {
   generateSeason,
   type FeedbackCode,
-  type PlanningFeedback,
-  type Season,
 } from "@/features/training/seasonPeriodization";
 import { api } from "../../../convex/_generated/api";
 import type { Id } from "../../../convex/_generated/dataModel";
@@ -49,7 +43,7 @@ const feedbackLabels: Record<FeedbackCode, string> = {
 };
 
 import { dateLabel } from "./planningDates";
-import { phaseLabel } from "./planningModel";
+
 import {
   AlertDialog,
   AlertDialogAction,
@@ -86,15 +80,13 @@ export function MacroPlanningWizard({
   groupId,
   season,
   existingNodes,
-  step,
-  onStepChange,
+
   onClose,
 }: {
   groupId: string;
   season: PlanNode;
   existingNodes: PlanNode[];
-  step: "setup" | "review";
-  onStepChange: (step: "setup" | "review") => void;
+
   onClose: () => void;
 }) {
   const [profile, setProfile] = useState(() => ({
@@ -108,34 +100,22 @@ export function MacroPlanningWizard({
       updatedAt,
     })),
   }));
-  const [selectedIndex, setSelectedIndex] = useState(0);
-  const [initialReview] = useState(() =>
-    step === "review"
-      ? generateSeason({
-          ...profile,
-          start: season.startDate,
-          highlights: (season.highlights ?? []).map(({ date }) => date),
-        })
-      : null,
-  );
   const [startDate, setStartDate] = useState(season.startDate);
   const [highlights, setHighlights] = useState<SeasonHighlight[]>(
     season.highlights?.length ? season.highlights : [{ title: "", date: "" }],
   );
-  const [preview, setPreview] = useState<Season | null>(
-    initialReview?.data ?? null,
-  );
-  const [feedback, setFeedback] = useState<PlanningFeedback[]>(
-    initialReview?.feedback ?? [],
-  );
-  const [error, setError] = useState<string | null>(
-    initialReview && !initialReview.data
-      ? initialReview.feedback
-          .filter((item) => item.severity === "error")
-          .map((item) => feedbackLabels[item.code])
-          .join(" · ")
-      : null,
-  );
+  const ready =
+    startDate && highlights.length && highlights.every((h) => h.date);
+  const result = ready
+    ? generateSeason({
+        start: startDate,
+        highlights: highlights.map((h) => h.date),
+        ...profile,
+      })
+    : null;
+  const preview = result?.data;
+  const feedback = result?.feedback ?? [];
+  const [error, setError] = useState<string | null>(null);
   const [replaceConfirmed, setReplaceConfirmed] = useState(false);
   const [saving, setSaving] = useState(false);
   const clearPeriodization = useMutation(api.training.clearSeasonPeriodization);
@@ -150,9 +130,6 @@ export function MacroPlanningWizard({
   const savePeriodization = useMutation(api.training.saveSeasonPeriodization);
 
   function invalidatePreview() {
-    setSelectedIndex(0);
-    setPreview(null);
-    setFeedback([]);
     setError(null);
     setReplaceConfirmed(false);
   }
@@ -164,31 +141,8 @@ export function MacroPlanningWizard({
     invalidatePreview();
   }
 
-  function buildPreview() {
-    const result = generateSeason({
-      ...profile,
-      start: startDate,
-      highlights: highlights.map(({ date }) => date),
-    });
-    setFeedback(result.feedback);
-    if (!result.data) {
-      setError(
-        result.feedback
-          .filter((item) => item.severity === "error")
-          .map((item) => feedbackLabels[item.code])
-          .join(" · "),
-      );
-      return;
-    }
-    setError(null);
-    setPreview(result.data);
-    setReplaceConfirmed(false);
-    onStepChange("review");
-  }
-
   async function save(confirmed = false) {
     if (!preview && !clearing) {
-      buildPreview();
       return;
     }
     if ((clearing || revision.expectedNodes.length) && !confirmed) {
@@ -236,119 +190,37 @@ export function MacroPlanningWizard({
     }
   }
 
-  const activeStep = preview ? step : "setup";
+  const invalid = feedback.find((f) => f.severity === "error");
   return (
     <div className="space-y-5">
       <PageHeader
-        title="Saison periodisieren"
-        backLabel="Trainingsgruppe"
+        title={existingNodes.length ? "Saison bearbeiten" : "Saison planen"}
+        backLabel="Gruppe"
         onBack={onClose}
       />
-      <ContentPanel className="space-y-4 p-3 sm:p-5">
-        <nav
-          aria-label="Planungsschritte"
-          className="border-b border-ink/15 pb-2"
-        >
-          <ol className="flex items-center gap-2 text-sm">
-            <li
-              aria-current={activeStep === "setup" ? "step" : undefined}
-              className={`flex items-center gap-2 rounded border px-2 py-1 ${activeStep === "setup" ? "border-ink bg-lime font-extrabold" : "border-ink/15 text-ink-soft"}`}
-            >
-              <span className="grid size-5 place-items-center rounded-full border border-current text-xs">
-                1
-              </span>
-              Eckdaten
-            </li>
-            <li aria-hidden="true" className="h-px min-w-4 flex-1 bg-ink/20" />
-            <li
-              aria-current={activeStep === "review" ? "step" : undefined}
-              className={`flex items-center gap-2 rounded border px-2 py-1 ${activeStep === "review" ? "border-ink bg-lime font-extrabold" : "border-ink/15 text-ink-soft"}`}
-            >
-              <span className="grid size-5 place-items-center rounded-full border border-current text-xs">
-                2
-              </span>
-              Vorschau
-            </li>
-          </ol>
-        </nav>
-
-        {activeStep === "setup" ? (
-          <PageSection
-            id="periodization-input"
-            title="Saison und Hauptwettkämpfe"
-            className="space-y-2"
-          >
-            <div className="grid max-w-xl gap-2 sm:grid-cols-[minmax(180px,0.8fr)_minmax(240px,1.2fr)] sm:items-end">
-              <label className="grid gap-1 text-sm font-bold">
-                Saisonbeginn
-                <Input
-                  type="date"
-                  value={startDate}
-                  onChange={(event) => {
-                    setStartDate(event.target.value);
-                    invalidatePreview();
-                  }}
-                />
-              </label>
-              <p className="pb-2 text-xs text-ink-soft">
-                Start am Montag der gewählten Woche. Das Ende wird berechnet.
-              </p>
-            </div>
-            <details
-              className="max-w-xl text-sm"
-              open={
-                profile.trainingStage !== undefined ||
-                profile.distanceProfile !== undefined
-              }
-            >
-              <summary className="cursor-pointer font-bold">
-                Saisonprofil (optional)
-              </summary>
-              <div className="mt-2 grid gap-2 sm:grid-cols-2">
-                {(["trainingStage", "distanceProfile"] as const).map(
-                  (field) => (
-                    <div key={field} className="grid gap-1">
-                      {options[field].label}
-                      <Select
-                        value={profile[field] ?? "none"}
-                        onValueChange={(value) => {
-                          setProfile((previous) => ({
-                            ...previous,
-                            [field]: value === "none" ? undefined : value,
-                          }));
-                          invalidatePreview();
-                        }}
-                      >
-                        <SelectTrigger
-                          aria-label={options[field].label}
-                          className="w-full"
-                        >
-                          <SelectValue />
-                        </SelectTrigger>
-                        <SelectContent>
-                          <SelectItem value="none">Keine Angabe</SelectItem>
-                          {Object.entries(options[field].values).map(
-                            ([key, label]) => (
-                              <SelectItem key={key} value={key}>
-                                {label}
-                              </SelectItem>
-                            ),
-                          )}
-                        </SelectContent>
-                      </Select>
-                    </div>
-                  ),
-                )}
-              </div>
-            </details>
-            <ol className="max-w-3xl space-y-1.5">
+      <div className="grid items-start gap-5 lg:grid-cols-[minmax(330px,2fr)_minmax(0,3fr)]">
+        <ContentPanel className="space-y-5 p-4 sm:p-5">
+          <label className="grid gap-1 text-sm font-bold">
+            Saisonbeginn
+            <Input
+              type="date"
+              value={startDate}
+              onChange={(event) => {
+                setStartDate(event.target.value);
+                invalidatePreview();
+              }}
+            />
+          </label>
+          <fieldset className="min-w-0 space-y-2">
+            <legend className="text-sm font-bold">Hauptwettkämpfe</legend>
+            <ol className="space-y-1.5">
               {highlights.map((highlight, index) => (
                 <li
                   key={index}
-                  className="grid min-w-0 grid-cols-[minmax(0,1fr)_2rem] sm:grid-cols-[minmax(0,1.2fr)_minmax(0,1fr)_2rem] items-end gap-1.5 rounded border border-ink/15 bg-paper/50 p-1.5"
+                  className="grid min-w-0 grid-cols-[minmax(0,1fr)_minmax(8.2rem,1fr)_2rem] items-end gap-1.5 rounded border border-ink/15 bg-paper/50 p-1.5"
                 >
-                  <label className="col-span-2 sm:col-span-1 grid min-w-0 gap-0.5 text-[11px] font-bold leading-tight">
-                    Name (optional)
+                  <label className="grid min-w-0 gap-0.5 text-[11px] font-bold leading-tight">
+                    Name
                     <Input
                       maxLength={255}
                       className="h-8 min-w-0 px-2 text-sm"
@@ -401,177 +273,167 @@ export function MacroPlanningWizard({
             >
               <Plus aria-hidden="true" /> Hauptwettkampf
             </Button>
-          </PageSection>
-        ) : (
-          <div className="space-y-4">
-            {preview && (
-              <PageSection
-                id="periodization-preview"
-                title={`${dateLabel(preview.start)} – ${dateLabel(preview.end)}`}
-                actions={
-                  <span className="text-xs font-semibold text-ink-soft">
-                    {preview.macrocycles.length} Makros
-                  </span>
-                }
-                className="space-y-3"
-              >
-                <CycleTimeline
-                  startDate={preview.start}
-                  endDate={preview.end}
-                  highlights={highlights}
-                  cycles={preview.macrocycles.map((macro, i) => ({
-                    label: `Makro ${i + 1}`,
-                    startDate: macro.start,
-                    endDate: macro.end,
-                  }))}
-                  selectedIndex={selectedIndex}
-                  onSelect={setSelectedIndex}
-                />
-                <ol className="space-y-2">
-                  {preview.macrocycles.map((macro, index) => (
-                    <li
-                      key={`${macro.start}-${macro.highlight}`}
-                      className={`rounded border p-2 ${selectedIndex === index ? "border-ink bg-lime/10" : "border-ink/15 bg-white"}`}
+          </fieldset>{" "}
+          <details
+            className="max-w-xl text-sm"
+            open={
+              profile.trainingStage !== undefined ||
+              profile.distanceProfile !== undefined
+            }
+          >
+            <summary className="cursor-pointer font-bold">Saisonprofil</summary>
+            <div className="mt-2 grid gap-2 sm:grid-cols-2">
+              {(["trainingStage", "distanceProfile"] as const).map((field) => (
+                <div key={field} className="grid gap-1">
+                  {options[field].label}
+                  <Select
+                    value={profile[field] ?? "none"}
+                    onValueChange={(value) => {
+                      setProfile((previous) => ({
+                        ...previous,
+                        [field]: value === "none" ? undefined : value,
+                      }));
+                      invalidatePreview();
+                    }}
+                  >
+                    <SelectTrigger
+                      aria-label={options[field].label}
+                      className="w-full"
                     >
-                      <div className="flex flex-wrap items-baseline justify-between gap-2">
-                        <strong>
-                          Makro {index + 1} · {dateLabel(macro.start)} –{" "}
-                          {dateLabel(macro.end)}
-                        </strong>
-                        <span className="text-xs text-ink-soft">
-                          {highlights.find((h) => h.date === macro.highlight)
-                            ?.title || "Hauptwettkampf"}{" "}
-                          · {dateLabel(macro.highlight)}
-                        </span>
-                      </div>
-                      <ol className="mt-1 flex flex-wrap gap-1">
-                        {macro.mesocycles.map((meso) => (
-                          <li
-                            key={`${meso.type}-${meso.occurrence}`}
-                            className="rounded bg-paper px-1.5 py-0.5 text-xs font-semibold"
-                          >
-                            {phaseLabel(meso.type, meso.occurrence)} ·{" "}
-                            {meso.microcycles.length} Wo
-                          </li>
-                        ))}
-                      </ol>
+                      <SelectValue />
+                    </SelectTrigger>
+                    <SelectContent>
+                      <SelectItem value="none">Keine Angabe</SelectItem>
+                      {Object.entries(options[field].values).map(
+                        ([key, label]) => (
+                          <SelectItem key={key} value={key}>
+                            {label}
+                          </SelectItem>
+                        ),
+                      )}
+                    </SelectContent>
+                  </Select>
+                </div>
+              ))}
+            </div>
+          </details>
+        </ContentPanel>
+        <section
+          className="min-w-0 space-y-3"
+          aria-label="Vorschau"
+          aria-live="polite"
+        >
+          {preview ? (
+            <>
+              <div className="flex flex-wrap items-baseline justify-between gap-1">
+                <h2 className="font-extrabold">Vorschau</h2>
+                <span className="text-sm">
+                  {dateLabel(preview.start)} – {dateLabel(preview.end)}
+                </span>
+              </div>
+              <ContentPanel padded={false} className="divide-y divide-ink/15">
+                {preview.macrocycles.map((macro, i) => (
+                  <CycleTimeline
+                    key={macro.highlight}
+                    number={i + 1}
+                    range={macro}
+                    title={
+                      highlights.find((h) => h.date === macro.highlight)?.title
+                    }
+                    highlight={macro.highlight}
+                    phases={macro.mesocycles}
+                  />
+                ))}
+              </ContentPanel>
+              {notices.length > 0 && (
+                <ul
+                  aria-label="Planungsfeedback"
+                  className="space-y-1 text-sm text-ink-soft"
+                >
+                  {notices.map((item) => (
+                    <li
+                      key={item.code + item.range?.start}
+                      className="border-l-2 border-coral pl-2"
+                    >
+                      {item.scope === "MACROCYCLE" &&
+                        preview.macrocycles.length > 1 &&
+                        "Makro " +
+                          (preview.macrocycles.findIndex(
+                            (m) => m.start === item.range?.start,
+                          ) +
+                            1) +
+                          " · "}
+                      {feedbackLabels[item.code]}
+                      {item.suggestedRange &&
+                        " · " +
+                          dateLabel(item.suggestedRange.start) +
+                          " – " +
+                          dateLabel(item.suggestedRange.end)}
                     </li>
                   ))}
-                </ol>
-              </PageSection>
-            )}
-            {preview && notices.length > 0 && (
-              <ul aria-label="Planungsfeedback" className="space-y-1">
-                {notices.map((item, index) => (
-                  <li
-                    key={`${item.code}-${item.range?.start ?? index}`}
-                    className={`rounded border px-2 py-1 text-sm ${item.severity === "warning" || item.severity === "error" ? "border-coral/50 bg-coral/5" : "border-ink/15 bg-paper/50"}`}
-                  >
-                    {item.scope === "MACROCYCLE" && item.range && (
-                      <strong>
-                        Makro{" "}
-                        {preview.macrocycles.findIndex(
-                          (m) => m.start === item.range?.start,
-                        ) + 1}{" "}
-                        ·{" "}
-                      </strong>
-                    )}
-                    {feedbackLabels[item.code]}
-                    {item.suggestedRange &&
-                      ` · ${dateLabel(item.suggestedRange.start)} – ${dateLabel(item.suggestedRange.end)}`}
-                    {item.parameters?.durationWeeks
-                      ? ` · ${item.parameters.durationWeeks} Wochen`
-                      : ""}
-                  </li>
-                ))}
-              </ul>
-            )}
-          </div>
-        )}
-
-        {error && (
-          <p
-            className="rounded border border-destructive/40 bg-destructive/5 p-2 text-sm font-semibold text-destructive"
-            role="alert"
-          >
-            {error}
-          </p>
-        )}
-        <AlertDialog open={replaceConfirmed} onOpenChange={setReplaceConfirmed}>
-          <AlertDialogContent>
-            <AlertDialogHeader>
-              <AlertDialogTitle>
-                {clearing ? "Periodisierung entfernen?" : "Planung ersetzen?"}
-              </AlertDialogTitle>
-              <AlertDialogDescription>
-                {clearing
-                  ? `Alle Hauptwettkämpfe und ${revision.expectedNodes.length} Zyklen einschließlich manueller Änderungen werden gelöscht. Saison und Zeitraum bleiben erhalten.`
-                  : `Die neue Planung ersetzt ${revision.expectedNodes.length} Zyklen. Manuelle Änderungen können verloren gehen.`}
-              </AlertDialogDescription>
-            </AlertDialogHeader>
-            <AlertDialogFooter>
-              <AlertDialogCancel>Abbrechen</AlertDialogCancel>
-              <AlertDialogAction
-                className="bg-destructive text-destructive-foreground"
-                onClick={() => void save(true)}
-              >
-                {clearing ? "Periodisierung entfernen" : "Planung ersetzen"}
-              </AlertDialogAction>
-            </AlertDialogFooter>
-          </AlertDialogContent>
-        </AlertDialog>
-        <div className="flex flex-wrap items-center justify-between gap-2 border-t border-ink/15 pt-3">
-          {activeStep === "setup" ? (
-            <>
-              <Button type="button" variant="outline" onClick={onClose}>
-                Abbrechen
-              </Button>
-              {clearing ? (
-                <Button
-                  variant="destructive"
-                  disabled={saving}
-                  onClick={() => void save()}
-                >
-                  Periodisierung entfernen
-                </Button>
-              ) : (
-                <Button
-                  type="button"
-                  disabled={
-                    !startDate ||
-                    !highlights.length ||
-                    highlights.some((h) => !h.date)
-                  }
-                  onClick={buildPreview}
-                >
-                  Vorschau <ArrowRight aria-hidden="true" />
-                </Button>
+                </ul>
               )}
             </>
+          ) : invalid ? (
+            <p role="alert" className="font-bold text-destructive">
+              {feedbackLabels[invalid.code]}
+            </p>
           ) : (
-            <>
-              <Button
-                type="button"
-                variant="outline"
-                onClick={() => {
-                  setError(null);
-                  setReplaceConfirmed(false);
-                  onStepChange("setup");
-                }}
-              >
-                <ChevronLeft aria-hidden="true" /> Eingaben anpassen
-              </Button>
-              <Button
-                type="button"
-                disabled={saving || !preview}
-                onClick={() => void save()}
-              >
-                {saving ? "Speichern …" : "Saison übernehmen"}
-              </Button>
-            </>
+            <p className="text-sm text-ink-soft">
+              {clearing
+                ? "Die Saison bleibt ohne Zyklen erhalten."
+                : "Für die Vorschau Saisonbeginn und Wettkampfdaten eintragen."}
+            </p>
           )}
-        </div>
-      </ContentPanel>
+        </section>
+      </div>
+      {error && (
+        <p
+          className="rounded border border-destructive/40 bg-destructive/5 p-2 text-sm font-semibold text-destructive"
+          role="alert"
+        >
+          {error}
+        </p>
+      )}
+      <AlertDialog open={replaceConfirmed} onOpenChange={setReplaceConfirmed}>
+        <AlertDialogContent>
+          <AlertDialogHeader>
+            <AlertDialogTitle>
+              {clearing ? "Periodisierung entfernen?" : "Planung ersetzen?"}
+            </AlertDialogTitle>
+            <AlertDialogDescription>
+              {clearing
+                ? `Alle Hauptwettkämpfe und ${revision.expectedNodes.length} Zyklen einschließlich manueller Änderungen werden gelöscht. Saison und Zeitraum bleiben erhalten.`
+                : `Die neue Planung ersetzt ${revision.expectedNodes.length} Zyklen. Manuelle Änderungen können verloren gehen.`}
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel>Abbrechen</AlertDialogCancel>
+            <AlertDialogAction
+              className="bg-destructive text-destructive-foreground"
+              onClick={() => void save(true)}
+            >
+              {clearing ? "Periodisierung entfernen" : "Planung ersetzen"}
+            </AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
+      <div className="flex flex-wrap justify-end gap-2 border-t border-ink/20 pt-4">
+        <Button variant="outline" disabled={saving} onClick={onClose}>
+          Abbrechen
+        </Button>
+        <Button
+          disabled={saving || (!preview && !clearing)}
+          variant={clearing ? "destructive" : "default"}
+          onClick={() => void save()}
+        >
+          {saving
+            ? "Speichern …"
+            : clearing
+              ? "Periodisierung entfernen"
+              : "Saison speichern"}
+        </Button>
+      </div>
     </div>
   );
 }

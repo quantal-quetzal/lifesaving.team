@@ -1,117 +1,114 @@
-import { dateLabel, plainDay } from "./planningDates";
-import type { SeasonHighlight } from "./planningModel";
+import { ChevronRight, Flag } from "lucide-react";
+import type { ReactNode } from "react";
+import { dateLabel, duration, days } from "./planningDates";
+import { phaseLabel, type MesocycleType } from "./planningModel";
 
+type Range = { start: string; end: string };
+type Phase = Range & {
+  type?: MesocycleType;
+  occurrence?: number;
+  open?: () => void;
+};
+const colors = {
+  INTRODUCTION: "bg-paper",
+  BASE: "bg-lime/60",
+  PREPARATION: "bg-lime",
+  COMPETITION: "bg-coral/25",
+  TRANSITION: "bg-ink/10",
+};
 export function CycleTimeline({
-  startDate,
-  endDate,
-  highlights = [],
-  cycles,
-  selectedIndex,
-  onSelect,
+  range,
+  number,
+  highlight,
+  title,
+  phases,
+  open,
+  actions,
 }: {
-  startDate: string;
-  endDate: string;
-  highlights?: SeasonHighlight[];
-  cycles: { startDate: string; endDate: string; label: string }[];
-  selectedIndex?: number;
-  onSelect: (index: number) => void;
+  range: Range;
+  number: number;
+  highlight?: string;
+  title?: string;
+  phases: Phase[];
+  open?: () => void;
+  actions?: ReactNode;
 }) {
-  const start = Math.min(
-    plainDay(startDate),
-    ...cycles.map((macro) => plainDay(macro.startDate)),
+  const heading = (
+    <>
+      <span className="flex flex-wrap items-center gap-x-2 gap-y-1">
+        <span className="text-xs font-bold text-ink-soft">Makro {number}</span>
+        <strong className="min-w-0 [overflow-wrap:anywhere]">
+          {title || (highlight ? "Hauptwettkampf" : "")}
+        </strong>
+        {highlight && (
+          <span className="inline-flex items-center gap-1 text-sm font-bold">
+            <Flag className="size-3.5 fill-coral" aria-hidden />
+            {dateLabel(highlight)}
+          </span>
+        )}
+      </span>
+      <span className="mt-1 block text-xs text-ink-soft sm:text-sm">
+        {dateLabel(range.start)} – {dateLabel(range.end)} · {duration(range)}
+      </span>
+    </>
   );
-  const end = Math.max(
-    plainDay(endDate),
-    ...cycles.map((macro) => plainDay(macro.endDate)),
-  );
-  const span = Math.max(1, end - start + 1);
-  const cursor = new Date(start * 86_400_000);
-  cursor.setUTCDate(1);
-  const ticks: { day: number; left: number; label: string }[] = [];
-  while (cursor.getTime() / 86_400_000 <= end) {
-    const monthStart = cursor.getTime() / 86_400_000;
-    ticks.push({
-      day: monthStart,
-      left: ((Math.max(start, monthStart) - start) / span) * 100,
-      label: new Intl.DateTimeFormat("de-DE", {
-        month: "short",
-        year: "2-digit",
-        timeZone: "UTC",
-      }).format(cursor),
-    });
-    cursor.setUTCMonth(cursor.getUTCMonth() + 1);
-  }
-  const position = (from: string, to: string) => ({
-    left: `${((plainDay(from) - start) / span) * 100}%`,
-    width: `${Math.max(1, ((plainDay(to) - plainDay(from) + 1) / span) * 100)}%`,
-  });
   return (
-    <div className="min-w-0 max-w-full space-y-2">
-      <div
-        className="min-w-0 max-w-full overflow-x-auto overscroll-x-contain rounded-md border-2 border-ink/20 bg-paper p-2"
-        role="region"
-        aria-label="Planungszeitachse"
-        tabIndex={0}
-      >
-        <div style={{ minWidth: `${Math.max(480, ticks.length * 64)}px` }}>
-          <div className="relative mb-1 h-5 text-[10px] font-bold text-ink-soft">
-            {ticks.map((tick) => (
-              <span
-                key={tick.day}
-                className="absolute whitespace-nowrap"
-                style={{ left: `min(${tick.left}%, 100% - 3rem)` }}
-              >
-                {tick.label}
-              </span>
-            ))}
-          </div>
-          <div className="relative h-20 rounded border border-ink/20">
-            <div
-              className="absolute inset-y-0 border-x border-dashed border-ink/40 bg-lime/20"
-              style={position(startDate, endDate)}
-              title="Zeitraum"
-            />
-            {ticks.map((tick) => (
-              <i
-                key={tick.day}
-                aria-hidden="true"
-                className="absolute inset-y-0 border-l border-ink/10"
-                style={{ left: `${tick.left}%` }}
-              />
-            ))}
-            {highlights.map((highlight, index) => {
-              const left = ((plainDay(highlight.date) - start) / span) * 100;
-              return (
-                <i
-                  key={`${highlight.title}-${index}`}
-                  aria-hidden="true"
-                  title={`${highlight.title} · ${highlight.date}`}
-                  className="pointer-events-none absolute top-0 z-10 h-20 border-l-2 border-coral"
-                  style={{ left: `${left}%` }}
-                />
-              );
-            })}
-            {cycles.map((macro, index) => (
-              <button
-                key={index}
-                type="button"
-                aria-pressed={
-                  selectedIndex === undefined
-                    ? undefined
-                    : selectedIndex === index
-                }
-                aria-label={`${macro.label}, ${dateLabel(macro.startDate)} bis ${dateLabel(macro.endDate)}`}
-                onClick={() => onSelect(index)}
-                className={`absolute top-7 h-10 overflow-hidden rounded border-2 border-ink px-2 text-left text-xs font-extrabold focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink ${selectedIndex === index ? "bg-lime" : "bg-white hover:bg-lime/50"}`}
-                style={position(macro.startDate, macro.endDate)}
-                title={`${macro.label} · ${dateLabel(macro.startDate)} – ${dateLabel(macro.endDate)}`}
-              >
-                {macro.label}
-              </button>
-            ))}
-          </div>
-        </div>
+    <article className="min-w-0 space-y-3 p-4 sm:p-5">
+      <div className="flex items-center gap-1">
+        {open ? (
+          <button
+            type="button"
+            className="flex min-w-0 flex-1 items-center justify-between gap-2 rounded text-left hover:underline"
+            onClick={open}
+          >
+            <span className="min-w-0">{heading}</span>
+            <ChevronRight aria-hidden className="size-4 shrink-0" />
+          </button>
+        ) : (
+          <div className="min-w-0 flex-1">{heading}</div>
+        )}
+        {actions}
       </div>
-    </div>
+      {phases.length > 0 && (
+        <div className="flex flex-wrap gap-1">
+          {phases.map((p, i) => {
+            const text = p.type
+              ? phaseLabel(p.type, p.occurrence)
+              : "Phase " + (i + 1);
+            const label =
+              text + " · " + dateLabel(p.start) + " – " + dateLabel(p.end);
+            const props = {
+              className:
+                "min-w-11 rounded px-1 py-1.5 text-center text-xs " +
+                (p.type ? colors[p.type] : "bg-paper"),
+              style: { flex: days(p) + " 1 2.75rem" },
+              title: label,
+            };
+            const content = (
+              <>
+                <strong className="block">{text}</strong>
+                {duration(p).replace(/ Wochen?$/, " Wo.")}
+              </>
+            );
+            return p.open ? (
+              <button
+                key={i}
+                type="button"
+                {...props}
+                aria-label={label}
+                onClick={p.open}
+                className={props.className + " hover:ring-1 hover:ring-ink"}
+              >
+                {content}
+              </button>
+            ) : (
+              <span key={i} {...props}>
+                {content}
+              </span>
+            );
+          })}
+        </div>
+      )}
+    </article>
   );
 }

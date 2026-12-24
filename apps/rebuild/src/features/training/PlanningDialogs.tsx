@@ -1,3 +1,4 @@
+import { plainDay, plainDate, weekMonday, dateLabel } from "./planningDates";
 import type { FormEvent } from "react";
 import {
   AlertDialog,
@@ -59,41 +60,49 @@ export function PlanningDialogs({
             </DialogHeader>
             <div className="grid gap-4 sm:grid-cols-2">
               <label className="grid gap-1.5 text-sm font-bold">
-                Beginn
+                {draft?.kind === "MICRO" ? "Tag der Woche" : "Beginn"}
                 <Input
                   required
                   type="date"
                   value={draft?.startDate ?? ""}
                   onChange={(event) =>
                     draft &&
-                    onDraftChange({ ...draft, startDate: event.target.value })
+                    onDraftChange(
+                      draft.kind === "MICRO" && event.target.value
+                        ? {
+                            ...draft,
+                            startDate: weekMonday(event.target.value),
+                            endDate: plainDate(
+                              plainDay(weekMonday(event.target.value)) + 6,
+                            ),
+                          }
+                        : { ...draft, startDate: event.target.value },
+                    )
                   }
                 />
               </label>
-              <label className="grid gap-1.5 text-sm font-bold">
-                Ende
-                <Input
-                  required
-                  type="date"
-                  value={draft?.endDate ?? ""}
-                  onChange={(event) =>
-                    draft &&
-                    onDraftChange({ ...draft, endDate: event.target.value })
-                  }
-                />
-              </label>
+              {draft?.kind === "MICRO" ? (
+                <p className="self-end py-2 text-sm">
+                  {draft.startDate &&
+                    dateLabel(draft.startDate) +
+                      " – " +
+                      dateLabel(draft.endDate)}
+                </p>
+              ) : (
+                <label className="grid gap-1.5 text-sm font-bold">
+                  Ende
+                  <Input
+                    required
+                    type="date"
+                    value={draft?.endDate ?? ""}
+                    onChange={(event) =>
+                      draft &&
+                      onDraftChange({ ...draft, endDate: event.target.value })
+                    }
+                  />
+                </label>
+              )}
             </div>
-            {draft?.kind === "MACRO" && (
-              <p className="text-sm text-ink-soft">
-                Der Makrozyklus darf über die Saison hinausreichen und über den
-                Jahreswechsel gehen.
-              </p>
-            )}
-            {draft?.kind === "MICRO" && (
-              <p className="text-sm text-ink-soft">
-                Planwochen beginnen am Montag und enden am Sonntag.
-              </p>
-            )}
             <DialogFooter>
               <Button
                 type="button"

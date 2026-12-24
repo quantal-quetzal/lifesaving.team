@@ -40,3 +40,17 @@ export function dateLabel(date: string) {
     ? formatter.format(day * 86_400_000)
     : "Zeitraum offen";
 }
+
+export function weekMonday(date: string) {
+  const d = plainDay(date);
+  return plainDate(d - ((((d + 3) % 7) + 7) % 7));
+}
+
+export const days = (r: { start: string; end: string }) =>
+  plainDay(r.end) - plainDay(r.start) + 1;
+export function duration(r: { start: string; end: string }) {
+  const count = days(r);
+  return count % 7
+    ? count + " Tage"
+    : count / 7 + (count === 7 ? " Woche" : " Wochen");
+}

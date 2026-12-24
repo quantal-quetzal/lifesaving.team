@@ -1,4 +1,5 @@
 import { expect, test } from "@playwright/test";
+test.use({ locale: "de-DE" });
 for (const width of [375, 768, 1440]) {
   test(`Saison periodisieren bei ${width}px`, async ({ page }, info) => {
     await page.setViewportSize({ width, height: 900 });
@@ -14,6 +15,26 @@ for (const width of [375, 768, 1440]) {
         fullPage: true,
       });
     };
+    await expect(button("Saison bearbeiten")).toBeVisible();
+    await check("season");
+    await page.getByRole("button", { name: /^Makro 1/ }).press("Enter");
+    await check("macro");
+    await page.getByRole("button", { name: /GZ1 · Grundlagen/ }).click();
+    await check("phase");
+    await page.getByRole("button", { name: /^KW / }).first().click();
+    await check("week");
+    await button("Nächster Zeitraum").click();
+    await button("Bearbeiten").click();
+    await expect(page.getByRole("dialog")).toBeVisible();
+    await button("Abbrechen").click();
+    await button("Saison 2027").click();
+    await page
+      .getByRole("button", { name: /^GZ1 ·/ })
+      .first()
+      .press("Space");
+    await button("Saison 2027").click();
+    await button("Saison bearbeiten").click();
+    await button("Landesmeisterschaft entfernen").click();
     await button("Hauptwettkampf 1 entfernen").click();
     await button("Periodisierung entfernen").click();
     await page
@@ -25,29 +46,22 @@ for (const width of [375, 768, 1440]) {
     await page.getByLabel("Datum").fill("2027-08-01");
     await button("Hauptwettkampf").click();
     await page.getByLabel("Datum").last().fill("2027-07-30");
-    await button("Vorschau").click();
     await expect(page.getByRole("alert")).toContainText("Kalenderwoche");
     await page.getByLabel("Datum").last().fill("2027-10-10");
-    await page.getByText("Saisonprofil (optional)").click();
+    await page.getByText("Saisonprofil").click();
     await page.getByRole("combobox", { name: "Trainingsetappe" }).click();
     await page.getByRole("option", { name: "Aufbautraining" }).click();
     await check("setup");
-    await button("Vorschau").press("Enter");
+
     await expect(page.getByLabel("Planungsfeedback")).toContainText(
       "Zusätzliches Highlight empfohlen ·",
     );
-    const macro = page.getByRole("button", { name: /^Makro 2,/ });
-    await macro.press("Space");
-    await expect(macro).toHaveAttribute("aria-pressed", "true");
-    await check("review");
-    await button("Eingaben anpassen").click();
     await expect(page.getByLabel("Datum").first()).toHaveValue("2027-08-01");
-    await button("Vorschau").click();
-    await button("Saison übernehmen").click();
+    await button("Saison speichern").click();
     await expect(page.getByRole("alertdialog")).toBeVisible();
     await page.keyboard.press("Escape");
     await expect(page.locator("output")).toBeEmpty();
-    await button("Saison übernehmen").click();
+    await button("Saison speichern").click();
     await button("Planung ersetzen").click();
     await expect(page.locator("output")).toContainText(
       '"replaceExisting":true',
@@ -60,7 +74,8 @@ for (const width of [375, 768, 1440]) {
         { title: "", date: "2027-10-10" },
       ],
     });
-    await page.getByRole("button", { name: /Makrozyklus 1/ }).press("Enter");
+    await button("Saison bearbeiten").click();
+    await button("Landesmeisterschaft entfernen").click();
     await button("Hauptwettkampf 1 entfernen").click();
     await button("Periodisierung entfernen").click();
     await page
@@ -68,8 +83,37 @@ for (const width of [375, 768, 1440]) {
       .getByRole("button", { name: "Periodisierung entfernen" })
       .click();
     await expect(page.locator("output")).not.toContainText('"highlights"');
-    await expect(
-      page.getByRole("button", { name: /Makrozyklus 1/ }),
-    ).toBeVisible();
+    await expect(page.getByRole("button", { name: /^Makro 1/ })).toBeVisible();
   });
 }
+
+test("Eine neue Saison benötigt nur Beginn und Wettkampfdatum", async ({
+  page,
+}) => {
+  await page.goto("/browser-tests/fixtures/periodization.html?empty");
+  await page.getByRole("button", { name: "Saison planen" }).click();
+  const save = page.getByRole("button", { name: "Saison speichern" });
+  await expect(save).toBeDisabled();
+  await page.getByLabel("Datum").fill("2027-04-10");
+  await expect(page.getByRole("region", { name: "Vorschau" })).toContainText(
+    "16 Wochen",
+  );
+  await save.click();
+  await expect(page.locator("output")).toContainText('"replaceExisting":false');
+});
+test("Löschen eines Makros ist abbrechbar und bleibt auf der Saison", async ({
+  page,
+}) => {
+  await page.goto("/browser-tests/fixtures/periodization.html");
+  for (const action of ["Abbrechen", "Löschen"]) {
+    await page
+      .getByRole("button", { name: "Aktionen für Makrozyklus 1" })
+      .click();
+    await page.getByRole("menuitem", { name: "Makrozyklus löschen" }).click();
+    await expect(page.getByRole("alertdialog")).toContainText("Hauptwettkampf");
+    await page.getByRole("button", { name: action, exact: true }).click();
+    if (action === "Abbrechen")
+      await expect(page.locator("output")).toBeEmpty();
+  }
+  await expect(page.locator("output")).toContainText('"nodeId":"m0"');
+});

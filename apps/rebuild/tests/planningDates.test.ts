@@ -2,6 +2,8 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import {
   isoWeekLabel,
+  weekMonday,
+  duration,
   plainDay,
   plainDate,
 } from "../src/features/training/planningDates";
@@ -41,5 +43,15 @@ test("server planning rules accept year-crossing weeks and reject broken ranges"
   assert.equal(
     rangesOverlap("2027-01-01", "2027-01-14", "2027-01-15", "2027-02-01"),
     false,
+  );
+});
+
+test("Wochenwahl und Dauer im Saisoneditor", () => {
+  assert.equal(weekMonday("2027-01-03"), "2026-12-28");
+  assert.equal(weekMonday("2028-02-29"), "2028-02-28");
+  assert.equal(duration({ start: "2027-01-04", end: "2027-01-10" }), "1 Woche");
+  assert.equal(
+    duration({ start: "2027-01-04", end: "2027-01-17" }),
+    "2 Wochen",
   );
 });

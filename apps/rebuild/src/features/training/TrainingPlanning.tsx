@@ -1,6 +1,9 @@
+import { RowActionsMenu } from "@/components/layout/row-actions-menu";
+import { DropdownMenuItem } from "@/components/ui/dropdown-menu";
+
 import { useMemo, useState } from "react";
 import { useMutation, useQuery } from "convex/react";
-import { ChevronRight, Pencil, Plus, Sparkles, Trash2 } from "lucide-react";
+import { ChevronRight, ChevronLeft, Pencil, Plus, Trash2 } from "lucide-react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { ContentPanel, PageSection } from "@/components/layout/page-layout";
@@ -16,6 +19,8 @@ import type {
 } from "@/features/training/planningModel";
 import {
   dateLabel,
+  weekMonday,
+  duration,
   plainDate,
   plainDay,
 } from "@/features/training/planningDates";
@@ -26,12 +31,6 @@ import type { Id } from "../../../convex/_generated/dataModel";
 
 const day = plainDay;
 const asDate = plainDate;
-const kindOrder: Record<PlanKind, number> = {
-  SEASON: 0,
-  MACRO: 1,
-  MESO: 2,
-  MICRO: 3,
-};
 const nextKind: Partial<Record<PlanKind, PlanKind>> = {
   SEASON: "MACRO",
   MACRO: "MESO",
@@ -58,7 +57,6 @@ export function TrainingPlanning({
   selectedPlanId,
   onSelectionChange,
   planningWizard,
-  planningWizardStep,
   onPlanningWizardChange,
 }: {
   groupId: string;
@@ -81,20 +79,9 @@ export function TrainingPlanning({
   const [draft, setDraft] = useState<PlanDraft | null>(null);
   const [deleteTarget, setDeleteTarget] = useState<PlanNode | null>(null);
   const ordered = useMemo(() => {
-    const source = nodes ?? [];
-    const result: PlanNode[] = [];
-    const visit = (node: PlanNode) => {
-      result.push(node);
-      source
-        .filter((child) => child.parentId === node.id)
-        .sort((a, b) => a.startDate.localeCompare(b.startDate))
-        .forEach(visit);
-    };
-    source
-      .filter((node) => node.kind === "SEASON")
-      .sort((a, b) => kindOrder[a.kind] - kindOrder[b.kind])
-      .forEach(visit);
-    return result;
+    return [...(nodes ?? [])].sort((a, b) =>
+      a.startDate.localeCompare(b.startDate),
+    );
   }, [nodes]);
   const season = ordered.find((node) => node.kind === "SEASON");
   const selected = ordered.find((node) => node.id === selectedPlanId) ?? season;
@@ -113,36 +100,76 @@ export function TrainingPlanning({
       })()
     : [];
   const childKind = selected ? nextKind[selected.kind] : undefined;
-  function createChild() {
-    if (!selected || !childKind) return;
-    const startDate = selected.startDate;
-    let endDate = selected.endDate;
-    if (childKind === "MACRO")
-      endDate = asDate(Math.min(day(startDate) + 83, day(endDate)));
-    if (childKind === "MESO")
-      endDate = asDate(Math.min(day(startDate) + 27, day(endDate)));
-    if (childKind === "MICRO") {
-      const start = new Date(`${startDate}T00:00:00Z`);
-      start.setUTCDate(start.getUTCDate() + ((8 - start.getUTCDay()) % 7));
-      const monday = start.toISOString().slice(0, 10);
-      endDate = asDate(day(monday) + 6);
-      if (endDate > selected.endDate) {
-        toast.error(
-          "Der Mesozyklus muss eine vollständige Planwoche enthalten.",
-        );
-        return;
+  function nextDraft(): PlanDraft | null {
+    if (!selected || !childKind) return null;
+    let start = day(selected.startDate);
+    const last = day(selected.endDate);
+    for (const child of [...children, null]) {
+      if (childKind === "MICRO") {
+        const monday = day(weekMonday(asDate(start)));
+        start = monday < start ? monday + 7 : monday;
       }
-      setDraft({
-        parentId: selected.id,
-        kind: childKind,
-        startDate: monday,
-        endDate,
-      });
-      return;
+      const limit = Math.min(last, child ? day(child.startDate) - 1 : last);
+      if (limit - start >= (childKind === "MICRO" ? 6 : 0)) {
+        const length =
+          childKind === "MICRO" ? 7 : childKind === "MESO" ? 28 : 84;
+        return {
+          parentId: selected.id,
+          kind: childKind,
+          startDate: asDate(start),
+          endDate: asDate(Math.min(start + length - 1, limit)),
+        };
+      }
+      if (child) start = Math.max(start, day(child.endDate) + 1);
     }
-    setDraft({ parentId: selected.id, kind: childKind, startDate, endDate });
+    return null;
   }
-
+  const available = nextDraft();
+  function edit(node: PlanNode) {
+    setDraft({
+      nodeId: node.id,
+      expectedUpdatedAt: node.updatedAt,
+      parentId: node.parentId,
+      kind: node.kind,
+      startDate: node.startDate,
+      endDate: node.endDate,
+    });
+  }
+  function menu(node: PlanNode) {
+    return (
+      <RowActionsMenu label={"Aktionen für " + labelPlanNode(node, ordered)}>
+        {(node.id !== selected?.id || node.kind === "SEASON" || available) && (
+          <DropdownMenuItem onSelect={() => edit(node)}>
+            <Pencil aria-hidden />
+            Zeitraum bearbeiten
+          </DropdownMenuItem>
+        )}
+        {node.kind === "SEASON" && available?.kind === "MACRO" && (
+          <DropdownMenuItem onSelect={() => setDraft(available)}>
+            <Plus aria-hidden />
+            Makrozyklus anlegen
+          </DropdownMenuItem>
+        )}
+        <DropdownMenuItem
+          variant="destructive"
+          onSelect={() => setDeleteTarget(node)}
+        >
+          <Trash2 aria-hidden />
+          {labels[node.kind]} löschen
+        </DropdownMenuItem>
+      </RowActionsMenu>
+    );
+  }
+  const siblings = selected
+    ? ordered.filter((n) => n.kind === selected.kind)
+    : [];
+  const index = selected ? siblings.indexOf(selected) : -1;
+  const previous = siblings[index - 1],
+    next = siblings[index + 1];
+  const race = season?.highlights?.find(
+    (h) =>
+      selected && h.date >= selected.startDate && h.date <= selected.endDate,
+  );
   async function saveDraft(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
     if (!draft) return;
@@ -152,7 +179,7 @@ export function TrainingPlanning({
         ...draft,
       });
       setDraft(null);
-      onSelectionChange(nodeId);
+      if (!draft.nodeId) onSelectionChange(nodeId);
       toast.success(`${labels[draft.kind]} gespeichert`);
     } catch (error) {
       const code = error instanceof Error ? error.message : "";
@@ -203,227 +230,154 @@ export function TrainingPlanning({
         groupId={groupId}
         season={season}
         existingNodes={ordered.filter((node) => node.kind !== "SEASON")}
-        step={planningWizardStep ?? "setup"}
-        onStepChange={(step) =>
-          onPlanningWizardChange("periodization", step, season.id)
-        }
         onClose={() => onPlanningWizardChange(undefined, undefined, season.id)}
       />
     );
   }
 
   return (
-    <PageSection
-      id="training-group-planning"
-      title="Planung"
-      actions={
-        season && (
-          <span className="text-sm font-semibold text-ink-soft">
-            {dateLabel(season.startDate)} – {dateLabel(season.endDate)}
-          </span>
-        )
-      }
-    >
-      <ContentPanel padded={false}>
-        {!nodes ? (
-          <p className="p-5 text-sm text-ink-soft" role="status">
-            Planung wird geladen …
-          </p>
-        ) : !season ? (
-          <div className="flex flex-wrap items-center justify-between gap-3 p-5">
-            <p className="text-sm text-ink-soft">
-              Für diese Gruppe ist noch keine Saison angelegt.
-            </p>
-            <Button
-              onClick={() =>
-                setDraft({
-                  parentId: null,
-                  kind: "SEASON",
-                  startDate: `${groupYear}-01-01`,
-                  endDate: `${groupYear}-12-31`,
-                })
-              }
-            >
-              <Plus aria-hidden="true" /> Saison anlegen
-            </Button>
-          </div>
-        ) : (
-          <div className="grid min-h-[420px] lg:grid-cols-[250px_minmax(0,1fr)]">
+    <section aria-label="Saisonplanung" className="space-y-3">
+      {!nodes ? (
+        <p role="status">Planung wird geladen …</p>
+      ) : !season || !selected ? (
+        <Button
+          onClick={() =>
+            setDraft({
+              parentId: null,
+              kind: "SEASON",
+              startDate: groupYear + "-01-01",
+              endDate: groupYear + "-12-31",
+            })
+          }
+        >
+          <Plus aria-hidden />
+          Saison anlegen
+        </Button>
+      ) : (
+        <>
+          {lineage.length > 1 && (
             <nav
-              aria-label="Planungshierarchie"
-              className="border-b-2 border-ink/15 p-3 lg:border-b-0 lg:border-r-2"
+              aria-label="Planungspfad"
+              className="flex flex-wrap items-center gap-1 text-sm"
             >
-              <div className="mb-2 flex items-center justify-between px-2 py-1">
-                <span className="text-xs font-bold uppercase tracking-wide text-ink-soft">
-                  {ordered.length} Planungen
+              {lineage.slice(0, -1).map((n) => (
+                <span className="flex items-center gap-1" key={n.id}>
+                  <button
+                    className="py-2 font-semibold underline underline-offset-4"
+                    onClick={() => onSelectionChange(n.id)}
+                  >
+                    {labelPlanNode(n, ordered)}
+                  </button>
+                  <ChevronRight aria-hidden className="size-3" />
                 </span>
-              </div>
-              <ol className="space-y-1">
-                {ordered.map((node) => {
-                  const depth = kindOrder[node.kind];
-                  return (
-                    <li key={node.id}>
-                      <button
-                        type="button"
-                        aria-current={
-                          selected?.id === node.id ? "page" : undefined
-                        }
-                        onClick={() => onSelectionChange(node.id)}
-                        className={`flex min-h-10 w-full items-center gap-2 rounded-md px-2 text-left text-sm font-semibold hover:bg-lime/50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink ${selected?.id === node.id ? "bg-lime" : ""}`}
-                        style={{ paddingLeft: `${8 + depth * 14}px` }}
-                      >
-                        <ChevronRight
-                          aria-hidden="true"
-                          className="size-3 shrink-0"
-                        />
-                        <span className="min-w-0 flex-1 truncate">
-                          {labelPlanNode(node, ordered)}
-                        </span>
-                      </button>
-                    </li>
-                  );
-                })}
-              </ol>
+              ))}
             </nav>
-            <section
-              className="min-w-0 p-4 sm:p-6"
-              aria-labelledby="planning-detail-title"
-            >
-              <div className="flex flex-wrap items-start justify-between gap-3">
-                <div>
-                  <p className="mb-1 text-xs font-bold uppercase tracking-wide text-ink-soft">
-                    {lineage
-                      .map((node) => labelPlanNode(node, ordered))
-                      .join(" / ")}
-                  </p>
-                  <h3 id="planning-detail-title" className="text-xl font-black">
-                    {selected ? labelPlanNode(selected, ordered) : "Saison"}
-                  </h3>
-                  {selected && (
-                    <p className="mt-1 text-sm font-semibold text-ink-soft">
-                      {dateLabel(selected.startDate)} –{" "}
-                      {dateLabel(selected.endDate)}
-                    </p>
-                  )}
-                </div>
-                <div className="flex flex-wrap gap-2">
-                  {selected?.kind === "SEASON" && (
-                    <Button
-                      size="sm"
-                      onClick={() =>
-                        onPlanningWizardChange(
-                          "periodization",
-                          "setup",
-                          season?.id,
-                        )
-                      }
-                    >
-                      <Sparkles aria-hidden="true" /> Saison periodisieren
-                    </Button>
-                  )}
-                  {selected && (
-                    <Button
-                      variant="outline"
-                      size="sm"
-                      onClick={() =>
-                        setDraft({
-                          nodeId: selected.id,
-                          expectedUpdatedAt: selected.updatedAt,
-                          parentId: selected.parentId,
-                          kind: selected.kind,
-                          startDate: selected.startDate,
-                          endDate: selected.endDate,
-                        })
-                      }
-                    >
-                      <Pencil aria-hidden="true" /> Bearbeiten
-                    </Button>
-                  )}
-                  {selected && (
+          )}
+          <PageSection
+            id="training-group-planning"
+            title={labelPlanNode(selected, ordered)}
+            actions={
+              <>
+                {siblings.length > 1 && (
+                  <>
                     <Button
                       variant="ghost"
                       size="icon-sm"
-                      aria-label={`${labelPlanNode(selected, ordered)} löschen`}
-                      title="Zyklus löschen"
-                      onClick={() => setDeleteTarget(selected)}
+                      aria-label="Vorheriger Zeitraum"
+                      disabled={!previous}
+                      onClick={() => previous && onSelectionChange(previous.id)}
                     >
-                      <Trash2 aria-hidden="true" className="size-4" />
+                      <ChevronLeft />
                     </Button>
-                  )}
-                  {childKind && selected?.kind !== "SEASON" && (
-                    <Button size="sm" onClick={createChild}>
-                      <Plus aria-hidden="true" />
-                      {labels[childKind]}
+                    <Button
+                      variant="ghost"
+                      size="icon-sm"
+                      aria-label="Nächster Zeitraum"
+                      disabled={!next}
+                      onClick={() => next && onSelectionChange(next.id)}
+                    >
+                      <ChevronRight />
                     </Button>
+                  </>
+                )}
+                {menu(selected)}
+                {selected.kind === "SEASON" ? (
+                  <Button
+                    size="sm"
+                    onClick={() =>
+                      onPlanningWizardChange(
+                        "periodization",
+                        "setup",
+                        season.id,
+                      )
+                    }
+                  >
+                    {children.length ? "Saison bearbeiten" : "Saison planen"}
+                  </Button>
+                ) : available ? (
+                  <Button size="sm" onClick={() => setDraft(available)}>
+                    <Plus aria-hidden />
+                    {labels[available.kind]}
+                  </Button>
+                ) : (
+                  <Button
+                    size="sm"
+                    variant="outline"
+                    onClick={() => edit(selected)}
+                  >
+                    Bearbeiten
+                  </Button>
+                )}
+              </>
+            }
+          >
+            <ContentPanel padded={false}>
+              <div className="flex flex-wrap items-center justify-between gap-2 border-b border-ink/15 bg-paper/60 px-4 py-3 text-sm font-bold">
+                <span>
+                  {dateLabel(selected.startDate)} –{" "}
+                  {dateLabel(selected.endDate)}
+                </span>
+                <span className="text-ink-soft">
+                  {duration({
+                    start: selected.startDate,
+                    end: selected.endDate,
+                  })}
+                </span>
+                {selected.kind === "SEASON" &&
+                  (season.trainingStage || season.distanceProfile) && (
+                    <span>
+                      {[season.trainingStage, season.distanceProfile]
+                        .filter(Boolean)
+                        .join(" · ")}
+                    </span>
                   )}
-                </div>
+                {race && selected.kind !== "SEASON" && (
+                  <span>
+                    {race.title || "Hauptwettkampf"} · {dateLabel(race.date)}
+                  </span>
+                )}
               </div>
-              <PlanningTimeline
-                selected={selected}
-                children={children}
-                nodes={ordered}
-                onSelect={onSelectionChange}
-              />
-              {children.length > 0 && (
-                <div className="mt-6">
-                  <h4 className="mb-2 text-sm font-extrabold">
-                    {labels[children[0]!.kind]} · {children.length}
-                  </h4>
-                  <ul className="divide-y divide-ink/15">
-                    {children.map((node) => (
-                      <li
-                        key={node.id}
-                        className="flex items-center gap-3 py-3"
-                      >
-                        <button
-                          type="button"
-                          className="min-w-0 flex-1 text-left"
-                          onClick={() => onSelectionChange(node.id)}
-                        >
-                          <span className="block font-bold">
-                            {labelPlanNode(node, ordered)}
-                            {node.highlightDate &&
-                              ` · ${season?.highlights?.find((item) => item.date === node.highlightDate)?.title || "Hauptwettkampf"} am ${dateLabel(node.highlightDate)}`}
-                          </span>
-                          <span className="text-sm text-ink-soft">
-                            {dateLabel(node.startDate)} –{" "}
-                            {dateLabel(node.endDate)}
-                          </span>
-                        </button>
-                        <Button
-                          variant="ghost"
-                          size="icon-sm"
-                          aria-label={`${labelPlanNode(node, ordered)} bearbeiten`}
-                          onClick={() =>
-                            setDraft({
-                              nodeId: node.id,
-                              expectedUpdatedAt: node.updatedAt,
-                              parentId: node.parentId,
-                              kind: node.kind,
-                              startDate: node.startDate,
-                              endDate: node.endDate,
-                            })
-                          }
-                        >
-                          <Pencil aria-hidden="true" className="size-4" />
-                        </Button>
-                        <Button
-                          variant="ghost"
-                          size="icon-sm"
-                          aria-label={`${labelPlanNode(node, ordered)} löschen`}
-                          onClick={() => setDeleteTarget(node)}
-                        >
-                          <Trash2 aria-hidden="true" className="size-4" />
-                        </Button>
-                      </li>
-                    ))}
-                  </ul>
-                </div>
+              {children.length || selected.kind === "MICRO" ? (
+                <PlanningTimeline
+                  selected={selected}
+                  children={children}
+                  nodes={ordered}
+                  onSelect={onSelectionChange}
+                  actions={menu}
+                />
+              ) : (
+                <p className="p-5 text-sm text-ink-soft">
+                  {selected.kind === "SEASON"
+                    ? "Noch keine Hauptwettkämpfe geplant."
+                    : selected.kind === "MACRO"
+                      ? "Noch keine Trainingsphasen."
+                      : "Noch keine Wochen geplant."}
+                </p>
               )}
-            </section>
-          </div>
-        )}
-      </ContentPanel>
+            </ContentPanel>
+          </PageSection>
+        </>
+      )}
       <PlanningDialogs
         draft={draft}
         onDraftChange={setDraft}
@@ -454,6 +408,6 @@ export function TrainingPlanning({
             );
         }}
       />
-    </PageSection>
+    </section>
   );
 }
