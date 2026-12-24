@@ -193,6 +193,18 @@ export default defineSchema({
     ),
     startDate: v.optional(v.string()),
     endDate: v.optional(v.string()),
+    highlightDate: v.optional(v.string()),
+    transitionWeeks: v.optional(v.number()),
+    mesocycleType: v.optional(
+      v.union(
+        v.literal("INTRODUCTION"),
+        v.literal("BASE"),
+        v.literal("PREPARATION"),
+        v.literal("COMPETITION"),
+        v.literal("TRANSITION"),
+      ),
+    ),
+    occurrence: v.optional(v.number()),
     highlights: v.optional(
       v.array(
         v.object({

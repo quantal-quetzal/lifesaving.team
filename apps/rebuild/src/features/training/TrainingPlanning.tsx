@@ -62,11 +62,21 @@ export function TrainingPlanning({
   groupYear,
   selectedPlanId,
   onSelectionChange,
+  planningWizard,
+  planningWizardStep,
+  onPlanningWizardChange,
 }: {
   groupId: string;
   groupYear: number;
   selectedPlanId: string | undefined;
   onSelectionChange: (planId: string | undefined) => void;
+  planningWizard: "periodization" | undefined;
+  planningWizardStep: "setup" | "review" | undefined;
+  onPlanningWizardChange: (
+    wizard: "periodization" | undefined,
+    step?: "setup" | "review",
+    planId?: string,
+  ) => void;
 }) {
   const nodes = useQuery(api.training.listPlanNodes, {
     groupId: groupId as Id<"trainingGroups">,
@@ -75,7 +85,6 @@ export function TrainingPlanning({
   const deletePlanNode = useMutation(api.training.deletePlanNode);
   const [draft, setDraft] = useState<PlanDraft | null>(null);
   const [deleteTarget, setDeleteTarget] = useState<PlanNode | null>(null);
-  const [macroWizardOpen, setMacroWizardOpen] = useState(false);
   const ordered = useMemo(() => {
     const source = nodes ?? [];
     const result: PlanNode[] = [];
@@ -165,6 +174,47 @@ export function TrainingPlanning({
                 : "Planungszeitraum konnte nicht gespeichert werden.";
       toast.error(message);
     }
+  }
+
+  if (planningWizard === "periodization") {
+    if (!nodes)
+      return (
+        <PageSection id="training-group-planning" title="Saison periodisieren">
+          <ContentPanel padded>
+            <p className="text-sm text-ink-soft" role="status">
+              Planung wird geladen …
+            </p>
+          </ContentPanel>
+        </PageSection>
+      );
+    if (!season)
+      return (
+        <PageSection id="training-group-planning" title="Planung">
+          <ContentPanel padded>
+            <p className="text-sm">Lege zuerst eine Saison an.</p>
+            <Button
+              className="mt-3"
+              variant="outline"
+              onClick={() => onPlanningWizardChange(undefined)}
+            >
+              Zur Planung
+            </Button>
+          </ContentPanel>
+        </PageSection>
+      );
+    return (
+      <MacroPlanningWizard
+        key={season.id}
+        groupId={groupId}
+        season={season}
+        existingNodes={ordered.filter((node) => node.kind !== "SEASON")}
+        step={planningWizardStep ?? "setup"}
+        onStepChange={(step) =>
+          onPlanningWizardChange("periodization", step, season.id)
+        }
+        onClose={() => onPlanningWizardChange(undefined, undefined, season.id)}
+      />
+    );
   }
 
   return (
@@ -263,7 +313,16 @@ export function TrainingPlanning({
                 </div>
                 <div className="flex gap-2">
                   {selected?.kind === "SEASON" && (
-                    <Button size="sm" onClick={() => setMacroWizardOpen(true)}>
+                    <Button
+                      size="sm"
+                      onClick={() =>
+                        onPlanningWizardChange(
+                          "periodization",
+                          "setup",
+                          season?.id,
+                        )
+                      }
+                    >
                       <Sparkles aria-hidden="true" /> Makrozyklen planen
                     </Button>
                   )}
@@ -397,17 +456,6 @@ export function TrainingPlanning({
             );
         }}
       />
-      {macroWizardOpen && season && (
-        <MacroPlanningWizard
-          key={season.id}
-          groupId={groupId}
-          season={season}
-          existingMacros={ordered.filter(
-            (node) => node.kind === "MACRO" && node.parentId === season.id,
-          )}
-          onClose={() => setMacroWizardOpen(false)}
-        />
-      )}
     </PageSection>
   );
 }

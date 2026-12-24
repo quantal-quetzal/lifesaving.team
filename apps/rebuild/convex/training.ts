@@ -7,7 +7,8 @@ import {
   isValidPlainDate,
   rangesOverlap,
 } from "./lib/trainingPlanning";
-import type { Id } from "./_generated/dataModel";
+import type { Doc, Id } from "./_generated/dataModel";
+import { generateSeason } from "../src/features/training/seasonPeriodization";
 
 const planKinds = ["SEASON", "MACRO", "MESO", "MICRO"] as const;
 type PlanKind = (typeof planKinds)[number];
@@ -141,6 +142,20 @@ export const listPlanNodes = query({
         node.startDate ?? (node.kind === "SEASON" ? fallbackStart : ""),
       endDate: node.endDate ?? (node.kind === "SEASON" ? fallbackEnd : ""),
       updatedAt: node.updatedAt,
+      ...(node.kind === "MACRO"
+        ? {
+            ...(node.highlightDate ? { highlightDate: node.highlightDate } : {}),
+            ...(node.transitionWeeks !== undefined
+              ? { transitionWeeks: node.transitionWeeks }
+              : {}),
+          }
+        : {}),
+      ...(node.kind === "MESO"
+        ? {
+            ...(node.mesocycleType ? { mesocycleType: node.mesocycleType } : {}),
+            ...(node.occurrence !== undefined ? { occurrence: node.occurrence } : {}),
+          }
+        : {}),
       ...(node.kind === "SEASON"
         ? {
             highlights: (node.highlights ?? []).map((highlight) => ({
@@ -501,6 +516,135 @@ export const saveMacroPlan = mutation({
       if (!keptIds.has(macro._id))
         await ctx.db.delete("trainingPlans", macro._id);
     return result;
+  },
+});
+
+export const saveSeasonPeriodization = mutation({
+  args: {
+    groupId: v.id("trainingGroups"),
+    seasonId: v.id("trainingPlans"),
+    expectedUpdatedAt: v.number(),
+    expectedNodes: v.array(
+      v.object({ id: v.id("trainingPlans"), updatedAt: v.number() }),
+    ),
+    startDate: v.string(),
+    highlights: v.array(
+      v.object({ title: v.string(), date: v.string() }),
+    ),
+    replaceExisting: v.boolean(),
+  },
+  handler: async (ctx, input) => {
+    const group = await ctx.db.get(input.groupId);
+    const season = await ctx.db.get(input.seasonId);
+    if (
+      !group ||
+      !season ||
+      season.groupId !== input.groupId ||
+      season.organizationId !== group.organizationId ||
+      season.kind !== "SEASON" ||
+      season.parentId !== null
+    )
+      planError("TRAINING_SEASON_NOT_FOUND");
+    await requireMembership(ctx, group.organizationId);
+    if (season.updatedAt !== input.expectedUpdatedAt)
+      planError("PLAN_CHANGED_SINCE_OPEN");
+
+    const generated = generateSeason({
+      start: input.startDate,
+      highlights: input.highlights.map(({ date }) => date),
+    });
+    if (!generated.data) planError("INVALID_PERIODIZATION");
+    const highlights = input.highlights
+      .map(({ title, date }) => ({ title: normalizeRequiredName(title), date }))
+      .filter((item): item is { title: string; date: string } => Boolean(item.title))
+      .sort((a, b) => a.date.localeCompare(b.date));
+    if (highlights.length !== input.highlights.length)
+      planError("INVALID_PERIODIZATION");
+
+    const descendants: Doc<"trainingPlans">[] = [];
+    let parents: Id<"trainingPlans">[] = [season._id];
+    while (parents.length) {
+      const children = await Promise.all(
+        parents.map((parentId) =>
+          ctx.db
+            .query("trainingPlans")
+            .withIndex("by_group_and_parent", (q) =>
+              q.eq("groupId", input.groupId).eq("parentId", parentId),
+            )
+            .collect(),
+        ),
+      );
+      const level = children.flat();
+      descendants.push(...level);
+      parents = level.map((node) => node._id);
+    }
+    if (
+      input.expectedNodes.length !== descendants.length ||
+      input.expectedNodes.some((expected) => {
+        const current = descendants.find((node) => node._id === expected.id);
+        return !current || current.updatedAt !== expected.updatedAt;
+      })
+    )
+      planError("PLAN_CHANGED_SINCE_OPEN");
+    if (descendants.length && !input.replaceExisting)
+      planError("PERIODIZATION_REPLACE_CONFIRMATION_REQUIRED");
+
+    const now = Date.now();
+    await ctx.db.patch("trainingPlans", season._id, {
+      startDate: generated.data.start,
+      endDate: generated.data.end,
+      highlights,
+      updatedAt: now,
+    });
+    for (const node of descendants) await ctx.db.delete("trainingPlans", node._id);
+
+    let macroCount = 0;
+    let mesoCount = 0;
+    let microCount = 0;
+    for (const macro of generated.data.macrocycles) {
+      macroCount += 1;
+      const macroId = await ctx.db.insert("trainingPlans", {
+        organizationId: group.organizationId,
+        groupId: input.groupId,
+        parentId: season._id,
+        kind: "MACRO",
+        startDate: macro.start,
+        endDate: macro.end,
+        highlightDate: macro.highlight,
+        transitionWeeks: macro.transitionWeeks,
+        createdAt: now,
+        updatedAt: now,
+      });
+      for (const meso of macro.mesocycles) {
+        mesoCount += 1;
+        const mesoId = await ctx.db.insert("trainingPlans", {
+          organizationId: group.organizationId,
+          groupId: input.groupId,
+          parentId: macroId,
+          kind: "MESO",
+          startDate: meso.start,
+          endDate: meso.end,
+          mesocycleType: meso.type,
+          occurrence: meso.occurrence,
+          createdAt: now,
+          updatedAt: now,
+        });
+        for (const micro of meso.microcycles) {
+          microCount += 1;
+          await ctx.db.insert("trainingPlans", {
+            organizationId: group.organizationId,
+            groupId: input.groupId,
+            parentId: mesoId,
+            kind: "MICRO",
+            startDate: micro.start,
+            endDate: micro.end,
+            createdAt: now,
+            updatedAt: now,
+          });
+        }
+      }
+    }
+    return { macroCount, mesoCount, microCount, seasonEnd: generated.data.end };
   },
 });
 

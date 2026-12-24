@@ -17,4 +17,16 @@ test("deep links preserve Kader and Trainingsgruppen year state through sign-in"
   expect(
     await page.evaluate(() => sessionStorage.getItem("workspaceReturnPath")),
   ).toBe("/training/gruppen-id?year=2028&plan=plan-id");
+
+  await page.goto(
+    "/training/gruppen-id?year=2028&wizard=periodization&wizardStep=review",
+  );
+  await expect(page).toHaveURL(
+    /\/training\/gruppen-id\?year=2028&wizard=periodization&wizardStep=review$/,
+  );
+  expect(
+    await page.evaluate(() => sessionStorage.getItem("workspaceReturnPath")),
+  ).toBe(
+    "/training/gruppen-id?year=2028&wizard=periodization&wizardStep=review",
+  );
 });

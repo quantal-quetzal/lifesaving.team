@@ -63,9 +63,16 @@ type Props = {
   year: number;
   selectedGroupId: string | null;
   selectedPlanId?: string;
+  planningWizard?: "periodization";
+  planningWizardStep?: "setup" | "review";
   onYearChange: (year: number) => void;
   onSelectionChange: (groupId: string | null, year: number) => void;
   onPlanSelectionChange: (planId: string | undefined) => void;
+  onPlanningWizardChange: (
+    wizard: "periodization" | undefined,
+    step?: "setup" | "review",
+    planId?: string,
+  ) => void;
 };
 
 export function TrainingGroupsPage({
@@ -74,9 +81,12 @@ export function TrainingGroupsPage({
   year,
   selectedGroupId,
   selectedPlanId,
+  planningWizard,
+  planningWizardStep,
   onYearChange,
   onSelectionChange,
   onPlanSelectionChange,
+  onPlanningWizardChange,
 }: Props) {
   const currentYear = new Date().getFullYear();
   const groups = useQuery(api.training.listGroups, {
@@ -159,6 +169,44 @@ export function TrainingGroupsPage({
           Löschen
         </DropdownMenuItem>
       </RowActionsMenu>
+    );
+  }
+
+  if (planningWizard === "periodization") {
+    if (!groups)
+      return (
+        <PageLayout>
+          <p className="p-5 text-sm text-ink-soft" role="status">
+            Trainingsplanung wird geladen …
+          </p>
+        </PageLayout>
+      );
+    if (!group)
+      return (
+        <PageLayout>
+          <p className="p-5 text-sm text-ink-soft" role="status">
+            Trainingsgruppe nicht gefunden.
+          </p>
+          <Button
+            variant="outline"
+            onClick={() => onSelectionChange(null, year)}
+          >
+            Zur Trainingsgruppe
+          </Button>
+        </PageLayout>
+      );
+    return (
+      <PageLayout>
+        <TrainingPlanning
+          groupId={group.id}
+          groupYear={group.year}
+          selectedPlanId={selectedPlanId}
+          onSelectionChange={onPlanSelectionChange}
+          planningWizard={planningWizard}
+          planningWizardStep={planningWizardStep}
+          onPlanningWizardChange={onPlanningWizardChange}
+        />
+      </PageLayout>
     );
   }
 
@@ -255,6 +303,9 @@ export function TrainingGroupsPage({
             groupYear={group.year}
             selectedPlanId={selectedPlanId}
             onSelectionChange={onPlanSelectionChange}
+            planningWizard={planningWizard}
+            planningWizardStep={planningWizardStep}
+            onPlanningWizardChange={onPlanningWizardChange}
           />
           <AddSquadMembersDialog
             contextLabel="Trainingsgruppe"

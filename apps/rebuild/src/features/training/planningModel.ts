@@ -9,6 +9,12 @@ export const planLabels = {
 } as const;
 
 export type PlanKind = keyof typeof planLabels;
+export type MesocycleType =
+  | "INTRODUCTION"
+  | "BASE"
+  | "PREPARATION"
+  | "COMPETITION"
+  | "TRANSITION";
 export type SeasonHighlight = {
   title: string;
   date: string;
@@ -21,6 +27,10 @@ export type PlanNode = {
   startDate: string;
   endDate: string;
   updatedAt: number;
+  highlightDate?: string;
+  transitionWeeks?: number;
+  mesocycleType?: MesocycleType;
+  occurrence?: number;
   highlights?: SeasonHighlight[];
 };
 export type PlanDraft = {
@@ -36,6 +46,16 @@ export function labelPlanNode(node: PlanNode, nodes: PlanNode[]) {
   if (node.kind === "SEASON")
     return `Saison ${node.startDate.slice(0, 4)}${node.startDate.slice(0, 4) !== node.endDate.slice(0, 4) ? `–${node.endDate.slice(0, 4)}` : ""}`;
   if (node.kind === "MICRO") return isoWeekLabel(node.startDate);
+  if (node.kind === "MESO" && node.mesocycleType) {
+    const short = {
+      INTRODUCTION: "EZ",
+      BASE: "GZ",
+      PREPARATION: "VZ",
+      COMPETITION: "WZ",
+      TRANSITION: "ÜZ",
+    }[node.mesocycleType];
+    return `${short}${node.occurrence ?? 1}`;
+  }
   const index =
     nodes
       .filter(

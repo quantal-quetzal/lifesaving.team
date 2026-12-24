@@ -10,6 +10,12 @@ export const Route = createFileRoute("/training/$groupId")({
         ? { year }
         : {}),
       ...(typeof search.plan === "string" ? { plan: search.plan } : {}),
+      ...(search.wizard === "periodization"
+        ? { wizard: "periodization" as const }
+        : {}),
+      ...(search.wizardStep === "setup" || search.wizardStep === "review"
+        ? { wizardStep: search.wizardStep as "setup" | "review" }
+        : {}),
     };
   },
   component: TrainingGroupRoute,
@@ -17,10 +23,18 @@ export const Route = createFileRoute("/training/$groupId")({
 
 function TrainingGroupRoute() {
   const { groupId } = Route.useParams();
-  const { year = new Date().getFullYear(), plan } = Route.useSearch();
+  const { year = new Date().getFullYear(), plan, wizard, wizardStep } =
+    Route.useSearch();
   return (
     <WorkspaceRouteView
-      route={{ section: "training", groupId, year, planId: plan }}
+      route={{
+        section: "training",
+        groupId,
+        year,
+        planId: plan,
+        wizard,
+        wizardStep,
+      }}
     />
   );
 }

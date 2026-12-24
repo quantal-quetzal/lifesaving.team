@@ -1,6 +1,6 @@
 # Trainingsgruppen und Trainingsplanung
 
-**Status:** Gruppen, Mitglieder und die Planungs-Hierarchie Saison → Makro → Meso → Mikro sind in der Rebuild-App umgesetzt. Der Saison-Highlight-Wizard schlägt Makrozyklen vor und öffnet einen grafischen Editor. Trainingsinhalte unterhalb der Planwoche bleiben ein eigener Folge-Slice. Legacy-Planungsdaten bleiben bis zur gesonderten Mappingentscheidung unverändert archiviert.
+**Status:** Gruppen, Mitglieder und die Planungs-Hierarchie Saison → Makro → Meso → Mikro sind in der Rebuild-App umgesetzt. Die Saison wird aus Hauptwettkämpfen automatisch periodisiert; ein eigener, URL-adressierbarer Wizard prüft und übernimmt Makro-, Meso- und Mikrozyklen gemeinsam. Trainingsinhalte unterhalb der Planwoche bleiben ein eigener Folge-Slice. Legacy-Planungsdaten bleiben bis zur gesonderten Mappingentscheidung unverändert archiviert.
 
 ## Ziel und Begriffe
 
@@ -43,9 +43,10 @@ Die Hierarchie kommt **nicht** in die globale App-Navigation. Global bleibt gena
 - Labels werden abgeleitet: Saison aus Zeitraum, Makro/Meso aus Zeitraum, Mikro aus Kalenderwoche, Training aus Datum und Startzeit, sobald Startzeit fachlich nötig ist. Keine Pflichtfelder `Titel`, `Beschreibung` oder `Notizen` nur zur Beschriftung der Baumknoten.
 
 - Saisonübersicht zeigt Zeitraum, Mitgliederzahl, Makrozyklen und deren Datumsbänder. Das Timeline-Fenster wächst mit den Makrozyklen, auch wenn sie vor der Saison beginnen oder danach enden.
-- **Saisonhighlights zur Makrozyklusplanung** sind benannte Stichtage innerhalb der Saison. Makrozyklen werden nur aus diesen Highlights vorgeschlagen; ohne Highlights wird kein Zyklus automatisch erzeugt. Sonstige Ereignisarten bleiben aus diesem Slice heraus.
-- Makrozyklen werden aus der Saisonübersicht über diesen Wizard geplant; ein paralleler direkter „Makrozyklus anlegen“-Einstieg entfällt.
-- Die Einteilung folgt der bisherigen Coach-Logik (`src/client/coach/macroTimeline.ts`): das Planungsfenster beginnt am Montag 15 Wochen vor dem ersten Highlight und endet am Sonntag zwei Wochen nach dem letzten. Jeder Highlight-Stichtag bildet eine Grenze am folgenden Sonntag; die Makros decken das Fenster lückenlos ab. Eng beieinanderliegende Highlights erzeugen keine überlappenden Zyklen. Die Vorschau zeigt Highlights und Makros auf einer Zeitachse; Zeiträume lassen sich ändern, Zyklen entfernen und vor Übernahme prüfen.
+- **Saisonhighlights zur Makrozyklusplanung** sind benannte Stichtage innerhalb der Planung. Makrozyklen werden nur aus diesen Highlights erzeugt; ohne Highlights wird kein Zyklus angelegt. Sonstige Ereignisarten bleiben aus diesem Slice heraus.
+- Die mehrstufige Planung öffnet als eigene Seite innerhalb des Gruppenbereichs, nicht als Dialog. `wizard` und `wizardStep` liegen im URL-Query-State; Abbrechen oder Zurück führt zur Gruppe und erhält den ausgewählten Saisonkontext. Die Vorschau zeigt Zeitachse, Makros und deren EZ/GZ/VZ/WZ/ÜZ-Phasen, bevor sie übernommen werden.
+- Die Geschäftslogik liegt rein und testbar in `apps/rebuild/src/features/training/seasonPeriodization.ts` und folgt `docs/TRAININGSPLANUNG_KONZEPT.md`: Start auf Montag normalisieren, Highlights nach Kalenderwoche sortieren, einen Makrozyklus pro Highlight anlegen, Übergänge bei engem Abstand kürzen und mindestens vier Wochen je Makrozyklus sicherstellen. Jeder Makrozyklus erhält eine Meso-Aufteilung einschließlich genau einer WZ im Highlight-Fenster; jede Meso-Aufteilung besteht aus vollständigen ISO-Planwochen. Sommer-/Jahresgrenzen sind kalenderbasiert und timezonefrei.
+- Die Übernahme ist eine einzelne Convex-Mutation mit Membership- und Revisionsprüfung. Bestehende Nachfahren werden nur nach expliziter Bestätigung ersetzt; Highlights und generierte Makro-, Meso- und Mikrozyklen werden atomar gespeichert.
 - Makrodetail zeigt Mesozyklen als geordnete Liste/Timeline.
 - Mesodetail zeigt Planwochen mit Startdatum, Wochenziel und vorhandenen Trainingseinheiten.
 - Mikrodetail zeigt die Woche Montag bis Sonntag und konkrete Trainingseinheiten in zeitlicher Reihenfolge.
@@ -108,7 +109,7 @@ Die Jahresgruppe selbst ist die Mitgliederliste dieser Saison. Eine separate Sai
 
 1. **Gruppe und Mitglieder (umgesetzt)**: Jahresgruppe anlegen/bearbeiten/löschen, Mehrfachzuordnung und Mitgliederverwaltung.
 2. **Jahresübernahme (umgesetzt)**: neue Gruppe samt Saison fürs aktuelle oder nächste Jahr erzeugen und Mitglieder kopieren.
-3. **Saison, Makro, Meso und Mikro**: umgesetzt mit Datums-CRUD, URL-ausgewähltem Knoten, Highlight-Wizard, automatischem Makrovorschlag, grafischer Makro-Timeline, Hierarchieprüfung, Jahreswechsel und geschütztem Unterzyklus-Löschen.
+3. **Saison, Makro, Meso und Mikro**: umgesetzt mit Datums-CRUD, URL-ausgewähltem Knoten, automatischer Periodisierung aus Highlights, eigener Wizard-Unterseite, Zeitachsen-Vorschau, kompletter Hierarchieerzeugung, Kalenderwochenprüfung, Jahreswechsel und geschütztem Ersetzen/Löschen.
 4. **Trainingseinheiten**: CRUD innerhalb Mikrozyklus, Datum/Dauer/Inhalt validieren.
 5. **Planungsqualität**: Konflikt- und Revisionstests, Tastatur-/Responsive-Prüfung aller betroffenen Ebenen.
 6. **Legacy-Abgleich**: `TrainingPlanningProject.snapshot` und alte Trainingsmodelle nur gegen isolierte Kopie inventarisieren; explizite Feldzuordnung und Archivbeleg, keine automatische Übernahme in die neue Hierarchie.
