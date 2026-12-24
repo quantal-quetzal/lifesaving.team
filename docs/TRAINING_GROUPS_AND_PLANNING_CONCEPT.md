@@ -43,7 +43,7 @@ Die Hierarchie kommt **nicht** in die globale App-Navigation. Global bleibt gena
 - Labels werden abgeleitet: Saison aus Zeitraum, Makro/Meso aus Zeitraum, Mikro aus Kalenderwoche, Training aus Datum und Startzeit, sobald Startzeit fachlich nötig ist. Keine Pflichtfelder `Titel`, `Beschreibung` oder `Notizen` nur zur Beschriftung der Baumknoten.
 
 - Saisonübersicht zeigt Zeitraum, Mitgliederzahl, Makrozyklen und deren Datumsbänder. Das Timeline-Fenster wächst mit den Makrozyklen, auch wenn sie vor der Saison beginnen oder danach enden.
-- **Saisonhighlights zur Makrozyklusplanung** sind benannte Stichtage innerhalb der Planung. Makrozyklen werden nur aus diesen Highlights erzeugt; ohne Highlights wird kein Zyklus angelegt. Sonstige Ereignisarten bleiben aus diesem Slice heraus.
+- **Saisonhighlights zur Makrozyklusplanung** sind Stichtage mit optionalem Namen. Makrozyklen werden nur aus diesen Highlights erzeugt; ohne Highlights wird kein Zyklus angelegt. Sonstige Ereignisarten bleiben aus diesem Slice heraus.
 - Die mehrstufige Planung öffnet als eigene Seite innerhalb des Gruppenbereichs, nicht als Dialog. `wizard` und `wizardStep` liegen im URL-Query-State; Abbrechen oder Zurück führt zur Gruppe und erhält den ausgewählten Saisonkontext. Die Vorschau zeigt Zeitachse, Makros und deren EZ/GZ/VZ/WZ/ÜZ-Phasen, bevor sie übernommen werden.
 - Die Geschäftslogik liegt rein und testbar in `apps/rebuild/src/features/training/seasonPeriodization.ts` und folgt `docs/TRAININGSPLANUNG_KONZEPT.md`: Start auf Montag normalisieren, Highlights nach Kalenderwoche sortieren, einen Makrozyklus pro Highlight anlegen, Übergänge bei engem Abstand kürzen und mindestens vier Wochen je Makrozyklus sicherstellen. Jeder Makrozyklus erhält eine Meso-Aufteilung einschließlich genau einer WZ im Highlight-Fenster; jede Meso-Aufteilung besteht aus vollständigen ISO-Planwochen. Sommer-/Jahresgrenzen sind kalenderbasiert und timezonefrei.
 - Die Übernahme ist eine einzelne Convex-Mutation mit Membership- und Revisionsprüfung. Bestehende Nachfahren werden nur nach expliziter Bestätigung ersetzt; Highlights und generierte Makro-, Meso- und Mikrozyklen werden atomar gespeichert.
@@ -113,6 +113,8 @@ Die Jahresgruppe selbst ist die Mitgliederliste dieser Saison. Eine separate Sai
 4. **Trainingseinheiten**: CRUD innerhalb Mikrozyklus, Datum/Dauer/Inhalt validieren.
 5. **Planungsqualität**: Konflikt- und Revisionstests, Tastatur-/Responsive-Prüfung aller betroffenen Ebenen.
 6. **Legacy-Abgleich**: `TrainingPlanningProject.snapshot` und alte Trainingsmodelle nur gegen isolierte Kopie inventarisieren; explizite Feldzuordnung und Archivbeleg, keine automatische Übernahme in die neue Hierarchie.
+
+Für die nächsten Planungsschritte gelten die [Slices und Streamline-Gates](TRAININGSPLANUNG_SLICES.md).
 
 ## Gate vor Implementierung
 

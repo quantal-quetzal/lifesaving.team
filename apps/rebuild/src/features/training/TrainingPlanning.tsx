@@ -14,7 +14,11 @@ import type {
   PlanKind,
   PlanNode,
 } from "@/features/training/planningModel";
-import { plainDate, plainDay } from "@/features/training/planningDates";
+import {
+  dateLabel,
+  plainDate,
+  plainDay,
+} from "@/features/training/planningDates";
 import { PlanningTimeline } from "@/features/training/PlanningTimeline";
 import { MacroPlanningWizard } from "@/features/training/MacroPlanningWizard";
 import { api } from "../../../convex/_generated/api";
@@ -22,15 +26,6 @@ import type { Id } from "../../../convex/_generated/dataModel";
 
 const day = plainDay;
 const asDate = plainDate;
-const dateLabel = (value: string) =>
-  Number.isFinite(day(value))
-    ? new Intl.DateTimeFormat("de-DE", {
-        day: "numeric",
-        month: "short",
-        year: "numeric",
-        timeZone: "UTC",
-      }).format(day(value) * 86400000)
-    : "Zeitraum offen";
 const kindOrder: Record<PlanKind, number> = {
   SEASON: 0,
   MACRO: 1,
@@ -311,7 +306,7 @@ export function TrainingPlanning({
                     </p>
                   )}
                 </div>
-                <div className="flex gap-2">
+                <div className="flex flex-wrap gap-2">
                   {selected?.kind === "SEASON" && (
                     <Button
                       size="sm"
@@ -323,7 +318,7 @@ export function TrainingPlanning({
                         )
                       }
                     >
-                      <Sparkles aria-hidden="true" /> Makrozyklen planen
+                      <Sparkles aria-hidden="true" /> Saison periodisieren
                     </Button>
                   )}
                   {selected && (
@@ -387,6 +382,8 @@ export function TrainingPlanning({
                         >
                           <span className="block font-bold">
                             {labelPlanNode(node, ordered)}
+                            {node.highlightDate &&
+                              ` · ${season?.highlights?.find((item) => item.date === node.highlightDate)?.title || "Hauptwettkampf"} am ${dateLabel(node.highlightDate)}`}
                           </span>
                           <span className="text-sm text-ink-soft">
                             {dateLabel(node.startDate)} –{" "}
@@ -431,6 +428,7 @@ export function TrainingPlanning({
         draft={draft}
         onDraftChange={setDraft}
         onSave={saveDraft}
+        removesHighlight={Boolean(deleteTarget?.highlightDate)}
         descendants={
           deleteTarget ? descendantsOf(ordered, deleteTarget.id).size : 0
         }
@@ -443,7 +441,7 @@ export function TrainingPlanning({
           })
             .then(() => {
               setDeleteTarget(null);
-              onSelectionChange(undefined);
+              onSelectionChange(deleteTarget.parentId ?? undefined);
               toast.success("Planung gelöscht");
             })
             .catch((error) =>

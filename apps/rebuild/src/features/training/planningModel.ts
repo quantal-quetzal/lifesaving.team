@@ -1,3 +1,4 @@
+import type { MesocycleType, SeasonConfig } from "./seasonPeriodization";
 import type { Id } from "../../../convex/_generated/dataModel";
 import { isoWeekLabel } from "@/features/training/planningDates";
 
@@ -9,17 +10,26 @@ export const planLabels = {
 } as const;
 
 export type PlanKind = keyof typeof planLabels;
-export type MesocycleType =
-  | "INTRODUCTION"
-  | "BASE"
-  | "PREPARATION"
-  | "COMPETITION"
-  | "TRANSITION";
+
+export type { MesocycleType } from "./seasonPeriodization";
+export function phaseLabel(type: MesocycleType, occurrence = 1) {
+  const short = {
+    INTRODUCTION: "EZ",
+    BASE: "GZ",
+    PREPARATION: "VZ",
+    COMPETITION: "WZ",
+    TRANSITION: "ÜZ",
+  }[type];
+  return type === "BASE" ? short + occurrence : short;
+}
 export type SeasonHighlight = {
   title: string;
   date: string;
 };
-export type PlanNode = {
+export type PlanNode = Pick<
+  SeasonConfig,
+  "trainingStage" | "distanceProfile"
+> & {
   id: Id<"trainingPlans">;
   groupId: Id<"trainingGroups">;
   parentId: Id<"trainingPlans"> | null;
@@ -47,14 +57,7 @@ export function labelPlanNode(node: PlanNode, nodes: PlanNode[]) {
     return `Saison ${node.startDate.slice(0, 4)}${node.startDate.slice(0, 4) !== node.endDate.slice(0, 4) ? `–${node.endDate.slice(0, 4)}` : ""}`;
   if (node.kind === "MICRO") return isoWeekLabel(node.startDate);
   if (node.kind === "MESO" && node.mesocycleType) {
-    const short = {
-      INTRODUCTION: "EZ",
-      BASE: "GZ",
-      PREPARATION: "VZ",
-      COMPETITION: "WZ",
-      TRANSITION: "ÜZ",
-    }[node.mesocycleType];
-    return `${short}${node.occurrence ?? 1}`;
+    return phaseLabel(node.mesocycleType, node.occurrence);
   }
   const index =
     nodes

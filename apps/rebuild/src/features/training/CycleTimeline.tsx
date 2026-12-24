@@ -1,31 +1,28 @@
-import type { MacroRange } from "@/features/training/macroSuggestions";
-import { plainDay } from "@/features/training/planningDates";
-import type { SeasonHighlight } from "@/features/training/planningModel";
+import { dateLabel, plainDay } from "./planningDates";
+import type { SeasonHighlight } from "./planningModel";
 
-type TimelineMacro = MacroRange & { id?: string };
-
-export function MacroProposalTimeline({
-  seasonStart,
-  seasonEnd,
-  highlights,
-  macros,
+export function CycleTimeline({
+  startDate,
+  endDate,
+  highlights = [],
+  cycles,
   selectedIndex,
   onSelect,
 }: {
-  seasonStart: string;
-  seasonEnd: string;
-  highlights: SeasonHighlight[];
-  macros: TimelineMacro[];
-  selectedIndex: number;
+  startDate: string;
+  endDate: string;
+  highlights?: SeasonHighlight[];
+  cycles: { startDate: string; endDate: string; label: string }[];
+  selectedIndex?: number;
   onSelect: (index: number) => void;
 }) {
   const start = Math.min(
-    plainDay(seasonStart),
-    ...macros.map((macro) => plainDay(macro.startDate)),
+    plainDay(startDate),
+    ...cycles.map((macro) => plainDay(macro.startDate)),
   );
   const end = Math.max(
-    plainDay(seasonEnd),
-    ...macros.map((macro) => plainDay(macro.endDate)),
+    plainDay(endDate),
+    ...cycles.map((macro) => plainDay(macro.endDate)),
   );
   const span = Math.max(1, end - start + 1);
   const cursor = new Date(start * 86_400_000);
@@ -48,25 +45,12 @@ export function MacroProposalTimeline({
     left: `${((plainDay(from) - start) / span) * 100}%`,
     width: `${Math.max(1, ((plainDay(to) - plainDay(from) + 1) / span) * 100)}%`,
   });
-  const dateLabel = (date: string) =>
-    new Intl.DateTimeFormat("de-DE", {
-      day: "numeric",
-      month: "short",
-      year: "numeric",
-      timeZone: "UTC",
-    }).format(plainDay(date) * 86_400_000);
   return (
     <div className="min-w-0 max-w-full space-y-2">
-      <div className="flex justify-between text-xs font-bold text-ink-soft">
-        <span>
-          {dateLabel(seasonStart)} – {dateLabel(seasonEnd)}
-        </span>
-        <span>{macros.length} Makrozyklen</span>
-      </div>
       <div
         className="min-w-0 max-w-full overflow-x-auto overscroll-x-contain rounded-md border-2 border-ink/20 bg-paper p-2"
         role="region"
-        aria-label="Grafischer Makrozyklus-Editor"
+        aria-label="Planungszeitachse"
         tabIndex={0}
       >
         <div style={{ minWidth: `${Math.max(480, ticks.length * 64)}px` }}>
@@ -74,8 +58,8 @@ export function MacroProposalTimeline({
             {ticks.map((tick) => (
               <span
                 key={tick.day}
-                className="absolute -translate-x-1/2 whitespace-nowrap"
-                style={{ left: `${tick.left}%` }}
+                className="absolute whitespace-nowrap"
+                style={{ left: `min(${tick.left}%, 100% - 3rem)` }}
               >
                 {tick.label}
               </span>
@@ -84,8 +68,8 @@ export function MacroProposalTimeline({
           <div className="relative h-20 rounded border border-ink/20">
             <div
               className="absolute inset-y-0 border-x border-dashed border-ink/40 bg-lime/20"
-              style={position(seasonStart, seasonEnd)}
-              title="Saison"
+              style={position(startDate, endDate)}
+              title="Zeitraum"
             />
             {ticks.map((tick) => (
               <i
@@ -96,8 +80,7 @@ export function MacroProposalTimeline({
               />
             ))}
             {highlights.map((highlight, index) => {
-              const left =
-                ((plainDay(highlight.date) - start) / span) * 100;
+              const left = ((plainDay(highlight.date) - start) / span) * 100;
               return (
                 <i
                   key={`${highlight.title}-${index}`}
@@ -108,36 +91,26 @@ export function MacroProposalTimeline({
                 />
               );
             })}
-            {macros.map((macro, index) => (
+            {cycles.map((macro, index) => (
               <button
-                key={macro.id ?? index}
+                key={index}
                 type="button"
-                aria-pressed={selectedIndex === index}
-                aria-label={`Makrozyklus ${index + 1}, ${macro.startDate} bis ${macro.endDate}`}
+                aria-pressed={
+                  selectedIndex === undefined
+                    ? undefined
+                    : selectedIndex === index
+                }
+                aria-label={`${macro.label}, ${dateLabel(macro.startDate)} bis ${dateLabel(macro.endDate)}`}
                 onClick={() => onSelect(index)}
                 className={`absolute top-7 h-10 overflow-hidden rounded border-2 border-ink px-2 text-left text-xs font-extrabold focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink ${selectedIndex === index ? "bg-lime" : "bg-white hover:bg-lime/50"}`}
                 style={position(macro.startDate, macro.endDate)}
-                title={`Makrozyklus ${index + 1} · ${macro.startDate} – ${macro.endDate}`}
+                title={`${macro.label} · ${dateLabel(macro.startDate)} – ${dateLabel(macro.endDate)}`}
               >
-                Makrozyklus {index + 1}
+                {macro.label}
               </button>
             ))}
           </div>
         </div>
-      </div>
-      <div className="flex flex-wrap gap-x-4 gap-y-1 text-xs font-semibold text-ink-soft">
-        <span>
-          <i className="mr-1 inline-block h-3 w-3 border border-ink bg-lime/30" />
-          Saison
-        </span>
-        <span>
-          <i className="mr-1 inline-block h-3 w-3 border-l-2 border-coral" />
-          Highlight
-        </span>
-        <span>
-          <i className="mr-1 inline-block h-3 w-3 border border-ink bg-white" />
-          Makrozyklus
-        </span>
       </div>
     </div>
   );

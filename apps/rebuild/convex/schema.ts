@@ -1,3 +1,4 @@
+import { seasonOptions } from "./lib/seasonOptions";
 import { defineSchema, defineTable } from "convex/server";
 import { v } from "convex/values";
 
@@ -182,6 +183,7 @@ export default defineSchema({
     .index("by_group_and_athlete", ["groupId", "athleteId"])
     .index("by_organization_and_athlete", ["organizationId", "athleteId"]),
   trainingPlans: defineTable({
+    ...seasonOptions,
     organizationId: v.id("organizations"),
     groupId: v.id("trainingGroups"),
     parentId: v.union(v.id("trainingPlans"), v.null()),
@@ -193,6 +195,9 @@ export default defineSchema({
     ),
     startDate: v.optional(v.string()),
     endDate: v.optional(v.string()),
+    origin: v.optional(
+      v.union(v.literal("manual"), v.literal("periodization")),
+    ),
     highlightDate: v.optional(v.string()),
     transitionWeeks: v.optional(v.number()),
     mesocycleType: v.optional(

@@ -27,3 +27,16 @@ export function isoWeekLabel(date: string) {
     Math.round((value.getTime() - firstThursday.getTime()) / (7 * 86_400_000));
   return `KW ${String(week).padStart(2, "0")} · ${year}`;
 }
+
+const formatter = new Intl.DateTimeFormat("de-DE", {
+  day: "numeric",
+  month: "short",
+  year: "numeric",
+  timeZone: "UTC",
+});
+export function dateLabel(date: string) {
+  const day = plainDay(date);
+  return Number.isFinite(day)
+    ? formatter.format(day * 86_400_000)
+    : "Zeitraum offen";
+}
