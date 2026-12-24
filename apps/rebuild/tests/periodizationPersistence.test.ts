@@ -1,50 +1,10 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { convexTest } from "convex-test";
-import { defineSchema, queryGeneric } from "convex/server";
-import schema from "../convex/schema";
+import { trainingFixture } from "./trainingFixture";
 import { api } from "../convex/_generated/api";
 
 test("periodization checks revisions, ownership and replacement, and preserves cycle IDs", async () => {
-  const t = convexTest(schema, {
-    "./_generated/api.js": () => import("../convex/_generated/api"),
-    "./training.ts": () => import("../convex/training"),
-  });
-  const { userId, organizationId } = await t.run(async (ctx) => {
-    const userId = await ctx.db.insert("users", {});
-    const organizationId = await ctx.db.insert("organizations", {
-      name: "Test",
-      landesverband: "",
-      bezirk: "",
-      gliederung: "",
-      createdBy: userId,
-      createdAt: 1,
-    });
-    await ctx.db.insert("memberships", {
-      organizationId,
-      userId,
-      role: "COACH",
-      createdAt: 1,
-    });
-    return { userId, organizationId };
-  });
-  // Only session lookup is stubbed. Membership and plan writes use the real mutations.
-  t.registerComponent("auth", defineSchema({}), {
-    "./_generated/api.js": async () => ({}),
-    "./public.ts": async () => ({
-      getSession: queryGeneric(
-        async (_, { sessionId }: { sessionId: string }) => ({
-          userId: sessionId,
-        }),
-      ),
-    }),
-  });
-  const coach = t.withIdentity({ subject: userId });
-  const groupId = await coach.mutation(api.training.saveGroup, {
-    organizationId,
-    year: 2027,
-    name: "A",
-  });
+  const { t, coach, groupId } = await trainingFixture();
   const list = async () =>
     (await coach.query(api.training.listPlanNodes, { groupId }))!;
   const snapshot = async () => {

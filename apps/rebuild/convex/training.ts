@@ -803,6 +803,13 @@ export const saveGroup = mutation({
       if (!group || group.organizationId !== input.organizationId)
         throw new ConvexError("TRAINING_GROUP_NOT_FOUND");
       if (group.year !== input.year) {
+        if (
+          await ctx.db
+            .query("trainingSessions")
+            .withIndex("by_group_date", (q) => q.eq("groupId", group._id))
+            .first()
+        )
+          throw new ConvexError("TRAINING_GROUP_YEAR_LOCKED");
         const plans = await ctx.db
           .query("trainingPlans")
           .withIndex("by_organization_and_group", (q) =>
@@ -936,6 +943,19 @@ export const deleteGroup = mutation({
     const group = await ctx.db.get(groupId);
     if (!group) return;
     await requireMembership(ctx, group.organizationId);
+    if (
+      await ctx.db
+        .query("trainingSessions")
+        .withIndex("by_group_date", (q) => q.eq("groupId", groupId))
+        .first()
+    )
+      throw new ConvexError("TRAINING_GROUP_HAS_PLANS");
+    const markers = await ctx.db
+      .query("scheduledWeeks")
+      .withIndex("by_group_week", (q) => q.eq("groupId", groupId))
+      .collect();
+    for (const marker of markers)
+      await ctx.db.delete("scheduledWeeks", marker._id);
     const plans = await ctx.db
       .query("trainingPlans")
       .withIndex("by_organization_and_group", (q) =>
