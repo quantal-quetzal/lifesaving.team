@@ -6,7 +6,7 @@ export const planLabels = {
   SEASON: "Saison",
   MACRO: "Makrozyklus",
   MESO: "Mesozyklus",
-  MICRO: "Planwoche",
+  MICRO: "Trainingswoche",
 } as const;
 
 export type PlanKind = keyof typeof planLabels;

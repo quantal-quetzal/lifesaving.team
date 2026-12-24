@@ -28,7 +28,7 @@ export function PlanningTimeline({
     return (
       <div
         className="grid grid-cols-7 divide-x divide-ink/10"
-        aria-label="Planwoche Montag bis Sonntag"
+        aria-label="Trainingswoche Montag bis Sonntag"
       >
         {["Mo", "Di", "Mi", "Do", "Fr", "Sa", "So"].map((day, i) => {
           const date = plainDate(plainDay(selected.startDate) + i);
