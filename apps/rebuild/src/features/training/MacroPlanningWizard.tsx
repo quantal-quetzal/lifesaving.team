@@ -1,3 +1,5 @@
+import { Popover } from "radix-ui";
+import { Info, X } from "lucide-react";
 import {
   Select,
   SelectContent,
@@ -59,22 +61,90 @@ const options = {
   trainingStage: {
     label: "Trainingsetappe",
     values: {
-      GLT: "Grundlagentraining",
-      ABT: "Aufbautraining",
-      AST: "Anschlusstraining",
-      HLT: "Hochleistungstraining",
+      GLT: { label: "Grundlagentraining", hint: "Technik und Koordination" },
+      ABT: { label: "Aufbautraining", hint: "Technik und Belastbarkeit" },
+      AST: {
+        label: "Anschlusstraining",
+        hint: "Spezialisierung und höhere Intensität",
+      },
+      HLT: {
+        label: "Hochleistungstraining",
+        hint: "Individuelle Leistungsoptimierung",
+      },
     },
   },
   distanceProfile: {
     label: "Distanzprofil",
     values: {
-      SPRINT: "Sprint",
-      MIDDLE: "Mittelstrecke",
-      LONG: "Langstrecke",
-      ALLROUND: "Allround",
+      SPRINT: { label: "Sprint", hint: "50–100 m · Schnelligkeit und Kraft" },
+      MIDDLE: {
+        label: "Mittelstrecke",
+        hint: "200–400 m · Tempo und Ausdauer",
+      },
+      LONG: { label: "Langstrecke", hint: "ab 800 m · aerobe Ausdauer" },
+      ALLROUND: {
+        label: "Allround",
+        hint: "verschiedene Strecken · Vielseitigkeit",
+      },
     },
   },
 } as const;
+
+function SeasonProfileHelp() {
+  return (
+    <Popover.Root>
+      <Popover.Trigger asChild>
+        <Button
+          type="button"
+          className="absolute -top-1.5 right-0"
+          variant="ghost"
+          size="icon-sm"
+          aria-label="Saisonprofil erklären"
+        >
+          <Info aria-hidden />
+        </Button>
+      </Popover.Trigger>
+      <Popover.Portal>
+        <Popover.Content
+          align="end"
+          sideOffset={6}
+          collisionPadding={12}
+          aria-label="Saisonprofil erklärt"
+          className="z-50 w-96 max-w-[calc(100vw-1.5rem)] max-h-[var(--radix-popover-content-available-height)] overflow-y-auto rounded-lg border-2 border-ink bg-white p-4 text-sm text-ink shadow-lg"
+        >
+          <div className="flex items-center justify-between">
+            <strong>Was bewirkt das Saisonprofil?</strong>
+            <Popover.Close asChild>
+              <Button variant="ghost" size="icon-sm" aria-label="Schließen">
+                <X aria-hidden />
+              </Button>
+            </Popover.Close>
+          </div>
+          <p className="mt-1">
+            Beide Angaben sind optional. Sie werden für die Saison gespeichert.
+            Termine, Phasen und Wochen bleiben unverändert.
+          </p>
+          {Object.values(options).map((group) => (
+            <section
+              key={group.label}
+              className="mt-3 border-t border-ink/15 pt-2"
+            >
+              <h3 className="mb-1 font-bold">{group.label}</h3>
+              <ul className="space-y-1 text-xs leading-5 text-ink-soft">
+                {Object.values(group.values).map(({ label, hint }) => (
+                  <li key={label}>
+                    <span className="font-semibold text-ink">{label}</span> ·{" "}
+                    {hint}
+                  </li>
+                ))}
+              </ul>
+            </section>
+          ))}
+        </Popover.Content>
+      </Popover.Portal>
+    </Popover.Root>
+  );
+}
 
 export function MacroPlanningWizard({
   groupId,
@@ -273,50 +343,57 @@ export function MacroPlanningWizard({
             >
               <Plus aria-hidden="true" /> Hauptwettkampf
             </Button>
-          </fieldset>{" "}
-          <details
-            className="max-w-xl text-sm"
-            open={
-              profile.trainingStage !== undefined ||
-              profile.distanceProfile !== undefined
-            }
-          >
-            <summary className="cursor-pointer font-bold">Saisonprofil</summary>
-            <div className="mt-2 grid gap-2 sm:grid-cols-2">
-              {(["trainingStage", "distanceProfile"] as const).map((field) => (
-                <div key={field} className="grid gap-1">
-                  {options[field].label}
-                  <Select
-                    value={profile[field] ?? "none"}
-                    onValueChange={(value) => {
-                      setProfile((previous) => ({
-                        ...previous,
-                        [field]: value === "none" ? undefined : value,
-                      }));
-                      invalidatePreview();
-                    }}
-                  >
-                    <SelectTrigger
-                      aria-label={options[field].label}
-                      className="w-full"
-                    >
-                      <SelectValue />
-                    </SelectTrigger>
-                    <SelectContent>
-                      <SelectItem value="none">Keine Angabe</SelectItem>
-                      {Object.entries(options[field].values).map(
-                        ([key, label]) => (
-                          <SelectItem key={key} value={key}>
-                            {label}
-                          </SelectItem>
-                        ),
-                      )}
-                    </SelectContent>
-                  </Select>
-                </div>
-              ))}
-            </div>
-          </details>
+          </fieldset>
+          <div className="relative">
+            <details
+              className="max-w-xl text-sm"
+              open={
+                profile.trainingStage !== undefined ||
+                profile.distanceProfile !== undefined
+              }
+            >
+              <summary className="mr-10 cursor-pointer font-bold">
+                Saisonprofil
+              </summary>
+              <div className="mt-2 grid gap-2 sm:grid-cols-2">
+                {(["trainingStage", "distanceProfile"] as const).map(
+                  (field) => (
+                    <div key={field} className="grid gap-1">
+                      {options[field].label}
+                      <Select
+                        value={profile[field] ?? "none"}
+                        onValueChange={(value) => {
+                          setProfile((previous) => ({
+                            ...previous,
+                            [field]: value === "none" ? undefined : value,
+                          }));
+                          invalidatePreview();
+                        }}
+                      >
+                        <SelectTrigger
+                          aria-label={options[field].label}
+                          className="w-full"
+                        >
+                          <SelectValue />
+                        </SelectTrigger>
+                        <SelectContent>
+                          <SelectItem value="none">Keine Angabe</SelectItem>
+                          {Object.entries(options[field].values).map(
+                            ([key, { label }]) => (
+                              <SelectItem key={key} value={key}>
+                                {label}
+                              </SelectItem>
+                            ),
+                          )}
+                        </SelectContent>
+                      </Select>
+                    </div>
+                  ),
+                )}
+              </div>
+            </details>
+            <SeasonProfileHelp />
+          </div>
         </ContentPanel>
         <section
           className="min-w-0 space-y-3"

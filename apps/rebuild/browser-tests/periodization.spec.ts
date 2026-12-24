@@ -48,7 +48,16 @@ for (const width of [375, 768, 1440]) {
     await page.getByLabel("Datum").last().fill("2027-07-30");
     await expect(page.getByRole("alert")).toContainText("Kalenderwoche");
     await page.getByLabel("Datum").last().fill("2027-10-10");
-    await page.getByText("Saisonprofil").click();
+    const help = button("Saisonprofil erklären");
+    await help.press("Enter");
+    const popup = page.getByRole("dialog", { name: "Saisonprofil erklärt" });
+    await expect(popup).toContainText("Wochen bleiben unverändert");
+    await expect(popup.getByRole("listitem")).toHaveCount(8);
+    await expect(popup).toContainText("200–400 m");
+    await check("profile");
+    await page.keyboard.press("Escape");
+    await expect(help).toBeFocused();
+    await page.getByText("Saisonprofil", { exact: true }).click();
     await page.getByRole("combobox", { name: "Trainingsetappe" }).click();
     await page.getByRole("option", { name: "Aufbautraining" }).click();
     await check("setup");
