@@ -55,6 +55,7 @@ export function TrainingPlanning({
   groupId,
   groupYear,
   selectedPlanId,
+  onOpenWeek,
   onSelectionChange,
   planningWizard,
   onPlanningWizardChange,
@@ -62,6 +63,7 @@ export function TrainingPlanning({
   groupId: string;
   groupYear: number;
   selectedPlanId: string | undefined;
+  onOpenWeek?: (date: string) => void;
   onSelectionChange: (planId: string | undefined) => void;
   planningWizard: "periodization" | undefined;
   planningWizardStep: "setup" | "review" | undefined;
@@ -138,7 +140,10 @@ export function TrainingPlanning({
   function menu(node: PlanNode) {
     return (
       <RowActionsMenu label={"Aktionen für " + labelPlanNode(node, ordered)}>
-        {(node.id !== selected?.id || node.kind === "SEASON" || available) && (
+        {(node.id !== selected?.id ||
+          node.kind === "SEASON" ||
+          node.kind === "MICRO" ||
+          available) && (
           <DropdownMenuItem onSelect={() => edit(node)}>
             <Pencil aria-hidden />
             Zeitraum bearbeiten
@@ -192,7 +197,7 @@ export function TrainingPlanning({
             : code.includes("OUTSIDE_PARENT")
               ? "Der Zeitraum muss innerhalb des übergeordneten Zyklus liegen."
               : code.includes("MICRO_MUST")
-                ? "Eine Planwoche läuft von Montag bis Sonntag."
+                ? "Eine Trainingswoche läuft von Montag bis Sonntag."
                 : "Planungszeitraum konnte nicht gespeichert werden.";
       toast.error(message);
     }
@@ -313,6 +318,13 @@ export function TrainingPlanning({
                     }
                   >
                     {children.length ? "Saison bearbeiten" : "Saison planen"}
+                  </Button>
+                ) : selected.kind === "MICRO" && onOpenWeek ? (
+                  <Button
+                    size="sm"
+                    onClick={() => onOpenWeek(selected.startDate)}
+                  >
+                    Training öffnen
                   </Button>
                 ) : available ? (
                   <Button size="sm" onClick={() => setDraft(available)}>

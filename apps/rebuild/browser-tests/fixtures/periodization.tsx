@@ -66,17 +66,48 @@ const data = {
     ? [{ ...nodes[0], highlights: [] }]
     : nodes,
 };
-client.watchQuery = (ref) => ({
-  localQueryResult: () => data[getFunctionName(ref) as keyof typeof data],
-  onUpdate: () => () => {},
-  journal: () => undefined,
-  localQueryLogs: () => undefined,
-});
-client.mutation = async (_ref, args) => {
+declare global {
+  interface Window {
+    scheduleCall: (name: string, args: unknown) => Promise<unknown>;
+  }
+}
+const watches = new Set<() => Promise<void>>();
+const cache = new Map<string, unknown>();
+client.watchQuery = (ref, args) => {
+  const name = getFunctionName(ref);
+  const key = name + JSON.stringify(args);
+  return {
+    localQueryResult: () =>
+      name.startsWith("schedule:")
+        ? cache.get(key)
+        : data[name as keyof typeof data],
+    onUpdate: (notify: () => void) => {
+      if (!name.startsWith("schedule:")) return () => {};
+      const refresh = async () => {
+        cache.set(key, await window.scheduleCall(name, args));
+        notify();
+      };
+      watches.add(refresh);
+      void refresh();
+      return () => {
+        watches.delete(refresh);
+      };
+    },
+    journal: () => undefined,
+    localQueryLogs: () => undefined,
+  };
+};
+client.mutation = async (ref, args) => {
+  if (getFunctionName(ref).startsWith("schedule:")) {
+    const result = await window.scheduleCall(getFunctionName(ref), args);
+    await Promise.all([...watches].map((refresh) => refresh()));
+    return result;
+  }
   document.querySelector("output")!.textContent = JSON.stringify(args);
 };
 export function Fixture() {
   const [wizard, setWizard] = useState<"periodization" | undefined>();
+  const [view, setView] = useState<{ week?: string; normal?: boolean }>({});
   const [selected, setSelected] = useState<string>();
   return (
     <TrainingGroupsPage
@@ -88,7 +119,12 @@ export function Fixture() {
       planningWizard={wizard}
       onYearChange={() => {}}
       onSelectionChange={() => {}}
-      onPlanSelectionChange={setSelected}
+      {...view}
+      onWeekChange={(_, week, normal) => setView({ week, normal })}
+      onPlanSelectionChange={(id) => {
+        setView({});
+        setSelected(id);
+      }}
       onPlanningWizardChange={(next, _, id) => {
         setSelected(id);
         setWizard(next);

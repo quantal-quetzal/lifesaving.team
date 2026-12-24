@@ -14,6 +14,8 @@ export type WorkspaceRouteState =
       groupId?: string;
       year: number;
       planId?: string;
+      week?: string;
+      normal?: boolean;
       wizard?: "periodization";
       wizardStep?: "setup" | "review";
     };

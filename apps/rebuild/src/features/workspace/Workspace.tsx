@@ -583,6 +583,20 @@ export function Workspace({
                 selectedGroupId={
                   route.section === "training" ? (route.groupId ?? null) : null
                 }
+                week={route.section === "training" ? route.week : undefined}
+                normal={route.section === "training" ? route.normal : undefined}
+                onWeekChange={(groupId, week, normal) => {
+                  if (route.section === "training")
+                    void navigate({
+                      to: "/training/$groupId",
+                      params: { groupId },
+                      search: {
+                        year: route.year,
+                        week,
+                        normal: normal || undefined,
+                      },
+                    });
+                }}
                 selectedPlanId={
                   route.section === "training" ? route.planId : undefined
                 }

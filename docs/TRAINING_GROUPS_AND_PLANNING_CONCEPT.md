@@ -1,6 +1,6 @@
 # Trainingsgruppen und Trainingsplanung
 
-**Status:** Gruppen, Mitglieder und die Planungs-Hierarchie Saison → Makro → Meso → Mikro sind in der Rebuild-App umgesetzt. Die Saison wird aus Hauptwettkämpfen automatisch periodisiert; ein URL-adressierbarer Editor mit Live-Vorschau prüft und übernimmt Makro-, Meso- und Mikrozyklen gemeinsam. Trainingsinhalte unterhalb der Planwoche bleiben ein eigener Folge-Slice. Legacy-Planungsdaten bleiben bis zur gesonderten Mappingentscheidung unverändert archiviert.
+**Status:** Gruppen, Mitglieder und die Planungs-Hierarchie Saison → Makro → Meso → Mikro sind in der Rebuild-App umgesetzt. Die Saison wird aus Hauptwettkämpfen automatisch periodisiert; ein URL-adressierbarer Editor mit Live-Vorschau prüft und übernimmt Makro-, Meso- und Mikrozyklen gemeinsam. Normalwoche, Termine, manueller Trainingsplan und Arbeitsmodus sind umgesetzt. Legacy-Planungsdaten bleiben bis zur gesonderten Mappingentscheidung unverändert archiviert.
 
 ## Ziel und Begriffe
 
@@ -11,10 +11,9 @@ Die Planung hat immer dieselbe fachliche Ordnung:
 1. **Saison** – Planungszeitraum einer Jahresgruppe. Die Gruppensaison kann mehrere Kalenderjahre umfassen.
 2. **Makrozyklus** – große Trainingsphase, die eigenständig datiert ist und über den Saisonzeitraum hinausreichen darf.
 3. **Mesozyklus** – kompakter Trainingsblock innerhalb eines Makrozyklus.
-4. **Mikrozyklus** – Planwoche innerhalb eines Mesozyklus.
-5. **Trainingsplan** – konkrete Trainingseinheit innerhalb einer Planwoche.
+4. **Mikrozyklus** – konkrete Trainingswoche innerhalb eines Mesozyklus.
 
-Eine Saison ordnet Makrozyklen; jeder Makrozyklus enthält Mesozyklen; jeder Mesozyklus enthält Mikrozyklen. Konkrete Trainingspläne folgen später unter einer Planwoche. Keine Ebene darf die Reihenfolge überspringen. Saison und Makrozyklus dürfen Jahresgrenzen überschreiten; Makrozyklen müssen weder in der Saison liegen noch diese vollständig ausfüllen. Mesozyklen liegen innerhalb ihres Makrozyklus, Planwochen vollständig innerhalb ihres Mesozyklus.
+Eine **Normalwoche** ist die wiederkehrende Wochenvorlage einer Jahresgruppe. Eine **Trainingseinheit** ist ein konkreter Termin. Der **Trainingsplan** ist der manuell geschriebene Inhalt der Einheit. Termine sind auch ohne Zyklusbaum möglich.
 
 ## Produktmodell und Bedienung
 
@@ -42,21 +41,15 @@ Die globale Navigation führt über „Trainingsgruppen“ in den Arbeitsbereich
 - Die Geschäftslogik liegt rein und testbar in `apps/rebuild/src/features/training/seasonPeriodization.ts` und folgt `docs/TRAININGSPLANUNG_KONZEPT.md`: Start auf Montag normalisieren, Highlights nach Kalenderwoche sortieren, einen Makrozyklus pro Highlight anlegen, Übergänge bei engem Abstand kürzen und mindestens vier Wochen je Makrozyklus sicherstellen. Jeder Makrozyklus erhält eine Meso-Aufteilung einschließlich genau einer WZ im Highlight-Fenster; jede Meso-Aufteilung besteht aus vollständigen ISO-Planwochen. Sommer-/Jahresgrenzen sind kalenderbasiert und timezonefrei.
 - Die Übernahme ist eine einzelne Convex-Mutation mit Membership- und Revisionsprüfung. Bestehende Nachfahren werden nur nach expliziter Bestätigung ersetzt; Highlights und generierte Makro-, Meso- und Mikrozyklen werden atomar gespeichert.
 - Makrodetail zeigt Mesozyklen als geordnete Liste/Timeline.
-- Das Mesodetail zeigt Kalenderwochen und ihre Datumsbereiche. Wochenziele und Einheiten folgen später.
-- Das Mikrodetail zeigt Montag bis Sonntag mit markiertem Wettkampftag.
-- Eine Trainingseinheit zeigt zunächst nur das, was für ihre konkrete Planung notwendig ist. Dauer, Ort, Schwerpunkt, Inhalte und Notizen sind keine vorsorglichen Pflichtfelder. Der erste Trainingsplan-Slice muss mit dem Nutzerbedarf festlegen, was eine Einheit tatsächlich ausführbar macht; erst dann kommen genau diese Felder dazu.
+- Das Mesodetail zeigt Kalenderwochen und ihre Datumsbereiche. Im Mikrodetail führt „Training öffnen“ zur Woche mit ihren konkreten Terminen.
 
-Zurücknavigation erhält Gruppe, Saison und ausgewählten Pfad. Breadcrumbs verändern nicht die Kopfzeilenhöhe. Pro Ebene steht eine eindeutige Primäraktion am rechten Rand; übrige Zeilenaktionen im Drei-Punkte-Menü.
+### Wochen und Arbeitsmodus
 
-### Planwochen und Daten
+Die Jahresgruppe hat eine eigene Normalwoche ohne Vererbung. Die Übernahme erzeugt nur bevorstehende Termine in bisher unberührten Wochen. Die Ansicht „Training“ ist unabhängig vom Saisoneditor. Details und Abnahmekriterien stehen im [Umsetzungsstand](TRAININGSPLANUNG_SLICES.md).
 
-Eine Planwoche wird mit einem Montag als `weekStart` gespeichert. Sie gehört zwingend zu genau einem Mesozyklus. Backend validiert, dass sie innerhalb des Mesozeitraums liegt und nicht doppelt dieselbe Woche in diesem Meso belegt. Wochen werden als Plain Date (`YYYY-MM-DD`) verarbeitet. Kalenderlogik rechnet nach ISO-Wochenregeln, nicht über UTC-Zeitstempel.
+## Convex-Datenzuschnitt
 
-Trainingspläne gehören genau zu einer Planwoche. Mehrere Einheiten pro Woche sind erlaubt. Datum muss in die Planwoche fallen. Reihenfolge kann per `position` angepasst werden; Standard ist Datum, danach Position.
-
-## Minimaler Convex-Datenzuschnitt
-
-Drei fachliche Tabellen reichen für den ersten vollständigen vertikalen Flow. Keine separate Tabelle für Makro-, Meso-, Mikro- und Trainingsebene:
+`trainingSessions` speichert Trainingseinheiten und ihre Plantexte je Gruppe und Datum. `scheduledWeeks` schützt auch bewusst geleerte Wochen vor erneutem Befüllen. Änderungen an der Saison lassen beide Tabellen unberührt.
 
 ### `trainingGroups` – Gruppe eines Jahres
 
@@ -73,11 +66,10 @@ Drei fachliche Tabellen reichen für den ersten vollständigen vertikalen Flow. 
 - `parentId: Id<"trainingPlans"> | null`
 - `kind: "SEASON" | "MACRO" | "MESO" | "MICRO"`
 - `startDate`, `endDate`: optional for legacy season roots; new values are validated plain dates
-- `position: number`
 - keine generischen `title`, `description` oder `notes`-Felder. Zykluslabels werden aus Daten und Ebene abgeleitet.
-- Trainingsinhalte kommen erst im eigenen Trainingseinheiten-Slice als kleine, fachlich begründete Felder hinzu; kein optionaler JSON-Sammelcontainer.
+- Trainingsinhalte liegen direkt am Termin.
 - `createdAt`, `updatedAt`
-- Indizes `by_group_and_parent_and_position`, `by_group_and_kind_and_start`, `by_parent_and_position`
+- Indizes `by_group_and_parent`, `by_organization_and_group`
 
 **Integritätsregeln** werden zentral in `convex/lib/trainingPlanning.ts` validiert und von jeder Mutation verwendet:
 
@@ -104,7 +96,7 @@ Die Jahresgruppe selbst ist die Mitgliederliste dieser Saison. Eine separate Sai
 1. **Gruppe und Mitglieder (umgesetzt)**: Jahresgruppe anlegen/bearbeiten/löschen, Mehrfachzuordnung und Mitgliederverwaltung.
 2. **Jahresübernahme (umgesetzt)**: neue Gruppe samt Saison fürs aktuelle oder nächste Jahr erzeugen und Mitglieder kopieren.
 3. **Saison, Makro, Meso und Mikro**: umgesetzt mit Datums-CRUD, URL-ausgewähltem Knoten, automatischer Periodisierung aus Highlights, Live-Vorschau im Saisoneditor, kompletter Hierarchieerzeugung, Kalenderwochenprüfung, Jahreswechsel und geschütztem Ersetzen/Löschen.
-4. **Trainingseinheiten**: CRUD innerhalb Mikrozyklus, Datum/Dauer/Inhalt validieren.
+4. **Trainingseinheiten (umgesetzt)** – Gruppenbezogene Normalwoche, datierte Einheiten, manuelle Trainingspläne und Arbeitsmodus.
 5. **Planungsqualität**: Konflikt- und Revisionstests, Tastatur-/Responsive-Prüfung aller betroffenen Ebenen.
 6. **Legacy-Abgleich**: `TrainingPlanningProject.snapshot` und alte Trainingsmodelle nur gegen isolierte Kopie inventarisieren; explizite Feldzuordnung und Archivbeleg, keine automatische Übernahme in die neue Hierarchie.
 
@@ -121,4 +113,4 @@ Für die nächsten Planungsschritte gelten die [Slices und Streamline-Gates](TRA
 
 ## Offene Produktentscheidungen vor späteren Slices
 
-Jede Trainingsgruppe ist einer Jahresgruppe zugeordnet und enthält eine Saison-Entität. Noch offen bleiben die minimale Eingabe einer nutzbaren Trainingseinheit und ob Trainingszeit dafür erforderlich ist. Sobald Daten aus der Altplanung vorliegen, konkrete Beispiele vor einem weitergehenden Inhaltsmodell prüfen.
+Jede Trainingsgruppe ist einer Jahresgruppe zugeordnet und enthält eine Saison-Entität. Ein Termin benötigt Datum, Uhrzeit, Dauer und Trainingsart. Ort und Plantext bleiben optional. Sobald Daten aus der Altplanung vorliegen, konkrete Beispiele vor einem weitergehenden Inhaltsmodell prüfen.

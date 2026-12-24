@@ -1,3 +1,5 @@
+import { TrainingWeek } from "./TrainingWeek";
+import { entryWeek } from "./weekModel";
 import { useState, type FormEvent } from "react";
 import { useMutation, useQuery } from "convex/react";
 import { Copy, Pencil, Plus, Trash2 } from "lucide-react";
@@ -62,6 +64,9 @@ type Props = {
   year: number;
   selectedGroupId: string | null;
   selectedPlanId?: string;
+  week?: string;
+  normal?: boolean;
+  onWeekChange: (group: string, week: string, normal: boolean) => void;
   planningWizard?: "periodization";
   planningWizardStep?: "setup" | "review";
   onYearChange: (year: number) => void;
@@ -80,6 +85,9 @@ export function TrainingGroupsPage({
   year,
   selectedGroupId,
   selectedPlanId,
+  week,
+  normal = false,
+  onWeekChange,
   planningWizard,
   planningWizardStep,
   onYearChange,
@@ -227,15 +235,56 @@ export function TrainingGroupsPage({
               <div className="flex items-center gap-2">{groupMenu(group)}</div>
             }
           />
-          <TrainingPlanning
-            groupId={group.id}
-            groupYear={group.year}
-            selectedPlanId={selectedPlanId}
-            onSelectionChange={onPlanSelectionChange}
-            planningWizard={planningWizard}
-            planningWizardStep={planningWizardStep}
-            onPlanningWizardChange={onPlanningWizardChange}
-          />
+          <nav
+            aria-label="Gruppenansicht"
+            className="flex flex-wrap gap-1 border-b border-ink/15 pb-2"
+          >
+            {["Saison", "Training", "Normalwoche"].map((label, i) => {
+              const active = i === (!week ? 0 : normal ? 2 : 1);
+              return (
+                <Button
+                  key={label}
+                  size="sm"
+                  className="px-2 sm:px-4"
+                  variant={active ? "outline" : "ghost"}
+                  aria-current={active ? "page" : undefined}
+                  onClick={() =>
+                    i === 0
+                      ? onPlanSelectionChange(undefined)
+                      : onWeekChange(
+                          group.id,
+                          week ?? entryWeek(group.year),
+                          i === 2,
+                        )
+                  }
+                >
+                  {label}
+                </Button>
+              );
+            })}
+          </nav>
+          {week ? (
+            <TrainingWeek
+              key={group.id}
+              groupId={group.id as Id<"trainingGroups">}
+              monday={week}
+              template={normal}
+              change={(date, isTemplate) =>
+                onWeekChange(group.id, date, isTemplate)
+              }
+            />
+          ) : (
+            <TrainingPlanning
+              onOpenWeek={(date) => onWeekChange(group.id, date, false)}
+              groupId={group.id}
+              groupYear={group.year}
+              selectedPlanId={selectedPlanId}
+              onSelectionChange={onPlanSelectionChange}
+              planningWizard={planningWizard}
+              planningWizardStep={planningWizardStep}
+              onPlanningWizardChange={onPlanningWizardChange}
+            />
+          )}
           <details className="group">
             <summary className="cursor-pointer py-2 font-bold">
               Mitglieder ({group.memberIds.length})
@@ -385,7 +434,18 @@ export function TrainingGroupsPage({
                       </TableHead>
                       <TableCell>{item.memberIds.length}</TableCell>
                       <TableCell className="text-right">
-                        {groupMenu(item)}
+                        <div className="flex flex-wrap justify-end gap-1">
+                          {groupMenu(item)}
+                          <Button
+                            variant="outline"
+                            size="sm"
+                            onClick={() =>
+                              onWeekChange(item.id, entryWeek(item.year), false)
+                            }
+                          >
+                            Training
+                          </Button>
+                        </div>
                       </TableCell>
                     </TableRow>
                   ))}
@@ -435,8 +495,8 @@ export function TrainingGroupsPage({
             <AlertDialogTitle>Trainingsgruppe löschen?</AlertDialogTitle>
             <AlertDialogDescription>
               {deleteTarget?.name} · {deleteTarget?.year}. Die
-              Mitgliederzuordnungen und die Saisonwurzel werden gelöscht.
-              Athlet:innen bleiben erhalten.
+              Mitgliederzuordnungen, die Normalwoche und die Saisonwurzel werden
+              gelöscht. Athlet:innen bleiben erhalten.
             </AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>

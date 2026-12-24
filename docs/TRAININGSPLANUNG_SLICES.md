@@ -14,53 +14,40 @@ Beim aktuellen Assistenten ist das erste Datumsfeld direkt sichtbar. Wer den let
 
 Die Jahresgruppe hat eine Saisonwurzel in `trainingPlans`. Start und Hauptwettkampftermine genügen. Namen, Trainingsetappe und Distanzprofil sind optional. Der Assistent und die Convex-Mutation verwenden `generateSeason` aus `src/features/training/seasonPeriodization.ts`. Die Zeitachse verwendet in Vorschau und Detailansicht `CycleTimeline`. Datums- und Phasenbeschriftungen kommen aus `planningDates.ts` und `planningModel.ts`.
 
-Ein **Mikrozyklus** ist die konkrete Woche von Montag bis Sonntag. Die bisherige Oberfläche nennt ihn „Planwoche“. Für das wiederverwendbare organisatorische Muster verwenden wir in der Oberfläche **Wochenvorlage**. Vor dem ersten Vorlagen-Slice alle Vorkommen mit Produkt und Trainingsteam abgleichen.
+## Umgesetzt · Vier Slices für die tägliche Arbeit
 
-Die aktuelle Neuberechnung prüft die Revisionen beim Öffnen, verlangt eine Bestätigung und behält IDs bei gleichem Typ und Zeitraum innerhalb der Saison. Geänderte Grenzen können neue IDs erzeugen. Das optionale Feld `origin` kennzeichnet neue manuelle und automatisch erzeugte Knoten. Fehlende Herkunft bei Bestandsdaten gilt als unbekannt. Die Bestätigung erlaubt derzeit auch das Ersetzen manueller Zeiträume. Vor dem Anhängen von Trainingsdaten ist deshalb Slice 1 erforderlich.
+### 1 · Normalwoche
 
-## 1 · Änderungen vor der Übernahme prüfen
+Jede Jahresgruppe hat genau eine optionale **Normalwoche**. Sie enthält bis zu 35 Zeitfenster mit Wochentag, Uhrzeit, Dauer in Minuten, Trainingsart und optionalem Ort. Mehrere kollisionsfreie Termine pro Tag sind möglich. Zeitfenster lassen sich anlegen, bearbeiten, kopieren und löschen. Die gesamte Vorlage kann geleert werden. Es gibt keine Vererbung, keine organisationsweite Bibliothek und keine automatische Übernahme beim Jahreswechsel.
 
-**Trainerziel** – Ich erkenne vor dem Speichern, welche meiner Änderungen betroffen sind.
+**Übernehmen** zeigt Startwoche, Anzahl der Wochen (1 bis 52), Zeitraum, neue Termine und übersprungene Kalenderwochen. Vorschau und Mutation verwenden dieselbe Berechnung in `convex/schedule.ts`. Die Mutation prüft die Revision der Vorlage und den aktuellen Datenbestand erneut. Wenn zwischenzeitlich jemand eine Woche bearbeitet hat, wird sie ausgelassen.
 
-- In `convex/training.ts` den Abgleich von Bestand und Vorschlag in eine reine Funktion auslagern. Vorschau und Mutation verwenden dieselbe Zuordnung. Unveränderte, verschobene, neue und entfallende Knoten getrennt ausweisen. Wochen über ihren Montag innerhalb der Saison identifizieren.
-- Alle Schreibwege einschließlich manuellem Bearbeiten, Löschen, Gruppenkopie und dem älteren `saveMacroPlan` prüfen. Vor Stilllegung des alten Makro-Pfads seine Aufrufer und Tests abgleichen. Neue Funktionen nutzen ausschließlich die gemeinsame Periodisierung.
-- Manuelle oder unbekannte Herkunft bei Verlust als Konflikt zurückgeben. Im vorhandenen AlertDialog die betroffenen Zeiträume anzeigen. Bei parallelen Änderungen erneutes Laden anbieten. Geschützte Einheiten dürfen auch durch Löschen eines Elternknotens nicht verloren gehen.
-- **Abnahme** – Zwei geöffnete Entwürfe, geändertes Highlight, identische Wiederholung, indirektes Löschen, fremde Organisation und atomarer Abbruch werden isoliert getestet. Browser-Test mit angemeldeter Testorganisation vom Gruppeneinstieg bis zum erneuten Laden ergänzen.
+### 2 · Trainingseinheiten
 
-## 2 · Einzelne Trainingseinheiten manuell planen
+Eine **Trainingswoche** ist ein konkreter Kalenderzeitraum von Montag bis Sonntag. Im Saisonbaum entspricht sie dem Mikrozyklus. Die **Trainingseinheit** ist ein einzelner Termin. Sie gehört über Gruppen-ID und Datum zur jeweiligen Woche. Dadurch bleiben Termine auch bei neu berechneten, verschobenen oder gelöschten Zyklen erreichbar. Der Wechsel aus einem Mikrozyklus öffnet die entsprechende Trainingswoche. Auch ohne Periodisierung kann ein Trainer Termine erfassen.
 
-**Trainerziel** – Ich kann in einer Kalenderwoche mehrere Termine pro Tag anlegen, bearbeiten, verschieben und entfernen, auch ohne Vorlage.
+- `trainingGroups.normalWeek` und `weekRevision` speichern die Vorlage. `trainingSessions` enthält den Termin mit stabiler ID, Revision, optionaler Zeitfenster-ID und Plantext. `scheduledWeeks` merkt sich bearbeitete Wochen.
+- Die Übernahme fügt nur zukünftige Termine ein. Maßgeblich ist Europe/Berlin. Schon ein Termin schützt die gesamte Woche. Nach Verschieben oder Löschen des letzten Termins bleibt die Woche geschützt. Manuelle Einzeländerungen sind ausdrücklich möglich, auch zur Nachpflege vergangener Termine.
+- Verschieben erhält ID und Plan. Kopieren übernimmt die Termindaten ohne Plan. Bearbeiten, Löschen und Speichern erfordern die aktuelle Revision. Überschneidungen innerhalb einer Gruppe und Termine über Mitternacht werden abgewiesen.
+- Gruppen mit Terminen können weder gelöscht noch in ein anderes Jahr umdatiert werden. Eine Neuberechnung kann manuell geänderte Zyklusgrenzen nach Bestätigung ersetzen. Die konkreten Einheiten und Plantexte werden dabei nicht verändert.
 
-- Vorab mit zwei realen Beispielen entscheiden, ob eine Uhrzeit für manuelle Entwürfe zwingend ist und wie über Mitternacht laufende Termine behandelt werden.
-- `trainingSessions` mit Organisations-, Gruppen- und Mikrozyklusbezug, Datum, Startzeit, Dauer, Trainingsart und optionalem Ort vorsehen. Nach Mikrozyklus und Datum indizieren. Eindeutige ID, Revision, Herkunft und Dokumentationsstatus speichern.
-- Bestehende Wochenansicht und Dialogkomponenten nutzen. Serverseitig Zugehörigkeit, Datum innerhalb der Woche und positive Dauer prüfen. Bei Wochenwechsel Zielknoten und Datum gemeinsam ändern.
-- **Abnahme** – Zwei Termine am Mittwoch, Verschieben über den Jahreswechsel, manuelle Planung ohne Profil sowie gesperrte dokumentierte Einheit. Bei fehlender gültiger Zielwoche bleibt der Ausgangstermin erhalten.
+### 3 · Trainingsplan
 
-## 3 · Wochenvorlagen anlegen und vererben
+Ein **Trainingsplan** ist der optionale Inhalt einer Einheit. Der Rebuild übernimmt aus dem Originaleditor die Trennung von Schreiben und Lesen, die Listenfortsetzung und die Tastenkombination Strg/Cmd + Enter. `markdown-it` rendert Vorschau und Leseansicht mit deaktiviertem HTML und deaktivierten Bildern. Überschriften, Listen und Hervorhebungen sind direkt zugänglich. Beim Schließen mit ungespeicherten Änderungen fragt der Editor nach. Plan löschen erhält den Termin. Termin löschen entfernt nach Bestätigung auch seinen Plan.
 
-**Trainerziel** – Ich hinterlege reguläre Zeiten für die Saison und kann eine Ferienwoche bewusst freihalten.
+### 4 · Arbeitsmodus
 
-- Organisationsgebundene `scheduleTemplates` mit Namen und stabilen Slot-IDs. Pro Slot ISO-Wochentag 1–7, lokale Uhrzeit, positive Dauer, Trainingsart und optionaler Ort. Keine konkreten Kalenderdaten.
-- Optionale Referenz am Planungsknoten. `resolveScheduleTemplate` sucht von Mikro über Meso und Makro bis zur Saison. Die erste gesetzte Vorlage gilt vollständig. Fehlende Referenz erbt, eine Vorlage mit leerer Slotliste stoppt die Suche. Ohne Treffer bleibt die Woche ungeplant.
-- Auswahl und wirksame Quelle am bestehenden Knoten zeigen. Verwendete Vorlagen vor unbeabsichtigtem Löschen schützen.
-- **Abnahme** – Saison mit vier Slots, Makro mit zwei Slots, leere Mesovorlage und einzelne Mikrowoche mit eigener Belegung. Referenz entfernen stellt die Vererbung wieder her. Änderungen erzeugen noch keine Termine.
+In der Gruppenliste führt **Training** direkt zur Woche. In der Gruppe stehen **Saison**, **Training** und **Normalwoche** nebeneinander. Der Arbeitsmodus öffnet im laufenden Jahr die aktuelle Woche, in zukünftigen Jahren die erste und in vergangenen Jahren die letzte Woche des Gruppenjahres. Woche und Ansicht stehen im URL-Suchzustand. Pfeile, Datum und Heute wechseln die Woche. Der Link zum nächsten Training öffnet unmittelbar die Lese- oder Schreibansicht. Die gemeinsame Komponente `TrainingWeek` stellt Vorlage und echte Termine dar.
 
-## 4 · Termine aus Vorlagen ableiten
+### Prüfnachweis
 
-**Trainerziel** – Ich sehe Änderungen vorab und kann einzelne Termine unabhängig von der Vorlage bearbeiten.
+`tests/schedule.test.ts` prüft Schutz, Zeitzone, Berechtigungen, Revisionen, Parallelzugriff und Erhalt bei Neuberechnung. `browser-tests/week.spec.ts` prüft in drei Breiten die Oberfläche gegen isolierte Convex-Funktionen mit simulierter Sitzung einschließlich Wiederöffnen nach Reload. Die lokale Datenbank enthält dadurch keine Testtermine.
 
-- `generateTrainingSessions` ermittelt aus Wochenmontag und Slot konkrete lokale Termine. Zeitpunktumrechnung erst an der Systemgrenze mit einer geeigneten Bibliothek und festgelegter Ortszeitzone. Sommerzeitlücken und doppelte Uhrzeiten explizit behandeln.
-- Herkunft über Mikrozyklus, Vorlage, Slot-ID und Vorlagenrevision nachweisen. Beim Abgleich stabile Slot-Identität verwenden. Revisionen dienen der Konfliktprüfung. Manuell entfernte Vorkommen merken, damit sie bei Wiederholung entfernt bleiben.
-- **Abnahme** – Erneute Übernahme erzeugt keine Duplikate. Verschobene, entfernte, dokumentierte und abgeschlossene Termine bleiben geschützt. Eine Vorlagenänderung zeigt vor der Übernahme die Differenz.
+## Später · Erweiterungen nur bei Bedarf
 
-## 5 · Vorgaben und Workouts getrennt bearbeiten
+Vererbung, mehrere Vorlagen, Kalenderausnahmen, Vorlagen für Plantexte, Trainingsvorgaben und ein eigener Abschlussstatus sind offen. Vor Einführung von Vererbung muss geklärt sein, ob ein Wechsel der Vorlage jemals bereits angelegte Termine ändern darf. Der aktuelle Schutz gilt bis dahin uneingeschränkt für automatische Übernahmen.
 
-**Trainerziel** – Ich kann einen Trainingsplan selbst schreiben oder eine Vorgabe mit einem vorhandenen Plan verbinden.
-
-- Zunächst manuelle `TrainingPrescription` und editierbares `Workout` getrennt an eine Einheit binden. Bestehende Übungen und Vorlagen vor einer neuen Bibliothek inventarisieren. Einen übernommenen Entwurf unabhängig von seiner Quelle bearbeiten.
-- **Abnahme** – Einheit ohne Vorgabe, Vorgabe ohne Workout, eigenes Workout und nachträglich bearbeitete Kopie funktionieren unabhängig voneinander. Eine neue Vorgabe überschreibt keinen fertigen Plan.
-
-## 6 · Fachliche Automatisierung einzeln freigeben
+## Später · Fachliche Automatisierung einzeln freigeben
 
 Erst nach fachlich bestätigten Referenzsaisons folgen getrennte Slices für Belastungsrhythmus, Umfang, Zonen und Trainingsinhalte. Jeder Schritt erhält definierte Eingaben, versionierte Regeln, nachvollziehbare Ergebnisse und eigene Testfälle. Fehlende Trainingszeiten müssen als Konflikt erkennbar sein. Manuelle Planung bleibt auf jeder Ebene möglich. Eine spätere KI-Integration darf nur editierbare Entwürfe liefern.
 

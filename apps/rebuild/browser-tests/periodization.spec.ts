@@ -24,7 +24,8 @@ for (const width of [375, 768, 1440]) {
     await page.getByRole("button", { name: /^KW / }).first().click();
     await check("week");
     await button("Nächster Zeitraum").click();
-    await button("Bearbeiten").click();
+    await button("Aktionen für KW 04 · 2027").click();
+    await page.getByRole("menuitem", { name: "Zeitraum bearbeiten" }).click();
     await expect(page.getByRole("dialog")).toBeVisible();
     await button("Abbrechen").click();
     await button("Saison 2027").click();
