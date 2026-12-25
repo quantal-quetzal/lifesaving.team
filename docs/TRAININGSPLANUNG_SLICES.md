@@ -45,7 +45,7 @@ In der Gruppenliste führt **Training** direkt zur Woche. In der Gruppe stehen *
 
 ## Umgesetzt · Saisonereignisse
 
-Unter **Saison bearbeiten** einen Wettkampf oder Zeitraum ergänzen. Ein Datum reicht aus. Unter **Details** stehen Enddatum und Wirkung. Für Ferien mit Zusatztraining eine abweichende Normalwoche mit allen gewünschten Zeitfenstern angeben. Sie ersetzt die regulären Zeitfenster nur an den betroffenen Tagen. Für Ferien ohne Training genügt **Kein Training**. Die Saisonansicht und der Ausdruck verwenden dieselbe Ereignisspur, Monatsgrenzen und einen einheitlichen Tagesmaßstab je Darstellung. Der Marker liegt in der Mitte des Wettkampftags.
+Unter **Saison bearbeiten** einen Wettkampf oder Zeitraum ergänzen. Ein Datum reicht aus. Unter **Details** stehen Enddatum und Wirkung. Für Ferien mit Zusatztraining eine abweichende Normalwoche mit allen gewünschten Zeitfenstern angeben. Sie ersetzt die regulären Zeitfenster nur an den betroffenen Tagen. Für Ferien ohne Training genügt **Kein Training**. Die Saisonansicht und der Ausdruck verwenden dieselbe Ereignisspur, Monatsgrenzen und einen einheitlichen Tagesmaßstab je Darstellung. Einzeltermine liegen in der Tagesmitte. Zeitbalken reichen vom Tagesbeginn bis zum Ende des letzten Tages. Die gemeinsame Komponente `EventStrip` ordnet kollidierende Beschriftungen in getrennten Zeilen an. Vor der Neuberechnung erklärt der Dialog, welche Zyklen betroffen sind und dass die konkrete Wochenplanung erhalten bleibt.
 
 ### Daten und Berechnung
 

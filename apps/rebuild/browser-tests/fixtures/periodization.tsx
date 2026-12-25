@@ -41,10 +41,10 @@ const nodes = [
           },
         ]
       : [],
-    highlights: [
-      { title: "Landesmeisterschaft", date: "2027-04-10" },
-      { title: "", date: "2027-07-17" },
-    ],
+    highlights: season.macrocycles.map((m, i) => ({
+      title: i === 0 ? "Landesmeisterschaft" : "",
+      date: m.highlight,
+    })),
   },
   ...season.macrocycles.flatMap((m, i) => [
     {

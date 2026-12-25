@@ -1,6 +1,6 @@
 import { monthStarts } from "./planningDates";
 import { EventStrip } from "./EventStrip";
-import { seasonEvents, intersects, eventName } from "./seasonEvents";
+import { seasonEvents, eventName } from "./seasonEvents";
 import { createPortal } from "react-dom";
 import { dateLabel, isoWeekLabel, plainDay } from "./planningDates";
 import {
@@ -138,13 +138,7 @@ export function SeasonPrint({
           <section style={{ gridTemplateRows: "repeat(" + size + ",1fr)" }}>
             {macros.slice(i * size, (i + 1) * size).map((m, k) => {
               const range = { start: m.startDate, end: m.endDate };
-              const extra = events.filter(
-                (e) => e.kind !== "A" && intersects(e, range),
-              );
               const phases = nodes.filter((n) => n.parentId === m.id);
-              const race = season.highlights?.find(
-                (h) => h.date === m.highlightDate,
-              );
               return (
                 <div className="sp-cycle" key={m.id}>
                   <div className="sp-title">
@@ -152,22 +146,14 @@ export function SeasonPrint({
                     <span>
                       {short(m.startDate)} – {short(m.endDate)}
                     </span>
-                    {extra.length > 0 && (
-                      <span className="truncate text-xs">
-                        {extra
-                          .map((e) => short(e.date) + " " + eventName(e))
-                          .join(" · ")}
-                      </span>
-                    )}
-                    {m.highlightDate && (
-                      <strong>
-                        {short(m.highlightDate)}{" "}
-                        {race?.title || "Hauptwettkampf"}
-                      </strong>
-                    )}
                   </div>
                   <div style={{ width: (100 * span(m)) / longest + "%" }}>
-                    <EventStrip range={range} events={events} />
+                    <EventStrip
+                      range={range}
+                      events={events}
+                      minWidth={(1040 * span(m)) / longest}
+                      print
+                    />
                   </div>
                   <MonthScale range={m} months={months} scale={longest} />
                   <div

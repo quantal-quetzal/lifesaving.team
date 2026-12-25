@@ -88,7 +88,11 @@ export function CycleTimeline({
         <div className="max-w-full overflow-x-auto pb-1">
           <div style={{ minWidth: (longest / 7) * 39 }}>
             <div style={{ width: (100 * days(range)) / longest + "%" }}>
-              <EventStrip range={range} events={events} />
+              <EventStrip
+                range={range}
+                events={events}
+                minWidth={(days(range) * 39) / 7}
+              />
               <div className="relative h-5 text-[11px] text-ink-soft">
                 {months.map((date, i) => (
                   <span

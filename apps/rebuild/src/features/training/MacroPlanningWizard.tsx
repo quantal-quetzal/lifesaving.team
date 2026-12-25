@@ -487,21 +487,35 @@ export function MacroPlanningWizard({
         <AlertDialogContent>
           <AlertDialogHeader>
             <AlertDialogTitle>
-              {clearing ? "Periodisierung entfernen?" : "Planung ersetzen?"}
+              {clearing
+                ? "Periodisierung entfernen?"
+                : "Saisonzyklen neu berechnen?"}
             </AlertDialogTitle>
             <AlertDialogDescription>
               {clearing
-                ? `Alle Hauptwettkämpfe und ${revision.expectedNodes.length} Zyklen einschließlich manueller Änderungen werden gelöscht. Saison und Zeitraum bleiben erhalten.`
-                : `Die neue Planung ersetzt ${revision.expectedNodes.length} Zyklen. Manuelle Änderungen können verloren gehen.`}
+                ? "Alle Hauptwettkämpfe und die gesamte Zyklusstruktur einschließlich manueller Änderungen werden gelöscht. Die Saison und ihr Zeitraum bleiben erhalten."
+                : "Die App berechnet Makrozyklen, Trainingsphasen und die Zuordnung der Kalenderwochen neu. Nicht mehr passende Zyklen entfallen. Bei einem Konflikt mit manuell bearbeiteten Zyklen wird das Speichern gestoppt."}
+              <strong className="mt-3 block text-foreground">
+                Deine Normalwoche, geplanten und abgeschlossenen Einheiten sowie
+                Trainingspläne bleiben unverändert.
+              </strong>
+              <span className="mt-2 block">
+                Änderungen an Ereignissen wirken sich auf künftige Übernahmen
+                der Normalwoche aus.
+              </span>
             </AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>
             <AlertDialogCancel>Abbrechen</AlertDialogCancel>
             <AlertDialogAction
-              className="bg-destructive text-destructive-foreground"
+              className={
+                clearing
+                  ? "bg-destructive text-destructive-foreground"
+                  : undefined
+              }
               onClick={() => void save(true)}
             >
-              {clearing ? "Periodisierung entfernen" : "Planung ersetzen"}
+              {clearing ? "Periodisierung entfernen" : "Zyklen neu berechnen"}
             </AlertDialogAction>
           </AlertDialogFooter>
         </AlertDialogContent>

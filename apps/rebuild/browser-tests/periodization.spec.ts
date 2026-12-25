@@ -68,11 +68,13 @@ for (const width of [375, 768, 1440]) {
     );
     await expect(page.getByLabel("Datum").first()).toHaveValue("2027-08-01");
     await button("Saison speichern").click();
-    await expect(page.getByRole("alertdialog")).toBeVisible();
+    await expect(page.getByRole("alertdialog")).toContainText(
+      "Trainingspläne bleiben unverändert",
+    );
     await page.keyboard.press("Escape");
     await expect(page.locator("output")).toBeEmpty();
     await button("Saison speichern").click();
-    await button("Planung ersetzen").click();
+    await button("Zyklen neu berechnen").click();
     await expect(page.locator("output")).toContainText(
       '"replaceExisting":true',
     );
@@ -137,6 +139,23 @@ test("Saison als A4-Querformat", async ({ page }, info) => {
   await page.keyboard.press("Escape");
   await page.emulateMedia({ media: "print" });
   await expect(page.locator(".sp-cycle")).toHaveCount(2);
+  const cycle = page.locator(".sp-cycle").first();
+  await expect(cycle).toContainText("01.02.–13.02. Winterferien");
+  const coords = await cycle.evaluate((el) => {
+    const bar = el.querySelector(".sp-phases")!.getBoundingClientRect();
+    const marker = (kind: string) =>
+      el.querySelector('[data-event="' + kind + '"]')!.getBoundingClientRect();
+    const race = marker("B"),
+      vacation = marker("holidays");
+    return [
+      (race.left + race.width / 2 - bar.left) / bar.width,
+      (vacation.left - bar.left) / bar.width,
+      vacation.width / bar.width,
+    ];
+  });
+  expect(coords[0]).toBeCloseTo(61.5 / 105, 3);
+  expect(coords[1]).toBeCloseTo(28 / 105, 3);
+  expect(coords[2]).toBeCloseTo(13 / 105, 3);
   const { PDFDocument } = await import("pdf-lib");
   const pdf = await PDFDocument.load(
     await page.pdf({
