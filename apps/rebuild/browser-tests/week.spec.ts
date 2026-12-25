@@ -10,10 +10,11 @@ for (const width of [375, 768, 1440])
       await page.exposeFunction(
         "scheduleCall",
         async (name: string, args: Record<string, unknown>) => {
-          if (!name.startsWith("schedule:"))
+          if (!/^(schedule|library):/.test(name))
             throw Error("Unknown test function");
           const input = { ...args, groupId };
           return [
+            "library:read",
             "schedule:week",
             "schedule:upcoming",
             "schedule:previewTemplate",
@@ -40,6 +41,10 @@ for (const width of [375, 768, 1440])
       await button("Normalwoche").click();
       await button("Zeitfenster").click();
       await page.getByLabel("Ort (optional)").fill("Stadtbad");
+      await page.getByText("Bedingungen und Ziele").click();
+      await page.getByLabel("Trainingsziel").fill("Ausdauer");
+      await page.getByLabel("Bevorzugte Teilstrecke (m)").fill("100");
+      await check("conditions");
       await button("Speichern").click();
       await expect(page.getByText("Stadtbad")).toBeVisible();
       await check("normal");
@@ -52,6 +57,20 @@ for (const width of [375, 768, 1440])
       await check("week");
       await button("Plan schreiben").click();
       const text = page.getByRole("textbox", { name: "Trainingsplan" });
+      await text.fill("## Technik");
+      await button("Bausteine").click();
+      await button("Beispielbibliothek").click();
+      await button("Importieren").click();
+      const series = page.getByRole("button", { name: /6 × 100 m Kraul/ });
+      await expect(series).toContainText("Trainingsziel · Teilstrecke");
+      await expect(
+        page.getByRole("button", { name: /Puppe schleppen/ }),
+      ).toBeDisabled();
+      await check("library");
+      await series.focus();
+      await expect(series).toBeFocused();
+      await series.press("Enter");
+      await expect(text).toHaveValue(/^## Technik\n6 × 100 m Kraul/);
       await text.fill("## Technik\n\n- 4 × 50 m");
       await text.press("Enter");
       await expect(text).toHaveValue(/\n- $/);

@@ -38,6 +38,7 @@ import {
 } from "./weekModel";
 import { SessionDialog } from "./SessionDialog";
 
+const LibraryDialog = lazy(() => import("./library/LibraryDialog"));
 const WorkoutDialog = lazy(() => import("./WorkoutDialog"));
 type Row = Session | Slot;
 const isSession = (row: Row): row is Session => "date" in row;
@@ -76,6 +77,7 @@ export function TrainingWeek({
   const apply = useMutation(api.schedule.applyTemplate);
   const saveSession = useMutation(api.schedule.saveSession);
   const remove = useMutation(api.schedule.deleteSession);
+  const [library, setLibrary] = useState(false);
   const [plan, setPlan] = useState<Session | null>(null);
   const [dialog, setDialog] = useState<
     (Action & { revision: number; slots: Slot[] }) | null
@@ -239,15 +241,20 @@ export function TrainingWeek({
         title={template ? "Normalwoche" : isoWeekLabel(monday)}
         actions={
           <>
-            {template && rows.length > 0 && (
+            {template && (
               <RowActionsMenu label="Aktionen für Normalwoche">
-                <DropdownMenuItem
-                  variant="destructive"
-                  onSelect={() => open({ kind: "clear" })}
-                >
-                  <Trash2 />
-                  Normalwoche leeren
+                <DropdownMenuItem onSelect={() => setLibrary(true)}>
+                  Meine Bibliothek
                 </DropdownMenuItem>
+                {rows.length > 0 && (
+                  <DropdownMenuItem
+                    variant="destructive"
+                    onSelect={() => open({ kind: "clear" })}
+                  >
+                    <Trash2 />
+                    Normalwoche leeren
+                  </DropdownMenuItem>
+                )}
               </RowActionsMenu>
             )}
             <Button size="sm" onClick={() => open({ kind: "edit" })}>
@@ -375,6 +382,11 @@ export function TrainingWeek({
             location: item?.location ?? defaults.location,
             minutes: item?.minutes ?? defaults.minutes,
             time: item?.time ?? defaults.time,
+            poolMeters: item?.poolMeters,
+            occupancy: item?.occupancy,
+            equipment: item?.equipment,
+            preferredMeters: item?.preferredMeters,
+            objective: item?.objective,
             day: initialDay,
           }}
           editing={!!item && dialog.kind === "edit"}
@@ -493,6 +505,11 @@ export function TrainingWeek({
             </AlertDialogFooter>
           </AlertDialogContent>
         </AlertDialog>
+      )}
+      {library && (
+        <Suspense fallback={<p role="status">Bibliothek wird geladen …</p>}>
+          <LibraryDialog groupId={groupId} close={() => setLibrary(false)} />
+        </Suspense>
       )}
       {plan && (
         <Suspense fallback={<p role="status">Plan wird geladen …</p>}>

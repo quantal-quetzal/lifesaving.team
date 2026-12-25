@@ -495,8 +495,9 @@ export function TrainingGroupsPage({
             <AlertDialogTitle>Trainingsgruppe löschen?</AlertDialogTitle>
             <AlertDialogDescription>
               {deleteTarget?.name} · {deleteTarget?.year}. Die
-              Mitgliederzuordnungen, die Normalwoche und die Saisonwurzel werden
-              gelöscht. Athlet:innen bleiben erhalten.
+              Mitgliederzuordnungen, die Normalwoche, die persönlichen
+              Bibliotheken aller Trainer und die Saisonwurzel werden gelöscht.
+              Athlet:innen bleiben erhalten.
             </AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>

@@ -78,11 +78,11 @@ client.watchQuery = (ref, args) => {
   const key = name + JSON.stringify(args);
   return {
     localQueryResult: () =>
-      name.startsWith("schedule:")
+      /^(schedule|library):/.test(name)
         ? cache.get(key)
         : data[name as keyof typeof data],
     onUpdate: (notify: () => void) => {
-      if (!name.startsWith("schedule:")) return () => {};
+      if (!/^(schedule|library):/.test(name)) return () => {};
       const refresh = async () => {
         cache.set(key, await window.scheduleCall(name, args));
         notify();
@@ -98,7 +98,7 @@ client.watchQuery = (ref, args) => {
   };
 };
 client.mutation = async (ref, args) => {
-  if (getFunctionName(ref).startsWith("schedule:")) {
+  if (/^(schedule|library):/.test(getFunctionName(ref))) {
     const result = await window.scheduleCall(getFunctionName(ref), args);
     await Promise.all([...watches].map((refresh) => refresh()));
     return result;

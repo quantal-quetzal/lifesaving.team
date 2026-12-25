@@ -248,6 +248,11 @@ export const saveSession = mutation({
       await ctx.db.patch("trainingSessions", row._id, {
         date,
         ...fields,
+        poolMeters: fields.poolMeters,
+        occupancy: fields.occupancy,
+        equipment: fields.equipment,
+        preferredMeters: fields.preferredMeters,
+        objective: fields.objective,
         revision: row.revision + 1,
       });
       return row._id;

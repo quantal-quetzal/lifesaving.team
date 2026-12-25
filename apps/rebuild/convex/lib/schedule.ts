@@ -10,6 +10,13 @@ export const timing = {
     v.literal("Sonstiges"),
   ),
   location: v.string(),
+  poolMeters: v.optional(v.union(v.literal(25), v.literal(50))),
+  occupancy: v.optional(
+    v.union(v.literal("LOW"), v.literal("MEDIUM"), v.literal("HIGH")),
+  ),
+  equipment: v.optional(v.string()),
+  preferredMeters: v.optional(v.number()),
+  objective: v.optional(v.string()),
 };
 export const slot = v.object({
   ...timing,

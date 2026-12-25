@@ -6,6 +6,7 @@ import { api } from "../convex/_generated/api";
 export async function trainingFixture() {
   const t = convexTest(schema, {
     "./_generated/api.js": () => import("../convex/_generated/api"),
+    "./library.ts": () => import("../convex/library"),
     "./schedule.ts": () => import("../convex/schedule"),
     "./training.ts": () => import("../convex/training"),
   });

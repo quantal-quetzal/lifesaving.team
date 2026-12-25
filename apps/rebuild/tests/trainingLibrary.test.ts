@@ -1,0 +1,183 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
+import { z } from "zod";
+import { api } from "../convex/_generated/api";
+import { trainingFixture } from "./trainingFixture";
+import {
+  contract,
+  parseBundle,
+  mergeBundle,
+  checkedBundle,
+} from "../src/features/training/library/contract";
+import { choices, estimate } from "../src/features/training/library/selection";
+
+const read = (path: string) =>
+  readFileSync(new URL(path, import.meta.url), "utf8");
+const json = read("../src/features/training/library/basis.json");
+const base = parseBundle(json);
+const extra = parseBundle(
+  read("../../../docs/training-import/ergaenzung.json"),
+);
+const block = base.entries.find((e) => e.kind === "block")!;
+test("v1 matches published schema and rejects malformed or contradictory data", () => {
+  assert.deepEqual(
+    JSON.parse(read("../../../docs/training-import/schema.v1.json")),
+    JSON.parse(
+      JSON.stringify(
+        z.toJSONSchema(contract, { target: "draft-2020-12", reused: "ref" }),
+      ),
+    ),
+  );
+  for (const input of [
+    "{",
+    " ".repeat(400001),
+    JSON.stringify({ ...base, version: 2 }),
+    JSON.stringify({ ...base, unexpected: true }),
+  ])
+    assert.throws(() => parseBundle(input));
+  assert.throws(() => checkedBundle([block, block]));
+  const v = block.variants[0];
+  for (const variants of [
+    [v, v],
+    [{ ...v, repetitions: 0 }],
+    [{ ...v, restSeconds: 5, sendoffSeconds: 60 }],
+    [{ ...v, restSeconds: undefined, sendoffSeconds: 60, swimSeconds: 61 }],
+  ])
+    assert.throws(() => checkedBundle([{ ...block, variants }]));
+});
+test("partial imports require valid links and are idempotent", () => {
+  assert.throws(() => checkedBundle(extra.entries));
+  const merged = mergeBundle(base, extra);
+  assert.equal(merged.added, 2);
+  assert.deepEqual(mergeBundle(merged.bundle, extra).bundle, merged.bundle);
+  assert.deepEqual(mergeBundle(extra, base).bundle, merged.bundle);
+  assert.throws(() =>
+    checkedBundle(
+      merged.bundle.entries.map((e) =>
+        e.kind === "history"
+          ? { ...e, series: [{ blockId: "warm", variantId: "missing" }] }
+          : e,
+      ),
+    ),
+  );
+  assert.deepEqual(
+    mergeBundle(base, { version: 1, entries: [{ ...block, title: "Neu" }] })
+      .conflicts,
+    [block.id],
+  );
+});
+test("time excludes final rest and preserves unknown duration", () => {
+  const v = {
+    id: "v",
+    origin: "manual" as const,
+    repetitions: 4,
+    meters: 50,
+    swimSeconds: 40,
+  };
+  assert.deepEqual(estimate({ ...v, restSeconds: 10 }, 5), {
+    meters: 200,
+    seconds: 195,
+  });
+  assert.equal(estimate({ ...v, sendoffSeconds: 55 }, 5).seconds, 210);
+  assert.equal(estimate(v, 0).seconds, null);
+});
+test("local preferences override defaults without bypassing hard constraints", () => {
+  const ctx = {
+    date: "2026-03-04",
+    time: "16:00",
+    activity: "Wasser" as const,
+    minutes: 60,
+    occupancy: "HIGH" as const,
+    location: "",
+  };
+  const data = mergeBundle(base, extra).bundle;
+  const defaults = choices(data, ctx);
+  assert.ok(
+    defaults.some(
+      (c) => c.label.includes("× 100 m") && c.reasons.includes("Teilstrecke"),
+    ),
+  );
+  const rows = choices(data, { ...ctx, preferredMeters: 50 });
+  assert.ok(
+    !rows.some(
+      (c) => c.label.includes("× 100 m") && c.reasons.includes("Teilstrecke"),
+    ),
+  );
+  assert.ok(
+    rows.some(
+      (c) => c.label.includes("× 50 m") && c.reasons.includes("Teilstrecke"),
+    ),
+  );
+  assert.ok(
+    rows.some((c) => c.conflicts.some((s) => s.includes("Material fehlt"))),
+  );
+  assert.deepEqual(
+    rows,
+    choices(
+      { ...data, entries: [...data.entries].reverse() },
+      { ...ctx, preferredMeters: 50 },
+    ),
+  );
+});
+test("mutations isolate libraries and protect edits and linked entries", async () => {
+  const { t, coach, groupId, organizationId } = await trainingFixture();
+  const action = { kind: "import" as const, json };
+  const get = () => coach.query(api.library.read, { groupId });
+  await assert.rejects(t.query(api.library.read, { groupId }));
+  await coach.mutation(api.library.update, { groupId, revision: 0, action });
+  await assert.rejects(
+    coach.mutation(api.library.update, { groupId, revision: 0, action }),
+    /CONFLICT/,
+  );
+  await coach.mutation(api.library.update, {
+    groupId,
+    revision: 1,
+    action: { kind: "rename", id: "warm", title: "Mein Titel" },
+  });
+  const edited = await get();
+  assert.match(edited.bundle, /Mein Titel/);
+  await coach.mutation(api.library.update, { groupId, revision: 2, action });
+  await assert.rejects(
+    coach.mutation(api.library.update, {
+      groupId,
+      revision: 2,
+      action: { kind: "remove", id: "warm" },
+    }),
+  );
+  assert.deepEqual(await get(), edited);
+  const other = await t.run(async (ctx) => {
+    const userId = await ctx.db.insert("users", {});
+    await ctx.db.insert("memberships", {
+      organizationId,
+      userId,
+      role: "COACH",
+      createdAt: 1,
+    });
+    return userId;
+  });
+  assert.equal(
+    (
+      await t
+        .withIdentity({ subject: other })
+        .query(api.library.read, { groupId })
+    ).revision,
+    0,
+  );
+  const second = await coach.mutation(api.training.saveGroup, {
+    organizationId,
+    year: 2027,
+    name: "B",
+  });
+  assert.equal(
+    (await coach.query(api.library.read, { groupId: second })).revision,
+    0,
+  );
+  for (const [i, id] of ["standard", "warm"].entries())
+    await coach.mutation(api.library.update, {
+      groupId,
+      revision: 2 + i,
+      action: { kind: "remove", id },
+    });
+  assert.equal((await get()).revision, 4);
+});

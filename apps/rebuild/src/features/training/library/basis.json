@@ -1,0 +1,263 @@
+{
+  "version": 1,
+  "entries": [
+    {
+      "kind": "block",
+      "id": "warm",
+      "title": "Locker einschwimmen",
+      "source": {
+        "reference": "Rebuild · Beispiel 1",
+        "origin": "derived",
+        "confidence": 0.5
+      },
+      "objectives": [
+        "Einstieg"
+      ],
+      "method": "Dauermethode",
+      "equipment": [],
+      "variants": [
+        {
+          "id": "r1d200",
+          "origin": "derived",
+          "repetitions": 1,
+          "meters": 200,
+          "restSeconds": 0
+        },
+        {
+          "id": "r1d300",
+          "origin": "derived",
+          "repetitions": 1,
+          "meters": 300,
+          "restSeconds": 0
+        }
+      ]
+    },
+    {
+      "kind": "block",
+      "id": "technik",
+      "title": "Kraul · langer Zug",
+      "source": {
+        "reference": "Rebuild · Beispiel 1",
+        "origin": "derived",
+        "confidence": 0.5
+      },
+      "objectives": [
+        "Technik"
+      ],
+      "method": "Technikserie",
+      "equipment": [],
+      "variants": [
+        {
+          "id": "r4d50",
+          "origin": "derived",
+          "repetitions": 4,
+          "meters": 50,
+          "restSeconds": 15
+        },
+        {
+          "id": "r4d100",
+          "origin": "derived",
+          "repetitions": 4,
+          "meters": 100,
+          "restSeconds": 15
+        }
+      ]
+    },
+    {
+      "kind": "block",
+      "id": "aerob",
+      "title": "Kraul gleichmäßig",
+      "source": {
+        "reference": "Rebuild · Beispiel 1",
+        "origin": "derived",
+        "confidence": 0.5
+      },
+      "objectives": [
+        "Ausdauer"
+      ],
+      "method": "Intervall",
+      "equipment": [],
+      "variants": [
+        {
+          "id": "r6d100",
+          "origin": "derived",
+          "repetitions": 6,
+          "meters": 100,
+          "restSeconds": 15,
+          "zone": 3
+        },
+        {
+          "id": "r3d200",
+          "origin": "derived",
+          "repetitions": 3,
+          "meters": 200,
+          "restSeconds": 20,
+          "zone": 3
+        },
+        {
+          "id": "r4d75",
+          "origin": "derived",
+          "repetitions": 4,
+          "meters": 75,
+          "restSeconds": 15,
+          "zone": 3
+        }
+      ]
+    },
+    {
+      "kind": "block",
+      "id": "kurz",
+      "title": "Kraul beschleunigen",
+      "source": {
+        "reference": "Rebuild · Beispiel 1",
+        "origin": "derived",
+        "confidence": 0.5
+      },
+      "objectives": [
+        "Schnelligkeit"
+      ],
+      "method": "Steigerung",
+      "equipment": [],
+      "variants": [
+        {
+          "id": "r4d25",
+          "origin": "derived",
+          "repetitions": 4,
+          "meters": 25,
+          "restSeconds": 30
+        }
+      ],
+      "poolMeters": [
+        25
+      ],
+      "occupancy": [
+        "LOW",
+        "MEDIUM"
+      ]
+    },
+    {
+      "kind": "block",
+      "id": "puppe",
+      "title": "Puppe schleppen · Technik",
+      "source": {
+        "reference": "Rebuild · Beispiel 1",
+        "origin": "derived",
+        "confidence": 0.5
+      },
+      "objectives": [
+        "Technik"
+      ],
+      "method": "Rettungssport",
+      "equipment": [
+        "Puppe"
+      ],
+      "variants": [
+        {
+          "id": "r4d25",
+          "origin": "derived",
+          "repetitions": 4,
+          "meters": 25,
+          "restSeconds": 30
+        }
+      ],
+      "poolMeters": [
+        25
+      ],
+      "occupancy": [
+        "LOW"
+      ]
+    },
+    {
+      "kind": "block",
+      "id": "gurt",
+      "title": "Gurtretter · Anlegen und Ziehen",
+      "source": {
+        "reference": "Rebuild · Beispiel 1",
+        "origin": "derived",
+        "confidence": 0.5
+      },
+      "objectives": [
+        "Technik"
+      ],
+      "method": "Rettungssport",
+      "equipment": [
+        "Gurtretter"
+      ],
+      "variants": [
+        {
+          "id": "r4d50",
+          "origin": "derived",
+          "repetitions": 4,
+          "meters": 50,
+          "restSeconds": 30
+        }
+      ],
+      "occupancy": [
+        "LOW",
+        "MEDIUM"
+      ]
+    },
+    {
+      "kind": "block",
+      "id": "cool",
+      "title": "Locker ausschwimmen",
+      "source": {
+        "reference": "Rebuild · Beispiel 1",
+        "origin": "derived",
+        "confidence": 0.5
+      },
+      "objectives": [
+        "Erholung"
+      ],
+      "method": "Dauermethode",
+      "equipment": [],
+      "variants": [
+        {
+          "id": "r1d100",
+          "origin": "derived",
+          "repetitions": 1,
+          "meters": 100,
+          "restSeconds": 0
+        },
+        {
+          "id": "r1d150",
+          "origin": "derived",
+          "repetitions": 1,
+          "meters": 150,
+          "restSeconds": 0
+        }
+      ]
+    },
+    {
+      "kind": "structure",
+      "id": "standard",
+      "title": "Technik und Ausdauer",
+      "source": {
+        "reference": "Rebuild · Beispiel 1",
+        "origin": "derived",
+        "confidence": 0.5
+      },
+      "sections": [
+        {
+          "name": "Einstieg",
+          "blocks": [
+            "warm"
+          ]
+        },
+        {
+          "name": "Hauptteil",
+          "blocks": [
+            "technik",
+            "aerob"
+          ]
+        },
+        {
+          "name": "Abschluss",
+          "blocks": [
+            "cool"
+          ]
+        }
+      ]
+    }
+  ]
+}

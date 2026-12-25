@@ -1,0 +1,48 @@
+{
+  "version": 1,
+  "entries": [
+    {
+      "kind": "history",
+      "id": "training-001",
+      "title": "Beispieltraining",
+      "source": {
+        "reference": "Rebuild · Beispiel 1",
+        "origin": "derived",
+        "confidence": 0.5
+      },
+      "date": "2026-03-04",
+      "minutes": 45,
+      "structureId": "standard",
+      "series": [
+        {
+          "blockId": "warm",
+          "variantId": "r1d300"
+        },
+        {
+          "blockId": "technik",
+          "variantId": "r4d100"
+        },
+        {
+          "blockId": "aerob",
+          "variantId": "r6d100"
+        },
+        {
+          "blockId": "cool",
+          "variantId": "r1d150"
+        }
+      ]
+    },
+    {
+      "kind": "preference",
+      "id": "volle-bahn",
+      "title": "Kürzere Teilstrecken",
+      "source": {
+        "reference": "Rebuild · Beispiel 1",
+        "origin": "derived",
+        "confidence": 0.5
+      },
+      "occupancy": "HIGH",
+      "preferredMeters": 100
+    }
+  ]
+}

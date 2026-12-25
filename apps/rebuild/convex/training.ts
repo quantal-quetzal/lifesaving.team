@@ -950,6 +950,12 @@ export const deleteGroup = mutation({
         .first()
     )
       throw new ConvexError("TRAINING_GROUP_HAS_PLANS");
+    const libraries = await ctx.db
+      .query("trainingLibraries")
+      .withIndex("by_group_coach", (q) => q.eq("groupId", groupId))
+      .collect();
+    for (const library of libraries)
+      await ctx.db.delete("trainingLibraries", library._id);
     const markers = await ctx.db
       .query("scheduledWeeks")
       .withIndex("by_group_week", (q) => q.eq("groupId", groupId))

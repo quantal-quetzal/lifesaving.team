@@ -3,7 +3,18 @@ import type { Doc } from "../../../convex/_generated/dataModel";
 
 export type Session = Doc<"trainingSessions">;
 export type Slot = NonNullable<Doc<"trainingGroups">["normalWeek"]>[number];
-export type Timing = Pick<Slot, "activity" | "time" | "minutes" | "location">;
+export type Timing = Pick<
+  Slot,
+  | "activity"
+  | "time"
+  | "minutes"
+  | "location"
+  | "poolMeters"
+  | "occupancy"
+  | "equipment"
+  | "preferredMeters"
+  | "objective"
+>;
 export const weekdays = [
   "Montag",
   "Dienstag",
@@ -37,6 +48,12 @@ export function validTiming(t: Timing) {
     Number.isInteger(t.minutes) &&
     t.minutes > 0 &&
     minute(t) + t.minutes <= 1440 &&
+    (t.equipment?.length ?? 0) <= 200 &&
+    (t.objective?.length ?? 0) <= 80 &&
+    (t.preferredMeters === undefined ||
+      (Number.isInteger(t.preferredMeters) &&
+        t.preferredMeters > 0 &&
+        t.preferredMeters <= 10000)) &&
     t.location.length <= 120
   );
 }

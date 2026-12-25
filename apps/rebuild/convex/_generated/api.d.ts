@@ -19,6 +19,7 @@ import type * as lib_schedule from "../lib/schedule.js";
 import type * as lib_seasonOptions from "../lib/seasonOptions.js";
 import type * as lib_trainingPlanning from "../lib/trainingPlanning.js";
 import type * as lib_validation from "../lib/validation.js";
+import type * as library from "../library.js";
 import type * as organizations from "../organizations.js";
 import type * as records from "../records.js";
 import type * as schedule from "../schedule.js";
@@ -46,6 +47,7 @@ declare const fullApi: ApiFromModules<{
   "lib/seasonOptions": typeof lib_seasonOptions;
   "lib/trainingPlanning": typeof lib_trainingPlanning;
   "lib/validation": typeof lib_validation;
+  library: typeof library;
   organizations: typeof organizations;
   records: typeof records;
   schedule: typeof schedule;

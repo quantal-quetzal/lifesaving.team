@@ -1,4 +1,4 @@
-import { useState, useRef } from "react";
+import { lazy, Suspense, useState, useRef } from "react";
 import { useMutation } from "convex/react";
 import MarkdownIt from "markdown-it";
 import { toast } from "sonner";
@@ -27,6 +27,7 @@ import { scheduleError, type Session } from "./weekModel";
 import { dateLabel } from "./planningDates";
 import { applyMarkdownEdit, continueMarkdownLine } from "./markdownEditing";
 
+const LibraryDialog = lazy(() => import("./library/LibraryDialog"));
 const markdown = new MarkdownIt({
   html: false,
   breaks: true,
@@ -40,6 +41,7 @@ export default function WorkoutDialog({
   close: () => void;
 }) {
   const save = useMutation(api.schedule.savePlan);
+  const [library, setLibrary] = useState(false);
   const [editing, setEditing] = useState(!session.plan);
   const [preview, setPreview] = useState(false);
   const [text, setText] = useState(session.plan);
@@ -102,6 +104,40 @@ export default function WorkoutDialog({
             {session.location && " · " + session.location}
           </DialogDescription>
         </DialogHeader>
+        {library && (
+          <Suspense fallback={<p role="status">Bibliothek wird geladen …</p>}>
+            <LibraryDialog
+              groupId={session.groupId}
+              close={() => setLibrary(false)}
+              picker={{
+                session,
+                insert: (line) => {
+                  const pos = field.current?.selectionEnd ?? text.length;
+                  const before = text.slice(0, pos),
+                    after = text.slice(pos);
+                  const next =
+                    before +
+                    (before && !before.endsWith("\n") ? "\n" : "") +
+                    line;
+                  const value =
+                    next +
+                    (after && !after.startsWith("\n") ? "\n" : "") +
+                    after;
+                  setLibrary(false);
+                  if (value.length > 20000) {
+                    setError("Zu wenig Platz im Trainingsplan.");
+                    return;
+                  }
+                  setText(value);
+                  requestAnimationFrame(() => {
+                    field.current?.focus();
+                    field.current?.setSelectionRange(next.length, next.length);
+                  });
+                },
+              }}
+            />
+          </Suspense>
+        )}
         {editing && (
           <div className="flex flex-wrap gap-1">
             {!preview && (
@@ -127,6 +163,15 @@ export default function WorkoutDialog({
                 >
                   Liste
                 </Button>
+                {session.activity === "Wasser" && (
+                  <Button
+                    size="xs"
+                    variant="outline"
+                    onClick={() => setLibrary(true)}
+                  >
+                    Bausteine
+                  </Button>
+                )}
               </>
             )}
             <Button

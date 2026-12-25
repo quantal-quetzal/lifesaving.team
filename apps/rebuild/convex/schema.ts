@@ -163,6 +163,12 @@ export default defineSchema({
     .index("by_squad", ["squadId"])
     .index("by_organization_and_athlete", ["organizationId", "athleteId"])
     .index("by_squad_and_athlete", ["squadId", "athleteId"]),
+  trainingLibraries: defineTable({
+    groupId: v.id("trainingGroups"),
+    coachId: v.id("users"),
+    revision: v.number(),
+    bundle: v.string(),
+  }).index("by_group_coach", ["groupId", "coachId"]),
   trainingSessions: defineTable({
     groupId: v.id("trainingGroups"),
     date: v.string(),
