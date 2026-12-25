@@ -9,24 +9,32 @@ import {
 } from "@/components/ui/select";
 import { useState } from "react";
 import { useMutation } from "convex/react";
-import { Plus, Trash2 } from "lucide-react";
+import { EventList } from "./EventStrip";
+import { EventEditor } from "./EventEditor";
+import {
+  chronological,
+  seasonEvents,
+  adjustEvents,
+  eventFeedback,
+  validEvent,
+  type AdditionalEvent,
+  type SeasonEvent,
+} from "./seasonEvents";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { ContentPanel, PageHeader } from "@/components/layout/page-layout";
 import { Input } from "@/components/ui/input";
 import { CycleTimeline } from "@/features/training/CycleTimeline";
-import type {
-  PlanNode,
-  SeasonHighlight,
-} from "@/features/training/planningModel";
+import type { PlanNode } from "@/features/training/planningModel";
 import {
-  generateSeason,
+  planSeason,
   type FeedbackCode,
 } from "@/features/training/seasonPeriodization";
 import { api } from "../../../convex/_generated/api";
 import type { Id } from "../../../convex/_generated/dataModel";
 
 const feedbackLabels: Record<FeedbackCode, string> = {
+  ...eventFeedback,
   OPTIMAL: "Regulär strukturierbarer Makrozyklus",
   SHORT_MACROCYCLE: "Kurzer Makrozyklus",
   LONG_MACROCYCLE: "Langer Makrozyklus",
@@ -44,7 +52,7 @@ const feedbackLabels: Record<FeedbackCode, string> = {
   SEASON_START_NORMALIZED: "Saisonbeginn wurde auf Montag gesetzt",
 };
 
-import { dateLabel } from "./planningDates";
+import { dateLabel, days } from "./planningDates";
 
 import {
   AlertDialog,
@@ -171,20 +179,47 @@ export function MacroPlanningWizard({
     })),
   }));
   const [startDate, setStartDate] = useState(season.startDate);
-  const [highlights, setHighlights] = useState<SeasonHighlight[]>(
-    season.highlights?.length ? season.highlights : [{ title: "", date: "" }],
+  const [events, setEvents] = useState<SeasonEvent[]>(() => {
+    const entries = seasonEvents(season);
+    return entries.length ? entries : [{ kind: "A", date: "", title: "" }];
+  });
+  const entries = events.filter(
+    (e) =>
+      !(
+        e.kind === "A" &&
+        !e.date &&
+        !e.title &&
+        !e.endDate &&
+        events.some((other) => other.kind !== "A") &&
+        !season.highlights?.length
+      ),
   );
+  const ordered = chronological(entries);
+  const highlights = ordered.filter((e) => e.kind === "A");
+  const extras = ordered.filter((e): e is AdditionalEvent => e.kind !== "A");
   const ready =
     startDate && highlights.length && highlights.every((h) => h.date);
-  const result = ready
-    ? generateSeason({
-        start: startDate,
-        highlights: highlights.map((h) => h.date),
-        ...profile,
-      })
-    : null;
+  const result = ready ? planSeason(startDate, ordered, profile) : null;
+  const malformed = entries.some((e) => !validEvent(e) || e.week?.length === 0);
   const preview = result?.data;
-  const feedback = result?.feedback ?? [];
+  const onlyEvents =
+    Boolean(extras.length || season.events?.length) &&
+    startDate === season.startDate &&
+    profile.trainingStage === season.trainingStage &&
+    profile.distanceProfile === season.distanceProfile &&
+    JSON.stringify(highlights.map((h) => [h.date, h.title, h.endDate])) ===
+      JSON.stringify(
+        seasonEvents({ highlights: season.highlights }).map((h) => [
+          h.date,
+          h.title,
+          h.endDate,
+        ]),
+      );
+  const saveEvents = useMutation(api.training.saveSeasonEvents);
+  const feedback =
+    result?.feedback ??
+    adjustEvents({ start: season.startDate, end: season.endDate }, extras)
+      .feedback;
   const [error, setError] = useState<string | null>(null);
   const [replaceConfirmed, setReplaceConfirmed] = useState(false);
   const [saving, setSaving] = useState(false);
@@ -204,28 +239,37 @@ export function MacroPlanningWizard({
     setReplaceConfirmed(false);
   }
 
-  function updateHighlight(index: number, patch: Partial<SeasonHighlight>) {
-    setHighlights((current) =>
-      current.map((item, i) => (i === index ? { ...item, ...patch } : item)),
-    );
-    invalidatePreview();
-  }
-
   async function save(confirmed = false) {
-    if (!preview && !clearing) {
+    if (malformed || (!preview && !clearing && !onlyEvents)) {
       return;
     }
-    if ((clearing || revision.expectedNodes.length) && !confirmed) {
+    if (
+      !onlyEvents &&
+      (clearing || revision.expectedNodes.length) &&
+      !confirmed
+    ) {
       setReplaceConfirmed(true);
       return;
     }
     setSaving(true);
     setError(null);
     try {
+      if (onlyEvents) {
+        await saveEvents({
+          groupId: season.groupId,
+          seasonId: season.id,
+          ...revision,
+          events: extras,
+        });
+        toast.success("Ereignisse gespeichert");
+        onClose();
+        return;
+      }
       if (clearing) {
         await clearPeriodization({
           groupId: season.groupId,
           seasonId: season.id,
+          events: extras,
           ...revision,
         });
         toast.success("Periodisierung entfernt");
@@ -238,7 +282,9 @@ export function MacroPlanningWizard({
         ...revision,
         ...profile,
         startDate,
-        highlights: highlights.map(({ title, date }) => ({
+        events: extras,
+        highlights: highlights.map(({ title, date, endDate }) => ({
+          ...(endDate ? { endDate } : {}),
           title: title.trim(),
           date,
         })),
@@ -251,9 +297,13 @@ export function MacroPlanningWizard({
       setError(
         code.includes("PLAN_CHANGED_SINCE_OPEN")
           ? "Die Planung wurde zwischenzeitlich geändert. Bitte erneut öffnen."
-          : code.includes("INVALID_PERIODIZATION")
-            ? "Die Eingaben ergeben keine gültige Saisonplanung."
-            : "Die Saisonplanung konnte nicht gespeichert werden.",
+          : code.includes("MANUAL_CYCLE_CONFLICT")
+            ? "Manuelle Zyklen schützen die bisherigen Grenzen. Zuerst die manuelle Planung prüfen."
+            : code.includes("INVALID_EVENT")
+              ? "Zeiträume und abweichende Wochen prüfen."
+              : code.includes("INVALID_PERIODIZATION")
+                ? "Die Eingaben ergeben keine gültige Saisonplanung."
+                : "Die Saisonplanung konnte nicht gespeichert werden.",
       );
     } finally {
       setSaving(false);
@@ -281,69 +331,14 @@ export function MacroPlanningWizard({
               }}
             />
           </label>
-          <fieldset className="min-w-0 space-y-2">
-            <legend className="text-sm font-bold">Hauptwettkämpfe</legend>
-            <ol className="space-y-1.5">
-              {highlights.map((highlight, index) => (
-                <li
-                  key={index}
-                  className="grid min-w-0 grid-cols-[minmax(0,1fr)_minmax(8.2rem,1fr)_2rem] items-end gap-1.5 rounded border border-ink/15 bg-paper/50 p-1.5"
-                >
-                  <label className="grid min-w-0 gap-0.5 text-[11px] font-bold leading-tight">
-                    Name
-                    <Input
-                      maxLength={255}
-                      className="h-8 min-w-0 px-2 text-sm"
-                      value={highlight.title}
-                      onChange={(event) =>
-                        updateHighlight(index, { title: event.target.value })
-                      }
-                    />
-                  </label>
-                  <label className="grid min-w-0 gap-0.5 text-[11px] font-bold leading-tight">
-                    Datum
-                    <Input
-                      className="h-8 min-w-0 px-1.5 text-sm"
-                      type="date"
-                      value={highlight.date}
-                      onChange={(event) =>
-                        updateHighlight(index, { date: event.target.value })
-                      }
-                    />
-                  </label>
-                  <Button
-                    type="button"
-                    variant="ghost"
-                    size="icon"
-                    className="h-8 w-8"
-                    aria-label={`${highlight.title || `Hauptwettkampf ${index + 1}`} entfernen`}
-                    onClick={() => {
-                      setHighlights((current) =>
-                        current.filter((_, i) => i !== index),
-                      );
-                      invalidatePreview();
-                    }}
-                  >
-                    <Trash2 aria-hidden="true" />
-                  </Button>
-                </li>
-              ))}
-            </ol>
-            <Button
-              type="button"
-              variant="outline"
-              size="sm"
-              onClick={() => {
-                setHighlights((current) => [
-                  ...current,
-                  { title: "", date: "" },
-                ]);
-                invalidatePreview();
-              }}
-            >
-              <Plus aria-hidden="true" /> Hauptwettkampf
-            </Button>
-          </fieldset>
+          <EventEditor
+            groupId={season.groupId}
+            events={events}
+            change={(rows) => {
+              setEvents(rows);
+              invalidatePreview();
+            }}
+          />
           <div className="relative">
             <details
               className="max-w-xl text-sm"
@@ -400,6 +395,11 @@ export function MacroPlanningWizard({
           aria-label="Vorschau"
           aria-live="polite"
         >
+          {malformed && events.some((e) => e.date && !validEvent(e)) && (
+            <p role="alert" className="text-destructive">
+              Datum oder Zeitraum prüfen
+            </p>
+          )}
           {preview ? (
             <>
               <div className="flex flex-wrap items-baseline justify-between gap-1">
@@ -409,11 +409,14 @@ export function MacroPlanningWizard({
                 </span>
               </div>
               <ContentPanel padded={false} className="divide-y divide-ink/15">
+                <EventList events={ordered} />
                 {preview.macrocycles.map((macro, i) => (
                   <CycleTimeline
                     key={macro.highlight}
                     number={i + 1}
                     range={macro}
+                    events={ordered}
+                    longest={Math.max(...preview.macrocycles.map(days))}
                     title={
                       highlights.find((h) => h.date === macro.highlight)?.title
                     }
@@ -427,11 +430,8 @@ export function MacroPlanningWizard({
                   aria-label="Planungsfeedback"
                   className="space-y-1 text-sm text-ink-soft"
                 >
-                  {notices.map((item) => (
-                    <li
-                      key={item.code + item.range?.start}
-                      className="border-l-2 border-coral pl-2"
-                    >
+                  {notices.map((item, index) => (
+                    <li key={index} className="border-l-2 border-coral pl-2">
                       {item.scope === "MACROCYCLE" &&
                         preview.macrocycles.length > 1 &&
                         "Makro " +
@@ -441,6 +441,10 @@ export function MacroPlanningWizard({
                             1) +
                           " · "}
                       {feedbackLabels[item.code]}
+                      {item.parameters?.cause && " · " + item.parameters.cause}
+                      {item.range &&
+                        item.code in eventFeedback &&
+                        " · " + dateLabel(item.range.start)}
                       {item.suggestedRange &&
                         " · " +
                           dateLabel(item.suggestedRange.start) +
@@ -450,6 +454,13 @@ export function MacroPlanningWizard({
                   ))}
                 </ul>
               )}
+            </>
+          ) : onlyEvents ? (
+            <>
+              <EventList events={ordered} />
+              {notices.map((n, i) => (
+                <p key={i}>{feedbackLabels[n.code]}</p>
+              ))}
             </>
           ) : invalid ? (
             <p role="alert" className="font-bold text-destructive">
@@ -500,7 +511,9 @@ export function MacroPlanningWizard({
           Abbrechen
         </Button>
         <Button
-          disabled={saving || (!preview && !clearing)}
+          disabled={
+            saving || malformed || (!preview && !clearing && !onlyEvents)
+          }
           variant={clearing ? "destructive" : "default"}
           onClick={() => void save()}
         >

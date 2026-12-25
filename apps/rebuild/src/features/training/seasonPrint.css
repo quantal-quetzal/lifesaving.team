@@ -57,14 +57,23 @@
     overflow-wrap: anywhere;
   }
   .sp-year {
-    margin-top: 4mm;
+    position: relative;
+    height: 4mm;
+    flex-shrink: 0;
+    margin-top: 3mm;
     font-size: 8pt;
   }
+  .sp-cycle .sp-year {
+    margin-top: 0;
+    font-size: 7.5pt;
+    color: #405367;
+  }
   .sp-year span {
+    position: absolute;
+    text-align: center;
     overflow: hidden;
     white-space: nowrap;
     border-left: 1px solid;
-    padding-left: 1mm;
   }
   .sp-track,
   .sp-phases,
@@ -93,10 +102,41 @@
     border-bottom: 1pt solid #142536;
   }
   .sp-track i {
-    border-left: 3pt solid #ff7953;
+    border: 0;
+    width: 2pt;
+    background: #ff7953;
+    transform: translateX(-50%);
+  }
+  .sp-boundary,
+  .sp-race {
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    border-left: 0.6pt dashed #14253666;
+  }
+  .sp-race {
+    width: 1pt;
+    border: 0;
+    background: #892b17;
+    transform: translateX(-50%);
+  }
+  .sp-race::before {
+    content: "";
+    position: absolute;
+    top: 1.8mm;
+    left: 50%;
+    width: 2.6mm;
+    height: 2.6mm;
+    transform: translate(-50%, -50%) rotate(45deg);
+    background: #892b17;
+    border: 0.5pt solid white;
+  }
+  .sp-cycle .sp-phases > div {
+    border-right: none;
+    box-shadow: inset -1pt 0 white;
   }
   .sp-key {
-    margin: 5mm 0;
+    margin: 3mm 0;
     font-size: 9pt;
   }
   .sp-key em {

@@ -1,3 +1,4 @@
+import { adjustEvents, type EventCode, type SeasonEvent } from "./seasonEvents";
 import { plainDate as toDate, plainDay as toDay } from "./planningDates";
 export type LocalDate = string;
 export type DateRange = { start: LocalDate; end: LocalDate };
@@ -32,6 +33,7 @@ export type Season = DateRange & {
 };
 
 export type FeedbackCode =
+  | EventCode
   | "OPTIMAL"
   | "SHORT_MACROCYCLE"
   | "LONG_MACROCYCLE"
@@ -426,5 +428,24 @@ export function generateSeason(
       macrocycles: macros,
     },
     feedback: feedbackRows,
+  };
+}
+
+export function planSeason(
+  start: string,
+  events: SeasonEvent[],
+  profile: Pick<SeasonConfig, "trainingStage" | "distanceProfile"> = {},
+) {
+  const base = generateSeason({
+    start,
+    highlights: events.filter((e) => e.kind === "A").map((e) => e.date),
+    ...profile,
+  });
+  if (!base.data) return { ...base, adjustments: [] };
+  const adjusted = adjustEvents(base.data, events);
+  return {
+    ...base,
+    adjustments: adjusted.segments,
+    feedback: [...base.feedback, ...adjusted.feedback],
   };
 }

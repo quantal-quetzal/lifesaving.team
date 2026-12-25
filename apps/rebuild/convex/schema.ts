@@ -1,3 +1,4 @@
+import { extraEvents } from "./lib/seasonEvents";
 import { timing, slot, venueFields, slotPreference } from "./lib/schedule";
 import { seasonOptions } from "./lib/seasonOptions";
 import { defineSchema, defineTable } from "convex/server";
@@ -222,6 +223,7 @@ export default defineSchema({
     .index("by_group_and_athlete", ["groupId", "athleteId"])
     .index("by_organization_and_athlete", ["organizationId", "athleteId"]),
   trainingPlans: defineTable({
+    events: extraEvents,
     ...seasonOptions,
     organizationId: v.id("organizations"),
     groupId: v.id("trainingGroups"),

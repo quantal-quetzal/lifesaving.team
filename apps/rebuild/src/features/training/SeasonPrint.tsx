@@ -1,5 +1,8 @@
+import { monthStarts } from "./planningDates";
+import { EventStrip } from "./EventStrip";
+import { seasonEvents, intersects, eventName } from "./seasonEvents";
 import { createPortal } from "react-dom";
-import { dateLabel, isoWeekLabel, plainDay, plainDate } from "./planningDates";
+import { dateLabel, isoWeekLabel, plainDay } from "./planningDates";
 import {
   labelPlanNode,
   phaseLabel,
@@ -17,14 +20,53 @@ const colors = {
 };
 const short = (date: string) => date.slice(8) + "." + date.slice(5, 7) + ".";
 const span = (n: PlanNode) => plainDay(n.endDate) - plainDay(n.startDate) + 1;
+const offset = (parent: PlanNode, date: string, center = false) =>
+  (100 * (plainDay(date) - plainDay(parent.startDate) + (center ? 0.5 : 0))) /
+    span(parent) +
+  "%";
 function position(parent: PlanNode, child: PlanNode) {
   return {
-    left:
-      (100 * (plainDay(child.startDate) - plainDay(parent.startDate))) /
-        span(parent) +
-      "%",
+    left: offset(parent, child.startDate),
     width: (100 * span(child)) / span(parent) + "%",
   };
+}
+function MonthScale({
+  range,
+  months,
+  scale,
+}: {
+  range: PlanNode;
+  months: string[];
+  scale: number;
+}) {
+  const starts = [
+    range.startDate,
+    ...months.filter((d) => d > range.startDate && d <= range.endDate),
+  ];
+  return (
+    <div
+      className="sp-year"
+      style={{ width: (100 * span(range)) / scale + "%" }}
+    >
+      {starts.map((date, i) => {
+        const days =
+          (starts[i + 1]
+            ? plainDay(starts[i + 1])
+            : plainDay(range.endDate) + 1) - plainDay(date);
+        return (
+          <span
+            key={date}
+            style={{
+              left: offset(range, date),
+              width: (100 * days) / span(range) + "%",
+            }}
+          >
+            {days / scale > 0.035 ? dateLabel(date).split(" ")[1] : ""}
+          </span>
+        );
+      })}
+    </div>
+  );
 }
 export function SeasonPrint({
   groupName,
@@ -39,11 +81,8 @@ export function SeasonPrint({
   const longest = Math.max(1, ...macros.map(span));
   const pages = macros.length > 4 ? 2 : 1;
   const size = Math.ceil(macros.length / pages);
-  const months: string[] = [];
-  for (let d = plainDay(season.startDate); d <= plainDay(season.endDate); d++) {
-    const date = plainDate(d);
-    if (date === season.startDate || date.endsWith("-01")) months.push(date);
-  }
+  const months = monthStarts({ start: season.startDate, end: season.endDate });
+  const events = seasonEvents(season);
   return createPortal(
     <div className="season-print">
       {Array.from({ length: pages }, (_, i) => (
@@ -69,40 +108,22 @@ export function SeasonPrint({
               </p>
             </div>
           </header>
-          <div className="sp-year">
-            {months.map((m, j) => (
-              <span
-                key={m}
-                style={{
-                  flex:
-                    plainDay(months[j + 1] ?? season.endDate) -
-                    plainDay(m) +
-                    (j === months.length - 1 ? 1 : 0),
-                }}
-              >
-                {plainDay(months[j + 1] ?? season.endDate) - plainDay(m) >
-                span(season) / 28
-                  ? dateLabel(m).split(" ")[1]
-                  : ""}
-              </span>
-            ))}
-          </div>
+          <MonthScale range={season} months={months} scale={span(season)} />
           <div className="sp-track">
             {macros.map((m, k) => (
               <strong key={m.id} style={position(season, m)}>
                 M{k + 1}
               </strong>
             ))}
-            {season.highlights?.map((h) => (
-              <i
-                key={h.date}
-                style={{
-                  left:
-                    (100 * (plainDay(h.date) - plainDay(season.startDate))) /
-                      span(season) +
-                    "%",
-                }}
-              />
+            {Array.from(
+              new Set([
+                ...(season.highlights ?? []).map((h) => h.date),
+                ...macros.flatMap((m) =>
+                  m.highlightDate ? [m.highlightDate] : [],
+                ),
+              ]),
+            ).map((date) => (
+              <i key={date} style={{ left: offset(season, date, true) }} />
             ))}
           </div>
           <div className="sp-key">
@@ -116,6 +137,10 @@ export function SeasonPrint({
           </div>
           <section style={{ gridTemplateRows: "repeat(" + size + ",1fr)" }}>
             {macros.slice(i * size, (i + 1) * size).map((m, k) => {
+              const range = { start: m.startDate, end: m.endDate };
+              const extra = events.filter(
+                (e) => e.kind !== "A" && intersects(e, range),
+              );
               const phases = nodes.filter((n) => n.parentId === m.id);
               const race = season.highlights?.find(
                 (h) => h.date === m.highlightDate,
@@ -127,13 +152,24 @@ export function SeasonPrint({
                     <span>
                       {short(m.startDate)} – {short(m.endDate)}
                     </span>
+                    {extra.length > 0 && (
+                      <span className="truncate text-xs">
+                        {extra
+                          .map((e) => short(e.date) + " " + eventName(e))
+                          .join(" · ")}
+                      </span>
+                    )}
                     {m.highlightDate && (
                       <strong>
-                        ◆ {short(m.highlightDate)}{" "}
+                        {short(m.highlightDate)}{" "}
                         {race?.title || "Hauptwettkampf"}
                       </strong>
                     )}
                   </div>
+                  <div style={{ width: (100 * span(m)) / longest + "%" }}>
+                    <EventStrip range={range} events={events} />
+                  </div>
+                  <MonthScale range={m} months={months} scale={longest} />
                   <div
                     className="sp-phases"
                     style={{ width: (100 * span(m)) / longest + "%" }}
@@ -166,15 +202,30 @@ export function SeasonPrint({
                         </div>
                       );
                     })}
+                    {months
+                      .filter((d) => d > m.startDate && d <= m.endDate)
+                      .map((date) => (
+                        <i
+                          className="sp-boundary"
+                          key={date}
+                          style={{ left: offset(m, date) }}
+                        />
+                      ))}
+                    {m.highlightDate && (
+                      <i
+                        className="sp-race"
+                        style={{ left: offset(m, m.highlightDate, true) }}
+                      />
+                    )}
                     {!phases.length && <p>Phasen offen</p>}
                   </div>
                 </div>
               );
             })}
             {!macros.length &&
-              season.highlights?.map((h) => (
-                <p key={h.date}>
-                  {dateLabel(h.date)} · {h.title || "Hauptwettkampf"}
+              events.map((h, i) => (
+                <p key={i}>
+                  {dateLabel(h.date)} · {eventName(h)}
                 </p>
               ))}
           </section>

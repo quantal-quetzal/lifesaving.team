@@ -54,3 +54,12 @@ export function duration(r: { start: string; end: string }) {
     ? count + " Tage"
     : count / 7 + (count === 7 ? " Woche" : " Wochen");
 }
+
+export function monthStarts(range: { start: string; end: string }) {
+  const starts = [range.start];
+  for (let day = plainDay(range.start) + 1; day <= plainDay(range.end); day++) {
+    const date = plainDate(day);
+    if (date.endsWith("-01")) starts.push(date);
+  }
+  return starts;
+}

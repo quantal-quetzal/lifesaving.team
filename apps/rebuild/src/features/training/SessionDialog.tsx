@@ -34,6 +34,7 @@ export function SessionDialog({
   venues,
   preferences,
   template,
+  special = false,
   editing,
   close,
   save,
@@ -43,6 +44,7 @@ export function SessionDialog({
   venues: Venue[];
   preferences?: Preferences;
   template: boolean;
+  special?: boolean;
   editing: boolean;
   close: () => void;
   save: (value: Draft, prefs: Preferences) => Promise<void>;
@@ -291,7 +293,7 @@ export function SessionDialog({
               />
             </div>
           </details>
-          {draft.activity === "Wasser" && (
+          {!special && draft.activity === "Wasser" && (
             <FocusFields
               catalog={catalog}
               template={template}

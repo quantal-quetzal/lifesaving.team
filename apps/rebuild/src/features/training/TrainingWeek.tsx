@@ -1,3 +1,5 @@
+import { EventList, EventNotices } from "./EventStrip";
+
 import { GroupMaterials } from "./GroupMaterials";
 import { materialLabels, type MaterialNames } from "./catalog";
 import {
@@ -268,6 +270,12 @@ export function TrainingWeek({
               Std.
             </span>
           </div>
+          {!template && (
+            <>
+              <EventList events={data.events} />
+              <EventNotices feedback={data.feedback} />
+            </>
+          )}
           {rows.length === 0 && (
             <div className="space-y-3 p-5 text-sm text-ink-soft">
               <p>
@@ -278,7 +286,8 @@ export function TrainingWeek({
                     : "Noch keine Trainings geplant."}
               </p>
               {!template &&
-                (data.slots.length ? (
+                (data.slots.length ||
+                data.events.some((e) => e.week?.length) ? (
                   !data.protectedWeek && monday >= current && applyButton
                 ) : (
                   <Button
@@ -380,7 +389,7 @@ export function TrainingWeek({
         </ContentPanel>
       </PageSection>
       {rows.length > 0 &&
-        data.slots.length > 0 &&
+        (data.slots.length > 0 || data.events.some((e) => e.week?.length)) &&
         (template || monday >= current) && (
           <div className="flex flex-wrap items-center justify-between gap-3">
             <span className="text-sm text-ink-soft">

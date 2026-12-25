@@ -407,7 +407,9 @@ export function TrainingPlanning({
                   </span>
                 )}
               </div>
-              {children.length || selected.kind === "MICRO" ? (
+              {children.length ||
+              selected.kind === "MICRO" ||
+              (selected.kind === "SEASON" && season.events?.length) ? (
                 <PlanningTimeline
                   selected={selected}
                   children={children}

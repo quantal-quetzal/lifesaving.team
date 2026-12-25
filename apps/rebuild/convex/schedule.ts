@@ -1,3 +1,12 @@
+import { verifyResources } from "./lib/verifyResources";
+import {
+  dayEffects,
+  adjustEvents,
+  seasonEvents,
+  intersects,
+  type SeasonEvent,
+} from "../src/features/training/seasonEvents";
+import type { PlanningFeedback } from "../src/features/training/seasonPeriodization";
 import {
   legacyId,
   materials as standardMaterials,
@@ -88,8 +97,37 @@ export const week = query({
           .lt("date", offsetDate(monday, 7)),
       )
       .collect();
+    const calendar = await calendarFor(ctx, group);
+    const range = { start: monday, end: offsetDate(monday, 6) };
+    const events = calendar.events.filter((e) => intersects(e, range));
+    const feedback: PlanningFeedback[] = calendar.feedback.filter(
+      (f) =>
+        f.range && f.range.end >= range.start && f.range.start <= range.end,
+    );
+    for (const session of sessions) {
+      const effect = dayEffects(events, session.date);
+      if (
+        effect.blocked ||
+        (effect.week &&
+          !effect.week.some(
+            (slot) =>
+              offsetDate(monday, slot.weekday - 1) === session.date &&
+              slot.time === session.time &&
+              slot.activity === session.activity &&
+              slot.minutes === session.minutes,
+          ))
+      )
+        feedback.push({
+          code: "SESSION_PROTECTED",
+          scope: "MICROCYCLE",
+          severity: "warning",
+          range: { start: session.date, end: session.date },
+        });
+    }
     return {
       sessions,
+      events,
+      feedback,
       slots: group.normalWeek ?? [],
       revision: group.weekRevision ?? 0,
       protectedWeek: Boolean(await marked(ctx, groupId, monday)),
@@ -257,7 +295,8 @@ async function batch(
   const groupId = group._id;
   const { from, to } = validateRange(monday, count, bounds);
 
-  const slots = await activeSlots(ctx, group);
+  const calendar = await calendarFor(ctx, group);
+  const slots = calendar.slots;
   const now = berlinNow(Date.now());
   const additions: { start: string; rows: ReturnType<typeof candidates> }[] =
     [];
@@ -265,7 +304,14 @@ async function batch(
   for (let i = 0; i < count; i++) {
     const start = offsetDate(monday, i * 7);
     validateMonday(start);
-    const rows = candidates(slots, start, now).filter(
+    const actual = calendar.events.length
+      ? Array.from({ length: 7 }, (_, i) =>
+          forDate(calendar, offsetDate(start, i)).filter(
+            (s) => s.weekday === i + 1,
+          ),
+        ).flat()
+      : slots;
+    const rows = candidates(actual, start, now).filter(
       (row) => row.date >= from && row.date <= to,
     );
 
@@ -287,28 +333,39 @@ async function batch(
     else additions.push({ start, rows });
   }
   const sessions = additions.reduce((sum, w) => sum + w.rows.length, 0);
-  return { additions, skipped, sessions };
+  const effects = calendar.events.filter((e) =>
+    intersects(e, { start: from, end: to }),
+  );
+  const feedback = calendar.feedback.filter(
+    (f) => f.range && f.range.end >= from && f.range.start <= to,
+  );
+  return { additions, skipped, sessions, effects, feedback };
 }
 export const previewTemplate = query({
   args: batchArgs,
   handler: async (ctx, { groupId, monday, count, ...bounds }) => {
     const group = await authorize(ctx, groupId);
-    const { sessions, skipped } = await batch(
+    const { sessions, skipped, effects, feedback } = await batch(
       ctx,
       group,
       monday,
       count,
       bounds,
     );
-    return { sessions, skipped, revision: group.weekRevision ?? 0 };
+    return {
+      sessions,
+      skipped,
+      revision: group.weekRevision ?? 0,
+      ...(effects.length ? { effects } : {}),
+      ...(feedback.length ? { feedback } : {}),
+    };
   },
 });
 export const applyTemplate = mutation({
   args: { ...batchArgs, revision: v.number() },
   handler: async (ctx, { groupId, monday, count, revision, ...bounds }) => {
     const group = await authorize(ctx, groupId);
-    if (group.weekRevision !== revision || !group.normalWeek?.length)
-      fail("CONFLICT");
+    if ((group.weekRevision ?? 0) !== revision) fail("CONFLICT");
     const { additions, sessions, skipped } = await batch(
       ctx,
       group,
@@ -428,7 +485,7 @@ export const previewChanges = query({
   args: batchArgs,
   handler: async (ctx, { groupId, monday, count, ...bounds }) => {
     const group = await authorize(ctx, groupId);
-    const slots = await activeSlots(ctx, group);
+    const calendar = await calendarFor(ctx, group);
     const { from, to } = validateRange(monday, count, bounds);
     const now = berlinNow(Date.now());
     const rows = await ctx.db
@@ -440,7 +497,11 @@ export const previewChanges = query({
     return {
       revision: group.weekRevision ?? 0,
       rows: rows.flatMap((row) => {
-        const changes = templateDifferences(row, slots, now);
+        const changes = templateDifferences(
+          row,
+          forDate(calendar, row.date),
+          now,
+        );
         return changes.length
           ? [
               {
@@ -474,10 +535,14 @@ export const applyChanges = mutation({
     const group = await authorize(ctx, groupId);
     if (group.weekRevision !== revision) fail("CONFLICT");
     const now = berlinNow(Date.now());
-    const slots = await activeSlots(ctx, group);
+    const calendar = await calendarFor(ctx, group);
     for (const input of rows) {
       const row = await current(ctx, { groupId, ...input });
-      const allowed = templateDifferences(row, slots, now);
+      const allowed = templateDifferences(
+        row,
+        forDate(calendar, row.date),
+        now,
+      );
       const patch: Partial<Timing> = Object.fromEntries(
         input.fields.map((field) => {
           const change = allowed.find((c) => c.field === field);
@@ -572,40 +637,6 @@ export const saveVenue = mutation({
     return id;
   },
 });
-async function verifyResources(
-  ctx: QueryCtx,
-  group: Doc<"trainingGroups">,
-  row: Timing,
-) {
-  if (
-    !validStock(row.materials) ||
-    !validLanes(row.lanes) ||
-    (row.poolUnknown && row.poolMeters)
-  )
-    fail("INVALID_RESOURCE");
-  if (!row.venueId) return;
-  const venue = await ctx.db.get("trainingVenues", row.venueId);
-  if (!venue || venue.organizationId !== group.organizationId)
-    fail("INVALID_VENUE");
-  if (
-    row.lanes !== undefined &&
-    venue.lanes !== undefined &&
-    row.lanes > venue.lanes
-  )
-    fail("INVALID_RESOURCE");
-  if (Array.isArray(row.materials) && Array.isArray(venue.inventory)) {
-    for (const item of row.materials) {
-      if (item.brought) continue;
-      const limit = venue.inventory.find((i) => i.id === item.id);
-      if (
-        !limit ||
-        (item.quantity && limit.quantity && item.quantity > limit.quantity)
-      )
-        fail("INVALID_RESOURCE");
-    }
-  }
-}
-
 export const deleteVenue = mutation({
   args: {
     organizationId: v.id("organizations"),
@@ -631,9 +662,18 @@ export const deleteVenue = mutation({
       .withIndex("by_organization_and_year_and_name", (q) =>
         q.eq("organizationId", organizationId),
       );
-    for await (const row of groups)
+    for await (const row of groups) {
       if (row.normalWeek?.some((slot) => slot.venueId === id))
         fail("VENUE_USED");
+      const season = await ctx.db
+        .query("trainingPlans")
+        .withIndex("by_group_and_parent", (q) =>
+          q.eq("groupId", row._id).eq("parentId", null),
+        )
+        .first();
+      if (season?.events?.some((e) => e.week?.some((s) => s.venueId === id)))
+        fail("VENUE_USED");
+    }
     await ctx.db.delete("trainingVenues", id);
   },
 });
@@ -704,13 +744,19 @@ export const setGroupMaterials = mutation({
   },
 });
 
-async function activeSlots(ctx: QueryCtx, group: Doc<"trainingGroups">) {
+async function calendarFor(ctx: QueryCtx, group: Doc<"trainingGroups">) {
   const { catalog } = await organizationMaterials(
     ctx,
     group.organizationId,
     group.hiddenMaterials,
   );
-  return (group.normalWeek ?? []).map((slot) => {
+  const season = await ctx.db
+    .query("trainingPlans")
+    .withIndex("by_group_and_parent", (q) =>
+      q.eq("groupId", group._id).eq("parentId", null),
+    )
+    .first();
+  const active = (slot: NonNullable<typeof group.normalWeek>[number]) => {
     if (slot.materials === undefined && slot.equipment) {
       const equipment = slot.equipment
         .split(",")
@@ -731,5 +777,35 @@ async function activeSlots(ctx: QueryCtx, group: Doc<"trainingGroups">) {
       materials:
         materials.length || !slot.materials.length ? materials : undefined,
     };
-  });
+  };
+  const slots = (group.normalWeek ?? []).map(active);
+  const events: SeasonEvent[] = season
+    ? seasonEvents({
+        highlights: season.highlights?.map((h) => ({
+          date: h.date ?? h.startDate ?? h.endDate ?? "",
+          title: h.title,
+          endDate: h.endDate,
+        })),
+        events: season.events,
+      })
+    : [];
+  const start = season?.startDate ?? group.year + "-01-01",
+    end = season?.endDate ?? group.year + "-12-31";
+  const adjusted = adjustEvents({ start, end }, events);
+  return {
+    slots,
+    events: adjusted.events.map((e) => ({
+      ...e,
+      date: e.date < start ? start : e.date,
+      endDate: (e.endDate ?? e.date) > end ? end : e.endDate,
+      week: e.week?.map(active),
+    })),
+    feedback: adjusted.feedback,
+  };
+}
+function forDate(
+  calendar: Awaited<ReturnType<typeof calendarFor>>,
+  date: string,
+) {
+  return dayEffects(calendar.events, date).week ?? calendar.slots;
 }

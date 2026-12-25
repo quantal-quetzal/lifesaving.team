@@ -43,6 +43,23 @@ In der Gruppenliste führt **Training** direkt zur Woche. In der Gruppe stehen *
 
 `tests/schedule.test.ts` prüft Schutz, Zeitzone, Berechtigungen, Revisionen, Parallelzugriff und Erhalt bei Neuberechnung. `browser-tests/week.spec.ts` prüft in drei Breiten die Oberfläche gegen isolierte Convex-Funktionen mit simulierter Sitzung einschließlich Wiederöffnen nach Reload. Die lokale Datenbank enthält dadurch keine Testtermine.
 
+## Umgesetzt · Saisonereignisse
+
+Unter **Saison bearbeiten** einen Wettkampf oder Zeitraum ergänzen. Ein Datum reicht aus. Unter **Details** stehen Enddatum und Wirkung. Für Ferien mit Zusatztraining eine abweichende Normalwoche mit allen gewünschten Zeitfenstern angeben. Sie ersetzt die regulären Zeitfenster nur an den betroffenen Tagen. Für Ferien ohne Training genügt **Kein Training**. Die Saisonansicht und der Ausdruck verwenden dieselbe Ereignisspur, Monatsgrenzen und einen einheitlichen Tagesmaßstab je Darstellung. Der Marker liegt in der Mitte des Wettkampftags.
+
+### Daten und Berechnung
+
+- Der gemeinsame Katalog liegt in `src/features/training/seasonEvents.ts`. Die vorhandenen `trainingPlans.highlights` bleiben die einzige Quelle für A. `events` enthält B bis D und besondere Zeiträume. Die Saison gehört genau einer Trainingsgruppe. Altbestände benötigen keine Migration.
+- `planSeason` berechnet die Basis aus Beginn und ersten Tagen der A-Wettkämpfe. Die bisherigen Mindestdauern und die Prüfung auf mehrere A in derselben Woche bleiben bestehen. `adjustEvents` schneidet die Ereignisse an den Saisongrenzen zu und liefert datierte Vorgaben mit Ursachen und `PlanningFeedback`. Außerhalb liegende Ereignisse bleiben bearbeitbar. Enddaten zählen mit. Bei mehreren Wochenvorlagen wiederholen sich die Anweisungen nach Wochentag.
+- B erlaubt eine Reduktion an den Wettkampftagen. C ist ein Test im laufenden Zyklus, D ein regulärer Trainingsreiz. Die Termine erscheinen im Wochenplan. Es entstehen keine erfundenen Einheiten. Bezeichnungen lösen keine Trainingsänderung aus. Die Vorlage Trainingsausfall wählt „Kein Training“ vor. Die Auswahl ist änderbar.
+- `dayEffects` wertet jeden Tag aus der unveränderten Normalwoche und den aktuellen Ereignissen neu aus. Ausfall sperrt automatische Termine. Verschiedene Wochenvorlagen sperren die Übernahme nur an Tagen mit widersprüchlichen Zeitfenstern. Gleiche Zeitfenster werden einmal verwendet. Wettkämpfe bleiben auch bei Ausfall sichtbar. Einschränkung geht vor zusätzlichen Zeiten, Reduktion vor Erhöhung. Bei Sperre entfällt die Belastungsvorgabe. Es gibt weder Verrechnung noch Nachholen.
+- Die Verfügbarkeit „eingeschränkt“ oder „zusätzliche Zeiten möglich“ benennt keine konkreten Zeiten. Ohne eigene Woche bleibt das Terminraster erhalten. Belastungsangaben bleiben qualitativ, bis Regeln für Dosierung, Wochenverschiebung und Mesozyklusgrenzen fachlich festgelegt sind.
+- `saveSeasonEvents` prüft die Planrevision und lässt Zyklen unberührt. Terminrelevante Änderungen entwerten alte Übernahmevorschauen. Vorschau, Übernahme und selektiver Abgleich verwenden dieselbe Tagesentscheidung. Bereits belegte oder übernommene Wochen werden nicht neu befüllt. Konflikte mit vorhandenen Terminen erfordern manuelle Klärung. Geänderte A-Grenzen bei manuell bearbeiteten Zyklen blockieren die Neuberechnung. Das ausdrücklich bestätigte Entfernen der Periodisierung bleibt eine separate Löschaktion.
+
+### Nachweis
+
+`tests/seasonEvents.test.ts` prüft Reihenfolge, Überschneidungen, Jahresgrenzen, Mindestdauer, alternative Zeitfenster und den Convex-Ablauf von Vorschau bis Löschung einschließlich veralteter Revisionen. `browser-tests/periodization.spec.ts` prüft die Eingabe mit simulierter Speicherung, die Markerposition und den Seitenumbruch. Die vollständige Speicherung wird separat mit isoliertem Convex getestet.
+
 ## Später · Erweiterungen nur bei Bedarf
 
 Dynamische Vererbung aus der Normalwoche, mehrere Vorlagen, Kalenderausnahmen, Vorlagen für Plantexte und ein eigener Abschlussstatus sind offen. Vor Einführung von Vererbung muss geklärt sein, ob ein Wechsel der Vorlage jemals bereits angelegte Termine ändern darf. Der aktuelle Schutz gilt bis dahin uneingeschränkt für automatische Übernahmen.

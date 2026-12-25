@@ -1,3 +1,4 @@
+import { EventList, EventNotices } from "./EventStrip";
 import { useState } from "react";
 import { useMutation, useQuery } from "convex/react";
 import { toast } from "sonner";
@@ -256,6 +257,8 @@ export function ApplyTemplateDialog({
                   <p role="alert">Normalwoche geändert. Bitte erneut öffnen.</p>
                 ) : (
                   <>
+                    <EventList events={preview.effects ?? []} />
+                    <EventNotices feedback={preview.feedback ?? []} />
                     <strong>
                       {preview.sessions === 1
                         ? "1 neuer Termin"

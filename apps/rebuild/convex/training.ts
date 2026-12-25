@@ -9,7 +9,17 @@ import {
   rangesOverlap,
 } from "./lib/trainingPlanning";
 import type { Doc, Id } from "./_generated/dataModel";
-import { generateSeason } from "../src/features/training/seasonPeriodization";
+import { extraEvents } from "./lib/seasonEvents";
+import { verifyResources } from "./lib/verifyResources";
+import { organizationMaterials, verifyIds, stockIds } from "./lib/materials";
+import { validTiming, overlaps } from "../src/features/training/weekModel";
+import {
+  validEvent,
+  chronological,
+  seasonEvents,
+  type AdditionalEvent,
+} from "../src/features/training/seasonEvents";
+import { planSeason } from "../src/features/training/seasonPeriodization";
 
 const planKinds = ["SEASON", "MACRO", "MESO", "MICRO"] as const;
 type PlanKind = (typeof planKinds)[number];
@@ -168,8 +178,14 @@ export const listPlanNodes = query({
         ? {
             trainingStage: node.trainingStage,
             distanceProfile: node.distanceProfile,
+            events: node.events,
             highlights: (node.highlights ?? []).map((highlight) => ({
               title: highlight.title,
+              ...(highlight.endDate &&
+              highlight.endDate !==
+                (highlight.date ?? highlight.startDate ?? highlight.endDate)
+                ? { endDate: highlight.endDate }
+                : {}),
               date:
                 highlight.date ??
                 highlight.startDate ??
@@ -593,14 +609,90 @@ async function loadSeasonForUpdate(
   return { season, descendants };
 }
 
+async function saveEvents(
+  ctx: MutationCtx,
+  season: Doc<"trainingPlans">,
+  input?: AdditionalEvent[],
+  rangeChanged = false,
+) {
+  if (!input && !rangeChanged) return season.events;
+  input ??= season.events ?? [];
+  if (input.length > 180) planError("INVALID_EVENT");
+  const group = await ctx.db.get(season.groupId);
+  if (!group) planError("TRAINING_SEASON_NOT_FOUND");
+  const { catalog } = await organizationMaterials(
+    ctx,
+    group.organizationId,
+    group.hiddenMaterials,
+  );
+  for (const event of input) {
+    if (!validEvent(event) || event.title.length > 255)
+      planError("INVALID_EVENT");
+    if (!event.week) continue;
+    if (
+      !event.week.length ||
+      event.week.length > 35 ||
+      new Set(event.week.map((s) => s.id)).size !== event.week.length
+    )
+      planError("INVALID_EVENT");
+    for (const [i, s] of event.week.entries()) {
+      if (
+        !s.id ||
+        s.id.length > 64 ||
+        s.targets ||
+        !Number.isInteger(s.weekday) ||
+        s.weekday < 1 ||
+        s.weekday > 7 ||
+        !validTiming(s) ||
+        event.week
+          .slice(0, i)
+          .some((other) => other.weekday === s.weekday && overlaps(other, s))
+      )
+        planError("INVALID_EVENT");
+      verifyIds(
+        stockIds(s.materials),
+        catalog.available,
+        stockIds(
+          season.events
+            ?.flatMap((e) => e.week ?? [])
+            .find((old) => old.id === s.id)?.materials,
+        ),
+      );
+      await verifyResources(ctx, group, s);
+    }
+  }
+  const events = chronological(input) as AdditionalEvent[];
+  if (
+    (rangeChanged && events.length) ||
+    JSON.stringify(events) !== JSON.stringify(season.events ?? [])
+  )
+    await ctx.db.patch(group._id, {
+      weekRevision: (group.weekRevision ?? 0) + 1,
+    });
+  return events;
+}
+
+export const saveSeasonEvents = mutation({
+  args: { ...planRevision, events: extraEvents },
+  handler: async (ctx, input) => {
+    const { season } = await loadSeasonForUpdate(ctx, input);
+    const events = await saveEvents(ctx, season, input.events);
+    await ctx.db.patch(season._id, {
+      events,
+      updatedAt: Math.max(Date.now(), season.updatedAt + 1),
+    });
+  },
+});
+
 export const clearSeasonPeriodization = mutation({
-  args: planRevision,
+  args: { ...planRevision, events: extraEvents },
   handler: async (ctx, input) => {
     const { season, descendants } = await loadSeasonForUpdate(ctx, input);
     for (const node of descendants)
       await ctx.db.delete("trainingPlans", node._id);
     await ctx.db.patch("trainingPlans", season._id, {
       highlights: [],
+      events: await saveEvents(ctx, season, input.events),
       origin: "manual",
       updatedAt: Date.now(),
     });
@@ -612,37 +704,72 @@ export const saveSeasonPeriodization = mutation({
     ...seasonOptions,
     ...planRevision,
     startDate: v.string(),
-    highlights: v.array(v.object({ title: v.string(), date: v.string() })),
+    events: extraEvents,
+    highlights: v.array(
+      v.object({
+        title: v.string(),
+        date: v.string(),
+        endDate: v.optional(v.string()),
+      }),
+    ),
     replaceExisting: v.boolean(),
   },
   handler: async (ctx, input) => {
     const { season, descendants } = await loadSeasonForUpdate(ctx, input);
-    const generated = generateSeason({
-      start: input.startDate,
-      highlights: input.highlights.map(({ date }) => date),
+    const all = seasonEvents({
+      highlights: input.highlights,
+      events: input.events ?? season.events,
     });
+    if (!all.every(validEvent)) planError("INVALID_EVENT");
+    const generated = planSeason(input.startDate, all);
     if (!generated.data) planError("INVALID_PERIODIZATION");
+    const events = await saveEvents(
+      ctx,
+      season,
+      input.events,
+      generated.data.start !== season.startDate ||
+        generated.data.end !== season.endDate,
+    );
     const highlights = input.highlights
-      .map(({ title, date }) => {
+      .map(({ title, date, endDate }) => {
         const name = title.trim() ? normalizeRequiredName(title) : "";
         if (name === null) planError("INVALID_PERIODIZATION");
-        return { title: name, date };
+        return {
+          title: name,
+          date,
+          ...(endDate && endDate !== date ? { endDate } : {}),
+        };
       })
       .sort((a, b) => a.date.localeCompare(b.date));
 
     if (descendants.length && !input.replaceExisting)
       planError("PERIODIZATION_REPLACE_CONFIRMATION_REQUIRED");
 
+    const unchanged =
+      season.startDate === generated.data.start &&
+      JSON.stringify(
+        (season.highlights ?? []).map((h) => h.date ?? h.startDate).sort(),
+      ) === JSON.stringify(highlights.map((h) => h.date));
+    const manual = descendants.some((n) => n.origin === "manual");
+    if (manual && !unchanged) planError("MANUAL_CYCLE_CONFLICT");
     const now = Date.now();
     await ctx.db.patch("trainingPlans", season._id, {
       trainingStage: input.trainingStage,
       distanceProfile: input.distanceProfile,
       origin: "periodization",
       startDate: generated.data.start,
-      endDate: generated.data.end,
+      endDate: manual ? season.endDate : generated.data.end,
+      events,
       highlights,
       updatedAt: now,
     });
+    if (manual)
+      return {
+        macroCount: descendants.filter((n) => n.kind === "MACRO").length,
+        mesoCount: descendants.filter((n) => n.kind === "MESO").length,
+        microCount: descendants.filter((n) => n.kind === "MICRO").length,
+        seasonEnd: season.endDate,
+      };
     type Cycle = Pick<
       Doc<"trainingPlans">,
       | "kind"

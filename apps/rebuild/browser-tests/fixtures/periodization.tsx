@@ -24,6 +24,23 @@ const nodes = [
     parentId: null,
     startDate: season.start,
     endDate: season.end,
+    events: location.search.includes("events")
+      ? [
+          {
+            kind: "holidays",
+            date: "2027-02-01",
+            endDate: "2027-02-13",
+            title: "Winterferien",
+            availability: "none",
+          },
+          {
+            kind: "B",
+            date: "2027-03-06",
+            title: "Qualifikation",
+            load: "reduce",
+          },
+        ]
+      : [],
     highlights: [
       { title: "Landesmeisterschaft", date: "2027-04-10" },
       { title: "", date: "2027-07-17" },

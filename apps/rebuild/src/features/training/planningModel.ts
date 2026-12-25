@@ -1,3 +1,4 @@
+import type { AdditionalEvent, Highlight } from "./seasonEvents";
 import type { MesocycleType, SeasonConfig } from "./seasonPeriodization";
 import type { Id } from "../../../convex/_generated/dataModel";
 import { isoWeekLabel } from "@/features/training/planningDates";
@@ -22,10 +23,7 @@ export function phaseLabel(type: MesocycleType, occurrence = 1) {
   }[type];
   return type === "BASE" ? short + occurrence : short;
 }
-export type SeasonHighlight = {
-  title: string;
-  date: string;
-};
+export type SeasonHighlight = Highlight;
 export type PlanNode = Pick<
   SeasonConfig,
   "trainingStage" | "distanceProfile"
@@ -42,6 +40,7 @@ export type PlanNode = Pick<
   mesocycleType?: MesocycleType;
   occurrence?: number;
   highlights?: SeasonHighlight[];
+  events?: AdditionalEvent[];
 };
 export type PlanDraft = {
   nodeId?: Id<"trainingPlans">;

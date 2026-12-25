@@ -43,9 +43,9 @@ for (const width of [375, 768, 1440]) {
       .getByRole("button", { name: "Abbrechen" })
       .click();
     await expect(page.locator("output")).toBeEmpty();
-    await button("Hauptwettkampf").click();
+    await button("Wettkampf").click();
     await page.getByLabel("Datum").fill("2027-08-01");
-    await button("Hauptwettkampf").click();
+    await button("Wettkampf").click();
     await page.getByLabel("Datum").last().fill("2027-07-30");
     await expect(page.getByRole("alert")).toContainText("Kalenderwoche");
     await page.getByLabel("Datum").last().fill("2027-10-10");
@@ -129,7 +129,7 @@ test("Löschen eines Makros ist abbrechbar und bleibt auf der Saison", async ({
 });
 
 test("Saison als A4-Querformat", async ({ page }, info) => {
-  await page.goto("/browser-tests/fixtures/periodization.html");
+  await page.goto("/browser-tests/fixtures/periodization.html?events");
   await page.getByRole("button", { name: "Aktionen für Saison 2027" }).click();
   await expect(
     page.getByRole("menuitem", { name: "Saison drucken" }),
@@ -152,14 +152,26 @@ test("A4 mit Umbruch zwischen Makrozyklen", async ({ page }, info) => {
   await page.goto("/browser-tests/fixtures/periodization.html?longSeason");
   await page.emulateMedia({ media: "print" });
   await expect(page.locator(".sp-cycle")).toHaveCount(5);
-  const bars = await page
-    .locator(".sp-phases")
-    .evaluateAll((nodes) =>
-      nodes.map((node) => ({
-        width: node.getBoundingClientRect().width,
-        weeks: node.querySelectorAll(".sp-weeks span").length,
-      })),
-    );
+  const first = page.locator(".sp-phases").first();
+  const offsets = await first.evaluate((node) => {
+    const { left, width } = node.getBoundingClientRect();
+    const marker = node.querySelector(".sp-race")!.getBoundingClientRect();
+    const feb = node.querySelector(".sp-boundary")!.getBoundingClientRect();
+    return [
+      (marker.left + marker.width / 2 - left) / width,
+      (feb.left - left) / width,
+    ];
+  });
+  // 4 January to 6 March (middle of race day), and 1 February.
+  const days = (await first.locator(".sp-weeks span").count()) * 7;
+  expect(offsets[0]).toBeCloseTo(61.5 / days, 3);
+  expect(offsets[1]).toBeCloseTo(28 / days, 3);
+  const bars = await page.locator(".sp-phases").evaluateAll((nodes) =>
+    nodes.map((node) => ({
+      width: node.getBoundingClientRect().width,
+      weeks: node.querySelectorAll(".sp-weeks span").length,
+    })),
+  );
   expect(new Set(bars.map((b) => b.weeks)).size).toBeGreaterThan(1);
   for (const bar of bars)
     expect(bar.width / bar.weeks).toBeCloseTo(bars[0].width / bars[0].weeks, 1);
@@ -173,3 +185,36 @@ test("A4 mit Umbruch zwischen Makrozyklen", async ({ page }, info) => {
   );
   expect(pdf.getPageCount()).toBe(2);
 });
+
+for (const width of [375, 768, 1440])
+  test(
+    "Ferien ohne Zyklusersatz speichern bei " + width + "px",
+    async ({ page }, info) => {
+      await page.setViewportSize({ width, height: 900 });
+      await page.goto("/browser-tests/fixtures/periodization.html");
+      const button = (name: string) =>
+        page.getByRole("button", { name, exact: true });
+      await button("Saison bearbeiten").click();
+      await button("Zeitraum").press("Enter");
+      await page.getByLabel("Datum", { exact: true }).last().fill("2027-02-01");
+      await page
+        .locator("summary")
+        .filter({ hasText: "Ohne Planänderung" })
+        .click();
+      await page.getByLabel("Bis (optional)").last().fill("2027-02-14");
+      await page.getByLabel("Verfügbarkeit", { exact: true }).click();
+      await page.getByRole("option", { name: "Kein Training" }).click();
+      expect(
+        await page.evaluate(() => document.documentElement.scrollWidth),
+      ).toBeLessThanOrEqual(width);
+      await page.screenshot({
+        path: info.outputPath("ferien.png"),
+        fullPage: true,
+      });
+      await button("Saison speichern").click();
+      await expect(page.locator("output")).toContainText(
+        '"availability":"none"',
+      );
+      await expect(page.locator("output")).not.toContainText("replaceExisting");
+    },
+  );
