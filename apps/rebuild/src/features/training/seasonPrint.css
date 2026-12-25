@@ -1,0 +1,168 @@
+.season-print {
+  display: none;
+}
+@page seasonSheet {
+  size: A4 landscape;
+  margin: 10mm;
+}
+@media print {
+  body:has(> .season-print) > :not(.season-print) {
+    display: none !important;
+  }
+  body:has(> .season-print) {
+    margin: 0 !important;
+    padding: 0 !important;
+    background: white !important;
+    overflow: visible !important;
+  }
+  .season-print {
+    display: block;
+    page: seasonSheet;
+    print-color-adjust: exact;
+    -webkit-print-color-adjust: exact;
+    font:
+      10pt/1.2 Arial,
+      sans-serif;
+    color: #142536;
+  }
+  .season-print article {
+    height: 188mm;
+    display: flex;
+    flex-direction: column;
+    break-inside: avoid;
+  }
+  .season-print article + article {
+    break-before: page;
+  }
+  .season-print header,
+  .season-print footer,
+  .sp-title,
+  .sp-key,
+  .sp-year {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+  .season-print header {
+    border-bottom: 2pt solid;
+    padding-bottom: 3mm;
+  }
+  .season-print h1 {
+    font-size: 23pt;
+    font-weight: 800;
+    letter-spacing: -1pt;
+  }
+  .season-print header > div:first-child {
+    max-width: 60%;
+    overflow-wrap: anywhere;
+  }
+  .sp-year {
+    margin-top: 4mm;
+    font-size: 8pt;
+  }
+  .sp-year span {
+    overflow: hidden;
+    white-space: nowrap;
+    border-left: 1px solid;
+    padding-left: 1mm;
+  }
+  .sp-track,
+  .sp-phases,
+  .sp-weeks {
+    position: relative;
+  }
+  .sp-track {
+    height: 7mm;
+    margin-top: 1mm;
+  }
+  .sp-track strong,
+  .sp-track i,
+  .sp-phases > div,
+  .sp-weeks span {
+    position: absolute;
+    height: 100%;
+    text-align: center;
+    overflow: hidden;
+    white-space: nowrap;
+    border-right: 1pt solid white;
+  }
+  .sp-track strong {
+    background: #142536;
+    color: white;
+    line-height: 7mm;
+    border-bottom: 1pt solid #142536;
+  }
+  .sp-track i {
+    border-left: 3pt solid #ff7953;
+  }
+  .sp-key {
+    margin: 5mm 0;
+    font-size: 9pt;
+  }
+  .sp-key em {
+    display: inline-block;
+    width: 4mm;
+    height: 3mm;
+    margin-right: 1mm;
+    vertical-align: middle;
+    border: 1px solid #80909b;
+  }
+  .season-print section {
+    display: grid;
+    flex: 1;
+    min-height: 0;
+    gap: 3mm;
+  }
+  .sp-cycle {
+    display: flex;
+    flex-direction: column;
+    min-height: 0;
+    justify-content: center;
+  }
+  .sp-title {
+    gap: 4mm;
+    padding-bottom: 1.5mm;
+    white-space: nowrap;
+  }
+  .sp-title b {
+    font-size: 12pt;
+  }
+  .sp-title strong {
+    margin-left: auto;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .sp-phases {
+    flex: 1;
+    max-height: 34mm;
+    background: #f4f6f7;
+  }
+  .sp-phases > div {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    font-size: 11pt;
+    border-top: 1px solid #7e8993;
+  }
+  .sp-phases small {
+    font-size: 8pt;
+  }
+  .sp-weeks {
+    width: 100%;
+    height: 6mm;
+    background: #ffffff75;
+    margin-top: 1mm;
+  }
+  .sp-weeks span {
+    font-size: 8pt;
+    line-height: 6mm;
+    border-left: 1px solid #14253644;
+  }
+  .season-print footer {
+    margin-top: 4mm;
+    border-top: 1px solid;
+    padding-top: 2mm;
+    font-size: 8pt;
+  }
+}

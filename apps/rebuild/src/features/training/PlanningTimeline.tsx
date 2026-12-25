@@ -1,15 +1,8 @@
 import { ChevronRight } from "lucide-react";
 import type { ReactNode } from "react";
-import { labelPlanNode, type PlanNode } from "./planningModel";
+import { phaseNames, labelPlanNode, type PlanNode } from "./planningModel";
 import { dateLabel, duration, plainDay, plainDate } from "./planningDates";
 import { CycleTimeline } from "./CycleTimeline";
-const phaseNames = {
-  INTRODUCTION: "Einstieg",
-  BASE: "Grundlagen",
-  PREPARATION: "Vorbereitung",
-  COMPETITION: "Wettkampf",
-  TRANSITION: "Übergang",
-};
 export function PlanningTimeline({
   selected,
   children,

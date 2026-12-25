@@ -127,3 +127,38 @@ test("Löschen eines Makros ist abbrechbar und bleibt auf der Saison", async ({
   }
   await expect(page.locator("output")).toContainText('"nodeId":"m0"');
 });
+
+test("Saison als A4-Querformat", async ({ page }, info) => {
+  await page.goto("/browser-tests/fixtures/periodization.html");
+  await page.getByRole("button", { name: "Aktionen für Saison 2027" }).click();
+  await expect(
+    page.getByRole("menuitem", { name: "Saison drucken" }),
+  ).toBeVisible();
+  await page.keyboard.press("Escape");
+  await page.emulateMedia({ media: "print" });
+  await expect(page.locator(".sp-cycle")).toHaveCount(2);
+  const { PDFDocument } = await import("pdf-lib");
+  const pdf = await PDFDocument.load(
+    await page.pdf({
+      path: info.outputPath("season.pdf"),
+      preferCSSPageSize: true,
+      printBackground: true,
+    }),
+  );
+  expect(pdf.getPageCount()).toBe(1);
+  expect(pdf.getPage(0).getWidth()).toBeGreaterThan(840);
+});
+test("A4 mit Umbruch zwischen Makrozyklen", async ({ page }, info) => {
+  await page.goto("/browser-tests/fixtures/periodization.html?longSeason");
+  await page.emulateMedia({ media: "print" });
+  await expect(page.locator(".sp-cycle")).toHaveCount(5);
+  const { PDFDocument } = await import("pdf-lib");
+  const pdf = await PDFDocument.load(
+    await page.pdf({
+      path: info.outputPath("long.pdf"),
+      preferCSSPageSize: true,
+      printBackground: true,
+    }),
+  );
+  expect(pdf.getPageCount()).toBe(2);
+});

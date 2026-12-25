@@ -207,6 +207,7 @@ export function TrainingGroupsPage({
         <TrainingPlanning
           groupId={group.id}
           groupYear={group.year}
+          groupName={group.name}
           selectedPlanId={selectedPlanId}
           onSelectionChange={onPlanSelectionChange}
           planningWizard={planningWizard}
@@ -280,6 +281,7 @@ export function TrainingGroupsPage({
               onOpenWeek={(date) => onWeekChange(group.id, date, false)}
               groupId={group.id}
               groupYear={group.year}
+              groupName={group.name}
               selectedPlanId={selectedPlanId}
               onSelectionChange={onPlanSelectionChange}
               planningWizard={planningWizard}

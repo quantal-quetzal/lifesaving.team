@@ -1,3 +1,4 @@
+import { SeasonPrint } from "./SeasonPrint";
 import { ApplyTemplateDialog } from "./ApplyTemplateDialog";
 import { berlinNow } from "./weekModel";
 import { RowActionsMenu } from "@/components/layout/row-actions-menu";
@@ -56,6 +57,7 @@ function descendantsOf(nodes: PlanNode[], nodeId: Id<"trainingPlans">) {
 export function TrainingPlanning({
   groupId,
   groupYear,
+  groupName,
   selectedPlanId,
   onOpenWeek,
   onOpenTemplate,
@@ -66,6 +68,7 @@ export function TrainingPlanning({
 }: {
   groupId: string;
   groupYear: number;
+  groupName: string;
   selectedPlanId: string | undefined;
   hasNormalWeek?: boolean;
   onOpenTemplate?: (date: string) => void;
@@ -168,6 +171,13 @@ export function TrainingPlanning({
           <DropdownMenuItem onSelect={() => setDraft(available)}>
             <Plus aria-hidden />
             Makrozyklus anlegen
+          </DropdownMenuItem>
+        )}
+        {node.id === selected?.id && (
+          <DropdownMenuItem
+            onSelect={() => requestAnimationFrame(() => window.print())}
+          >
+            Saison drucken
           </DropdownMenuItem>
         )}
         {node.endDate >= today && onOpenWeek && (
@@ -417,6 +427,9 @@ export function TrainingPlanning({
             </ContentPanel>
           </PageSection>
         </>
+      )}
+      {season && (
+        <SeasonPrint groupName={groupName} season={season} nodes={ordered} />
       )}
       {target && week && (
         <ApplyTemplateDialog

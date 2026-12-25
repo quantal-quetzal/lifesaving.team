@@ -68,3 +68,11 @@ export function labelPlanNode(node: PlanNode, nodes: PlanNode[]) {
       .findIndex((item) => item.id === node.id) + 1;
   return `${planLabels[node.kind]} ${index}`;
 }
+
+export const phaseNames = {
+  INTRODUCTION: "Einstieg",
+  BASE: "Grundlagen",
+  PREPARATION: "Vorbereitung",
+  COMPETITION: "Wettkampf",
+  TRANSITION: "Übergang",
+};
