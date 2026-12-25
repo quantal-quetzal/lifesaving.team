@@ -1,6 +1,6 @@
 # Trainingsplanung – nächste Implementierungsschritte
 
-Stand 24.12.2026 · Rebuild · [Zeitliche Periodisierung](TRAININGSPLANUNG_KONZEPT.md) · [Erweiterung](TRAININGSPLANUNG_ERWEITERUNG.md) · [Gruppenkontext](TRAINING_GROUPS_AND_PLANNING_CONCEPT.md)
+Stand 25.12.2026 · Rebuild · [Zeitliche Periodisierung](TRAININGSPLANUNG_KONZEPT.md) · [Erweiterung](TRAININGSPLANUNG_ERWEITERUNG.md) · [Gruppenkontext](TRAINING_GROUPS_AND_PLANNING_CONCEPT.md)
 
 ## Streamline
 
@@ -18,9 +18,9 @@ Die Jahresgruppe hat eine Saisonwurzel in `trainingPlans`. Start und Hauptwettka
 
 ### 1 · Normalwoche
 
-Jede Jahresgruppe hat genau eine optionale **Normalwoche**. Sie enthält bis zu 35 Zeitfenster mit Wochentag, Uhrzeit, Dauer in Minuten, Trainingsart und optionalem Ort. Mehrere kollisionsfreie Termine pro Tag sind möglich. Zeitfenster lassen sich anlegen, bearbeiten, kopieren und löschen. Die gesamte Vorlage kann geleert werden. Es gibt keine Vererbung, keine organisationsweite Bibliothek und keine automatische Übernahme beim Jahreswechsel.
+Jede Jahresgruppe hat genau eine optionale **Normalwoche**. Sie enthält bis zu 35 Zeitfenster mit Wochentag, Uhrzeit, Dauer in Minuten, Trainingsart und optionalem Ort. Mehrere kollisionsfreie Termine pro Tag sind möglich. Zeitfenster lassen sich anlegen, bearbeiten, kopieren und löschen. Die gesamte Vorlage kann geleert werden. Trainingsstätten sind organisationsweit verfügbar. Persönliche Zeitfensterwünsche sind je Trainer und Jahresgruppe getrennt. Es gibt keine automatische Übernahme beim Jahreswechsel.
 
-**Übernehmen** zeigt Startwoche, Anzahl der Wochen (1 bis 52), Zeitraum, neue Termine und übersprungene Kalenderwochen. Vorschau und Mutation verwenden dieselbe Berechnung in `convex/schedule.ts`. Die Mutation prüft die Revision der Vorlage und den aktuellen Datenbestand erneut. Wenn zwischenzeitlich jemand eine Woche bearbeitet hat, wird sie ausgelassen.
+**Normalwoche anwenden** bietet die aktuelle Auswahl, Saison, Makro, Meso und einen eigenen Datumsbereich bis 104 Wochen. Sie zeigt neue Termine und übersprungene Kalenderwochen. Alternativ lassen sich einzelne Ressourcen bestehender zukünftiger Termine aktualisieren. Vorschau und Mutation verwenden dieselbe Berechnung in `convex/schedule.ts`. Die Mutation prüft die Revision der Vorlage und den aktuellen Datenbestand erneut. Wenn zwischenzeitlich jemand eine Woche bearbeitet hat, wird sie ausgelassen.
 
 ### 2 · Trainingseinheiten
 
@@ -45,11 +45,11 @@ In der Gruppenliste führt **Training** direkt zur Woche. In der Gruppe stehen *
 
 ## Später · Erweiterungen nur bei Bedarf
 
-Vererbung, mehrere Vorlagen, Kalenderausnahmen, Vorlagen für Plantexte, Trainingsvorgaben und ein eigener Abschlussstatus sind offen. Vor Einführung von Vererbung muss geklärt sein, ob ein Wechsel der Vorlage jemals bereits angelegte Termine ändern darf. Der aktuelle Schutz gilt bis dahin uneingeschränkt für automatische Übernahmen.
+Dynamische Vererbung aus der Normalwoche, mehrere Vorlagen, Kalenderausnahmen, Vorlagen für Plantexte und ein eigener Abschlussstatus sind offen. Vor Einführung von Vererbung muss geklärt sein, ob ein Wechsel der Vorlage jemals bereits angelegte Termine ändern darf. Der aktuelle Schutz gilt bis dahin uneingeschränkt für automatische Übernahmen.
 
 ## Später · Fachliche Automatisierung einzeln freigeben
 
-Erst nach fachlich bestätigten Referenzsaisons folgen getrennte Slices für Belastungsrhythmus, Umfang, Zonen und Trainingsinhalte. Jeder Schritt erhält definierte Eingaben, versionierte Regeln, nachvollziehbare Ergebnisse und eigene Testfälle. Fehlende Trainingszeiten müssen als Konflikt erkennbar sein. Manuelle Planung bleibt auf jeder Ebene möglich. Eine spätere KI-Integration darf nur editierbare Entwürfe liefern.
+Erst nach fachlich bestätigten Referenzsaisons folgen getrennte Slices für Belastungsrhythmus, Umfang, Zonen und Trainingsinhalte. Jeder Schritt erhält definierte Eingaben, versionierte Regeln, nachvollziehbare Ergebnisse und eigene Testfälle. Fehlende Trainingszeiten müssen als Konflikt erkennbar sein. Manuelle Planung bleibt auf jeder Ebene möglich. Die nächste Stufe verwendet den [aufgelösten Trainingskontext](TRAININGSPLANUNG_VORSCHLAEGE_PLAN.md) für deterministische Entwürfe. Der reguläre Betrieb bleibt KI-frei.
 
 ## Verbindliche Quality Gates pro Slice
 

@@ -1,4 +1,4 @@
-import { timing, slot } from "./lib/schedule";
+import { timing, slot, venueFields, slotPreference } from "./lib/schedule";
 import { seasonOptions } from "./lib/seasonOptions";
 import { defineSchema, defineTable } from "convex/server";
 import { v } from "convex/values";
@@ -163,7 +163,14 @@ export default defineSchema({
     .index("by_squad", ["squadId"])
     .index("by_organization_and_athlete", ["organizationId", "athleteId"])
     .index("by_squad_and_athlete", ["squadId", "athleteId"]),
+  trainingVenues: defineTable({
+    organizationId: v.id("organizations"),
+    ...venueFields,
+    revision: v.number(),
+    archived: v.optional(v.boolean()),
+  }).index("by_org", ["organizationId"]),
   trainingLibraries: defineTable({
+    slotPreferences: v.optional(v.array(slotPreference)),
     groupId: v.id("trainingGroups"),
     coachId: v.id("users"),
     revision: v.number(),
@@ -176,7 +183,9 @@ export default defineSchema({
     revision: v.number(),
     plan: v.string(),
     sourceSlot: v.optional(v.string()),
-  }).index("by_group_date", ["groupId", "date", "time"]),
+  })
+    .index("by_group_date", ["groupId", "date", "time"])
+    .index("by_venue", ["venueId"]),
   // Keep a marker even when a coach deliberately removes the last session.
   scheduledWeeks: defineTable({
     groupId: v.id("trainingGroups"),

@@ -17,6 +17,7 @@ for (const width of [375, 768, 1440])
           return [
             "library:read",
             "schedule:week",
+            "schedule:context",
             "schedule:upcoming",
             "schedule:previewTemplate",
             "schedule:previewChanges",
@@ -42,23 +43,36 @@ for (const width of [375, 768, 1440])
       await page.getByLabel("Woche wählen").fill("2099-01-05");
       await button("Normalwoche").click();
       await button("Zeitfenster").click();
-      await page.getByLabel("Ort (optional)").fill("Stadtbad");
-      await page.getByText("Bedingungen und Ziele").click();
-      await page.getByRole("combobox", { name: "Bahnlänge" }).click();
-      await page.getByRole("option", { name: "25 m", exact: true }).click();
-      await page.getByRole("combobox", { name: "Bahnbelegung" }).click();
-      await page.getByRole("option", { name: "Mittel" }).click();
-      await page.getByLabel("Material (kommagetrennt)").fill("Brett");
-      await page.getByLabel("Trainingsziel").fill("Ausdauer");
-      await page.getByLabel("Bevorzugte Teilstrecke (m)").fill("100");
+      const choose = async (name: string, option: string) => {
+        await page.getByRole("combobox", { name, exact: true }).click();
+        await page.getByRole("option", { name: option, exact: true }).click();
+      };
+      await button("Neue Trainingsstätte").click();
+      await page.getByLabel("Name", { exact: true }).fill("Stadtbad");
+      await choose("Bahnlänge", "25 m");
+      await page
+        .getByRole("spinbutton", { name: "Bahnen", exact: true })
+        .fill("5");
+      await choose("Ausstattung", "Schwimmbrett");
+      await button("Speichern").click();
+      await page.getByText("Verfügbare Ressourcen").click();
+      await choose("Bahnbelegung", "Mittel");
+      await page.getByLabel("Bahnen von 5").fill("1");
+      await choose("Material", "Schwimmbrett");
+      await page.getByText("Meine Präferenzen").click();
+      await page.getByText("Konditionelle Ziele").click();
+      await page
+        .getByRole("checkbox", { name: "Aerobe Ausdauer", exact: true })
+        .click();
+      await page.getByText("Konditionelle Ziele").click();
+      await expect(page.getByLabel(/Teilstrecke/)).toHaveCount(0);
       await check("conditions");
       await button("Speichern").click();
       await expect(page.getByText("Stadtbad")).toBeVisible();
       await expect(
-        page.getByText(
-          "25-m-Bahn · Belegung mittel · Brett · Ziel Ausdauer · Teilstrecke 100 m",
-        ),
+        page.getByText("25-m-Bahn · 1 Bahn · Belegung mittel · Schwimmbrett"),
       ).toBeVisible();
+      await expect(page.getByText("Bevorzugt · Aerobe Ausdauer")).toBeVisible();
       await check("normal");
       await button("Normalwoche anwenden").click();
       await page.getByRole("combobox", { name: "Zeitraum" }).click();
@@ -76,7 +90,7 @@ for (const width of [375, 768, 1440])
       await button("Beispielbibliothek").click();
       await button("Importieren").click();
       const series = page.getByRole("button", { name: /6 × 100 m Kraul/ });
-      await expect(series).toContainText("Trainingsziel · Teilstrecke");
+      await expect(series).toContainText("Ziel bevorzugt");
       await expect(
         page.getByRole("button", { name: /Puppe schleppen/ }),
       ).toBeDisabled();
@@ -107,7 +121,8 @@ for (const width of [375, 768, 1440])
         revision: snapshot.revision,
         slots: snapshot.slots.map((slot) => ({
           ...slot,
-          equipment: "Flossen",
+          materials: [{ id: "fins" as const, brought: true }],
+          venueId: undefined,
           location: "Freibad",
         })),
       });
@@ -121,8 +136,8 @@ for (const width of [375, 768, 1440])
       await expect(page.getByRole("alertdialog")).toHaveCount(0);
       const updated = (await coach.query(api.schedule.week, weekArgs))
         .sessions[0];
-      expect(updated.equipment).toBe("Flossen");
-      expect(updated.location).toBe("Stadtbad");
+      expect(updated.materials).toEqual([{ id: "fins", brought: true }]);
+      expect(updated.venueId).toBe(snapshot.slots[0].venueId);
       await button("Plan lesen").click();
       await expect(
         page.getByRole("heading", { name: "Abschluss" }),

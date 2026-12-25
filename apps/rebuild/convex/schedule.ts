@@ -7,7 +7,13 @@ import {
 } from "./_generated/server";
 import type { Doc, Id } from "./_generated/dataModel";
 import { requireMembership } from "./lib/authorization";
-import { timing, slot } from "./lib/schedule";
+import {
+  validStock,
+  validLanes,
+  preferenceLabels,
+} from "../src/features/training/trainingContext";
+import type { Timing } from "../src/features/training/weekModel";
+import { timing, slot, slotPreference, venueFields } from "./lib/schedule";
 import { plainDay, weekMonday } from "../src/features/training/planningDates";
 import {
   berlinNow,
@@ -105,8 +111,13 @@ export const upcoming = query({
   },
 });
 export const saveTemplate = mutation({
-  args: { groupId, revision: v.number(), slots: v.array(slot) },
-  handler: async (ctx, { groupId, revision, slots }) => {
+  args: {
+    groupId,
+    revision: v.number(),
+    slots: v.array(slot),
+    preference: v.optional(slotPreference),
+  },
+  handler: async (ctx, { groupId, revision, slots, preference }) => {
     const group = await authorize(ctx, groupId);
     if ((group.weekRevision ?? 0) !== revision) fail("CONFLICT");
     if (
@@ -115,6 +126,12 @@ export const saveTemplate = mutation({
     )
       fail("INVALID_SLOT");
     for (const [i, s] of slots.entries()) {
+      if (s.targets) fail("INVALID_SLOT");
+      if (
+        JSON.stringify(group.normalWeek?.find((slot) => slot.id === s.id)) !==
+        JSON.stringify(s)
+      )
+        await verifyResources(ctx, group, s);
       if (
         !s.id ||
         s.id.length > 64 ||
@@ -130,6 +147,48 @@ export const saveTemplate = mutation({
           .some((other) => other.weekday === s.weekday && overlaps(other, s))
       )
         fail("OVERLAP");
+    }
+    const removed = (group.normalWeek ?? []).some(
+      (old) => !slots.some((s) => s.id === old.id),
+    );
+    if (removed) {
+      const libraries = await ctx.db
+        .query("trainingLibraries")
+        .withIndex("by_group_coach", (q) => q.eq("groupId", groupId))
+        .collect();
+      for (const library of libraries)
+        if (library.slotPreferences)
+          await ctx.db.patch("trainingLibraries", library._id, {
+            slotPreferences: library.slotPreferences.filter((p) =>
+              slots.some((s) => s.id === p.slotId),
+            ),
+          });
+    }
+    if (preference) {
+      if (!slots.some((s) => s.id === preference.slotId)) fail("INVALID_SLOT");
+      const { library, userId } = await resources(ctx, group);
+      const slotPreferences = (library?.slotPreferences ?? []).filter(
+        (p) => p.slotId !== preference.slotId,
+      );
+      const p = preference.values;
+      if (
+        p.contents?.some((id) => p.avoidContents?.includes(id)) ||
+        p.methods?.some((id) => p.avoidMethods?.includes(id))
+      )
+        fail("INVALID_PREFERENCE");
+      if (preferenceLabels(p).length) slotPreferences.push(preference);
+      if (library)
+        await ctx.db.patch("trainingLibraries", library._id, {
+          slotPreferences,
+        });
+      else if (slotPreferences.length)
+        await ctx.db.insert("trainingLibraries", {
+          groupId,
+          coachId: userId,
+          revision: 0,
+          bundle: '{"version":2,"entries":[]}',
+          slotPreferences,
+        });
     }
     await ctx.db.patch("trainingGroups", groupId, {
       normalWeek: slots,
@@ -266,7 +325,8 @@ export const saveSession = mutation({
     ...timing,
   },
   handler: async (ctx, { groupId, existing, date, ...fields }) => {
-    await authorize(ctx, groupId);
+    const group = await authorize(ctx, groupId);
+    await verifyResources(ctx, group, fields);
     validateDate(date);
     if (!validTiming(fields)) fail("INVALID_SLOT");
     const row = existing ? await current(ctx, { groupId, ...existing }) : null;
@@ -286,6 +346,11 @@ export const saveSession = mutation({
         date,
         ...fields,
         poolMeters: fields.poolMeters,
+        poolUnknown: fields.poolUnknown,
+        venueId: fields.venueId,
+        materials: fields.materials,
+        targets: fields.targets,
+        lanes: fields.lanes,
         occupancy: fields.occupancy,
         equipment: fields.equipment,
         preferredMeters: fields.preferredMeters,
@@ -376,18 +441,141 @@ export const applyChanges = mutation({
     for (const input of rows) {
       const row = await current(ctx, { groupId, ...input });
       const allowed = templateDifferences(row, group.normalWeek ?? [], now);
-      const patch = Object.fromEntries(
+      const patch: Partial<Timing> = Object.fromEntries(
         input.fields.map((field) => {
           const change = allowed.find((c) => c.field === field);
           if (!change) fail("CONFLICT");
           return [field, change.value];
         }),
       );
+      if (input.fields.includes("venueId")) patch.location = "";
+      if (input.fields.includes("location")) patch.venueId = undefined;
+      if (input.fields.includes("poolMeters")) patch.poolUnknown = undefined;
+      if (input.fields.includes("poolUnknown")) patch.poolMeters = undefined;
+      await verifyResources(ctx, group, { ...row, ...patch } as Timing);
       if (input.fields.length)
         await ctx.db.patch("trainingSessions", row._id, {
           ...patch,
           revision: row.revision + 1,
         });
     }
+  },
+});
+async function resources(ctx: QueryCtx, group: Doc<"trainingGroups">) {
+  const { userId } = await requireMembership(ctx, group.organizationId);
+  const library = await ctx.db
+    .query("trainingLibraries")
+    .withIndex("by_group_coach", (q) =>
+      q.eq("groupId", group._id).eq("coachId", userId),
+    )
+    .unique();
+  return { library, userId };
+}
+export const context = query({
+  args: { groupId },
+  handler: async (ctx, { groupId }) => {
+    const group = await authorize(ctx, groupId);
+    const { library } = await resources(ctx, group);
+    const venues = await ctx.db
+      .query("trainingVenues")
+      .withIndex("by_org", (q) => q.eq("organizationId", group.organizationId))
+      .collect();
+    return { venues, preferences: library?.slotPreferences ?? [] };
+  },
+});
+export const saveVenue = mutation({
+  args: {
+    groupId,
+    id: v.optional(v.id("trainingVenues")),
+    revision: v.number(),
+    ...venueFields,
+    archived: v.optional(v.boolean()),
+  },
+  handler: async (ctx, { groupId, id, revision, ...fields }) => {
+    const { organizationId } = await authorize(ctx, groupId);
+    const name = fields.name.trim();
+    if (
+      !name ||
+      name.length > 120 ||
+      !validStock(fields.inventory) ||
+      !validLanes(fields.lanes) ||
+      (fields.kind !== "pool" && (fields.poolMeters || fields.lanes))
+    )
+      fail("INVALID_VENUE");
+    const data = { ...fields, name, organizationId, revision: revision + 1 };
+    if (!id) {
+      if (revision !== 0) fail("CONFLICT");
+      return ctx.db.insert("trainingVenues", data);
+    }
+    const venue = await ctx.db.get("trainingVenues", id);
+    if (
+      !venue ||
+      venue.organizationId !== organizationId ||
+      revision !== venue.revision
+    )
+      fail("CONFLICT");
+    await ctx.db.replace("trainingVenues", id, data);
+    return id;
+  },
+});
+async function verifyResources(
+  ctx: QueryCtx,
+  group: Doc<"trainingGroups">,
+  row: Timing,
+) {
+  if (
+    !validStock(row.materials) ||
+    !validLanes(row.lanes) ||
+    (row.poolUnknown && row.poolMeters)
+  )
+    fail("INVALID_RESOURCE");
+  if (!row.venueId) return;
+  const venue = await ctx.db.get("trainingVenues", row.venueId);
+  if (!venue || venue.organizationId !== group.organizationId)
+    fail("INVALID_VENUE");
+  if (
+    row.lanes !== undefined &&
+    venue.lanes !== undefined &&
+    row.lanes > venue.lanes
+  )
+    fail("INVALID_RESOURCE");
+  if (Array.isArray(row.materials) && Array.isArray(venue.inventory)) {
+    for (const item of row.materials) {
+      if (item.brought) continue;
+      const limit = venue.inventory.find((i) => i.id === item.id);
+      if (
+        !limit ||
+        (item.quantity && limit.quantity && item.quantity > limit.quantity)
+      )
+        fail("INVALID_RESOURCE");
+    }
+  }
+}
+
+export const deleteVenue = mutation({
+  args: { groupId, id: v.id("trainingVenues"), revision: v.number() },
+  handler: async (ctx, { groupId, id, revision }) => {
+    const group = await authorize(ctx, groupId);
+    const venue = await ctx.db.get("trainingVenues", id);
+    if (
+      !venue?.archived ||
+      venue.organizationId !== group.organizationId ||
+      venue.revision !== revision
+    )
+      fail("CONFLICT");
+    const session = await ctx.db
+      .query("trainingSessions")
+      .withIndex("by_venue", (q) => q.eq("venueId", id))
+      .first();
+    if (session) fail("VENUE_USED");
+    const groups = ctx.db
+      .query("trainingGroups")
+      .withIndex("by_organization_and_year_and_name", (q) =>
+        q.eq("organizationId", group.organizationId),
+      );
+    for await (const row of groups)
+      if (row.normalWeek?.some((slot) => slot.venueId === id))
+        fail("VENUE_USED");
+    await ctx.db.delete("trainingVenues", id);
   },
 });

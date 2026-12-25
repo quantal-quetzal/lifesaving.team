@@ -3,18 +3,7 @@ import type { Doc } from "../../../convex/_generated/dataModel";
 
 export type Session = Doc<"trainingSessions">;
 export type Slot = NonNullable<Doc<"trainingGroups">["normalWeek"]>[number];
-export type Timing = Pick<
-  Slot,
-  | "activity"
-  | "time"
-  | "minutes"
-  | "location"
-  | "poolMeters"
-  | "occupancy"
-  | "equipment"
-  | "preferredMeters"
-  | "objective"
->;
+export type Timing = Omit<Slot, "weekday" | "id">;
 export const weekdays = [
   "Montag",
   "Dienstag",
@@ -70,6 +59,8 @@ export function candidates(
   if (monday < weekMonday(now.date)) return [];
   return slots.flatMap(({ weekday, id, ...timing }) => {
     const date = offsetDate(monday, weekday - 1);
+    delete timing.preferredMeters;
+    delete timing.objective;
     return date > now.date || (date === now.date && timing.time > now.time)
       ? [{ ...timing, date, sourceSlot: id }]
       : [];
@@ -85,6 +76,14 @@ export function entryWeek(year: number) {
 }
 export function scheduleError(error: unknown) {
   const code = String(error);
+  if (code.includes("VENUE_USED"))
+    return "Diese Trainingsstätte wird noch verwendet und bleibt im Archiv.";
+  if (code.includes("INVALID_RESOURCE"))
+    return "Bahnen oder Material prüfen. Zusätzliches Material als mitgebracht markieren.";
+  if (code.includes("INVALID_PREFERENCE"))
+    return "Eine Auswahl kann nicht zugleich bevorzugt und vermieden werden.";
+  if (code.includes("INVALID_VENUE"))
+    return "Trainingsstätte und Ausstattung prüfen.";
   if (code.includes("OVERLAP")) return "Zu dieser Zeit ist bereits Training.";
   if (code.includes("CONFLICT"))
     return "Die Planung hat sich geändert. Bitte erneut öffnen.";
@@ -97,9 +96,12 @@ export const transferable = {
   location: "Ort",
   poolMeters: "Bahnlänge",
   occupancy: "Bahnbelegung",
-  equipment: "Material",
-  objective: "Trainingsziel",
-  preferredMeters: "Teilstrecke",
+  equipment: "Material (Altbestand)",
+
+  venueId: "Trainingsstätte",
+  lanes: "Bahnen",
+  materials: "Material",
+  poolUnknown: "Bahnlänge",
 };
 export type TransferField = keyof typeof transferable;
 export const transferFields = Object.keys(transferable) as TransferField[];
@@ -120,7 +122,16 @@ export function templateDifferences(
   if (!slot) return [];
   return transferFields.flatMap((field) => {
     const value = slot[field];
-    if (value === undefined || value === row[field] || !String(value).trim())
+    if (
+      field === "equipment" &&
+      (slot.materials !== undefined || row.materials !== undefined)
+    )
+      return [];
+    if (
+      value === undefined ||
+      JSON.stringify(value) === JSON.stringify(row[field]) ||
+      value === ""
+    )
       return [];
     return [{ field, value, previous: row[field] ?? "" }];
   });
@@ -132,8 +143,8 @@ export type TransferRow = {
   time: string;
   changes: {
     field: TransferField;
-    value: string | number;
-    previous: string | number;
+    value: NonNullable<Slot[TransferField]>;
+    previous: NonNullable<Slot[TransferField]>;
   }[];
 };
 export function transferKey(row: TransferRow, field: TransferField) {

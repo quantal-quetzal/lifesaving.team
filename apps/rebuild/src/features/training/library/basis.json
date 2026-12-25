@@ -1,5 +1,5 @@
 {
-  "version": 1,
+  "version": 2,
   "entries": [
     {
       "kind": "block",
@@ -10,10 +10,7 @@
         "origin": "derived",
         "confidence": 0.5
       },
-      "objectives": [
-        "Einstieg"
-      ],
-      "method": "Dauermethode",
+      "objectives": [],
       "equipment": [],
       "variants": [
         {
@@ -30,6 +27,12 @@
           "meters": 300,
           "restSeconds": 0
         }
+      ],
+      "contents": [
+        "warmup"
+      ],
+      "methods": [
+        "continuous"
       ]
     },
     {
@@ -42,9 +45,9 @@
         "confidence": 0.5
       },
       "objectives": [
-        "Technik"
+        "technique",
+        "propulsion"
       ],
-      "method": "Technikserie",
       "equipment": [],
       "variants": [
         {
@@ -61,6 +64,12 @@
           "meters": 100,
           "restSeconds": 15
         }
+      ],
+      "contents": [
+        "crawl"
+      ],
+      "methods": [
+        "drill"
       ]
     },
     {
@@ -73,9 +82,8 @@
         "confidence": 0.5
       },
       "objectives": [
-        "Ausdauer"
+        "aerobic"
       ],
-      "method": "Intervall",
       "equipment": [],
       "variants": [
         {
@@ -102,6 +110,12 @@
           "restSeconds": 15,
           "zone": 3
         }
+      ],
+      "contents": [
+        "crawl"
+      ],
+      "methods": [
+        "interval"
       ]
     },
     {
@@ -114,9 +128,8 @@
         "confidence": 0.5
       },
       "objectives": [
-        "Schnelligkeit"
+        "speed"
       ],
-      "method": "Steigerung",
       "equipment": [],
       "variants": [
         {
@@ -133,6 +146,13 @@
       "occupancy": [
         "LOW",
         "MEDIUM"
+      ],
+      "contents": [
+        "crawl",
+        "sprints"
+      ],
+      "methods": [
+        "progressive"
       ]
     },
     {
@@ -145,11 +165,10 @@
         "confidence": 0.5
       },
       "objectives": [
-        "Technik"
+        "technique"
       ],
-      "method": "Rettungssport",
       "equipment": [
-        "Puppe"
+        "manikin"
       ],
       "variants": [
         {
@@ -165,7 +184,11 @@
       ],
       "occupancy": [
         "LOW"
-      ]
+      ],
+      "contents": [
+        "carry"
+      ],
+      "methods": []
     },
     {
       "kind": "block",
@@ -177,11 +200,10 @@
         "confidence": 0.5
       },
       "objectives": [
-        "Technik"
+        "technique"
       ],
-      "method": "Rettungssport",
       "equipment": [
-        "Gurtretter"
+        "rescueTube"
       ],
       "variants": [
         {
@@ -195,7 +217,11 @@
       "occupancy": [
         "LOW",
         "MEDIUM"
-      ]
+      ],
+      "contents": [
+        "tubeSwim"
+      ],
+      "methods": []
     },
     {
       "kind": "block",
@@ -207,9 +233,8 @@
         "confidence": 0.5
       },
       "objectives": [
-        "Erholung"
+        "recovery"
       ],
-      "method": "Dauermethode",
       "equipment": [],
       "variants": [
         {
@@ -226,6 +251,12 @@
           "meters": 150,
           "restSeconds": 0
         }
+      ],
+      "contents": [
+        "cooldown"
+      ],
+      "methods": [
+        "continuous"
       ]
     },
     {

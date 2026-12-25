@@ -1,3 +1,11 @@
+import {
+  keys,
+  objectives,
+  contents,
+  methods,
+  materials,
+  legacyId,
+} from "../catalog";
 import { z } from "zod";
 
 const id = z.string().regex(/^[a-z0-9][a-z0-9._-]{0,63}$/);
@@ -27,7 +35,7 @@ const variant = z.strictObject({
   sendoffSeconds: z.int().min(1).max(3600).optional(),
   swimSeconds: z.int().min(1).max(3600).optional(),
 });
-const block = z.strictObject({
+const oldBlock = z.strictObject({
   ...base,
   kind: z.literal("block"),
   objectives: z.array(text).min(1).max(10),
@@ -61,7 +69,7 @@ const history = z.strictObject({
     .min(1)
     .max(80),
 });
-const preference = z.strictObject({
+const oldPreference = z.strictObject({
   ...base,
   kind: z.literal("preference"),
   weekday: z.int().min(1).max(7).optional(),
@@ -69,14 +77,83 @@ const preference = z.strictObject({
   preferredMeters: meters.optional(),
   preferredMethod: text.optional(),
 });
-export const contract = z.strictObject({
+const oldContract = z.strictObject({
   version: z.literal(1),
+  entries: z
+    .array(
+      z.discriminatedUnion("kind", [
+        oldBlock,
+        structure,
+        history,
+        oldPreference,
+      ]),
+    )
+    .max(300),
+});
+
+const block = oldBlock
+  .omit({ objectives: true, method: true, equipment: true })
+  .extend({
+    objectives: z.array(z.enum(keys(objectives))).max(30),
+    contents: z
+      .array(z.enum(keys(contents)))
+      .max(30)
+      .optional(),
+    methods: z
+      .array(z.enum(keys(methods)))
+      .max(15)
+      .optional(),
+    equipment: z.array(z.enum(keys(materials))).max(20),
+    legacy: oldBlock
+      .pick({ objectives: true, method: true, equipment: true })
+      .optional(),
+  });
+const preference = oldPreference
+  .omit({ preferredMeters: true, preferredMethod: true })
+  .extend({
+    preferredMethod: z.enum(keys(methods)).optional(),
+    legacy: oldPreference
+      .pick({ preferredMethod: true, preferredMeters: true })
+      .optional(),
+  });
+export const contract = z.strictObject({
+  version: z.literal(2),
   entries: z
     .array(
       z.discriminatedUnion("kind", [block, structure, history, preference]),
     )
     .max(300),
 });
+function upgrade(value: z.infer<typeof oldContract>) {
+  return {
+    version: 2,
+    entries: value.entries.map((entry) => {
+      if (entry.kind === "preference") {
+        const { preferredMeters, preferredMethod, ...rest } = entry;
+        return {
+          ...rest,
+          preferredMethod:
+            preferredMethod && legacyId(methods, preferredMethod),
+          legacy: { preferredMeters, preferredMethod },
+        };
+      }
+      if (entry.kind !== "block") return entry;
+      const { objectives: goals, method, equipment, ...rest } = entry;
+      const m = method && legacyId(methods, method);
+      return {
+        ...rest,
+        objectives: goals
+          .map((name) => legacyId(objectives, name))
+          .filter(Boolean),
+        equipment: equipment
+          .map((name) => legacyId(materials, name))
+          .filter(Boolean),
+        methods: m ? [m] : [],
+        legacy: { objectives: goals, method, equipment },
+      };
+    }),
+  };
+}
 export type Bundle = z.infer<typeof contract>;
 export type Entry = Bundle["entries"][number];
 export type Block = z.infer<typeof block>;
@@ -91,11 +168,24 @@ export function parseBundle(json: string): Bundle {
   } catch {
     throw Error("Ungültiges JSON.");
   }
+  if (
+    value &&
+    typeof value === "object" &&
+    "version" in value &&
+    value.version === 1
+  ) {
+    const old = oldContract.safeParse(value);
+    if (!old.success)
+      throw Error(
+        "Importformat v1 prüfen · " + old.error.issues[0].path.join("."),
+      );
+    value = upgrade(old.data);
+  }
   const result = contract.safeParse(value);
   if (!result.success) {
     const issue = result.error.issues[0];
     throw Error(
-      "Importformat v1 prüfen · " +
+      "Importformat v2 prüfen · " +
         (issue.path.join(".") || "Datei") +
         " · " +
         issue.message,
@@ -107,7 +197,8 @@ export function parseBundle(json: string): Bundle {
     ids.add(entry.id);
     if (
       entry.kind === "preference" &&
-      !entry.preferredMeters &&
+      !entry.legacy?.preferredMeters &&
+      !entry.legacy?.preferredMethod &&
       !entry.preferredMethod
     )
       throw Error("Präferenz ohne Wert · " + entry.id);
@@ -131,7 +222,7 @@ export function parseBundle(json: string): Bundle {
 }
 
 export function checkedBundle(entries: Entry[]): Bundle {
-  const bundle = parseBundle(JSON.stringify({ version: 1, entries }));
+  const bundle = parseBundle(JSON.stringify({ version: 2, entries }));
   const index = new Map(bundle.entries.map((e) => [e.id, e]));
   for (const e of bundle.entries) {
     if (e.kind === "structure")

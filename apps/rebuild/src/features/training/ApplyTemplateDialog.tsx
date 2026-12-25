@@ -49,6 +49,7 @@ export function ApplyTemplateDialog({
   close: () => void;
   done: (start: string) => void;
 }) {
+  const context = useQuery(api.schedule.context, { groupId });
   const nodes = useQuery(api.training.listPlanNodes, { groupId }) ?? [];
   const [today] = useState(() => berlinNow(Date.now()).date);
   const [choice, setChoice] = useState(phase ?? "week");
@@ -243,6 +244,7 @@ export function ApplyTemplateDialog({
                   <p role="alert">Normalwoche geändert. Bitte erneut öffnen.</p>
                 ) : (
                   <TemplateChanges
+                    venues={context?.venues ?? []}
                     rows={differences.rows}
                     selected={selected}
                     onChange={setSelected}

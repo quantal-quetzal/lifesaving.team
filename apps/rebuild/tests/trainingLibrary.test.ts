@@ -20,9 +20,9 @@ const extra = parseBundle(
   read("../../../docs/training-import/ergaenzung.json"),
 );
 const block = base.entries.find((e) => e.kind === "block")!;
-test("v1 matches published schema and rejects malformed or contradictory data", () => {
+test("v2 matches published schema and rejects malformed or contradictory data", () => {
   assert.deepEqual(
-    JSON.parse(read("../../../docs/training-import/schema.v1.json")),
+    JSON.parse(read("../../../docs/training-import/schema.v2.json")),
     JSON.parse(
       JSON.stringify(
         z.toJSONSchema(contract, { target: "draft-2020-12", reused: "ref" }),
@@ -32,7 +32,7 @@ test("v1 matches published schema and rejects malformed or contradictory data", 
   for (const input of [
     "{",
     " ".repeat(400001),
-    JSON.stringify({ ...base, version: 2 }),
+    JSON.stringify({ ...base, version: 3 }),
     JSON.stringify({ ...base, unexpected: true }),
   ])
     assert.throws(() => parseBundle(input));
@@ -62,7 +62,7 @@ test("partial imports require valid links and are idempotent", () => {
     ),
   );
   assert.deepEqual(
-    mergeBundle(base, { version: 1, entries: [{ ...block, title: "Neu" }] })
+    mergeBundle(base, { version: 2, entries: [{ ...block, title: "Neu" }] })
       .conflicts,
     [block.id],
   );
@@ -92,32 +92,76 @@ test("local preferences override defaults without bypassing hard constraints", (
     location: "",
   };
   const data = mergeBundle(base, extra).bundle;
-  const defaults = choices(data, ctx);
-  assert.ok(
-    defaults.some(
-      (c) => c.label.includes("× 100 m") && c.reasons.includes("Teilstrecke"),
-    ),
-  );
-  const rows = choices(data, { ...ctx, preferredMeters: 50 });
-  assert.ok(
-    !rows.some(
-      (c) => c.label.includes("× 100 m") && c.reasons.includes("Teilstrecke"),
-    ),
-  );
+  const source = {
+    venues: [],
+    preferences: [
+      {
+        slotId: "fr",
+        values: {
+          objectives: ["speed" as const],
+          materials: ["manikin" as const],
+          avoidContents: ["crawl" as const],
+        },
+      },
+    ],
+  };
+  const session = { ...ctx, sourceSlot: "fr", preferredMeters: 50 };
+  const rows = choices(data, session, source);
+  assert.ok(!rows.some((c) => c.reasons.includes("Teilstrecke")));
   assert.ok(
     rows.some(
-      (c) => c.label.includes("× 50 m") && c.reasons.includes("Teilstrecke"),
+      (c) =>
+        c.reasons.includes("Material bevorzugt") &&
+        c.conflicts.some((s) => s.includes("Material fehlt")),
     ),
   );
-  assert.ok(
-    rows.some((c) => c.conflicts.some((s) => s.includes("Material fehlt"))),
-  );
+  assert.ok(rows.some((c) => c.avoid && !c.conflicts.length));
   assert.deepEqual(
     rows,
-    choices(
-      { ...data, entries: [...data.entries].reverse() },
-      { ...ctx, preferredMeters: 50 },
-    ),
+    choices({ ...data, entries: [...data.entries].reverse() }, session, source),
+  );
+});
+test("v1 retains legacy fields without treating unknown equipment as available", () => {
+  const old = {
+    ...block,
+    objectives: ["Ausdauer"],
+    equipment: ["Puppe", "Sondergerät"],
+    method: "Dauermethode",
+    contents: undefined,
+    methods: undefined,
+  };
+  const data = parseBundle(
+    JSON.stringify({
+      version: 1,
+      entries: [
+        old,
+        {
+          kind: "preference",
+          id: "old",
+          source: block.source,
+          title: "Alt",
+          preferredMeters: 100,
+        },
+      ],
+    }),
+  );
+  const b = data.entries[0];
+  assert.ok(b.kind === "block");
+  assert.deepEqual(b.equipment, ["manikin"]);
+  assert.deepEqual(b.legacy?.equipment, old.equipment);
+  assert.deepEqual(b.objectives, ["aerobic"]);
+  assert.ok(
+    choices(data, {
+      activity: "Wasser",
+      location: "",
+      minutes: 60,
+      time: "18:00",
+      date: "2027-01-01",
+      equipment: "Puppe",
+    }).every((c) => c.conflicts.some((s) => s.includes("Sondergerät"))),
+  );
+  assert.throws(() =>
+    checkedBundle([{ ...block, equipment: ["Puppe" as never] }]),
   );
 });
 test("mutations isolate libraries and protect edits and linked entries", async () => {

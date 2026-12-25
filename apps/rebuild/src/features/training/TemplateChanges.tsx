@@ -1,3 +1,4 @@
+import { stockLabel, type Venue } from "./trainingContext";
 import { Checkbox } from "@/components/ui/checkbox";
 import { dateLabel } from "./planningDates";
 import {
@@ -9,7 +10,17 @@ import {
   transferKey,
 } from "./weekModel";
 
-function display(field: TransferField, value: string | number) {
+function display(
+  field: TransferField,
+  value: TransferRow["changes"][number]["value"],
+  venues: Venue[],
+) {
+  if (Array.isArray(value)) return stockLabel(value);
+  if (field === "materials" && value === "unknown") return "Unbekannt";
+  if (field === "venueId")
+    return venues.find((v) => v._id === value)?.name ?? "–";
+  if (typeof value === "boolean") return "Unbekannt";
+  if (field === "lanes") return String(value);
   if (value === "") return "–";
   if (field === "occupancy")
     return occupancyLabels[value as keyof typeof occupancyLabels];
@@ -17,10 +28,12 @@ function display(field: TransferField, value: string | number) {
 }
 export function TemplateChanges({
   rows,
+  venues,
   selected,
   onChange,
 }: {
   rows: TransferRow[];
+  venues: Venue[];
   selected: string[];
   onChange: (keys: string[]) => void;
 }) {
@@ -67,8 +80,8 @@ export function TemplateChanges({
                 {check([id])}
                 <span>
                   {dateLabel(row.date)} · {row.time} ·{" "}
-                  {display(field, change.previous)} →{" "}
-                  <strong>{display(field, change.value)}</strong>
+                  {display(field, change.previous, venues)} →{" "}
+                  <strong>{display(field, change.value, venues)}</strong>
                 </span>
               </label>
             ))}

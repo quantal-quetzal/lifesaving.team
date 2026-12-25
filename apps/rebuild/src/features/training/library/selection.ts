@@ -1,8 +1,15 @@
 import type { Timing } from "../weekModel";
 import type { Block, Variant, Bundle } from "./contract";
 import { plainDay } from "../planningDates";
-type Context = Timing & { date: string };
-const normalize = (s: string) => s.toLowerCase().trim();
+import { materials, legacyId } from "../catalog";
+import {
+  resolveTrainingContext,
+  type Venue,
+  type SlotPreference,
+} from "../trainingContext";
+type Context = Timing & { date: string; sourceSlot?: string };
+type Resolved = ReturnType<typeof resolveTrainingContext>;
+
 export function describe(b: Block, v: Variant) {
   return [
     v.repetitions + " × " + v.meters + " m " + b.title,
@@ -27,21 +34,31 @@ export function estimate(v: Variant, setup: number | undefined) {
       : null;
   return { meters: n * v.meters, seconds };
 }
-export function assess(b: Block, v: Variant, ctx: Context) {
+export function assess(
+  b: Block,
+  v: Variant,
+  { constraints: ctx, resources }: Resolved,
+) {
   const { meters, seconds } = estimate(v, b.setupSeconds);
   const conflicts: string[] = [];
   if (ctx.activity !== "Wasser") conflicts.push("Nur Wassertraining");
-  const available = (ctx.equipment ?? "").split(",").map(normalize);
-  for (const name of b.equipment)
-    if (!available.includes(normalize(name)))
-      conflicts.push("Material fehlt · " + name);
+  if (resources.lanes === 0) conflicts.push("Keine Bahn verfügbar");
+  for (const name of b.legacy?.equipment ?? [])
+    if (!legacyId(materials, name))
+      conflicts.push("Material ungeklärt · " + name);
+  for (const id of b.equipment)
+    if (
+      !Array.isArray(resources.materials) ||
+      !resources.materials.some((item) => item.id === id)
+    )
+      conflicts.push("Material fehlt · " + materials[id]);
   if (b.occupancy && (!ctx.occupancy || !b.occupancy.includes(ctx.occupancy)))
     conflicts.push(
       ctx.occupancy ? "Bahn zu voll oder ungeeignet" : "Bahnbelegung unbekannt",
     );
   if (
     b.poolMeters &&
-    (!ctx.poolMeters || !b.poolMeters.includes(ctx.poolMeters))
+    (!resources.poolMeters || !b.poolMeters.includes(resources.poolMeters))
   )
     conflicts.push("Bahnlänge erforderlich · " + b.poolMeters.join("/") + " m");
   const minimum =
@@ -51,7 +68,18 @@ export function assess(b: Block, v: Variant, ctx: Context) {
     conflicts.push("Zeitfenster zu kurz");
   return { meters, seconds, conflicts };
 }
-export function choices(bundle: Bundle, ctx: Context) {
+export function choices(
+  bundle: Bundle,
+  ctx: Context,
+  source?: { venues: Venue[]; preferences: SlotPreference[] },
+) {
+  const resolved = resolveTrainingContext(
+    ctx,
+    source?.venues,
+    source?.preferences,
+  );
+  const { explicit, targets } = resolved;
+
   const weekday = ((((plainDay(ctx.date) + 3) % 7) + 7) % 7) + 1;
   const prefs = bundle.entries
     .filter((e) => e.kind === "preference")
@@ -64,22 +92,31 @@ export function choices(bundle: Bundle, ctx: Context) {
     .filter((e) => e.kind === "block")
     .flatMap((b) =>
       b.variants.map((v) => {
-        const check = assess(b, v, ctx);
+        const check = assess(b, v, resolved);
         const reasons: string[] = [];
+        for (const [field, label] of [
+          ["objectives", "Ziel"],
+          ["contents", "Inhalt"],
+          ["methods", "Methode"],
+        ] as const) {
+          const ids = b[field] ?? [];
+          if (ids.some((id) => targets[field]?.some((t) => t === id)))
+            reasons.push(label);
+          if (ids.some((id) => explicit[field]?.some((t) => t === id)))
+            reasons.push(label + " bevorzugt");
+        }
+        if (b.equipment.some((id) => explicit.materials?.includes(id)))
+          reasons.push("Material bevorzugt");
         if (
-          ctx.objective &&
-          b.objectives.some((o) => normalize(o) === normalize(ctx.objective!))
+          b.methods?.some((id) => prefs.some((p) => p.preferredMethod === id))
         )
-          reasons.push("Trainingsziel");
-        if (
-          ctx.preferredMeters !== undefined
-            ? ctx.preferredMeters === v.meters
-            : prefs.some((p) => p.preferredMeters === v.meters)
-        )
-          reasons.push("Teilstrecke");
-        if (b.method && prefs.some((p) => p.preferredMethod === b.method))
-          reasons.push("Methode");
+          reasons.push("Bibliothekspräferenz");
+        const avoid =
+          b.contents?.some((id) => explicit.avoidContents?.includes(id)) ||
+          b.methods?.some((id) => explicit.avoidMethods?.includes(id));
+        if (avoid) reasons.push("Eher vermeiden");
         return {
+          avoid: !!avoid,
           ...check,
           id: b.id + "/" + v.id,
           label: describe(b, v),
@@ -91,6 +128,7 @@ export function choices(bundle: Bundle, ctx: Context) {
     .sort(
       (a, b) =>
         Number(!!a.conflicts.length) - Number(!!b.conflicts.length) ||
+        Number(a.avoid) - Number(b.avoid) ||
         b.reasons.length - a.reasons.length ||
         (a.id < b.id ? -1 : a.id > b.id ? 1 : 0),
     );

@@ -1,3 +1,9 @@
+import {
+  resolveTrainingContext,
+  preferenceLabels,
+  stockLabel,
+  type SlotPreference,
+} from "./trainingContext";
 import { lazy, Suspense, useState, useEffect } from "react";
 import { useMutation, useQuery } from "convex/react";
 import {
@@ -69,6 +75,7 @@ export function TrainingWeek({
     const timer = setInterval(() => setNow(berlinNow(Date.now())), 30000);
     return () => clearInterval(timer);
   }, []);
+  const context = useQuery(api.schedule.context, { groupId });
   const data = useQuery(api.schedule.week, { groupId, monday });
   const next = useQuery(
     api.schedule.upcoming,
@@ -86,7 +93,7 @@ export function TrainingWeek({
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   const current = weekMonday(now.date);
-  if (!data) return <p role="status">Woche wird geladen …</p>;
+  if (!data || !context) return <p role="status">Woche wird geladen …</p>;
   const rows: Row[] = template
     ? [...data.slots].sort(
         (a, b) => a.weekday - b.weekday || a.time.localeCompare(b.time),
@@ -108,9 +115,14 @@ export function TrainingWeek({
       : monday === current
         ? now.date
         : monday;
-  const saveSlots = async (slots: Slot[]) => {
+  const saveSlots = async (slots: Slot[], preference?: SlotPreference) => {
     if (!dialog) return;
-    await saveTemplate({ groupId, revision: dialog.revision, slots });
+    await saveTemplate({
+      groupId,
+      revision: dialog.revision,
+      slots,
+      preference,
+    });
   };
   async function confirm() {
     if (!dialog || busy) return;
@@ -274,6 +286,14 @@ export function TrainingWeek({
               const index = isSession(row)
                 ? plainDay(row.date) - plainDay(monday)
                 : row.weekday - 1;
+              const resolved = resolveTrainingContext(
+                {
+                  ...row,
+                  sourceSlot: isSession(row) ? row.sourceSlot : row.id,
+                },
+                context.venues,
+                context.preferences,
+              );
               const day =
                 weekdays[index] +
                 (session ? ", " + dateLabel(session.date) : "");
@@ -291,8 +311,12 @@ export function TrainingWeek({
                     </div>
                     <div className="min-w-0 [overflow-wrap:anywhere]">
                       <strong>{row.activity}</strong>
-                      <p className="text-ink-soft">{row.location}</p>
-                      {template && <SlotProperties timing={row} />}
+                      <p className="text-ink-soft">
+                        {resolved.constraints.location}
+                      </p>
+                      {template && (
+                        <SlotProperties timing={row} resolved={resolved} />
+                      )}
                     </div>
                   </div>
                   <div className="ml-auto flex items-center gap-1">
@@ -323,7 +347,12 @@ export function TrainingWeek({
                       <Button
                         size="sm"
                         variant={session.plan ? "outline" : "default"}
-                        onClick={() => setPlan(session)}
+                        onClick={() =>
+                          setPlan({
+                            ...session,
+                            location: resolved.constraints.location,
+                          })
+                        }
                       >
                         {session.plan ? "Plan lesen" : "Plan schreiben"}
                       </Button>
@@ -349,31 +378,47 @@ export function TrainingWeek({
         )}
       {dialog && (dialog.kind === "edit" || dialog.kind === "copy") && (
         <SessionDialog
+          groupId={groupId}
+          venues={context.venues}
+          preferences={
+            item && !isSession(item)
+              ? context.preferences.find((p) => p.slotId === item.id)?.values
+              : undefined
+          }
           template={template}
           initial={{
             activity: item?.activity ?? defaults.activity,
             location: item?.location ?? defaults.location,
             minutes: item?.minutes ?? defaults.minutes,
             time: item?.time ?? defaults.time,
+            venueId: item?.venueId,
+            materials: item?.materials,
+            lanes: item?.lanes,
+            poolUnknown: item?.poolUnknown,
+            targets: item?.targets,
             poolMeters: item?.poolMeters,
             occupancy: item?.occupancy,
             equipment: item?.equipment,
-            preferredMeters: item?.preferredMeters,
-            objective: item?.objective,
+            preferredMeters:
+              dialog.kind === "edit" ? item?.preferredMeters : undefined,
+            objective: dialog.kind === "edit" ? item?.objective : undefined,
             day: initialDay,
           }}
           editing={!!item && dialog.kind === "edit"}
           close={close}
-          save={async ({ day, ...timing }) => {
+          save={async ({ day, ...timing }, values) => {
             if (template) {
               const id =
                 item && !isSession(item) && dialog.kind === "edit"
                   ? item.id
                   : crypto.randomUUID();
-              await saveSlots([
-                ...dialog.slots.filter((s) => s.id !== id),
-                { ...timing, id, weekday: Number(day) },
-              ]);
+              await saveSlots(
+                [
+                  ...dialog.slots.filter((s) => s.id !== id),
+                  { ...timing, id, weekday: Number(day) },
+                ],
+                { slotId: id, values },
+              );
             } else {
               const existing =
                 item && isSession(item) && dialog.kind === "edit"
@@ -448,15 +493,32 @@ export function TrainingWeek({
   );
 }
 
-function SlotProperties({ timing: t }: { timing: Timing }) {
+function SlotProperties({
+  timing: t,
+  resolved,
+}: {
+  timing: Timing;
+  resolved: ReturnType<typeof resolveTrainingContext>;
+}) {
+  const { lanes, poolMeters } = resolved.resources;
   const values = [
-    t.poolMeters && t.poolMeters + "-m-Bahn",
-    t.occupancy && "Belegung " + occupancyLabels[t.occupancy].toLowerCase(),
-    t.equipment,
-    t.objective && "Ziel " + t.objective,
-    t.preferredMeters && "Teilstrecke " + t.preferredMeters + " m",
-  ].filter(Boolean);
-  return values.length ? (
-    <p className="mt-1 text-sm">{values.join(" · ")}</p>
-  ) : null;
+    poolMeters && poolMeters + "-m-Bahn",
+    t.poolUnknown && "Bahnlänge unbekannt",
+    lanes !== undefined && (lanes === 1 ? "1 Bahn" : lanes + " Bahnen"),
+    resolved.constraints.occupancy &&
+      "Belegung " +
+        occupancyLabels[resolved.constraints.occupancy].toLowerCase(),
+    t.materials === undefined ? t.equipment : stockLabel(t.materials),
+  ];
+  const prefs = preferenceLabels(resolved.explicit);
+  return (
+    <>
+      {values.some(Boolean) && (
+        <p className="mt-1">{values.filter(Boolean).join(" · ")}</p>
+      )}
+      {prefs.length > 0 && (
+        <p className="text-ink-soft">Bevorzugt · {prefs.join(" · ")}</p>
+      )}
+    </>
+  );
 }

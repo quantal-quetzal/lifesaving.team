@@ -27,7 +27,7 @@ export const read = query({
     const { doc } = await load(ctx, groupId);
     return {
       revision: doc?.revision ?? 0,
-      bundle: doc?.bundle ?? '{"version":1,"entries":[]}',
+      bundle: doc?.bundle ?? '{"version":2,"entries":[]}',
     };
   },
 });
@@ -50,7 +50,7 @@ export const update = mutation({
     if (revision !== (doc?.revision ?? 0)) throw new ConvexError("CONFLICT");
     const current = doc
       ? parseBundle(doc.bundle)
-      : { version: 1 as const, entries: [] };
+      : { version: 2 as const, entries: [] };
     let bundle: string;
     try {
       if (action.kind === "import") {

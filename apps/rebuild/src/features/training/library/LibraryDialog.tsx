@@ -1,3 +1,4 @@
+import { methods } from "../catalog";
 import { useState, useMemo } from "react";
 import { useQuery, useMutation } from "convex/react";
 import { ConvexError } from "convex/values";
@@ -34,6 +35,7 @@ type Props = {
   picker?: { session: Session; insert: (line: string) => void };
 };
 export default function LibraryDialog({ groupId, close, picker }: Props) {
+  const context = useQuery(api.schedule.context, picker ? { groupId } : "skip");
   const result = useQuery(api.library.read, { groupId });
   const update = useMutation(api.library.update);
   const library = useMemo(
@@ -104,7 +106,7 @@ export default function LibraryDialog({ groupId, close, picker }: Props) {
   const filter = (s: string) => s.toLowerCase().includes(search.toLowerCase());
   const suggestions =
     picker && library
-      ? choices(library, picker.session).filter((c) => filter(c.label))
+      ? choices(library, picker.session, context).filter((c) => filter(c.label))
       : [];
   return (
     <Dialog
@@ -247,7 +249,7 @@ export default function LibraryDialog({ groupId, close, picker }: Props) {
                     size="sm"
                     onClick={() => {
                       const link = document.createElement("a");
-                      link.download = "training-v1.json";
+                      link.download = "training-v2.json";
                       link.href = URL.createObjectURL(
                         new Blob([JSON.stringify(library)], {
                           type: "application/json",
@@ -320,9 +322,14 @@ export default function LibraryDialog({ groupId, close, picker }: Props) {
                       ) : (
                         <p>
                           {[
-                            entry.preferredMethod,
-                            entry.preferredMeters &&
-                              entry.preferredMeters + " m",
+                            entry.preferredMethod &&
+                              methods[entry.preferredMethod],
+                            entry.legacy?.preferredMethod &&
+                              !entry.preferredMethod &&
+                              entry.legacy.preferredMethod,
+                            entry.legacy?.preferredMeters &&
+                              entry.legacy.preferredMeters +
+                                " m (Altwert, inaktiv)",
                             entry.weekday && "Wochentag " + entry.weekday,
                             entry.occupancy,
                           ]
