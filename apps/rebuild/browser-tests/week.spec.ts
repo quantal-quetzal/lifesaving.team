@@ -1,5 +1,6 @@
 import { expect, test } from "@playwright/test";
 import { makeFunctionReference } from "convex/server";
+import { api } from "../convex/_generated/api";
 import { trainingFixture } from "../tests/trainingFixture";
 test.use({ locale: "de-DE" });
 for (const width of [375, 768, 1440])
@@ -18,6 +19,7 @@ for (const width of [375, 768, 1440])
             "schedule:week",
             "schedule:upcoming",
             "schedule:previewTemplate",
+            "schedule:previewChanges",
           ].includes(name)
             ? coach.query(makeFunctionReference<"query">(name), input)
             : coach.mutation(makeFunctionReference<"mutation">(name), input);
@@ -48,11 +50,11 @@ for (const width of [375, 768, 1440])
       await button("Speichern").click();
       await expect(page.getByText("Stadtbad")).toBeVisible();
       await check("normal");
-      await button("Normalwoche übernehmen").click();
+      await button("Normalwoche anwenden").click();
       await page.getByRole("spinbutton").fill("2");
       await expect(page.getByText("2 neue Termine")).toBeVisible();
       await check("apply");
-      await button("Übernehmen").click();
+      await button("Termine anlegen").click();
       await expect(button("Plan schreiben")).toBeVisible();
       await check("week");
       await button("Plan schreiben").click();
@@ -86,9 +88,29 @@ for (const width of [375, 768, 1440])
       await text.fill("## Abschluss");
       await text.press("Control+Enter");
       await expect(page.getByRole("dialog")).toHaveCount(0);
+      const weekArgs = { groupId, monday: "2099-01-05" };
+      const snapshot = await coach.query(api.schedule.week, weekArgs);
+      await coach.mutation(api.schedule.saveTemplate, {
+        groupId,
+        revision: snapshot.revision,
+        slots: snapshot.slots.map((slot) => ({
+          ...slot,
+          equipment: "Flossen",
+          location: "Freibad",
+        })),
+      });
       await page.reload();
       await button("Training").click();
       await page.getByLabel("Woche wählen").fill("2099-01-05");
+      await button("Normalwoche anwenden").click();
+      await page.getByRole("checkbox", { name: "Material (1)" }).click();
+      await check("changes");
+      await button("1 Termin ändern").click();
+      await expect(page.getByRole("alertdialog")).toHaveCount(0);
+      const updated = (await coach.query(api.schedule.week, weekArgs))
+        .sessions[0];
+      expect(updated.equipment).toBe("Flossen");
+      expect(updated.location).toBe("Stadtbad");
       await button("Plan lesen").click();
       await expect(
         page.getByRole("heading", { name: "Abschluss" }),

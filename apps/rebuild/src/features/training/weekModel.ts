@@ -92,3 +92,60 @@ export function scheduleError(error: unknown) {
     return "Uhrzeit und Dauer prüfen. Die Einheit muss am selben Tag enden.";
   return "Änderung konnte nicht gespeichert werden.";
 }
+
+export const transferable = {
+  location: "Ort",
+  poolMeters: "Bahnlänge",
+  occupancy: "Bahnbelegung",
+  equipment: "Material",
+  objective: "Trainingsziel",
+  preferredMeters: "Teilstrecke",
+};
+export type TransferField = keyof typeof transferable;
+export const transferFields = Object.keys(transferable) as TransferField[];
+export function templateDifferences(
+  row: Session,
+  slots: Slot[],
+  now: ReturnType<typeof berlinNow>,
+) {
+  if (row.date < now.date || (row.date === now.date && row.time <= now.time))
+    return [];
+  const monday = weekMonday(row.date);
+  const slot = slots.find(
+    (s) =>
+      s.activity === row.activity &&
+      offsetDate(monday, s.weekday - 1) === row.date &&
+      (row.sourceSlot ? s.id === row.sourceSlot : s.time === row.time),
+  );
+  if (!slot) return [];
+  return transferFields.flatMap((field) => {
+    const value = slot[field];
+    if (value === undefined || value === row[field] || !String(value).trim())
+      return [];
+    return [{ field, value, previous: row[field] ?? "" }];
+  });
+}
+export type TransferRow = {
+  id: Session["_id"];
+  revision: number;
+  date: string;
+  time: string;
+  changes: {
+    field: TransferField;
+    value: string | number;
+    previous: string | number;
+  }[];
+};
+export function transferKey(row: TransferRow, field: TransferField) {
+  return [row.id, row.revision, field].join("/");
+}
+export function selectedChanges(rows: TransferRow[], selected: string[]) {
+  return rows.flatMap((row) => {
+    const fields = row.changes
+      .filter((c) => selected.includes(transferKey(row, c.field)))
+      .map((c) => c.field);
+    return fields.length
+      ? [{ id: row.id, revision: row.revision, fields }]
+      : [];
+  });
+}

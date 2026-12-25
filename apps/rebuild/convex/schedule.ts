@@ -15,6 +15,8 @@ import {
   overlaps,
   offsetDate,
   candidates,
+  templateDifferences,
+  transferFields,
 } from "../src/features/training/weekModel";
 
 const groupId = v.id("trainingGroups");
@@ -136,6 +138,11 @@ export const saveTemplate = mutation({
   },
 });
 const batchArgs = { groupId, monday: v.string(), count: v.number() };
+function validateRange(monday: string, count: number) {
+  validateMonday(monday);
+  if (!Number.isInteger(count) || count < 1 || count > 52) fail("INVALID_SLOT");
+  validateDate(offsetDate(monday, count * 7 - 1));
+}
 async function batch(
   ctx: QueryCtx,
   group: Doc<"trainingGroups">,
@@ -143,8 +150,7 @@ async function batch(
   count: number,
 ) {
   const groupId = group._id;
-  validateMonday(monday);
-  if (!Number.isInteger(count) || count < 1 || count > 52) fail("INVALID_SLOT");
+  validateRange(monday, count);
 
   const now = berlinNow(Date.now());
   const additions: { start: string; rows: ReturnType<typeof candidates> }[] =
@@ -284,5 +290,76 @@ export const savePlan = mutation({
       plan: input.plan.trimEnd(),
       revision: row.revision + 1,
     });
+  },
+});
+
+export const previewChanges = query({
+  args: batchArgs,
+  handler: async (ctx, { groupId, monday, count }) => {
+    const group = await authorize(ctx, groupId);
+    validateRange(monday, count);
+    const now = berlinNow(Date.now());
+    const rows = await ctx.db
+      .query("trainingSessions")
+      .withIndex("by_group_date", (q) =>
+        q
+          .eq("groupId", groupId)
+          .gte("date", monday)
+          .lt("date", offsetDate(monday, count * 7)),
+      )
+      .collect();
+    return {
+      revision: group.weekRevision ?? 0,
+      rows: rows.flatMap((row) => {
+        const changes = templateDifferences(row, group.normalWeek ?? [], now);
+        return changes.length
+          ? [
+              {
+                id: row._id,
+                date: row.date,
+                time: row.time,
+                revision: row.revision,
+                changes,
+              },
+            ]
+          : [];
+      }),
+    };
+  },
+});
+export const applyChanges = mutation({
+  args: {
+    groupId,
+    revision: v.number(),
+    rows: v.array(
+      v.object({
+        id: identity.id,
+        revision: v.number(),
+        fields: v.array(
+          v.union(...transferFields.map((key) => v.literal(key))),
+        ),
+      }),
+    ),
+  },
+  handler: async (ctx, { groupId, revision, rows }) => {
+    const group = await authorize(ctx, groupId);
+    if (group.weekRevision !== revision) fail("CONFLICT");
+    const now = berlinNow(Date.now());
+    for (const input of rows) {
+      const row = await current(ctx, { groupId, ...input });
+      const allowed = templateDifferences(row, group.normalWeek ?? [], now);
+      const patch = Object.fromEntries(
+        input.fields.map((field) => {
+          const change = allowed.find((c) => c.field === field);
+          if (!change) fail("CONFLICT");
+          return [field, change.value];
+        }),
+      );
+      if (input.fields.length)
+        await ctx.db.patch("trainingSessions", row._id, {
+          ...patch,
+          revision: row.revision + 1,
+        });
+    }
   },
 });

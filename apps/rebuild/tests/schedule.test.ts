@@ -182,3 +182,51 @@ test("preview and application leave a planned week intact across season rebuilds
   assert.equal(original.sessions[0]?._id, id);
   assert.equal(original.sessions[0]?.plan, "Technik");
 });
+test("selective updates match manual sessions, protect history and reject stale edits atomically", async () => {
+  const { coach, groupId } = await trainingFixture();
+  await coach.mutation(saveTemplate, {
+    groupId,
+    revision: 0,
+    slots: slots.map((s) => ({
+      ...s,
+      occupancy: "HIGH" as const,
+      location: "",
+      equipment: "Flossen",
+    })),
+  });
+  const create = (date: string, time: string) =>
+    coach.mutation(saveSession, { ...timing, date, time, groupId });
+  const id = await create(monday, "18:00");
+  const other = await create(monday, "19:00");
+  const past = await create("2020-01-06", "18:00");
+  await create(monday, "20:00");
+  const args = { groupId, monday, count: 1 };
+  const preview = await coach.query(api.schedule.previewChanges, args);
+  assert.equal(preview.rows.length, 2);
+  assert.deepEqual(
+    preview.rows[0].changes.map((c) => c.field),
+    ["occupancy", "equipment"],
+  );
+  const apply = (ids: (typeof id)[], revision = 1) =>
+    coach.mutation(api.schedule.applyChanges, {
+      groupId,
+      revision: 1,
+      rows: ids.map((id) => ({ id, revision, fields: ["occupancy"] })),
+    });
+  await assert.rejects(apply([past]), /CONFLICT/);
+  await coach.mutation(savePlan, {
+    groupId,
+    id: other,
+    revision: 1,
+    plan: "Technik",
+  });
+  await assert.rejects(apply([id, other]), /CONFLICT/);
+  await apply([other], 2);
+  const result = await coach.query(week, { groupId, monday });
+  assert.equal(result.sessions[0].revision, 1);
+  const row = result.sessions[1];
+  assert.equal(row.plan, "Technik");
+  assert.equal(row.location, "Halle");
+  assert.equal(row.occupancy, "HIGH");
+  assert.equal(row.equipment, undefined);
+});

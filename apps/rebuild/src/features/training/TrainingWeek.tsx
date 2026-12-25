@@ -28,6 +28,7 @@ import { api } from "../../../convex/_generated/api";
 import type { Id } from "../../../convex/_generated/dataModel";
 import { dateLabel, isoWeekLabel, plainDay, weekMonday } from "./planningDates";
 import {
+  selectedChanges,
   weekdays,
   offsetDate,
   berlinNow,
@@ -36,6 +37,8 @@ import {
   type Slot,
   type Timing,
 } from "./weekModel";
+import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
+import { TemplateChanges } from "./TemplateChanges";
 import { SessionDialog } from "./SessionDialog";
 
 const LibraryDialog = lazy(() => import("./library/LibraryDialog"));
@@ -82,6 +85,9 @@ export function TrainingWeek({
   const [dialog, setDialog] = useState<
     (Action & { revision: number; slots: Slot[] }) | null
   >(null);
+  const [update, setUpdate] = useState(false);
+  const [selected, setSelected] = useState<string[]>([]);
+  const applyChanges = useMutation(api.schedule.applyChanges);
   const [count, setCount] = useState(1);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
@@ -96,10 +102,17 @@ export function TrainingWeek({
     offsetDate(start, count * 7 - 1) <= "2202-12-31";
   const preview = useQuery(
     api.schedule.previewTemplate,
-    dialog?.kind === "apply" && validRange
+    dialog?.kind === "apply" && validRange && !update
       ? { groupId, monday: start, count }
       : "skip",
   );
+  const differences = useQuery(
+    api.schedule.previewChanges,
+    dialog?.kind === "apply" && validRange && update
+      ? { groupId, monday: start, count }
+      : "skip",
+  );
+  const changes = selectedChanges(differences?.rows ?? [], selected);
   if (!data) return <p role="status">Woche wird geladen …</p>;
   const rows: Row[] = template
     ? [...data.slots].sort(
@@ -110,6 +123,8 @@ export function TrainingWeek({
     if (!data) return;
     setError("");
     setCount(1);
+    setSelected([]);
+    setUpdate(!template && data.sessions.length > 0);
     setStart(monday < current ? current : monday);
     setDialog({ ...action, revision: data.revision, slots: data.slots });
   }
@@ -133,18 +148,31 @@ export function TrainingWeek({
     setBusy(true);
     try {
       if (dialog.kind === "apply") {
-        const result = await apply({
-          groupId,
-          monday: start,
-          count,
-          revision: dialog.revision,
-        });
-        toast.success(
-          result.sessions +
-            " Termine angelegt · " +
-            result.skipped +
-            " Wochen übersprungen",
-        );
+        if (update) {
+          await applyChanges({
+            groupId,
+            revision: dialog.revision,
+            rows: changes,
+          });
+          toast.success(
+            changes.length === 1
+              ? "Termin aktualisiert"
+              : changes.length + " Termine aktualisiert",
+          );
+        } else {
+          const result = await apply({
+            groupId,
+            monday: start,
+            count,
+            revision: dialog.revision,
+          });
+          toast.success(
+            result.sessions +
+              " Termine angelegt · " +
+              result.skipped +
+              " Wochen übersprungen",
+          );
+        }
         change(start, false);
       } else if (dialog.kind === "clear") await saveSlots([]);
       else if (item) {
@@ -162,7 +190,7 @@ export function TrainingWeek({
   const total = rows.reduce((sum, row) => sum + row.minutes, 0);
   const confirmTitle =
     dialog?.kind === "apply"
-      ? "Normalwoche übernehmen?"
+      ? "Normalwoche anwenden"
       : dialog?.kind === "clear"
         ? "Normalwoche leeren?"
         : template
@@ -170,7 +198,7 @@ export function TrainingWeek({
           : "Training löschen?";
   const applyButton = (
     <Button size="sm" variant="outline" onClick={() => open({ kind: "apply" })}>
-      Normalwoche übernehmen
+      Normalwoche anwenden
     </Button>
   );
   return (
@@ -366,14 +394,18 @@ export function TrainingWeek({
           </ul>
         </ContentPanel>
       </PageSection>
-      {template && rows.length > 0 && (
-        <div className="flex flex-wrap items-center justify-between gap-3">
-          <span className="text-sm text-ink-soft">
-            Änderungen gelten nur für künftige Übernahmen.
-          </span>
-          {applyButton}
-        </div>
-      )}
+      {rows.length > 0 &&
+        data.slots.length > 0 &&
+        (template || monday >= current) && (
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <span className="text-sm text-ink-soft">
+              {template
+                ? "Termine anlegen oder einzelne Angaben aktualisieren."
+                : ""}
+            </span>
+            {applyButton}
+          </div>
+        )}
       {dialog && (dialog.kind === "edit" || dialog.kind === "copy") && (
         <SessionDialog
           template={template}
@@ -424,7 +456,9 @@ export function TrainingWeek({
               <AlertDialogTitle>{confirmTitle}</AlertDialogTitle>
               <AlertDialogDescription>
                 {dialog.kind === "apply"
-                  ? "Bereits bearbeitete Wochen und vergangene Termine werden übersprungen."
+                  ? update
+                    ? "Nur ausgewählte Angaben ändern sich. Zeiten und Trainingspläne bleiben erhalten."
+                    : "Nur freie Wochen werden befüllt. Vergangene Termine bleiben frei."
                   : dialog.kind === "clear" || template
                     ? "Bestehende Trainingstermine bleiben erhalten."
                     : "Der Termin und sein Trainingsplan werden gelöscht."}
@@ -432,38 +466,80 @@ export function TrainingWeek({
             </AlertDialogHeader>
             {dialog.kind === "apply" && (
               <div className="grid gap-3 text-sm">
-                <label className="grid gap-1 font-bold">
-                  Startwoche
-                  <Input
-                    type="date"
-                    min={current}
-                    max="2202-12-31"
-                    value={start}
-                    onChange={(event) =>
-                      setStart(
-                        event.target.value
-                          ? weekMonday(event.target.value)
-                          : "",
-                      )
-                    }
-                  />
-                </label>
-                <label className="grid gap-1 font-bold">
-                  Anzahl Wochen (1–52)
-                  <Input
-                    type="number"
-                    min={1}
-                    max={52}
-                    value={count || ""}
-                    onChange={(e) => setCount(Number(e.target.value))}
-                  />
-                </label>
+                <RadioGroup
+                  aria-label="Aktion"
+                  value={update ? "update" : "create"}
+                  onValueChange={(v) => {
+                    setUpdate(v === "update");
+                    setSelected([]);
+                    setError("");
+                  }}
+                >
+                  <label className="flex items-center gap-2">
+                    <RadioGroupItem value="create" />
+                    Termine anlegen
+                  </label>
+                  <label className="flex items-center gap-2">
+                    <RadioGroupItem value="update" />
+                    Bestehende Termine ändern
+                  </label>
+                </RadioGroup>
+                <div className="grid grid-cols-[minmax(0,1.6fr)_minmax(0,1fr)] gap-2">
+                  <label className="grid gap-1 font-bold min-w-0">
+                    Startwoche
+                    <Input
+                      type="date"
+                      min={current}
+                      max="2202-12-31"
+                      value={start}
+                      onChange={(event) => {
+                        setSelected([]);
+                        setStart(
+                          event.target.value
+                            ? weekMonday(event.target.value)
+                            : "",
+                        );
+                      }}
+                    />
+                  </label>
+                  <label className="grid gap-1 font-bold">
+                    Wochen
+                    <Input
+                      type="number"
+                      min={1}
+                      max={52}
+                      value={count || ""}
+                      onChange={(e) => {
+                        setSelected([]);
+                        setCount(Number(e.target.value));
+                      }}
+                    />
+                  </label>
+                </div>
+                {!validRange && (
+                  <p role="alert">
+                    Aktuelle oder spätere Startwoche und 1 bis 52 Wochen wählen.
+                  </p>
+                )}
                 {validRange && (
                   <div aria-live="polite">
                     <p>
                       {dateLabel(start)} –{" "}
                       {dateLabel(offsetDate(start, count * 7 - 1))}
                     </p>
+                    {update &&
+                      differences &&
+                      (differences.revision !== dialog.revision ? (
+                        <p role="alert">
+                          Normalwoche geändert. Bitte erneut öffnen.
+                        </p>
+                      ) : (
+                        <TemplateChanges
+                          rows={differences.rows}
+                          selected={selected}
+                          onChange={setSelected}
+                        />
+                      ))}
                     {preview &&
                       (preview.revision !== dialog.revision ? (
                         <p role="alert">
@@ -491,8 +567,11 @@ export function TrainingWeek({
                 disabled={
                   busy ||
                   (dialog.kind === "apply" &&
-                    (!preview?.sessions ||
-                      preview.revision !== dialog.revision))
+                    (update
+                      ? !changes.length ||
+                        differences?.revision !== dialog.revision
+                      : !preview?.sessions ||
+                        preview.revision !== dialog.revision))
                 }
                 variant={dialog.kind === "apply" ? "default" : "destructive"}
                 onClick={(e) => {
@@ -500,7 +579,13 @@ export function TrainingWeek({
                   void confirm();
                 }}
               >
-                {dialog.kind === "apply" ? "Übernehmen" : "Löschen"}
+                {dialog.kind === "apply"
+                  ? update
+                    ? changes.length === 1
+                      ? "1 Termin ändern"
+                      : changes.length + " Termine ändern"
+                    : "Termine anlegen"
+                  : "Löschen"}
               </AlertDialogAction>
             </AlertDialogFooter>
           </AlertDialogContent>
