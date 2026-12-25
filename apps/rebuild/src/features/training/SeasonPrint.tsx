@@ -36,6 +36,7 @@ export function SeasonPrint({
   nodes: PlanNode[];
 }) {
   const macros = nodes.filter((n) => n.kind === "MACRO");
+  const longest = Math.max(1, ...macros.map(span));
   const pages = macros.length > 4 ? 2 : 1;
   const size = Math.ceil(macros.length / pages);
   const months: string[] = [];
@@ -133,7 +134,10 @@ export function SeasonPrint({
                       </strong>
                     )}
                   </div>
-                  <div className="sp-phases">
+                  <div
+                    className="sp-phases"
+                    style={{ width: (100 * span(m)) / longest + "%" }}
+                  >
                     {phases.map((p) => {
                       const weeks = nodes.filter((n) => n.parentId === p.id);
                       return (

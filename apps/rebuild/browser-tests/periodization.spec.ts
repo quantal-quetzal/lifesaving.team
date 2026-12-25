@@ -152,6 +152,17 @@ test("A4 mit Umbruch zwischen Makrozyklen", async ({ page }, info) => {
   await page.goto("/browser-tests/fixtures/periodization.html?longSeason");
   await page.emulateMedia({ media: "print" });
   await expect(page.locator(".sp-cycle")).toHaveCount(5);
+  const bars = await page
+    .locator(".sp-phases")
+    .evaluateAll((nodes) =>
+      nodes.map((node) => ({
+        width: node.getBoundingClientRect().width,
+        weeks: node.querySelectorAll(".sp-weeks span").length,
+      })),
+    );
+  expect(new Set(bars.map((b) => b.weeks)).size).toBeGreaterThan(1);
+  for (const bar of bars)
+    expect(bar.width / bar.weeks).toBeCloseTo(bars[0].width / bars[0].weeks, 1);
   const { PDFDocument } = await import("pdf-lib");
   const pdf = await PDFDocument.load(
     await page.pdf({

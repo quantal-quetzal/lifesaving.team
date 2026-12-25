@@ -12,7 +12,7 @@ const client = new ConvexReactClient("http://127.0.0.1:3210");
 const season = generateSeason({
   start: "2027-01-04",
   highlights: location.search.includes("longSeason")
-    ? ["2027-03-13", "2027-05-22", "2027-07-31", "2027-10-09", "2027-12-18"]
+    ? ["2027-03-06", "2027-05-22", "2027-07-31", "2027-10-09", "2027-12-18"]
     : ["2027-04-10", "2027-07-17"],
 }).data!;
 const common = { groupId: "group", updatedAt: 1 };
