@@ -10,3 +10,5 @@
 6. Prüfe Version 2, Schema, global eindeutige Eintrags-IDs, eindeutige Varianten je Baustein und vollständige Referenzen inklusive Bestand. Beachte 300 Einträge und 400 000 UTF-8-Bytes pro Datei und Gesamtbibliothek. Benenne offen, welche Prüfungen du tatsächlich ausführen konntest.
 
 Liefere die reine JSON-Datei ohne Kommentare. Gib Rückfragen, ausgelassene Quellen und Prüfbericht getrennt davon aus.
+
+Für eigenes Material nur ausdrücklich mitgelieferte Import-IDs der Zielorganisation mit dem Präfix `custom-` verwenden. Keine IDs aus Bezeichnungen bilden. Bei fehlender Zuordnung die betroffenen Serien separat zur Klärung ausgeben.

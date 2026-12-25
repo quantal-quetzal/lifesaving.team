@@ -163,6 +163,13 @@ export default defineSchema({
     .index("by_squad", ["squadId"])
     .index("by_organization_and_athlete", ["organizationId", "athleteId"])
     .index("by_squad_and_athlete", ["squadId", "athleteId"]),
+  trainingMaterials: defineTable({
+    organizationId: v.id("organizations"),
+    name: v.string(),
+    standard: v.optional(v.string()),
+    archived: v.boolean(),
+    revision: v.number(),
+  }).index("by_org", ["organizationId"]),
   trainingVenues: defineTable({
     organizationId: v.id("organizations"),
     ...venueFields,
@@ -192,6 +199,7 @@ export default defineSchema({
     monday: v.string(),
   }).index("by_group_week", ["groupId", "monday"]),
   trainingGroups: defineTable({
+    hiddenMaterials: v.optional(v.array(v.string())),
     normalWeek: v.optional(v.array(slot)),
     weekRevision: v.optional(v.number()),
     organizationId: v.id("organizations"),

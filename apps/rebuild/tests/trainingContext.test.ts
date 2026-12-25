@@ -42,9 +42,9 @@ test("no resources, unknown, none and legacy are distinct", () => {
   assert.equal(validStock([{ id: "board", quantity: 0 }]), false);
 });
 test("shared venue, private soft preferences and actual resources stay independent", async () => {
-  const { coach, t, groupId, organizationId } = await trainingFixture();
+  const { coach, t, groupId, organizationId } = await trainingFixture("ADMIN");
   const venue = {
-    groupId,
+    organizationId,
     name: "Bad",
     kind: "pool" as const,
     lanes: 5,
@@ -190,8 +190,13 @@ test("shared venue, private soft preferences and actual resources stay independe
 });
 
 test("venue lifecycle guards access and references across groups", async () => {
-  const { t, coach, organizationId, groupId } = await trainingFixture();
-  const input = { groupId, name: "Bad", kind: "pool" as const, revision: 0 };
+  const { t, coach, organizationId, groupId } = await trainingFixture("ADMIN");
+  const input = {
+    organizationId,
+    name: "Bad",
+    kind: "pool" as const,
+    revision: 0,
+  };
   await assert.rejects(
     t.mutation(api.schedule.saveVenue, input),
     /UNAUTHENTICATED/,
@@ -221,7 +226,11 @@ test("venue lifecycle guards access and references across groups", async () => {
     archived: true,
   });
   const remove = () =>
-    coach.mutation(api.schedule.deleteVenue, { id, groupId, revision: 2 });
+    coach.mutation(api.schedule.deleteVenue, {
+      id,
+      organizationId,
+      revision: 2,
+    });
   await assert.rejects(remove(), /VENUE_USED/);
   await coach.mutation(api.schedule.saveTemplate, {
     groupId: groupB,
@@ -233,4 +242,173 @@ test("venue lifecycle guards access and references across groups", async () => {
     (await coach.query(api.schedule.context, { groupId })).venues,
     [],
   );
+});
+
+test("organization material stays stable across renames and remains optional per group", async () => {
+  const { t, coach, organizationId, groupId } = await trainingFixture("ADMIN");
+  const get = () =>
+    coach.query(api.schedule.organizationResources, { organizationId });
+  const args = {
+    organizationId,
+    name: "Flipeggs",
+    archived: false,
+    revision: 0,
+  };
+  await coach.mutation(api.schedule.saveMaterial, args);
+  const { catalog } = await get();
+  const id = Object.keys(catalog.active).find(
+    (id) => catalog.active[id] === "Flipeggs",
+  )!;
+  assert.match(id, /^custom-/);
+  await assert.rejects(
+    coach.mutation(api.schedule.saveMaterial, { ...args, name: " fLiPeGGs " }),
+    /INVALID_MATERIAL/,
+  );
+  await coach.mutation(api.schedule.saveMaterial, {
+    ...args,
+    id,
+    name: "Flip Eggs",
+    revision: 1,
+  });
+  assert.equal((await get()).catalog.active[id], "Flip Eggs");
+  await assert.rejects(
+    coach.mutation(api.schedule.saveMaterial, { ...args, id, revision: 1 }),
+    /CONFLICT/,
+  );
+  const other = await coach.mutation(api.training.saveGroup, {
+    organizationId,
+    year: 2027,
+    name: "B",
+  });
+  const slots = [{ ...timing, materials: [{ id }], id: "x", weekday: 1 }];
+  await coach.mutation(api.schedule.saveTemplate, {
+    groupId,
+    revision: 0,
+    slots,
+  });
+  await coach.mutation(api.schedule.applyTemplate, {
+    groupId,
+    monday,
+    count: 1,
+    revision: 1,
+  });
+  await coach.mutation(api.schedule.setGroupMaterials, {
+    groupId,
+    revision: 1,
+    hidden: [id],
+  });
+  assert.equal(
+    (await coach.query(api.schedule.context, { groupId })).catalog.available[
+      id
+    ],
+    undefined,
+  );
+  assert.equal(
+    (await coach.query(api.schedule.context, { groupId: other })).catalog
+      .available[id],
+    "Flip Eggs",
+  );
+  assert.deepEqual(
+    (await coach.query(api.schedule.week, { groupId, monday })).sessions[0]
+      .materials,
+    [{ id }],
+  );
+  await coach.mutation(api.schedule.applyTemplate, {
+    groupId,
+    monday: "2099-01-12",
+    count: 1,
+    revision: 2,
+  });
+  assert.equal(
+    (await coach.query(api.schedule.week, { groupId, monday: "2099-01-12" }))
+      .sessions[0].materials,
+    undefined,
+  );
+  const block = {
+    kind: "block",
+    id: "flip",
+    title: "Test",
+    source: { reference: "Test", origin: "manual", confidence: 1 },
+    objectives: [],
+    equipment: [id],
+    variants: [{ id: "a", origin: "manual", repetitions: 1, meters: 50 }],
+  };
+  const action = {
+    kind: "import" as const,
+    json: JSON.stringify({ version: 2, entries: [block] }),
+  };
+  await coach.mutation(api.library.update, {
+    groupId: other,
+    revision: 0,
+    action,
+  });
+  assert.deepEqual(
+    JSON.parse((await coach.query(api.library.read, { groupId: other })).bundle)
+      .entries[0].equipment,
+    [id],
+  );
+  const foreign = await t.run(async (ctx) => {
+    const userId = await ctx.db.insert("users", {});
+    const foreign = await ctx.db.insert("organizations", {
+      name: "Other",
+      createdBy: userId,
+      createdAt: 1,
+      landesverband: "",
+      bezirk: "",
+      gliederung: "",
+    });
+    for (const org of [organizationId, foreign])
+      await ctx.db.insert("memberships", {
+        organizationId: org,
+        userId,
+        role: "COACH",
+        createdAt: 1,
+      });
+    return { userId, foreign };
+  });
+  const member = t.withIdentity({ subject: foreign.userId });
+  await assert.rejects(
+    member.mutation(api.schedule.saveMaterial, args),
+    /ORGANIZATION_ADMIN_REQUIRED/,
+  );
+  await assert.rejects(
+    member.mutation(api.schedule.saveVenue, {
+      organizationId,
+      name: "Bad",
+      kind: "pool",
+      revision: 0,
+    }),
+    /ORGANIZATION_ADMIN_REQUIRED/,
+  );
+  const foreignGroup = await member.mutation(api.training.saveGroup, {
+    organizationId: foreign.foreign,
+    year: 2027,
+    name: "C",
+  });
+  await assert.rejects(
+    member.mutation(api.library.update, {
+      groupId: foreignGroup,
+      revision: 0,
+      action,
+    }),
+    /INVALID_MATERIAL/,
+  );
+  await assert.rejects(
+    member.mutation(api.schedule.saveTemplate, {
+      groupId: foreignGroup,
+      revision: 0,
+      slots,
+    }),
+    /INVALID_MATERIAL/,
+  );
+  await coach.mutation(api.schedule.saveMaterial, {
+    ...args,
+    id,
+    revision: 2,
+    archived: true,
+  });
+  assert.equal((await get()).catalog.active[id], undefined);
+  assert.equal((await get()).catalog.all[id], "Flipeggs");
+  await coach.mutation(api.schedule.saveMaterial, { ...args, id, revision: 3 });
+  assert.equal((await get()).catalog.active[id], "Flipeggs");
 });

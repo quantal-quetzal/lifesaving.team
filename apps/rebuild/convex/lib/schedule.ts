@@ -4,7 +4,6 @@ import {
   objectives,
   contents,
   methods,
-  materials,
   venueTypes,
 } from "../../src/features/training/catalog";
 function ids<T extends Record<string, string>>(catalog: T) {
@@ -17,7 +16,7 @@ const tags = {
 };
 export const preferences = v.object({
   ...tags,
-  materials: v.optional(v.array(ids(materials))),
+  materials: v.optional(v.array(v.string())),
   avoidContents: v.optional(v.array(ids(contents))),
   avoidMethods: v.optional(v.array(ids(methods))),
   minimalChanges: v.optional(v.boolean()),
@@ -29,7 +28,7 @@ export const slotPreference = v.object({
 });
 const poolLength = v.optional(v.union(v.literal(25), v.literal(50)));
 const lanes = v.optional(v.number());
-const stock = { id: ids(materials), quantity: v.optional(v.number()) };
+const stock = { id: v.string(), quantity: v.optional(v.number()) };
 const inventory = v.optional(
   v.union(v.literal("unknown"), v.array(v.object(stock))),
 );

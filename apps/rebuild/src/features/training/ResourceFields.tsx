@@ -24,7 +24,8 @@ import {
   conditioning,
   technical,
   methods,
-  materials,
+  materialLabels,
+  type MaterialCatalog,
   contents,
   venueTypes,
   keys,
@@ -106,10 +107,12 @@ function Multi<K extends string>({
 }
 export function FocusFields({
   value: p,
+  catalog,
   change,
   template,
 }: {
   value: Preferences;
+  catalog: MaterialCatalog;
   change: (v: Preferences) => void;
   template: boolean;
 }) {
@@ -169,7 +172,15 @@ export function FocusFields({
           <>
             <Multi
               label="Bevorzugtes Material"
-              catalog={materials}
+              catalog={{
+                ...catalog.available,
+                ...Object.fromEntries(
+                  (p.materials ?? []).map((id) => [
+                    id,
+                    materialLabels(catalog)[id] ?? id,
+                  ]),
+                ),
+              }}
               value={p.materials}
               change={(materials) => change({ ...p, materials })}
             />
@@ -247,13 +258,17 @@ export function StockFields({
   value,
   change,
   inventory = false,
+  catalog,
   venue,
 }: {
   value: Timing["materials"];
   change: (v: Timing["materials"]) => void;
   inventory?: boolean;
+  catalog: MaterialCatalog;
   venue?: Venue;
 }) {
+  const materials = materialLabels(catalog);
+  const choices = inventory ? catalog.active : catalog.available;
   const items = Array.isArray(value) ? value : [];
   return (
     <div className="grid gap-2">
@@ -274,7 +289,7 @@ export function StockFields({
           none: "Kein Material",
           ...(items.length ? { list: "Weiteres Material …" } : {}),
           ...Object.fromEntries(
-            keys(materials)
+            keys(choices)
               .filter((id) => !items.some((i) => i.id === id))
               .map((id) => [id, materials[id]]),
           ),
@@ -298,17 +313,19 @@ export function StockFields({
         }}
       />
       {venue && venue.inventory !== undefined && (
-        <p className="font-normal">Vor Ort · {stockLabel(venue.inventory)}</p>
+        <p className="font-normal">
+          Vor Ort · {stockLabel(venue.inventory, materials)}
+        </p>
       )}
       {Array.isArray(value) && (
         <>
           {items.map((item) => (
             <div key={item.id} className="flex flex-wrap gap-2 items-center">
-              <span>{materials[item.id]}</span>
+              <span>{materials[item.id] ?? item.id}</span>
               <Input
                 className="w-20"
                 type="number"
-                aria-label={"Menge " + materials[item.id]}
+                aria-label={"Menge " + (materials[item.id] ?? item.id)}
                 min={1}
                 placeholder="Stk."
                 value={item.quantity ?? ""}
@@ -346,7 +363,7 @@ export function StockFields({
                 type="button"
                 size="xs"
                 variant="ghost"
-                aria-label={materials[item.id] + " entfernen"}
+                aria-label={(materials[item.id] ?? item.id) + " entfernen"}
                 onClick={() => change(items.filter((i) => i !== item))}
               >
                 Entfernen
@@ -363,15 +380,15 @@ type VenueDraft = Pick<
   "name" | "kind" | "poolMeters" | "lanes" | "inventory"
 >;
 export function VenueDialog({
-  groupId,
+  organizationId,
   venue,
   close,
-  saved,
+  catalog,
 }: {
-  groupId: Id<"trainingGroups">;
+  organizationId: Id<"organizations">;
   venue?: Venue;
   close: () => void;
-  saved: (id?: Venue["_id"]) => void;
+  catalog: MaterialCatalog;
 }) {
   const [draft, set] = useState<VenueDraft>(
     venue
@@ -393,19 +410,23 @@ export function VenueDialog({
     setBusy(true);
     try {
       if (deleting && venue) {
-        await remove({ groupId, id: venue._id, revision: venue.revision });
-        saved(undefined);
+        await remove({
+          organizationId,
+          id: venue._id,
+          revision: venue.revision,
+        });
+
         close();
         return;
       }
-      const id = await save({
+      await save({
         ...draft,
-        groupId,
+        organizationId,
         id: venue?._id,
         revision: venue?.revision ?? 0,
         archived: archive,
       });
-      if (!archive) saved(id);
+
       close();
     } catch (e) {
       setError(scheduleError(e));
@@ -482,6 +503,7 @@ export function VenueDialog({
                 </div>
               )}
               <StockFields
+                catalog={catalog}
                 inventory
                 value={draft.inventory}
                 change={(inventory) => set({ ...draft, inventory })}

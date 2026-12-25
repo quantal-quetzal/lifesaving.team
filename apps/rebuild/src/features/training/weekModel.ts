@@ -59,6 +59,7 @@ export function candidates(
   if (monday < weekMonday(now.date)) return [];
   return slots.flatMap(({ weekday, id, ...timing }) => {
     const date = offsetDate(monday, weekday - 1);
+    if (timing.materials !== undefined) delete timing.equipment;
     delete timing.preferredMeters;
     delete timing.objective;
     return date > now.date || (date === now.date && timing.time > now.time)
@@ -76,6 +77,8 @@ export function entryWeek(year: number) {
 }
 export function scheduleError(error: unknown) {
   const code = String(error);
+  if (code.includes("INVALID_MATERIAL"))
+    return "Material unbekannt, inaktiv oder bereits vorhanden.";
   if (code.includes("VENUE_USED"))
     return "Diese Trainingsstätte wird noch verwendet und bleibt im Archiv.";
   if (code.includes("INVALID_RESOURCE"))

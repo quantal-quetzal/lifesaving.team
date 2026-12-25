@@ -1,3 +1,5 @@
+import { OrganizationResources } from "@/features/organizations/OrganizationResources";
+import type { Id } from "../../convex/_generated/dataModel";
 import { useState } from "react";
 import { createRoot } from "react-dom/client";
 import { ConvexProvider, ConvexReactClient } from "convex/react";
@@ -140,6 +142,15 @@ export function Fixture() {
 }
 createRoot(document.getElementById("root")!).render(
   <ConvexProvider client={client}>
-    <Fixture />
+    {location.search.includes("resources") ? (
+      <div className="p-3 space-y-4">
+        <OrganizationResources
+          organizationId={"org" as Id<"organizations">}
+          admin
+        />
+      </div>
+    ) : (
+      <Fixture />
+    )}
   </ConvexProvider>,
 );

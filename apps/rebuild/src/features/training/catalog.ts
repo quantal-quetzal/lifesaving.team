@@ -89,3 +89,44 @@ export function legacyId<T extends Record<string, string>>(
         id === "aerobic"),
   );
 }
+
+export type MaterialNames = Record<string, string>;
+export type MaterialCatalog = {
+  all: MaterialNames;
+  active: MaterialNames;
+  available: MaterialNames;
+};
+export function materialCatalog(
+  changes: {
+    _id: string;
+    standard?: string;
+    name: string;
+    archived: boolean;
+  }[],
+  hidden: string[] = [],
+): MaterialCatalog {
+  const all: MaterialNames = { ...materials };
+  const active: MaterialNames = { ...materials };
+  for (const item of changes) {
+    const id = item.standard ?? "custom-" + item._id;
+    all[id] = item.name;
+    if (item.archived) delete active[id];
+    else active[id] = item.name;
+  }
+  const available = { ...active };
+  for (const id of hidden) delete available[id];
+  return { all, active, available };
+}
+
+export function materialLabels(catalog: MaterialCatalog): MaterialNames {
+  return Object.fromEntries(
+    Object.entries(catalog.all).map(([id, name]) => [
+      id,
+      !Object.hasOwn(catalog.active, id)
+        ? name + " (inaktiv)"
+        : !Object.hasOwn(catalog.available, id)
+          ? name + " (ausgeblendet)"
+          : name,
+    ]),
+  );
+}

@@ -1,3 +1,5 @@
+import { GroupMaterials } from "./GroupMaterials";
+import { materialLabels, type MaterialNames } from "./catalog";
 import {
   resolveTrainingContext,
   preferenceLabels,
@@ -85,6 +87,7 @@ export function TrainingWeek({
 
   const saveSession = useMutation(api.schedule.saveSession);
   const remove = useMutation(api.schedule.deleteSession);
+  const [materialSettings, showMaterials] = useState(false);
   const [library, setLibrary] = useState(false);
   const [plan, setPlan] = useState<Session | null>(null);
   const [dialog, setDialog] = useState<
@@ -94,6 +97,7 @@ export function TrainingWeek({
   const [error, setError] = useState("");
   const current = weekMonday(now.date);
   if (!data || !context) return <p role="status">Woche wird geladen …</p>;
+  const names = materialLabels(context.catalog);
   const rows: Row[] = template
     ? [...data.slots].sort(
         (a, b) => a.weekday - b.weekday || a.time.localeCompare(b.time),
@@ -208,7 +212,11 @@ export function TrainingWeek({
               className="text-left text-sm font-bold underline underline-offset-4"
               onClick={() => {
                 change(weekMonday(next.date), false);
-                setPlan(next);
+                setPlan({
+                  ...next,
+                  location: resolveTrainingContext(next, context.venues)
+                    .constraints.location,
+                });
               }}
             >
               Nächstes Training · {dateLabel(next.date)} · {next.time}
@@ -223,6 +231,9 @@ export function TrainingWeek({
           <>
             {template && (
               <RowActionsMenu label="Aktionen für Normalwoche">
+                <DropdownMenuItem onSelect={() => showMaterials(true)}>
+                  Material der Gruppe
+                </DropdownMenuItem>
                 <DropdownMenuItem onSelect={() => setLibrary(true)}>
                   Meine Bibliothek
                 </DropdownMenuItem>
@@ -315,7 +326,11 @@ export function TrainingWeek({
                         {resolved.constraints.location}
                       </p>
                       {template && (
-                        <SlotProperties timing={row} resolved={resolved} />
+                        <SlotProperties
+                          names={names}
+                          timing={row}
+                          resolved={resolved}
+                        />
                       )}
                     </div>
                   </div>
@@ -378,7 +393,7 @@ export function TrainingWeek({
         )}
       {dialog && (dialog.kind === "edit" || dialog.kind === "copy") && (
         <SessionDialog
-          groupId={groupId}
+          catalog={context.catalog}
           venues={context.venues}
           preferences={
             item && !isSession(item)
@@ -479,6 +494,15 @@ export function TrainingWeek({
             </AlertDialogContent>
           </AlertDialog>
         )}
+      {materialSettings && (
+        <GroupMaterials
+          groupId={groupId}
+          catalog={context.catalog}
+          hidden={context.hidden}
+          revision={data.revision}
+          close={() => showMaterials(false)}
+        />
+      )}
       {library && (
         <Suspense fallback={<p role="status">Bibliothek wird geladen …</p>}>
           <LibraryDialog groupId={groupId} close={() => setLibrary(false)} />
@@ -495,9 +519,11 @@ export function TrainingWeek({
 
 function SlotProperties({
   timing: t,
+  names,
   resolved,
 }: {
   timing: Timing;
+  names: MaterialNames;
   resolved: ReturnType<typeof resolveTrainingContext>;
 }) {
   const { lanes, poolMeters } = resolved.resources;
@@ -508,9 +534,9 @@ function SlotProperties({
     resolved.constraints.occupancy &&
       "Belegung " +
         occupancyLabels[resolved.constraints.occupancy].toLowerCase(),
-    t.materials === undefined ? t.equipment : stockLabel(t.materials),
+    t.materials === undefined ? t.equipment : stockLabel(t.materials, names),
   ];
-  const prefs = preferenceLabels(resolved.explicit);
+  const prefs = preferenceLabels(resolved.explicit, names);
   return (
     <>
       {values.some(Boolean) && (

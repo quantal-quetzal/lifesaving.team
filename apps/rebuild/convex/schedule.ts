@@ -1,3 +1,7 @@
+import {
+  legacyId,
+  materials as standardMaterials,
+} from "../src/features/training/catalog";
 import { v, ConvexError } from "convex/values";
 import {
   query,
@@ -6,7 +10,11 @@ import {
   type MutationCtx,
 } from "./_generated/server";
 import type { Doc, Id } from "./_generated/dataModel";
-import { requireMembership } from "./lib/authorization";
+import { organizationMaterials, verifyIds, stockIds } from "./lib/materials";
+import {
+  requireOrganizationAdmin,
+  requireMembership,
+} from "./lib/authorization";
 import {
   validStock,
   validLanes,
@@ -125,7 +133,17 @@ export const saveTemplate = mutation({
       new Set(slots.map((s) => s.id)).size !== slots.length
     )
       fail("INVALID_SLOT");
+    const { catalog } = await organizationMaterials(
+      ctx,
+      group.organizationId,
+      group.hiddenMaterials,
+    );
     for (const [i, s] of slots.entries()) {
+      verifyIds(
+        stockIds(s.materials),
+        catalog.available,
+        stockIds(group.normalWeek?.find((slot) => slot.id === s.id)?.materials),
+      );
       if (s.targets) fail("INVALID_SLOT");
       if (
         JSON.stringify(group.normalWeek?.find((slot) => slot.id === s.id)) !==
@@ -171,6 +189,12 @@ export const saveTemplate = mutation({
         (p) => p.slotId !== preference.slotId,
       );
       const p = preference.values;
+      verifyIds(
+        p.materials ?? [],
+        catalog.available,
+        library?.slotPreferences?.find((i) => i.slotId === preference.slotId)
+          ?.values.materials,
+      );
       if (
         p.contents?.some((id) => p.avoidContents?.includes(id)) ||
         p.methods?.some((id) => p.avoidMethods?.includes(id))
@@ -233,6 +257,7 @@ async function batch(
   const groupId = group._id;
   const { from, to } = validateRange(monday, count, bounds);
 
+  const slots = await activeSlots(ctx, group);
   const now = berlinNow(Date.now());
   const additions: { start: string; rows: ReturnType<typeof candidates> }[] =
     [];
@@ -240,7 +265,7 @@ async function batch(
   for (let i = 0; i < count; i++) {
     const start = offsetDate(monday, i * 7);
     validateMonday(start);
-    const rows = candidates(group.normalWeek ?? [], start, now).filter(
+    const rows = candidates(slots, start, now).filter(
       (row) => row.date >= from && row.date <= to,
     );
 
@@ -330,6 +355,16 @@ export const saveSession = mutation({
     validateDate(date);
     if (!validTiming(fields)) fail("INVALID_SLOT");
     const row = existing ? await current(ctx, { groupId, ...existing }) : null;
+    const { catalog } = await organizationMaterials(
+      ctx,
+      group.organizationId,
+      group.hiddenMaterials,
+    );
+    verifyIds(
+      stockIds(fields.materials),
+      catalog.available,
+      stockIds(row?.materials),
+    );
     const others = await ctx.db
       .query("trainingSessions")
       .withIndex("by_group_date", (q) =>
@@ -393,6 +428,7 @@ export const previewChanges = query({
   args: batchArgs,
   handler: async (ctx, { groupId, monday, count, ...bounds }) => {
     const group = await authorize(ctx, groupId);
+    const slots = await activeSlots(ctx, group);
     const { from, to } = validateRange(monday, count, bounds);
     const now = berlinNow(Date.now());
     const rows = await ctx.db
@@ -404,7 +440,7 @@ export const previewChanges = query({
     return {
       revision: group.weekRevision ?? 0,
       rows: rows.flatMap((row) => {
-        const changes = templateDifferences(row, group.normalWeek ?? [], now);
+        const changes = templateDifferences(row, slots, now);
         return changes.length
           ? [
               {
@@ -438,9 +474,10 @@ export const applyChanges = mutation({
     const group = await authorize(ctx, groupId);
     if (group.weekRevision !== revision) fail("CONFLICT");
     const now = berlinNow(Date.now());
+    const slots = await activeSlots(ctx, group);
     for (const input of rows) {
       const row = await current(ctx, { groupId, ...input });
-      const allowed = templateDifferences(row, group.normalWeek ?? [], now);
+      const allowed = templateDifferences(row, slots, now);
       const patch: Partial<Timing> = Object.fromEntries(
         input.fields.map((field) => {
           const change = allowed.find((c) => c.field === field);
@@ -480,19 +517,30 @@ export const context = query({
       .query("trainingVenues")
       .withIndex("by_org", (q) => q.eq("organizationId", group.organizationId))
       .collect();
-    return { venues, preferences: library?.slotPreferences ?? [] };
+    const { catalog } = await organizationMaterials(
+      ctx,
+      group.organizationId,
+      group.hiddenMaterials,
+    );
+    return {
+      venues,
+      catalog,
+      hidden: group.hiddenMaterials ?? [],
+      preferences: library?.slotPreferences ?? [],
+    };
   },
 });
 export const saveVenue = mutation({
   args: {
-    groupId,
+    organizationId: v.id("organizations"),
     id: v.optional(v.id("trainingVenues")),
     revision: v.number(),
     ...venueFields,
     archived: v.optional(v.boolean()),
   },
-  handler: async (ctx, { groupId, id, revision, ...fields }) => {
-    const { organizationId } = await authorize(ctx, groupId);
+  handler: async (ctx, { organizationId, id, revision, ...fields }) => {
+    await requireOrganizationAdmin(ctx, organizationId);
+    const { catalog } = await organizationMaterials(ctx, organizationId);
     const name = fields.name.trim();
     if (
       !name ||
@@ -504,6 +552,7 @@ export const saveVenue = mutation({
       fail("INVALID_VENUE");
     const data = { ...fields, name, organizationId, revision: revision + 1 };
     if (!id) {
+      verifyIds(stockIds(fields.inventory), catalog.active);
       if (revision !== 0) fail("CONFLICT");
       return ctx.db.insert("trainingVenues", data);
     }
@@ -514,6 +563,11 @@ export const saveVenue = mutation({
       revision !== venue.revision
     )
       fail("CONFLICT");
+    verifyIds(
+      stockIds(fields.inventory),
+      catalog.active,
+      stockIds(venue.inventory),
+    );
     await ctx.db.replace("trainingVenues", id, data);
     return id;
   },
@@ -553,13 +607,17 @@ async function verifyResources(
 }
 
 export const deleteVenue = mutation({
-  args: { groupId, id: v.id("trainingVenues"), revision: v.number() },
-  handler: async (ctx, { groupId, id, revision }) => {
-    const group = await authorize(ctx, groupId);
+  args: {
+    organizationId: v.id("organizations"),
+    id: v.id("trainingVenues"),
+    revision: v.number(),
+  },
+  handler: async (ctx, { organizationId, id, revision }) => {
+    await requireOrganizationAdmin(ctx, organizationId);
     const venue = await ctx.db.get("trainingVenues", id);
     if (
       !venue?.archived ||
-      venue.organizationId !== group.organizationId ||
+      venue.organizationId !== organizationId ||
       venue.revision !== revision
     )
       fail("CONFLICT");
@@ -571,7 +629,7 @@ export const deleteVenue = mutation({
     const groups = ctx.db
       .query("trainingGroups")
       .withIndex("by_organization_and_year_and_name", (q) =>
-        q.eq("organizationId", group.organizationId),
+        q.eq("organizationId", organizationId),
       );
     for await (const row of groups)
       if (row.normalWeek?.some((slot) => slot.venueId === id))
@@ -579,3 +637,99 @@ export const deleteVenue = mutation({
     await ctx.db.delete("trainingVenues", id);
   },
 });
+
+const organizationId = v.id("organizations");
+export const organizationResources = query({
+  args: { organizationId },
+  handler: async (ctx, { organizationId }) => {
+    await requireMembership(ctx, organizationId);
+    const venues = await ctx.db
+      .query("trainingVenues")
+      .withIndex("by_org", (q) => q.eq("organizationId", organizationId))
+      .collect();
+    return { ...(await organizationMaterials(ctx, organizationId)), venues };
+  },
+});
+export const saveMaterial = mutation({
+  args: {
+    organizationId,
+    id: v.optional(v.string()),
+    name: v.string(),
+    revision: v.number(),
+    archived: v.boolean(),
+  },
+  handler: async (ctx, { organizationId, id, name, revision, archived }) => {
+    await requireOrganizationAdmin(ctx, organizationId);
+    const { changes, catalog } = await organizationMaterials(
+      ctx,
+      organizationId,
+    );
+    const current = changes.find(
+      (item) => (item.standard ?? "custom-" + item._id) === id,
+    );
+    if ((current?.revision ?? 0) !== revision) fail("CONFLICT");
+    if (id !== undefined && !Object.hasOwn(catalog.all, id))
+      fail("INVALID_MATERIAL");
+    const label = name.trim().replace(/\s+/g, " ");
+    if (
+      !label ||
+      label.length > 80 ||
+      Object.entries(catalog.all).some(
+        ([key, value]) =>
+          key !== id && value.toLowerCase() === label.toLowerCase(),
+      )
+    )
+      fail("INVALID_MATERIAL");
+    const fields = { name: label, revision: revision + 1, archived };
+    if (current) await ctx.db.patch("trainingMaterials", current._id, fields);
+    else
+      await ctx.db.insert("trainingMaterials", {
+        ...fields,
+        organizationId,
+        standard: id,
+      });
+  },
+});
+export const setGroupMaterials = mutation({
+  args: { groupId, revision: v.number(), hidden: v.array(v.string()) },
+  handler: async (ctx, { groupId, revision, hidden }) => {
+    const group = await authorize(ctx, groupId);
+    if ((group.weekRevision ?? 0) !== revision) fail("CONFLICT");
+    const { catalog } = await organizationMaterials(ctx, group.organizationId);
+    verifyIds(hidden, catalog.all);
+    await ctx.db.patch("trainingGroups", groupId, {
+      hiddenMaterials: hidden,
+      weekRevision: revision + 1,
+    });
+  },
+});
+
+async function activeSlots(ctx: QueryCtx, group: Doc<"trainingGroups">) {
+  const { catalog } = await organizationMaterials(
+    ctx,
+    group.organizationId,
+    group.hiddenMaterials,
+  );
+  return (group.normalWeek ?? []).map((slot) => {
+    if (slot.materials === undefined && slot.equipment) {
+      const equipment = slot.equipment
+        .split(",")
+        .filter((name) => {
+          const id = legacyId(standardMaterials, name);
+          return !id || Object.hasOwn(catalog.available, id);
+        })
+        .join(",");
+      return { ...slot, equipment: equipment || undefined };
+    }
+    if (!Array.isArray(slot.materials)) return slot;
+    const materials = slot.materials.filter((item) =>
+      Object.hasOwn(catalog.available, item.id),
+    );
+    return {
+      ...slot,
+      equipment: undefined,
+      materials:
+        materials.length || !slot.materials.length ? materials : undefined,
+    };
+  });
+}

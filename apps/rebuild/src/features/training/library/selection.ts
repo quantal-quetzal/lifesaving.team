@@ -1,7 +1,12 @@
 import type { Timing } from "../weekModel";
 import type { Block, Variant, Bundle } from "./contract";
 import { plainDay } from "../planningDates";
-import { materials, legacyId } from "../catalog";
+import {
+  type MaterialCatalog,
+  type MaterialNames,
+  materials,
+  legacyId,
+} from "../catalog";
 import {
   resolveTrainingContext,
   type Venue,
@@ -38,6 +43,7 @@ export function assess(
   b: Block,
   v: Variant,
   { constraints: ctx, resources }: Resolved,
+  catalog?: MaterialCatalog,
 ) {
   const { meters, seconds } = estimate(v, b.setupSeconds);
   const conflicts: string[] = [];
@@ -46,12 +52,14 @@ export function assess(
   for (const name of b.legacy?.equipment ?? [])
     if (!legacyId(materials, name))
       conflicts.push("Material ungeklärt · " + name);
+  const names: MaterialNames = catalog?.all ?? materials;
   for (const id of b.equipment)
     if (
+      (catalog && !Object.hasOwn(catalog.available, id)) ||
       !Array.isArray(resources.materials) ||
       !resources.materials.some((item) => item.id === id)
     )
-      conflicts.push("Material fehlt · " + materials[id]);
+      conflicts.push("Material fehlt · " + (names[id] ?? id));
   if (b.occupancy && (!ctx.occupancy || !b.occupancy.includes(ctx.occupancy)))
     conflicts.push(
       ctx.occupancy ? "Bahn zu voll oder ungeeignet" : "Bahnbelegung unbekannt",
@@ -71,7 +79,11 @@ export function assess(
 export function choices(
   bundle: Bundle,
   ctx: Context,
-  source?: { venues: Venue[]; preferences: SlotPreference[] },
+  source?: {
+    catalog?: MaterialCatalog;
+    venues: Venue[];
+    preferences: SlotPreference[];
+  },
 ) {
   const resolved = resolveTrainingContext(
     ctx,
@@ -92,7 +104,7 @@ export function choices(
     .filter((e) => e.kind === "block")
     .flatMap((b) =>
       b.variants.map((v) => {
-        const check = assess(b, v, resolved);
+        const check = assess(b, v, resolved, source?.catalog);
         const reasons: string[] = [];
         for (const [field, label] of [
           ["objectives", "Ziel"],

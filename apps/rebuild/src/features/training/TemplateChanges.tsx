@@ -1,3 +1,4 @@
+import type { MaterialNames } from "./catalog";
 import { stockLabel, type Venue } from "./trainingContext";
 import { Checkbox } from "@/components/ui/checkbox";
 import { dateLabel } from "./planningDates";
@@ -14,8 +15,9 @@ function display(
   field: TransferField,
   value: TransferRow["changes"][number]["value"],
   venues: Venue[],
+  names?: MaterialNames,
 ) {
-  if (Array.isArray(value)) return stockLabel(value);
+  if (Array.isArray(value)) return stockLabel(value, names);
   if (field === "materials" && value === "unknown") return "Unbekannt";
   if (field === "venueId")
     return venues.find((v) => v._id === value)?.name ?? "–";
@@ -29,11 +31,13 @@ function display(
 export function TemplateChanges({
   rows,
   venues,
+  names,
   selected,
   onChange,
 }: {
   rows: TransferRow[];
   venues: Venue[];
+  names?: MaterialNames;
   selected: string[];
   onChange: (keys: string[]) => void;
 }) {
@@ -80,8 +84,8 @@ export function TemplateChanges({
                 {check([id])}
                 <span>
                   {dateLabel(row.date)} · {row.time} ·{" "}
-                  {display(field, change.previous, venues)} →{" "}
-                  <strong>{display(field, change.value, venues)}</strong>
+                  {display(field, change.previous, venues, names)} →{" "}
+                  <strong>{display(field, change.value, venues, names)}</strong>
                 </span>
               </label>
             ))}

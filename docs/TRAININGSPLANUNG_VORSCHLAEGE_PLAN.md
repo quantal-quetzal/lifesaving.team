@@ -34,3 +34,15 @@ Vor Stufe 2 sind Geschwindigkeiten je Gruppe und Zone, Pausen nach der letzten W
 - Lint, Build, Convex-Typprüfung und 20 Logik-Testdateien bestanden. Die Tests für den Trainingskontext prüfen unter anderem unterschiedliche Trainer, die Verwendung eines Ortes in mehreren Gruppen, Mengen, mitgebrachte Ausrüstung, leere Auswahl und unabhängige Ziel- und Inhaltsangaben. Die Bibliothekstests prüfen v1-Kompatibilität, v2-Vertrag und weiche Präferenzen gegenüber Materialanforderungen.
 - 12 Browser-Tests bestanden. Der Wochenablauf verwendet echte Convex-Funktionen mit isolierten Daten und simulierter Sitzung. Geprüft wurden unter anderem die Anlage eines Bads mit fünf Bahnen, Zuweisung einer Bahn, Materialauswahl, persönliche Zielpräferenz, Bausteinauswahl per Tastatur, Neuladen und die selektive Änderung von Material. Sichtprüfung bei 375, 768 und 1440 Pixeln. Kein vollständiger Browserlauf mit echtem Benutzerkonto.
 - Deployment und Logprüfung ausschließlich auf dem lokalen Convex-Server. Bestandsdaten werden beim Lesen aufgelöst. Eine Massenmigration findet nicht statt.
+
+## Organisationsbibliothek für Trainingsressourcen
+
+Unter **Organisation → Material** können Eigentümer und Admins Standardmaterial umbenennen oder deaktivieren und eigene Einträge ergänzen. Die bisherigen Standard-IDs bleiben anfangs aktiv. Der Katalog führt deaktivierte Einträge weiter, damit vorhandene Termine, Zeitfenster und Bausteine lesbar bleiben. Reaktivieren verwendet dieselbe ID. Die Materialbibliothek ist keine Bestandszusage.
+
+**Organisation → Trainingsstätten** verwendet dieselben aktiven Materialien für die Ausstattung. Die Pflege ist auch ohne Trainingsgruppe möglich. Im Training wählt man die Trainingsstätte und die tatsächlich reservierten Ressourcen aus. Einmalige Orte bleiben möglich.
+
+Unter **Normalwoche → … → Material der Gruppe** können Trainer eine Teilmenge für die Jahresgruppe auswählen. Neu aktiviertes Material steht standardmäßig zur Auswahl. Die Einstellung gilt für die ganze Gruppe. Persönliche Vorlieben bleiben getrennt. Bestehende Termine behalten ihre Angaben. Neue Übernahmen lassen ausgeblendetes Material aus. Die Bausteinauswahl prüft die aktive Gruppenauswahl und die tatsächliche Verfügbarkeit.
+
+Für Slice 2 den Organisations- und Gruppenfilter zusammen mit den Terminressourcen auswerten. Für historische Vergleiche die stabile ID verwenden und deaktivierte Einträge nur als historische Information berücksichtigen. Keine negativen Präferenzsignale aus der Deaktivierung durch die Organisation ableiten.
+
+Die Mutationstests für die Organisationsbibliothek prüfen Rollen, Gruppenfilter, fremde IDs, Umbenennen, Revisionskonflikte und die Erhaltung bestehender Termine. Der Browserablauf prüft die Organisationskomponente und die Normalwoche mit isoliertem Convex-Datenbestand und simulierter Sitzung.

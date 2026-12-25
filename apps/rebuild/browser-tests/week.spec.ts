@@ -7,17 +7,21 @@ for (const width of [375, 768, 1440])
   test(
     "Normalwoche, Training und Plan bei " + width + "px",
     async ({ page }, info) => {
-      const { coach, groupId } = await trainingFixture();
+      const { coach, groupId, organizationId } = await trainingFixture("ADMIN");
       await page.exposeFunction(
         "scheduleCall",
         async (name: string, args: Record<string, unknown>) => {
           if (!/^(schedule|library):/.test(name))
             throw Error("Unknown test function");
-          const input = { ...args, groupId };
+          const input =
+            "organizationId" in args
+              ? { ...args, organizationId }
+              : { ...args, groupId };
           return [
             "library:read",
             "schedule:week",
             "schedule:context",
+            "schedule:organizationResources",
             "schedule:upcoming",
             "schedule:previewTemplate",
             "schedule:previewChanges",
@@ -27,7 +31,7 @@ for (const width of [375, 768, 1440])
         },
       );
       await page.setViewportSize({ width, height: 900 });
-      await page.goto("/browser-tests/fixtures/periodization.html");
+      await page.goto("/browser-tests/fixtures/periodization.html?resources");
       const button = (name: string) =>
         page.getByRole("button", { name, exact: true });
       const check = async (step: string) => {
@@ -39,15 +43,18 @@ for (const width of [375, 768, 1440])
           fullPage: true,
         });
       };
-      await button("Training").click();
-      await page.getByLabel("Woche wählen").fill("2099-01-05");
-      await button("Normalwoche").click();
-      await button("Zeitfenster").click();
       const choose = async (name: string, option: string) => {
         await page.getByRole("combobox", { name, exact: true }).click();
         await page.getByRole("option", { name: option, exact: true }).click();
       };
-      await button("Neue Trainingsstätte").click();
+      await button("Material").click();
+      await page.getByLabel("Bezeichnung").fill("Flipeggs");
+      await button("Speichern").click();
+      await expect(button("Flipeggs")).toBeVisible();
+      await button("Schnorchel").click();
+      await button("Deaktivieren").click();
+      await expect(page.getByText("Inaktiv (1)")).toBeVisible();
+      await button("Trainingsstätte").click();
       await page.getByLabel("Name", { exact: true }).fill("Stadtbad");
       await choose("Bahnlänge", "25 m");
       await page
@@ -55,10 +62,33 @@ for (const width of [375, 768, 1440])
         .fill("5");
       await choose("Ausstattung", "Schwimmbrett");
       await button("Speichern").click();
+      await expect(page.getByText("Stadtbad")).toBeVisible();
+      await check("organization");
+      await page.goto("/browser-tests/fixtures/periodization.html");
+      await button("Training").click();
+      await page.getByLabel("Woche wählen").fill("2099-01-05");
+      await button("Normalwoche").click();
+      await button("Aktionen für Normalwoche").click();
+      await page.getByRole("menuitem", { name: "Material der Gruppe" }).click();
+      await expect(
+        page.getByRole("checkbox", { name: "Schnorchel" }),
+      ).toHaveCount(0);
+      await page.getByRole("checkbox", { name: "Flipeggs" }).press("Space");
+      await check("group-material");
+      await button("Speichern").click();
+      await button("Zeitfenster").click();
+
+      await choose("Trainingsstätte", "Stadtbad");
       await page.getByText("Verfügbare Ressourcen").click();
       await choose("Bahnbelegung", "Mittel");
       await page.getByLabel("Bahnen von 5").fill("1");
-      await choose("Material", "Schwimmbrett");
+      await page
+        .getByRole("combobox", { name: "Material", exact: true })
+        .click();
+      await expect(page.getByRole("option", { name: "Flipeggs" })).toHaveCount(
+        0,
+      );
+      await page.getByRole("option", { name: "Schwimmbrett" }).click();
       await page.getByText("Meine Präferenzen").click();
       await page.getByText("Konditionelle Ziele").click();
       await page

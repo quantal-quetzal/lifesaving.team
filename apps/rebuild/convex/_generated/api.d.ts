@@ -15,6 +15,7 @@ import type * as brevoEmailAction from "../brevoEmailAction.js";
 import type * as files from "../files.js";
 import type * as http from "../http.js";
 import type * as lib_authorization from "../lib/authorization.js";
+import type * as lib_materials from "../lib/materials.js";
 import type * as lib_schedule from "../lib/schedule.js";
 import type * as lib_seasonOptions from "../lib/seasonOptions.js";
 import type * as lib_trainingPlanning from "../lib/trainingPlanning.js";
@@ -43,6 +44,7 @@ declare const fullApi: ApiFromModules<{
   files: typeof files;
   http: typeof http;
   "lib/authorization": typeof lib_authorization;
+  "lib/materials": typeof lib_materials;
   "lib/schedule": typeof lib_schedule;
   "lib/seasonOptions": typeof lib_seasonOptions;
   "lib/trainingPlanning": typeof lib_trainingPlanning;

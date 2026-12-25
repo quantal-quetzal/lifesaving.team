@@ -1,3 +1,4 @@
+import { organizationMaterials, verifyIds } from "./lib/materials";
 import { ConvexError, v } from "convex/values";
 import { query, mutation, type QueryCtx } from "./_generated/server";
 import type { Id } from "./_generated/dataModel";
@@ -18,7 +19,7 @@ async function load(ctx: QueryCtx, groupId: Id<"trainingGroups">) {
       q.eq("groupId", groupId).eq("coachId", userId),
     )
     .unique();
-  return { doc, userId };
+  return { doc, userId, organizationId: group.organizationId };
 }
 const groupId = v.id("trainingGroups");
 export const read = query({
@@ -46,7 +47,7 @@ export const update = mutation({
     ),
   },
   handler: async (ctx, { groupId, revision, action }) => {
-    const { doc, userId } = await load(ctx, groupId);
+    const { doc, userId, organizationId } = await load(ctx, groupId);
     if (revision !== (doc?.revision ?? 0)) throw new ConvexError("CONFLICT");
     const current = doc
       ? parseBundle(doc.bundle)
@@ -54,7 +55,11 @@ export const update = mutation({
     let bundle: string;
     try {
       if (action.kind === "import") {
-        const result = mergeBundle(current, parseBundle(action.json));
+        const incoming = parseBundle(action.json);
+        const { catalog } = await organizationMaterials(ctx, organizationId);
+        for (const entry of incoming.entries)
+          if (entry.kind === "block") verifyIds(entry.equipment, catalog.all);
+        const result = mergeBundle(current, incoming);
         if (!result.added) return;
         bundle = JSON.stringify(result.bundle);
       } else {

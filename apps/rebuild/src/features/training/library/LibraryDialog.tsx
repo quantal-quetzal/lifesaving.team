@@ -35,7 +35,7 @@ type Props = {
   picker?: { session: Session; insert: (line: string) => void };
 };
 export default function LibraryDialog({ groupId, close, picker }: Props) {
-  const context = useQuery(api.schedule.context, picker ? { groupId } : "skip");
+  const context = useQuery(api.schedule.context, { groupId });
   const result = useQuery(api.library.read, { groupId });
   const update = useMutation(api.library.update);
   const library = useMemo(
@@ -58,9 +58,17 @@ export default function LibraryDialog({ groupId, close, picker }: Props) {
   const [busy, setBusy] = useState(false);
   const [search, setSearch] = useState("");
   function prepare(json: string) {
-    if (!result || !library) return;
+    if (!result || !library || !context) return;
     try {
       const incoming = parseBundle(json);
+      for (const entry of incoming.entries)
+        if (entry.kind === "block") {
+          const unknown = entry.equipment.find(
+            (id) => !Object.hasOwn(context.catalog.all, id),
+          );
+          if (unknown)
+            throw Error("Material gehört nicht zur Organisation · " + unknown);
+        }
       const stats = mergeBundle(library, incoming);
       setImporting({ json, revision: result.revision, stats });
       setMessage("");
@@ -124,7 +132,7 @@ export default function LibraryDialog({ groupId, close, picker }: Props) {
             Persönlich für diese Trainingsgruppe
           </DialogDescription>
         </DialogHeader>
-        {!result || !library ? (
+        {!result || !library || !context ? (
           <p role="status">Bibliothek wird geladen …</p>
         ) : importing ? (
           <div className="space-y-3 text-sm">

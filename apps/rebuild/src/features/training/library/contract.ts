@@ -103,7 +103,14 @@ const block = oldBlock
       .array(z.enum(keys(methods)))
       .max(15)
       .optional(),
-    equipment: z.array(z.enum(keys(materials))).max(20),
+    equipment: z
+      .array(
+        z.union([
+          z.enum(keys(materials)),
+          z.string().regex(/^custom-[a-zA-Z0-9_-]{1,64}$/),
+        ]),
+      )
+      .max(20),
     legacy: oldBlock
       .pick({ objectives: true, method: true, equipment: true })
       .optional(),

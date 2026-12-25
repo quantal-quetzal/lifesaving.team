@@ -1,12 +1,6 @@
-import {
-  FocusFields,
-  StockFields,
-  VenueDialog,
-  PickOne,
-  Lanes,
-} from "./ResourceFields";
+import { FocusFields, StockFields, PickOne, Lanes } from "./ResourceFields";
 import type { Preferences, Venue } from "./trainingContext";
-import type { Id } from "../../../convex/_generated/dataModel";
+import type { MaterialCatalog } from "./catalog";
 import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -36,7 +30,7 @@ import {
 type Draft = Timing & { day: string };
 export function SessionDialog({
   initial,
-  groupId,
+  catalog,
   venues,
   preferences,
   template,
@@ -45,7 +39,7 @@ export function SessionDialog({
   save,
 }: {
   initial: Draft;
-  groupId: Id<"trainingGroups">;
+  catalog: MaterialCatalog;
   venues: Venue[];
   preferences?: Preferences;
   template: boolean;
@@ -55,7 +49,7 @@ export function SessionDialog({
 }) {
   const [draft, set] = useState(initial);
   const [prefs, setPrefs] = useState(preferences ?? {});
-  const [venueEdit, editVenue] = useState<Venue | "new" | null>(null);
+
   const venue = venues.find((v) => v._id === draft.venueId);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
@@ -198,44 +192,6 @@ export function SessionDialog({
                 })
               }
             />
-            <div className="flex flex-wrap gap-1">
-              <Button
-                type="button"
-                size="xs"
-                variant="outline"
-                onClick={() => editVenue("new")}
-              >
-                Neue Trainingsstätte
-              </Button>
-              {venue && (
-                <Button
-                  type="button"
-                  size="xs"
-                  variant="ghost"
-                  onClick={() => editVenue(venue)}
-                >
-                  Ort bearbeiten
-                </Button>
-              )}
-              {venues.some((v) => v.archived) && (
-                <details>
-                  <summary>Archiv</summary>
-                  {venues
-                    .filter((v) => v.archived)
-                    .map((v) => (
-                      <Button
-                        key={v._id}
-                        type="button"
-                        variant="ghost"
-                        size="xs"
-                        onClick={() => editVenue(v)}
-                      >
-                        {v.name}
-                      </Button>
-                    ))}
-                </details>
-              )}
-            </div>
             {!draft.venueId && (
               <details open={initial.location ? true : undefined}>
                 <summary className="cursor-pointer">Einmaliger Ort</summary>
@@ -328,6 +284,7 @@ export function SessionDialog({
                 <p>Material aus Altbestand · {draft.equipment}</p>
               )}
               <StockFields
+                catalog={catalog}
                 venue={venue}
                 value={draft.materials}
                 change={(materials) => set({ ...draft, materials })}
@@ -336,6 +293,7 @@ export function SessionDialog({
           </details>
           {draft.activity === "Wasser" && (
             <FocusFields
+              catalog={catalog}
               template={template}
               value={template ? prefs : (draft.targets ?? {})}
               change={(v) =>
@@ -371,16 +329,6 @@ export function SessionDialog({
             <Button disabled={busy || !validTiming(draft)}>Speichern</Button>
           </DialogFooter>
         </form>
-        {venueEdit && (
-          <VenueDialog
-            groupId={groupId}
-            venue={venueEdit === "new" ? undefined : venueEdit}
-            close={() => editVenue(null)}
-            saved={(venueId) => {
-              if (venueId || venue === venueEdit) set({ ...draft, venueId });
-            }}
-          />
-        )}
       </DialogContent>
     </Dialog>
   );

@@ -3,7 +3,7 @@ import { defineSchema, queryGeneric } from "convex/server";
 import schema from "../convex/schema";
 import { api } from "../convex/_generated/api";
 
-export async function trainingFixture() {
+export async function trainingFixture(role: "ADMIN" | "COACH" = "COACH") {
   const t = convexTest(schema, {
     "./_generated/api.js": () => import("../convex/_generated/api"),
     "./library.ts": () => import("../convex/library"),
@@ -23,7 +23,7 @@ export async function trainingFixture() {
     await ctx.db.insert("memberships", {
       organizationId,
       userId,
-      role: "COACH",
+      role,
       createdAt: 1,
     });
     return { userId, organizationId };

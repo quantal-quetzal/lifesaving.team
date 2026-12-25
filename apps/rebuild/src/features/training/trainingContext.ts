@@ -1,6 +1,13 @@
 import type { Doc } from "../../../convex/_generated/dataModel";
 import type { Timing } from "./weekModel";
-import { materials, objectives, contents, methods, legacyId } from "./catalog";
+import {
+  type MaterialNames,
+  materials,
+  objectives,
+  contents,
+  methods,
+  legacyId,
+} from "./catalog";
 export type Venue = Doc<"trainingVenues">;
 export type SlotPreference = NonNullable<
   Doc<"trainingLibraries">["slotPreferences"]
@@ -18,7 +25,10 @@ export function validStock(items: Timing["materials"]) {
       ))
   );
 }
-export function stockLabel(stock: Timing["materials"]) {
+export function stockLabel(
+  stock: Timing["materials"],
+  names: MaterialNames = materials,
+) {
   if (stock === undefined) return "";
   if (stock === "unknown") return "Unbekannt";
   return (
@@ -26,18 +36,21 @@ export function stockLabel(stock: Timing["materials"]) {
       .map(
         (i) =>
           (i.quantity ? i.quantity + " × " : "") +
-          materials[i.id] +
+          (names[i.id] ?? i.id) +
           (i.brought ? " (mitgebracht)" : ""),
       )
       .join(", ") || "Kein Material"
   );
 }
-export function preferenceLabels(p: Preferences) {
+export function preferenceLabels(
+  p: Preferences,
+  names: MaterialNames = materials,
+) {
   return [
     ...(p.objectives ?? []).map((id) => objectives[id]),
     ...(p.contents ?? []).map((id) => contents[id]),
     ...(p.methods ?? []).map((id) => methods[id]),
-    ...(p.materials ?? []).map((id) => materials[id]),
+    ...(p.materials ?? []).map((id) => names[id] ?? id),
     ...(p.avoidContents ?? []).map((id) => "Weniger " + contents[id]),
     ...(p.avoidMethods ?? []).map((id) => "Weniger " + methods[id]),
     p.minimalChanges && "Wenig Materialwechsel",
