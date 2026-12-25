@@ -59,7 +59,13 @@ const nodes = [
 ];
 const data = {
   "training:listGroups": [
-    { id: "group", name: "Wettkampfteam", year: 2027, memberIds: [] },
+    {
+      id: "group",
+      name: "Wettkampfteam",
+      year: 2027,
+      hasNormalWeek: true,
+      memberIds: [],
+    },
   ],
   "training:listYears": [2027],
   "training:listPlanNodes": location.search.includes("empty")

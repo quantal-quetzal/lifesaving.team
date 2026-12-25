@@ -230,3 +230,45 @@ test("selective updates match manual sessions, protect history and reject stale 
   assert.equal(row.occupancy, "HIGH");
   assert.equal(row.equipment, undefined);
 });
+test("custom range clips creation and selective changes to inclusive days", async () => {
+  const { coach, groupId } = await trainingFixture();
+  const template = [slots[0], { ...slots[1], weekday: 3 }];
+  await coach.mutation(saveTemplate, { groupId, revision: 0, slots: template });
+  const range = {
+    groupId,
+    monday,
+    count: 2,
+    from: "2099-01-06",
+    to: "2099-01-12",
+  };
+  const preview = await coach.query(api.schedule.previewTemplate, range);
+  assert.equal(preview.sessions, 2);
+  assert.equal(
+    (await coach.mutation(applyTemplate, { ...range, revision: 1 })).sessions,
+    2,
+  );
+  await coach.mutation(saveTemplate, {
+    groupId,
+    revision: 1,
+    slots: template.map((slot) => ({ ...slot, equipment: "Brett" })),
+  });
+  const changes = await coach.query(api.schedule.previewChanges, {
+    ...range,
+    count: 1,
+    to: "2099-01-07",
+  });
+  assert.deepEqual(
+    changes.rows.map((r) => r.date),
+    ["2099-01-07"],
+  );
+  assert.deepEqual(
+    (await coach.query(api.schedule.previewChanges, range)).rows.map(
+      (r) => r.date,
+    ),
+    ["2099-01-07", "2099-01-12"],
+  );
+  await assert.rejects(
+    coach.query(api.schedule.previewTemplate, { ...range, to: "2099-01-05" }),
+    /INVALID_DATE/,
+  );
+});

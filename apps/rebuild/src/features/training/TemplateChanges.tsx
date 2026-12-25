@@ -1,6 +1,7 @@
 import { Checkbox } from "@/components/ui/checkbox";
 import { dateLabel } from "./planningDates";
 import {
+  occupancyLabels,
   transferable,
   transferFields,
   type TransferField,
@@ -11,7 +12,7 @@ import {
 function display(field: TransferField, value: string | number) {
   if (value === "") return "–";
   if (field === "occupancy")
-    return value === "LOW" ? "Gering" : value === "HIGH" ? "Hoch" : "Mittel";
+    return occupancyLabels[value as keyof typeof occupancyLabels];
   return typeof value === "number" ? value + " m" : value;
 }
 export function TemplateChanges({

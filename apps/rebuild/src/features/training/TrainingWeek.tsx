@@ -8,7 +8,7 @@ import {
   Plus,
   Trash2,
 } from "lucide-react";
-import { toast } from "sonner";
+import { ApplyTemplateDialog } from "./ApplyTemplateDialog";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import {
@@ -28,8 +28,8 @@ import { api } from "../../../convex/_generated/api";
 import type { Id } from "../../../convex/_generated/dataModel";
 import { dateLabel, isoWeekLabel, plainDay, weekMonday } from "./planningDates";
 import {
-  selectedChanges,
   weekdays,
+  occupancyLabels,
   offsetDate,
   berlinNow,
   scheduleError,
@@ -37,8 +37,6 @@ import {
   type Slot,
   type Timing,
 } from "./weekModel";
-import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
-import { TemplateChanges } from "./TemplateChanges";
 import { SessionDialog } from "./SessionDialog";
 
 const LibraryDialog = lazy(() => import("./library/LibraryDialog"));
@@ -77,7 +75,7 @@ export function TrainingWeek({
     template ? "skip" : { groupId, ...now },
   );
   const saveTemplate = useMutation(api.schedule.saveTemplate);
-  const apply = useMutation(api.schedule.applyTemplate);
+
   const saveSession = useMutation(api.schedule.saveSession);
   const remove = useMutation(api.schedule.deleteSession);
   const [library, setLibrary] = useState(false);
@@ -85,34 +83,9 @@ export function TrainingWeek({
   const [dialog, setDialog] = useState<
     (Action & { revision: number; slots: Slot[] }) | null
   >(null);
-  const [update, setUpdate] = useState(false);
-  const [selected, setSelected] = useState<string[]>([]);
-  const applyChanges = useMutation(api.schedule.applyChanges);
-  const [count, setCount] = useState(1);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   const current = weekMonday(now.date);
-  const [start, setStart] = useState(monday);
-  const validRange =
-    !!start &&
-    start >= current &&
-    count >= 1 &&
-    count <= 52 &&
-    Number.isInteger(count) &&
-    offsetDate(start, count * 7 - 1) <= "2202-12-31";
-  const preview = useQuery(
-    api.schedule.previewTemplate,
-    dialog?.kind === "apply" && validRange && !update
-      ? { groupId, monday: start, count }
-      : "skip",
-  );
-  const differences = useQuery(
-    api.schedule.previewChanges,
-    dialog?.kind === "apply" && validRange && update
-      ? { groupId, monday: start, count }
-      : "skip",
-  );
-  const changes = selectedChanges(differences?.rows ?? [], selected);
   if (!data) return <p role="status">Woche wird geladen …</p>;
   const rows: Row[] = template
     ? [...data.slots].sort(
@@ -122,10 +95,6 @@ export function TrainingWeek({
   function open(action: Action) {
     if (!data) return;
     setError("");
-    setCount(1);
-    setSelected([]);
-    setUpdate(!template && data.sessions.length > 0);
-    setStart(monday < current ? current : monday);
     setDialog({ ...action, revision: data.revision, slots: data.slots });
   }
   const close = () => setDialog(null);
@@ -147,34 +116,7 @@ export function TrainingWeek({
     if (!dialog || busy) return;
     setBusy(true);
     try {
-      if (dialog.kind === "apply") {
-        if (update) {
-          await applyChanges({
-            groupId,
-            revision: dialog.revision,
-            rows: changes,
-          });
-          toast.success(
-            changes.length === 1
-              ? "Termin aktualisiert"
-              : changes.length + " Termine aktualisiert",
-          );
-        } else {
-          const result = await apply({
-            groupId,
-            monday: start,
-            count,
-            revision: dialog.revision,
-          });
-          toast.success(
-            result.sessions +
-              " Termine angelegt · " +
-              result.skipped +
-              " Wochen übersprungen",
-          );
-        }
-        change(start, false);
-      } else if (dialog.kind === "clear") await saveSlots([]);
+      if (dialog.kind === "clear") await saveSlots([]);
       else if (item) {
         if (isSession(item))
           await remove({ groupId, id: item._id, revision: item.revision });
@@ -189,13 +131,11 @@ export function TrainingWeek({
   }
   const total = rows.reduce((sum, row) => sum + row.minutes, 0);
   const confirmTitle =
-    dialog?.kind === "apply"
-      ? "Normalwoche anwenden"
-      : dialog?.kind === "clear"
-        ? "Normalwoche leeren?"
-        : template
-          ? "Zeitfenster löschen?"
-          : "Training löschen?";
+    dialog?.kind === "clear"
+      ? "Normalwoche leeren?"
+      : template
+        ? "Zeitfenster löschen?"
+        : "Training löschen?";
   const applyButton = (
     <Button size="sm" variant="outline" onClick={() => open({ kind: "apply" })}>
       Normalwoche anwenden
@@ -352,6 +292,7 @@ export function TrainingWeek({
                     <div className="min-w-0 [overflow-wrap:anywhere]">
                       <strong>{row.activity}</strong>
                       <p className="text-ink-soft">{row.location}</p>
+                      {template && <SlotProperties timing={row} />}
                     </div>
                   </div>
                   <div className="ml-auto flex items-center gap-1">
@@ -444,153 +385,55 @@ export function TrainingWeek({
           }}
         />
       )}
-      {dialog && dialog.kind !== "edit" && dialog.kind !== "copy" && (
-        <AlertDialog
-          open
-          onOpenChange={(v) => {
-            if (!v && !busy) close();
+      {dialog?.kind === "apply" && (
+        <ApplyTemplateDialog
+          groupId={groupId}
+          monday={monday < current ? current : monday}
+          initialUpdate={!template && data.sessions.length > 0}
+          revision={dialog.revision}
+          close={close}
+          done={(start) => {
+            close();
+            change(start, false);
           }}
-        >
-          <AlertDialogContent className="max-h-[92dvh] overflow-y-auto">
-            <AlertDialogHeader>
-              <AlertDialogTitle>{confirmTitle}</AlertDialogTitle>
-              <AlertDialogDescription>
-                {dialog.kind === "apply"
-                  ? update
-                    ? "Nur ausgewählte Angaben ändern sich. Zeiten und Trainingspläne bleiben erhalten."
-                    : "Nur freie Wochen werden befüllt. Vergangene Termine bleiben frei."
-                  : dialog.kind === "clear" || template
+        />
+      )}
+      {dialog &&
+        dialog.kind !== "apply" &&
+        dialog.kind !== "edit" &&
+        dialog.kind !== "copy" && (
+          <AlertDialog
+            open
+            onOpenChange={(v) => {
+              if (!v && !busy) close();
+            }}
+          >
+            <AlertDialogContent className="max-h-[92dvh] overflow-y-auto">
+              <AlertDialogHeader>
+                <AlertDialogTitle>{confirmTitle}</AlertDialogTitle>
+                <AlertDialogDescription>
+                  {dialog.kind === "clear" || template
                     ? "Bestehende Trainingstermine bleiben erhalten."
                     : "Der Termin und sein Trainingsplan werden gelöscht."}
-              </AlertDialogDescription>
-            </AlertDialogHeader>
-            {dialog.kind === "apply" && (
-              <div className="grid gap-3 text-sm">
-                <RadioGroup
-                  aria-label="Aktion"
-                  value={update ? "update" : "create"}
-                  onValueChange={(v) => {
-                    setUpdate(v === "update");
-                    setSelected([]);
-                    setError("");
+                </AlertDialogDescription>
+              </AlertDialogHeader>
+              {error && <p role="alert">{error}</p>}
+              <AlertDialogFooter>
+                <AlertDialogCancel disabled={busy}>Abbrechen</AlertDialogCancel>
+                <AlertDialogAction
+                  disabled={busy}
+                  variant="destructive"
+                  onClick={(e) => {
+                    e.preventDefault();
+                    void confirm();
                   }}
                 >
-                  <label className="flex items-center gap-2">
-                    <RadioGroupItem value="create" />
-                    Termine anlegen
-                  </label>
-                  <label className="flex items-center gap-2">
-                    <RadioGroupItem value="update" />
-                    Bestehende Termine ändern
-                  </label>
-                </RadioGroup>
-                <div className="grid grid-cols-[minmax(0,1.6fr)_minmax(0,1fr)] gap-2">
-                  <label className="grid gap-1 font-bold min-w-0">
-                    Startwoche
-                    <Input
-                      type="date"
-                      min={current}
-                      max="2202-12-31"
-                      value={start}
-                      onChange={(event) => {
-                        setSelected([]);
-                        setStart(
-                          event.target.value
-                            ? weekMonday(event.target.value)
-                            : "",
-                        );
-                      }}
-                    />
-                  </label>
-                  <label className="grid gap-1 font-bold">
-                    Wochen
-                    <Input
-                      type="number"
-                      min={1}
-                      max={52}
-                      value={count || ""}
-                      onChange={(e) => {
-                        setSelected([]);
-                        setCount(Number(e.target.value));
-                      }}
-                    />
-                  </label>
-                </div>
-                {!validRange && (
-                  <p role="alert">
-                    Aktuelle oder spätere Startwoche und 1 bis 52 Wochen wählen.
-                  </p>
-                )}
-                {validRange && (
-                  <div aria-live="polite">
-                    <p>
-                      {dateLabel(start)} –{" "}
-                      {dateLabel(offsetDate(start, count * 7 - 1))}
-                    </p>
-                    {update &&
-                      differences &&
-                      (differences.revision !== dialog.revision ? (
-                        <p role="alert">
-                          Normalwoche geändert. Bitte erneut öffnen.
-                        </p>
-                      ) : (
-                        <TemplateChanges
-                          rows={differences.rows}
-                          selected={selected}
-                          onChange={setSelected}
-                        />
-                      ))}
-                    {preview &&
-                      (preview.revision !== dialog.revision ? (
-                        <p role="alert">
-                          Normalwoche geändert. Bitte erneut öffnen.
-                        </p>
-                      ) : (
-                        <>
-                          <strong>{preview.sessions} neue Termine</strong>
-                          {preview.skipped.length > 0 && (
-                            <p className="max-h-24 overflow-y-auto">
-                              Übersprungen ·{" "}
-                              {preview.skipped.map(isoWeekLabel).join(", ")}
-                            </p>
-                          )}
-                        </>
-                      ))}
-                  </div>
-                )}
-              </div>
-            )}
-            {error && <p role="alert">{error}</p>}
-            <AlertDialogFooter>
-              <AlertDialogCancel disabled={busy}>Abbrechen</AlertDialogCancel>
-              <AlertDialogAction
-                disabled={
-                  busy ||
-                  (dialog.kind === "apply" &&
-                    (update
-                      ? !changes.length ||
-                        differences?.revision !== dialog.revision
-                      : !preview?.sessions ||
-                        preview.revision !== dialog.revision))
-                }
-                variant={dialog.kind === "apply" ? "default" : "destructive"}
-                onClick={(e) => {
-                  e.preventDefault();
-                  void confirm();
-                }}
-              >
-                {dialog.kind === "apply"
-                  ? update
-                    ? changes.length === 1
-                      ? "1 Termin ändern"
-                      : changes.length + " Termine ändern"
-                    : "Termine anlegen"
-                  : "Löschen"}
-              </AlertDialogAction>
-            </AlertDialogFooter>
-          </AlertDialogContent>
-        </AlertDialog>
-      )}
+                  Löschen
+                </AlertDialogAction>
+              </AlertDialogFooter>
+            </AlertDialogContent>
+          </AlertDialog>
+        )}
       {library && (
         <Suspense fallback={<p role="status">Bibliothek wird geladen …</p>}>
           <LibraryDialog groupId={groupId} close={() => setLibrary(false)} />
@@ -603,4 +446,17 @@ export function TrainingWeek({
       )}
     </div>
   );
+}
+
+function SlotProperties({ timing: t }: { timing: Timing }) {
+  const values = [
+    t.poolMeters && t.poolMeters + "-m-Bahn",
+    t.occupancy && "Belegung " + occupancyLabels[t.occupancy].toLowerCase(),
+    t.equipment,
+    t.objective && "Ziel " + t.objective,
+    t.preferredMeters && "Teilstrecke " + t.preferredMeters + " m",
+  ].filter(Boolean);
+  return values.length ? (
+    <p className="mt-1 text-sm">{values.join(" · ")}</p>
+  ) : null;
 }

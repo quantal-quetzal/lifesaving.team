@@ -44,17 +44,29 @@ for (const width of [375, 768, 1440])
       await button("Zeitfenster").click();
       await page.getByLabel("Ort (optional)").fill("Stadtbad");
       await page.getByText("Bedingungen und Ziele").click();
+      await page.getByRole("combobox", { name: "Bahnlänge" }).click();
+      await page.getByRole("option", { name: "25 m", exact: true }).click();
+      await page.getByRole("combobox", { name: "Bahnbelegung" }).click();
+      await page.getByRole("option", { name: "Mittel" }).click();
+      await page.getByLabel("Material (kommagetrennt)").fill("Brett");
       await page.getByLabel("Trainingsziel").fill("Ausdauer");
       await page.getByLabel("Bevorzugte Teilstrecke (m)").fill("100");
       await check("conditions");
       await button("Speichern").click();
       await expect(page.getByText("Stadtbad")).toBeVisible();
+      await expect(
+        page.getByText(
+          "25-m-Bahn · Belegung mittel · Brett · Ziel Ausdauer · Teilstrecke 100 m",
+        ),
+      ).toBeVisible();
       await check("normal");
       await button("Normalwoche anwenden").click();
-      await page.getByRole("spinbutton").fill("2");
+      await page.getByRole("combobox", { name: "Zeitraum" }).click();
+      await page.getByRole("option", { name: "Eigener Zeitraum" }).click();
+      await page.getByLabel("Bis", { exact: true }).fill("2099-01-18");
       await expect(page.getByText("2 neue Termine")).toBeVisible();
       await check("apply");
-      await button("Termine anlegen").click();
+      await button("2 Termine anlegen").click();
       await expect(button("Plan schreiben")).toBeVisible();
       await check("week");
       await button("Plan schreiben").click();
@@ -131,5 +143,27 @@ for (const width of [375, 768, 1440])
       ).toBeVisible();
       await button("Nächste Woche").click();
       await expect(button("Plan schreiben")).toBeVisible();
+      await button("Saison").click();
+      for (const [menu, label] of [
+        ["Saison 2027", "Saison 2027"],
+        ["Makrozyklus 1", "Makrozyklus 1"],
+        ["GZ1", "Meso · GZ1"],
+      ]) {
+        if (menu === "Makrozyklus 1")
+          await page.getByRole("button", { name: /^Makro 1/ }).click();
+        if (menu === "GZ1")
+          await page.getByRole("button", { name: /GZ1 · Grundlagen/ }).click();
+        await button("Aktionen für " + menu)
+          .first()
+          .click();
+        await page
+          .getByRole("menuitem", { name: "Normalwoche anwenden" })
+          .click();
+        await expect(
+          page.getByRole("combobox", { name: "Zeitraum" }),
+        ).toContainText(label);
+        if (menu === "GZ1") await check("meso");
+        await button("Abbrechen").click();
+      }
     },
   );

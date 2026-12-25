@@ -99,7 +99,7 @@ export function TrainingGroupsPage({
   const groups = useQuery(api.training.listGroups, {
     organizationId: organizationId as Id<"organizations">,
     year,
-  }) as Group[] | undefined;
+  });
   const savedYears = useQuery(api.training.listYears, {
     organizationId: organizationId as Id<"organizations">,
   }) as number[] | undefined;
@@ -275,6 +275,8 @@ export function TrainingGroupsPage({
             />
           ) : (
             <TrainingPlanning
+              hasNormalWeek={group.hasNormalWeek}
+              onOpenTemplate={(date) => onWeekChange(group.id, date, true)}
               onOpenWeek={(date) => onWeekChange(group.id, date, false)}
               groupId={group.id}
               groupYear={group.year}

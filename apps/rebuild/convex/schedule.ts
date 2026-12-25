@@ -137,20 +137,42 @@ export const saveTemplate = mutation({
     });
   },
 });
-const batchArgs = { groupId, monday: v.string(), count: v.number() };
-function validateRange(monday: string, count: number) {
+const batchArgs = {
+  groupId,
+  monday: v.string(),
+  count: v.number(),
+  from: v.optional(v.string()),
+  to: v.optional(v.string()),
+};
+type Bounds = { from?: string; to?: string };
+function validateRange(
+  monday: string,
+  count: number,
+  { from = monday, to }: Bounds,
+) {
   validateMonday(monday);
-  if (!Number.isInteger(count) || count < 1 || count > 52) fail("INVALID_SLOT");
-  validateDate(offsetDate(monday, count * 7 - 1));
+  if (!Number.isInteger(count) || count < 1 || count > 104)
+    fail("INVALID_SLOT");
+  const end = to ?? offsetDate(monday, count * 7 - 1);
+  validateDate(from);
+  validateDate(end);
+  if (
+    from > end ||
+    weekMonday(from) !== monday ||
+    weekMonday(end) !== offsetDate(monday, (count - 1) * 7)
+  )
+    fail("INVALID_DATE");
+  return { from, to: end };
 }
 async function batch(
   ctx: QueryCtx,
   group: Doc<"trainingGroups">,
   monday: string,
   count: number,
+  bounds: Bounds,
 ) {
   const groupId = group._id;
-  validateRange(monday, count);
+  const { from, to } = validateRange(monday, count, bounds);
 
   const now = berlinNow(Date.now());
   const additions: { start: string; rows: ReturnType<typeof candidates> }[] =
@@ -159,7 +181,9 @@ async function batch(
   for (let i = 0; i < count; i++) {
     const start = offsetDate(monday, i * 7);
     validateMonday(start);
-    const rows = candidates(group.normalWeek ?? [], start, now);
+    const rows = candidates(group.normalWeek ?? [], start, now).filter(
+      (row) => row.date >= from && row.date <= to,
+    );
 
     if (!rows.length || (await marked(ctx, groupId, start))) {
       skipped.push(start);
@@ -183,15 +207,21 @@ async function batch(
 }
 export const previewTemplate = query({
   args: batchArgs,
-  handler: async (ctx, { groupId, monday, count }) => {
+  handler: async (ctx, { groupId, monday, count, ...bounds }) => {
     const group = await authorize(ctx, groupId);
-    const { sessions, skipped } = await batch(ctx, group, monday, count);
+    const { sessions, skipped } = await batch(
+      ctx,
+      group,
+      monday,
+      count,
+      bounds,
+    );
     return { sessions, skipped, revision: group.weekRevision ?? 0 };
   },
 });
 export const applyTemplate = mutation({
   args: { ...batchArgs, revision: v.number() },
-  handler: async (ctx, { groupId, monday, count, revision }) => {
+  handler: async (ctx, { groupId, monday, count, revision, ...bounds }) => {
     const group = await authorize(ctx, groupId);
     if (group.weekRevision !== revision || !group.normalWeek?.length)
       fail("CONFLICT");
@@ -200,6 +230,7 @@ export const applyTemplate = mutation({
       group,
       monday,
       count,
+      bounds,
     );
     for (const { start, rows } of additions) {
       await ctx.db.insert("scheduledWeeks", { groupId, monday: start });
@@ -295,17 +326,14 @@ export const savePlan = mutation({
 
 export const previewChanges = query({
   args: batchArgs,
-  handler: async (ctx, { groupId, monday, count }) => {
+  handler: async (ctx, { groupId, monday, count, ...bounds }) => {
     const group = await authorize(ctx, groupId);
-    validateRange(monday, count);
+    const { from, to } = validateRange(monday, count, bounds);
     const now = berlinNow(Date.now());
     const rows = await ctx.db
       .query("trainingSessions")
       .withIndex("by_group_date", (q) =>
-        q
-          .eq("groupId", groupId)
-          .gte("date", monday)
-          .lt("date", offsetDate(monday, count * 7)),
+        q.eq("groupId", groupId).gte("date", from).lte("date", to),
       )
       .collect();
     return {

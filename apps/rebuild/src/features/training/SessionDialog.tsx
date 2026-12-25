@@ -16,7 +16,13 @@ import {
   SelectItem,
   SelectValue,
 } from "@/components/ui/select";
-import { weekdays, scheduleError, validTiming, type Timing } from "./weekModel";
+import {
+  occupancyLabels,
+  weekdays,
+  scheduleError,
+  validTiming,
+  type Timing,
+} from "./weekModel";
 
 type Draft = Timing & { day: string };
 export function SessionDialog({
@@ -201,9 +207,15 @@ export function SessionDialog({
                       </SelectTrigger>
                       <SelectContent>
                         <SelectItem value="none">Offen</SelectItem>
-                        <SelectItem value="LOW">Gering</SelectItem>
-                        <SelectItem value="MEDIUM">Mittel</SelectItem>
-                        <SelectItem value="HIGH">Hoch</SelectItem>
+                        <SelectItem value="LOW">
+                          {occupancyLabels.LOW}
+                        </SelectItem>
+                        <SelectItem value="MEDIUM">
+                          {occupancyLabels.MEDIUM}
+                        </SelectItem>
+                        <SelectItem value="HIGH">
+                          {occupancyLabels.HIGH}
+                        </SelectItem>
                       </SelectContent>
                     </Select>
                   </div>

@@ -62,6 +62,7 @@ export const listGroups = query({
         organizationId: group.organizationId,
         name: group.name,
         year: group.year,
+        hasNormalWeek: Boolean(group.normalWeek?.length),
         memberIds: (
           await ctx.db
             .query("trainingGroupMembers")

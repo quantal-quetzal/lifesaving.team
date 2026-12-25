@@ -149,3 +149,8 @@ export function selectedChanges(rows: TransferRow[], selected: string[]) {
       : [];
   });
 }
+export const occupancyLabels = {
+  LOW: "Gering",
+  MEDIUM: "Mittel",
+  HIGH: "Hoch",
+};
