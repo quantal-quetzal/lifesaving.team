@@ -93,14 +93,32 @@ function seriesRow(row: Series, options?: { lineOffset: number; live: boolean })
 // One renderer for the editor, paper, HTML and Docs. Preserve other Markdown
 // blocks, including the layout of lists, even when they contribute distances.
 export function renderTrainingText(text: string, readings: Reading[] = [], options?: { lineOffset: number; live: boolean }) {
-  const { tokens, check, details } = analyze(text, readings);
+  return renderAnalyzed(analyze(text, readings), options);
+}
+
+export function previewTrainingText(text: string) {
+  const analysis = analyze(text);
+  return { html: renderAnalyzed(analysis), questions: analysis.check.questions };
+}
+
+function renderAnalyzed({ tokens, check, details }: ReturnType<typeof analyze>, options?: { lineOffset: number; live: boolean }) {
   const render = (from: number, to: number) => markdown.renderer.render(tokens.slice(from, to), markdown.options, {});
   if (!check.series.length) return render(0, tokens.length);
   const byLine = new Map(check.series.filter((row) => !row.reading).map((row) => [row.line, row]));
   let start = 0;
   let html = "";
   for (const [index, token] of tokens.entries()) {
-    if (token.type !== "paragraph_open" || token.level !== 0 || !token.map) continue;
+    if (token.type !== "paragraph_open" || !token.map) continue;
+    // Keep the surrounding list and its numbering. Only replace a whole
+    // unambiguous item, never a continuation or a quoted example.
+    if (token.level !== 0) {
+      const row = byLine.get(token.map[0] + 1);
+      if (row && token.map[1] === token.map[0] + 1 && tokens[index - 1]?.type === "list_item_open") {
+        html += render(start, index) + seriesRow(row, options);
+        start = index + 3;
+      }
+      continue;
+    }
     const first = token.map[0];
     const lines = tokens[index + 1]!.content.split("\n");
     if (!lines.some((_, offset) => byLine.has(first + offset + 1))) continue;

@@ -1,3 +1,4 @@
+import { seriesFields } from "./seriesFields.ts";
 import { localTerms, meterNumber, parseMeters, sumTerms, validReading } from "./interpretation.ts";
 import type { Passage, Reading, Term } from "./interpretation.ts";
 
@@ -35,14 +36,6 @@ const prefix = new RegExp(`^(?:(\\d+)\\s*[x×*]\\s*)?(?:(\\d+)\\s*[x×*]\\s*)?($
 const bareMeters = new RegExp(`^(${meterNumber})\\s*m(?:eter)?$`, "i");
 const pyramid = /^(\d+(?:\s*[,–-]\s*\d+){2,})\s*m\s*:\s*(?=.*\bpyramide\b)/i;
 const subtotal = /^(?:gesamt(?:strecke|umfang)?|insgesamt|summe|zwischensumme|total)\b|^[Σ∑=]/i;
-const unitTime = String.raw`\d+(?:[.,:]\d+)?\s*(?:min(?:uten?)?|sek(?:unden?)?\.?|s|[″"”]|[′'’]{1,2})`;
-const timingEnd = String.raw`(?=$|[\s,;]|\.(?:\s|$))`;
-const pause = new RegExp(`(?:^|[\\s,;])(?:pause|p\\.?)\\s*[:=]?\\s*(${unitTime})${timingEnd}|(?:^|[\\s,;])(${unitTime})\\s*(?:p\\.?|pause)${timingEnd}`, "i");
-const sendoff = new RegExp(`(?:^|[\\s,;])(?:@|ab(?:gang)?\\.?\\s*[:=]?|auf\\s+)(\\s*(?:\\d*:\\d{2}|${unitTime}))${timingEnd}`, "i");
-// Only recognize explicit training codes or standalone color labels; never
-// translate between intensity systems or assign a meaning to a color.
-const intensity = /(?:^|[,;]\s*)(GA\s*[12]|EB|WSA|SA|ReKom|weiß|gelb|grün|blau|rot)(?=$|\s*[,;]|\.(?:\s|$))/i;
-const zone = /(?:^|[\s,;])bz\s*[:=–-]?\s*([1-8])(?=$|[,;]|\.(?:\s|$)|\s+(?![-–/+]))/i;
 const partMeters = new RegExp(`(?<![\\d.,])(${meterNumber})\\s*m(?:eter)?\\b`, "gi");
 
 type Line = { line: number; text: string; wrapped?: boolean; alignedTotal?: boolean };
@@ -136,14 +129,21 @@ export function checkSeries(lines: Line[]): DistanceCheck {
       question("Optionaler Umfang. Strecke prüfen.", following, true);
       continue;
     }
-    if (/^\d+\s*(?:[-–]|bis)\s*\d+\s*m\b/i.test(value)) {
+    if (/^\d+\s*(?:[-–—/]|bis|oder)\s*\d+\s*m(?:eter)?\b/i.test(value)) {
       question("Variabler Umfang. Strecke prüfen.", following, true);
       continue;
     }
-    const match = prefix.exec(value);
-    const ladder = pyramid.exec(value);
+    if (/^\d+\s*(?:[-–—/]|bis|oder)\s*\d+\s*[x×*]\s*\d/i.test(value) ||
+        /^\d+\s*[x×*]\s*\d+\s*(?:[-–—/]|bis|oder)\s*\d+\s*m/i.test(value)) {
+      question("Variable Wiederholungen oder Strecke", following, true);
+      continue;
+    }
+    const normalized = value.replace(/^(\*\*|__)([^*_]+?)\1(?=\s|$|[,;:])/, "$2")
+      .replace(/^(\d+)\s*mal\s*(?=\d)/i, "$1 × ");
+    const match = prefix.exec(normalized);
+    const ladder = pyramid.exec(normalized);
     if (!match && !ladder) {
-      if (/^\d+\s*[x×*]\s*\d+(?:\s|$|[.,;:])/i.test(value) && !/^\d+\s*[x×*]\s*\d+\s*(?:s|sek|min|kg|km)\b/i.test(value)) {
+      if (/^\d+\s*[x×*]\s*\d+(?:\s|$|[.,;:])/i.test(normalized) && !/^\d+\s*[x×*]\s*\d+\s*(?:s|sek|min|kg|km)\b/i.test(normalized)) {
         question("Meterangabe fehlt oder ist unklar");
       } else if (/^\d+(?:[.,]\d+|\s+\d+)\s*m\b/i.test(value)) {
         question("Streckenangabe prüfen", index, true);
@@ -153,8 +153,8 @@ export function checkSeries(lines: Line[]): DistanceCheck {
       }
       continue;
     }
-    const written = value.slice((match ?? ladder)![0].length).trim();
-    let task = written.replace(/^[.,;:]\s*/, "");
+    const written = normalized.slice((match ?? ladder)![0].length).trim();
+    const task = written.replace(/^[.,;:]\s*/, "");
     const description = [task, continuation].filter(Boolean).join(" ");
     const rounds = Number(match?.[1] ?? 1);
     const reps = Number(match?.[2] ?? 1);
@@ -168,6 +168,11 @@ export function checkSeries(lines: Line[]): DistanceCheck {
       question("Optionaler oder variabler Umfang. Strecke prüfen.", following, true);
       continue;
     }
+    if (/(?:\b(?:oder|alternativ|wahlweise)\s*:?\s*|^\/\s*)(?:\d+\s*[x×*]\s*)?\d+(?:[.,]\d+)?\s*m(?:eter)?\b/i.test(description) ||
+        /^(?:\+|und\b)\s*\d/i.test(task) || /\boptional[.!]?$/i.test(task)) {
+      question("Alternative oder zusätzliche Strecke prüfen", following, true);
+      continue;
+    }
     if (activePause.test(description)) {
       question("Aktive Serienpause. Strecke und Anzahl der Pausen separat eintragen.", following, true);
       continue;
@@ -176,26 +181,16 @@ export function checkSeries(lines: Line[]): DistanceCheck {
       question("Mehrere Strecken in einer Zeile", following);
       continue;
     }
-    if (!count || !meters || !Number.isSafeInteger(Math.round((distance + result.total) * 100))) {
+    if (!count || !meters || distances.includes(0) || !Number.isSafeInteger(Math.round((distance + result.total) * 100))) {
       question("Anzahl und Strecke prüfen");
       continue;
     }
-    const bz = zone.exec(task);
-    const rest = pause.exec(task);
-    const departure = sendoff.exec(task);
-    const effort = intensity.exec(task);
-    task = task.replace(zone, " ").replace(pause, " ").replace(sendoff, " ").replace(intensity, " ").replace(/[,;]\s*([,;]|$)/g, "$1")
-      .replace(/[,;]\s*(?=\.(?:\s|$))/g, "").replace(/\s+\.(?=\s|$)/g, ".")
-      .trim().replace(/^[,;]+|[,;]+$/g, "").trim().replace(/^\.$/, "");
     result.total = addMeters(result.total, distance);
     sectionTotal = addMeters(sectionTotal, distance);
     const expression = ladder ? distances.map((part) => german.format(part)).join(" + ") + " m" :
       (match?.[1] && match?.[2] ? german.format(rounds) + " × " + german.format(reps) + " × " + distanceLabel(meters) : undefined);
-    result.series.push({ line, count, meters, distance, total: result.total, task,
-      zone: bz?.[1] ?? "", rest: rest?.[1] ?? rest?.[2] ?? "",
-      ...(rest ? { restNotation: rest[0].replace(/^[\s,;]+/, "") } : {}),
-      ...(departure ? { sendoff: departure[1]!.trim(), sendoffNotation: departure[0].replace(/^[\s,;]+/, "") } : {}),
-      ...(effort ? { intensity: effort[1]! } : {}), ...(expression ? { expression } : {}) });
+    result.series.push({ line, count, meters, distance, total: result.total,
+      ...seriesFields(task), ...(expression ? { expression } : {}) });
   }
   return result;
 }

@@ -917,3 +917,58 @@ test("Enter continues indentation, bullets and numbered lists at the cursor", ()
   assert.equal(apply("normaler Text").text, "normaler Text\n");
   assert.equal(apply("   abc", 1).text, " \n   abc");
 });
+
+test("series annotations are order-independent and preserve ambiguous intervals", () => {
+  for (const fields of ["BZ3 · P. 0:20 · @1:30", "20 s Pause, Belastungszone 3, Abgangszeit 1:30", "Ab 1:30; P20s; BZ-3"]) {
+    const row = checkTrainingText("4 mal 50 m Kraul, " + fields).series[0]!;
+    assert.equal(row.task, "Kraul");
+    assert.equal(row.distance, 200);
+    assert.equal(row.zone, "3");
+    assert.ok(row.rest);
+    assert.equal(row.sendoff, "1:30");
+  }
+  for(const task of ["25 m BZ2 + 25 m BZ4", "BZ3 / BZ4", "BZ 2 bis 4", "K @1:68", "P. 20 s, P. 30 s", "K @1:10 oder @1:30", "K `BZ3`", "[K BZ2](https://example.org)"]){
+    const row=checkTrainingText("4x50m "+task).series[0]!;
+    assert.equal(row.task,task);
+    assert.equal(row.zone,"");
+    assert.equal(row.rest,"");
+    assert.equal(row.sendoff,undefined);
+  }
+  assert.equal(checkTrainingText("4×50m K (BZ3, P. 15 s)").series[0]?.task,"K");
+});
+
+test("distance alternatives are open, not credited as a fixed set",()=>{
+  for(const line of ["4 × 50 m oder 25 m", "4-6 x 50 m", "4x25–50 m", "100/200 m", "50 m Sprint optional.", "4x50m alternativ 4x25m"]){
+    const result=checkTrainingText("100m ein\n"+line+"\n50m aus");
+    assert.equal(result.total,150,line);
+    assert.equal(result.questions[0]?.source,line);
+    assert.equal(result.questions[0]?.line,2);
+  }
+});
+
+test("Markdown lists render timing once and preserve original line references",()=>{
+  const text="1. **4 × 50 m** Kraul, BZ3, P. 15 s\r\n2. 100 m locker @2:00\r\n\r\n> 300m Muster";
+  const html=renderTrainingText(text,[],{lineOffset:2,live:true});
+  assert.equal(checkTrainingText(text).total,300);
+  assert.match(html,/<ol>/);
+  assert.match(html,/data-line="3".*BZ 3.*P\. 15 s/);
+  assert.match(html,/data-line="4".*@2:00/);
+  assert.equal(html.match(/coach-live-row/g)?.length,2);
+  assert.equal(html.match(/Kraul/g)?.length,1);
+});
+
+test("equivalent training notation has the same distance and running total", () => {
+  for (const sign of ["x", "X", "×", "*", " mal "]) {
+    for (const count of [1, 2, 4, 8, 16]) {
+      for (const meters of ["12,5", "12.5", "25", "50", "100"]) {
+        const line = count + sign + meters + " m Kraul, BZ 3, @1:20";
+        const expected = count * Number(meters.replace(",", "."));
+        const result = checkTrainingText("50 m ein\n" + line + "\n50 m aus");
+        assert.deepEqual(result.questions, [], line);
+        assert.equal(result.total, expected + 100, line);
+        assert.equal(result.series[1]?.total, expected + 50, line);
+        assert.equal(result.series[1]?.sendoff, "1:20", line);
+      }
+    }
+  }
+});

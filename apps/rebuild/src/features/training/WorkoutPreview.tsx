@@ -1,17 +1,8 @@
 import { useMemo } from "react";
-import {
-  renderTrainingText,
-  checkTrainingText,
-} from "../../../../../src/client/coach/markdown.ts";
+import { previewTrainingText } from "../../../../../src/client/coach/markdown.ts";
 
 export function WorkoutPreview({ text }: { text: string }) {
-  const { html, questions } = useMemo(
-    () => ({
-      html: renderTrainingText(text),
-      questions: checkTrainingText(text).questions,
-    }),
-    [text],
-  );
+  const { html, questions } = useMemo(() => previewTrainingText(text), [text]);
   return (
     <div className="min-w-0">
       <article
@@ -22,11 +13,16 @@ export function WorkoutPreview({ text }: { text: string }) {
       {questions.length > 0 && (
         <details className="mt-2 text-sm">
           <summary className="cursor-pointer font-bold">
-            {questions.length} offene Stellen zur Strecke
+            {questions.length === 1
+              ? "1 offene Strecke"
+              : questions.length + " offene Strecken"}
           </summary>
           {questions.map((q, i) => (
-            <p key={i}>
+            <p key={i} className="mt-2 [overflow-wrap:anywhere]">
               Zeile {q.line} · {q.reason}
+              <span className="block whitespace-pre-wrap text-ink-soft">
+                {q.source}
+              </span>
             </p>
           ))}
         </details>

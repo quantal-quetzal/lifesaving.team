@@ -143,7 +143,7 @@ for (const width of [375, 768, 1440])
       await expect(text).toHaveValue(/\n- $/);
       await text.pressSequentially("200 m locker");
       await text.fill(
-        "## Technik\n\n4 × 50 m Kraul, BZ3, P. 15 s\n2 × 100 m Rücken, Abgang 120 s",
+        "## Technik\n\n- **4 × 50 m** Kraul, BZ3, P. 15 s\n- 2 × 100 m Rücken, Abgang 120 s\n\n4–6 × 25 m Sprint",
       );
       await button("Vorschau").click();
       await expect(
@@ -153,6 +153,9 @@ for (const width of [375, 768, 1440])
         "P. 15 s",
         "Abgang 120 s",
       ]);
+      await expect(page.getByText("Zwischensumme · 400 m")).toBeVisible();
+      await page.getByText("1 offene Strecke").click();
+      await expect(page.getByText("Zeile 6 ·", { exact: false })).toBeVisible();
       await check("workout");
       await button("Speichern").click();
       await button("Plan lesen").click();
