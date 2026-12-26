@@ -267,3 +267,133 @@ test("Interpreter trennt Abgang und Pause und lässt Freitext sicher stehen", ()
   assert.equal(result.series[0].zone, "3");
   assert.ok(!renderTrainingText(text).includes("<script>"));
 });
+
+import { cycleContext } from "../src/features/training/library/cycleContext";
+test("Vorgaben der aktiven Saison bis zur Woche begrenzen Entwürfe", async () => {
+  const { coach, groupId } = await trainingFixture("ADMIN");
+  const args = { groupId, startDate: "2038-01-04", endDate: "2038-01-10" };
+  const save = api.training.savePlanNode;
+  const season = await coach.mutation(save, {
+    ...args,
+    parentId: null,
+    kind: "SEASON",
+    maxMeters: 1800,
+  });
+  const macro = await coach.mutation(save, {
+    ...args,
+    parentId: season,
+    kind: "MACRO",
+    maxZone: 5,
+  });
+  const meso = await coach.mutation(save, {
+    ...args,
+    parentId: macro,
+    kind: "MESO",
+    maxZone: 3,
+  });
+  const micro = await coach.mutation(save, {
+    ...args,
+    parentId: meso,
+    kind: "MICRO",
+    maxMeters: 1000,
+  });
+  const read = async () =>
+    (await coach.query(api.training.listPlanNodes, { groupId }))!;
+  const nodes = await read();
+  const cycle = cycleContext(nodes, args.startDate);
+  assert.equal(cycle.maxZone, 3);
+  assert.equal(cycle.maxMeters, 1000);
+  assert.deepEqual(cycleContext(nodes.reverse(), args.endDate), cycle);
+  assert.equal(cycleContext(nodes, "2038-01-11").maxMeters, undefined);
+  const session = {
+    date: args.startDate,
+    time: "15:00",
+    activity: "Wasser" as const,
+    minutes: 60,
+    location: "",
+  };
+  assert.ok("error" in propose(base, session, undefined, 1100, 3, cycle));
+  await assert.rejects(
+    coach.mutation(save, {
+      ...args,
+      nodeId: micro,
+      parentId: meso,
+      kind: "MICRO",
+      maxZone: 9,
+    }),
+  );
+  await coach.mutation(save, {
+    ...args,
+    nodeId: micro,
+    parentId: meso,
+    kind: "MICRO",
+    maxMeters: null,
+  });
+  assert.equal(cycleContext(await read(), args.startDate).maxMeters, 1800);
+  const root = nodes.find((n) => n.id === season)!;
+  root.events = [
+    {
+      kind: "break",
+      title: "Ausfall",
+      date: args.startDate,
+      availability: "none",
+    },
+  ];
+  assert.ok(cycleContext(nodes, args.startDate).blocked);
+  assert.ok(!cycleContext(nodes, args.endDate).blocked);
+});
+
+test("Aufbau und Materialwechsel werden in der gesamten Folge geprüft", () => {
+  const data = structuredClone(base);
+  for (const b of data.entries)
+    if (b.kind === "block") {
+      if (b.id === "technik") {
+        b.equipment = ["fins"];
+        b.setupSeconds = 15;
+      }
+      for (const v of b.variants) v.zone ??= 1;
+    }
+  const session = {
+    date: "2027-01-04",
+    time: "15:00",
+    activity: "Wasser" as const,
+    minutes: 60,
+    location: "",
+    materials: [{ id: "fins" }],
+  };
+  const result = propose(data, session, undefined, 1100, 3, {
+    maxZone: 3,
+    pace: 100,
+    changeSeconds: 30,
+  });
+  assert.ok("text" in result);
+  assert.deepEqual(
+    result.factors.map((f) => [f.name, f.share]),
+    [
+      ["Ziele", 0.6],
+      ["Organisation", 0.4],
+    ],
+  );
+  const unknown = propose(data, session, undefined, 1100, 3, { pace: 100 });
+  assert.ok("text" in unknown && unknown.unknown);
+  assert.equal(result.seconds, unknown.seconds + 60);
+  assert.equal(result.switches, 2);
+  assert.equal(result.unknown, false);
+  assert.ok(result.seconds >= 1175);
+  assert.ok(
+    "error" in
+      propose(data, session, undefined, 1100, 3, {
+        pace: 100,
+        changeSeconds: 1600,
+      }),
+  );
+  assert.ok(
+    "error" in propose(data, session, undefined, 1100, 3, { maxZone: 2 }),
+  );
+  assert.ok(
+    "error" in propose(data, session, undefined, 1100, 3, { blocked: true }),
+  );
+  assert.ok(
+    "error" in propose(base, session, undefined, 1100, 3, { maxZone: 3 }),
+  );
+});

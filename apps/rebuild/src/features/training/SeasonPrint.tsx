@@ -80,7 +80,7 @@ export function SeasonPrint({
 }) {
   const macros = nodes.filter((n) => n.kind === "MACRO");
   const longest = Math.max(1, ...macros.map(span));
-  const pages = macros.length > 4 ? 2 : 1;
+  const pages = Math.max(1, Math.ceil(macros.length / 4));
   const size = Math.ceil(macros.length / pages);
   const months = monthStarts({ start: season.startDate, end: season.endDate });
   const events = displayEvents(
@@ -144,7 +144,14 @@ export function SeasonPrint({
               </span>
             ))}
           </div>
-          <section style={{ gridTemplateRows: "repeat(" + size + ",1fr)" }}>
+          <section
+            style={{
+              gridTemplateRows: size ? "repeat(" + size + ",1fr)" : undefined,
+              gridTemplateColumns: !size
+                ? "repeat(2,minmax(0,1fr))"
+                : undefined,
+            }}
+          >
             {macros.slice(i * size, (i + 1) * size).map((m, k) => {
               const range = { start: m.startDate, end: m.endDate };
               const phases = nodes.filter((n) => n.parentId === m.id);
@@ -239,6 +246,9 @@ export function SeasonPrint({
                   · Schulferien {season.holidayState} · OpenHolidays API (ODbL)
                 </span>
               )}
+            </span>
+            <span className="sp-credit">
+              lifesaving.team - Felix Gehring, 2027
             </span>
             <b>
               {i + 1} / {pages}

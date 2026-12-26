@@ -115,6 +115,45 @@ for (const width of [375, 768, 1440])
       await check("week");
       await button("Plan schreiben").click();
       const text = page.getByRole("textbox", { name: "Trainingsplan" });
+      if (width === 375) {
+        await text.fill("50 m locker\n".repeat(90));
+        await text.press("Control+End");
+        for (const height of [335, 800, 285]) {
+          await page.evaluate((height) => {
+            Object.defineProperty(window.visualViewport, "height", {
+              configurable: true,
+              value: height,
+            });
+            window.visualViewport!.dispatchEvent(new Event("resize"));
+          }, height);
+          await text.press("a");
+          await expect
+            .poll(() =>
+              text.evaluate((el) => el.getBoundingClientRect().height),
+            )
+            .toBeGreaterThan(55);
+          for (const el of [button("Speichern"), button("Vorschau"), text]) {
+            await expect
+              .poll(() => el.evaluate((e) => e.getBoundingClientRect().bottom))
+              .toBeLessThanOrEqual(height);
+            expect(
+              await el.evaluate((e) => e.getBoundingClientRect().top),
+            ).toBeGreaterThanOrEqual(0);
+          }
+          await expect
+            .poll(() =>
+              text.evaluate(
+                (el) => el.scrollHeight - el.scrollTop - el.clientHeight,
+              ),
+            )
+            .toBeLessThan(12);
+        }
+        await check("keyboard");
+        await page.evaluate(() => {
+          Reflect.deleteProperty(window.visualViewport!, "height");
+          window.visualViewport!.dispatchEvent(new Event("resize"));
+        });
+      }
       await text.fill("## Technik");
       await button("Bausteine").click();
       await button("Beispielbibliothek").click();

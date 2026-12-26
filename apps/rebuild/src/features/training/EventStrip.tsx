@@ -28,6 +28,15 @@ const color = (e: SeasonEvent) =>
               : "#016b87";
 const shortDate = (date: string) =>
   date.slice(8) + "." + date.slice(5, 7) + ".";
+function priority(e: SeasonEvent) {
+  return (
+    (
+      { A: 8, B: 7, C: 6, D: 5, holidays: 0, holiday: 1, camp: 4 } as Partial<
+        Record<SeasonEvent["kind"], number>
+      >
+    )[e.kind] ?? 3
+  );
+}
 export function EventStrip({
   range,
   events,
@@ -75,14 +84,86 @@ export function EventStrip({
       return { e, start, end, anchor, single, label, left, width, lane };
     });
   if (!items.length) return null;
-  const row = print ? 20 : 25;
+  if (print) {
+    const labels: { left: number; right: number }[][] = [[], []];
+    // Give important captions first choice of space. All date marks survive.
+    const captionPriority = (e: SeasonEvent) =>
+      e.kind === "holiday" ? -1 : priority(e);
+    items.sort((a, b) => captionPriority(b.e) - captionPriority(a.e));
+    for (const item of items) {
+      const gap = 3 / minWidth;
+      const right = item.left + item.width;
+      item.lane = labels.findIndex((lane) =>
+        lane.every((r) => right + gap <= r.left || item.left >= r.right + gap),
+      );
+      if (item.lane >= 0) labels[item.lane]!.push({ left: item.left, right });
+    }
+    return (
+      <div
+        aria-hidden
+        className="relative"
+        style={{
+          height: 10 + 12 * labels.filter((l) => l.length).length,
+          fontSize: 10,
+          lineHeight: "12px",
+        }}
+      >
+        {items.map(({ e, label, left, width, lane, anchor }, i) =>
+          lane < 0 ? null : (
+            <span key={i} style={{ color: color(e) }}>
+              <span
+                className="absolute truncate text-center font-semibold"
+                style={{
+                  bottom: 10 + 12 * lane,
+                  left: left * 100 + "%",
+                  width: width * 100 + "%",
+                }}
+              >
+                {label}
+              </span>
+              <span
+                className="absolute"
+                style={{
+                  bottom: 5,
+                  height: lane ? 15 : 5,
+                  left: anchor * 100 + "%",
+                  borderLeft: "1px solid",
+                  opacity: 0.35,
+                }}
+              />
+            </span>
+          ),
+        )}
+        {items
+          .slice()
+          .sort((a, b) => priority(a.e) - priority(b.e))
+          .map(({ e, single, anchor, start, end }, i) => (
+            <span
+              key={i}
+              data-event={e.kind}
+              style={{
+                position: "absolute",
+                background: color(e),
+                bottom: e.kind === "holidays" ? 0 : single ? 2 : 4,
+                left: (single ? anchor : start) * 100 + "%",
+                width: single ? 7 : (end - start) * 100 + "%",
+                height: single ? 7 : 3,
+                borderRadius: single ? "50%" : 2,
+                transform: single ? "translateX(-50%)" : undefined,
+              }}
+            />
+          ))}
+      </div>
+    );
+  }
+  const row = 25;
   return (
     <div
       className="relative"
       aria-hidden
       style={{
         height: row * lanes.length + 3,
-        fontSize: print ? 10 : 12,
+        fontSize: 12,
         lineHeight: 1.2,
       }}
     >

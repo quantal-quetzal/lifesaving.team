@@ -95,6 +95,7 @@ export function TrainingPlanning({
     api.schedule.week,
     target ? { groupId: groupId as Id<"trainingGroups">, monday } : "skip",
   );
+  const [exporting, setExporting] = useState(false);
   const savePlanNode = useMutation(api.training.savePlanNode);
   const deletePlanNode = useMutation(api.training.deletePlanNode);
   const [draft, setDraft] = useState<PlanDraft | null>(null);
@@ -189,6 +190,8 @@ export function TrainingPlanning({
   function edit(node: PlanNode) {
     setDraft({
       nodeId: node.id,
+      maxMeters: node.maxMeters,
+      maxZone: node.maxZone,
       expectedUpdatedAt: node.updatedAt,
       parentId: node.parentId,
       kind: node.kind,
@@ -205,19 +208,37 @@ export function TrainingPlanning({
             Saison anlegen
           </DropdownMenuItem>
         )}
-        {(node.id !== selected?.id ||
-          node.kind === "SEASON" ||
-          node.kind === "MICRO" ||
-          available) && (
-          <DropdownMenuItem onSelect={() => edit(node)}>
-            <Pencil aria-hidden />
-            Zeitraum bearbeiten
-          </DropdownMenuItem>
-        )}
+        <DropdownMenuItem onSelect={() => edit(node)}>
+          <Pencil aria-hidden />
+          Zeitraum bearbeiten
+        </DropdownMenuItem>
         {node.kind === "SEASON" && available?.kind === "MACRO" && (
           <DropdownMenuItem onSelect={() => setDraft(available)}>
             <Plus aria-hidden />
             Makrozyklus anlegen
+          </DropdownMenuItem>
+        )}
+        {node.id === selected?.id && (
+          <DropdownMenuItem
+            disabled={exporting}
+            onSelect={async () => {
+              if (!season) return;
+              setExporting(true);
+              try {
+                const { downloadSeason } = await import("./seasonPdf");
+                await downloadSeason(
+                  groupName + " - " + labelPlanNode(season, ordered),
+                );
+              } catch {
+                toast.error(
+                  "PDF konnte nicht erstellt werden. Bitte über den Browser drucken.",
+                );
+              } finally {
+                setExporting(false);
+              }
+            }}
+          >
+            {exporting ? "PDF wird erstellt …" : "Saison als PDF"}
           </DropdownMenuItem>
         )}
         {node.id === selected?.id && (

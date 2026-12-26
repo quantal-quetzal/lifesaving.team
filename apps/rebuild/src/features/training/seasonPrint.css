@@ -18,6 +18,11 @@
   .season-print {
     display: block;
     page: seasonSheet;
+  }
+}
+.season-print {
+    text-size-adjust:none;
+    -webkit-text-size-adjust:none;
     print-color-adjust: exact;
     -webkit-print-color-adjust: exact;
     font:
@@ -205,4 +210,10 @@
     padding-top: 2mm;
     font-size: 8pt;
   }
-}
+
+.season-print section > p {font-size:9pt;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.season-print footer {font-size:7.5pt;gap:6pt}
+.sp-credit {color:#597181;white-space:nowrap;font-size:7pt}
+.sp-cycle {overflow:hidden}
+.sp-phases {min-height:12mm}
+.sp-cycle .sp-phases small {white-space:nowrap}

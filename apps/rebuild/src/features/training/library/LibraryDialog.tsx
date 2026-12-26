@@ -1,3 +1,4 @@
+import { cycleContext } from "./cycleContext";
 import { Proposal } from "./Proposal";
 import { methods } from "../catalog";
 import { useState, useMemo } from "react";
@@ -37,6 +38,12 @@ type Props = {
 };
 export default function LibraryDialog({ groupId, close, picker }: Props) {
   const context = useQuery(api.schedule.context, { groupId });
+  const nodes = useQuery(
+    api.training.listPlanNodes,
+    picker ? { groupId } : "skip",
+  );
+  const cycle =
+    picker && nodes ? cycleContext(nodes, picker.session.date) : undefined;
   const result = useQuery(api.library.read, { groupId });
   const update = useMutation(api.library.update);
   const library = useMemo(
@@ -376,10 +383,12 @@ export default function LibraryDialog({ groupId, close, picker }: Props) {
                     <Proposal
                       key={JSON.stringify([
                         result?.revision,
+                        cycle,
                         context,
                         picker.session,
                       ])}
                       bundle={library}
+                      cycle={cycle}
                       session={picker.session}
                       context={context}
                       insert={picker.insert}

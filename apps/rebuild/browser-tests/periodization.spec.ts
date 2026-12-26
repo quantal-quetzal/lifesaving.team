@@ -134,7 +134,7 @@ test("Saison als A4-Querformat", async ({ page }, info) => {
   await page.goto("/browser-tests/fixtures/periodization.html?events");
   await page.getByRole("button", { name: "Aktionen für Saison 2027" }).click();
   await expect(
-    page.getByRole("menuitem", { name: "Saison drucken" }),
+    page.getByRole("menuitem", { name: "Saison als PDF" }),
   ).toBeVisible();
   await page.keyboard.press("Escape");
   await page.emulateMedia({ media: "print" });
@@ -303,3 +303,22 @@ for (const width of [375, 768, 1440])
       });
     },
   );
+
+test("Saison-PDF vom Hochformat aus herunterladen", async ({ page }, info) => {
+  await page.setViewportSize({ width: 375, height: 720 });
+  await page.goto(
+    "/browser-tests/fixtures/periodization.html?longSeason&calendar&events",
+  );
+  await page.getByRole("button", { name: "Aktionen für Saison 2027" }).click();
+  const download = page.waitForEvent("download", { timeout: 15000 });
+  await page.getByRole("menuitem", { name: "Saison als PDF" }).click();
+  const file = info.outputPath("mobile.pdf");
+  await (await download).saveAs(file);
+  const { readFile } = await import("node:fs/promises");
+  const { PDFDocument } = await import("pdf-lib");
+  const doc = await PDFDocument.load(await readFile(file));
+  expect(doc.getPageCount()).toBe(2);
+  expect(doc.getAuthor()).toBe("lifesaving.team - Felix Gehring, 2027");
+  for (const sheet of doc.getPages())
+    expect(sheet.getWidth()).toBeGreaterThan(sheet.getHeight());
+});

@@ -153,6 +153,8 @@ export const listPlanNodes = query({
       .collect();
     return nodes.map((node) => ({
       id: node._id,
+      maxMeters: node.maxMeters,
+      maxZone: node.maxZone,
       groupId: node.groupId,
       parentId: node.parentId,
       kind: node.kind,
@@ -207,6 +209,8 @@ export const listPlanNodes = query({
 
 export const savePlanNode = mutation({
   args: {
+    maxMeters: v.optional(v.union(v.number(), v.null())),
+    maxZone: v.optional(v.union(v.number(), v.null())),
     groupId: v.id("trainingGroups"),
     nodeId: v.optional(v.id("trainingPlans")),
     expectedUpdatedAt: v.optional(v.number()),
@@ -233,6 +237,25 @@ export const savePlanNode = mutation({
     )
       planError("MICRO_MUST_BE_ISO_WEEK");
 
+    if (
+      (input.maxMeters != null &&
+        (!Number.isSafeInteger(input.maxMeters * 2) ||
+          input.maxMeters <= 0 ||
+          input.maxMeters > 1000000)) ||
+      (input.maxZone != null &&
+        (!Number.isInteger(input.maxZone) ||
+          input.maxZone < 1 ||
+          input.maxZone > 8))
+    )
+      planError("INVALID_PLAN_RANGE");
+    const limits = {
+      ...(input.maxMeters !== undefined
+        ? { maxMeters: input.maxMeters ?? undefined }
+        : {}),
+      ...(input.maxZone !== undefined
+        ? { maxZone: input.maxZone ?? undefined }
+        : {}),
+    };
     let existing;
     if (input.nodeId) {
       existing = await ctx.db.get(input.nodeId);
@@ -340,7 +363,14 @@ export const savePlanNode = mutation({
     const now = Date.now();
     if (input.nodeId) {
       await ctx.db.patch(input.nodeId, {
-        origin: "manual",
+        ...limits,
+        origin:
+          existing &&
+          existing.startDate === input.startDate &&
+          existing.endDate === input.endDate &&
+          existing.parentId === input.parentId
+            ? existing.origin
+            : "manual",
         parentId: input.parentId,
         startDate: input.startDate,
         endDate: input.endDate,
@@ -349,6 +379,7 @@ export const savePlanNode = mutation({
       return input.nodeId;
     }
     return ctx.db.insert("trainingPlans", {
+      ...limits,
       organizationId: group.organizationId,
       groupId: input.groupId,
       parentId: input.parentId,
@@ -711,6 +742,8 @@ export const clearSeasonPeriodization = mutation({
   args: { ...planRevision, events: extraEvents },
   handler: async (ctx, input) => {
     const { season, descendants } = await loadSeasonForUpdate(ctx, input);
+    if (descendants.some((n) => n.maxZone || n.maxMeters))
+      planError("FIXED_LIMIT");
     for (const node of descendants)
       await ctx.db.delete("trainingPlans", node._id);
     await ctx.db.patch("trainingPlans", season._id, {
@@ -894,8 +927,10 @@ export const saveSeasonPeriodization = mutation({
       }
     }
     for (const node of descendants)
-      if (!retained.has(node._id))
+      if (!retained.has(node._id)) {
+        if (node.maxZone || node.maxMeters) planError("FIXED_LIMIT");
         await ctx.db.delete("trainingPlans", node._id);
+      }
     return { macroCount, mesoCount, microCount, seasonEnd: generated.data.end };
   },
 });

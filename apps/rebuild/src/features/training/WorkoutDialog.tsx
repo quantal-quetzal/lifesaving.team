@@ -1,4 +1,6 @@
-import { lazy, Suspense, useState, useRef } from "react";
+import { Heading2, Bold, List } from "lucide-react";
+import getCaretCoordinates from "textarea-caret";
+import { useLayoutEffect, lazy, Suspense, useState, useRef } from "react";
 import { useMutation } from "convex/react";
 import { WorkoutPreview } from "./WorkoutPreview";
 import { toast } from "sonner";
@@ -44,6 +46,45 @@ export default function WorkoutDialog({
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   const field = useRef<HTMLTextAreaElement>(null);
+  const dialog = useRef<HTMLDivElement>(null);
+  useLayoutEffect(() => {
+    const viewport = window.visualViewport;
+    const box = dialog.current;
+    if (!viewport || !box) return;
+    function sync() {
+      if (!viewport || !box) return;
+      box.style.setProperty("--visible-height", viewport.height + "px");
+      box.style.setProperty(
+        "--visible-center",
+        viewport.offsetTop + viewport.height / 2 + "px",
+      );
+      box.dataset.compact = String(viewport.height < 520);
+    }
+    sync();
+    viewport.addEventListener("resize", sync);
+    viewport.addEventListener("scroll", sync);
+    return () => {
+      viewport.removeEventListener("resize", sync);
+      viewport.removeEventListener("scroll", sync);
+    };
+  }, []);
+  useLayoutEffect(() => {
+    const input = field.current;
+    if (!input) return;
+    const resize = new ResizeObserver(() => {
+      if (input !== document.activeElement) return;
+      const position =
+        input.selectionDirection === "backward"
+          ? input.selectionStart
+          : input.selectionEnd;
+      const { top, height } = getCaretCoordinates(input, position);
+      if (top < input.scrollTop) input.scrollTop = Math.max(0, top - 8);
+      else if (top + height + 8 > input.scrollTop + input.clientHeight)
+        input.scrollTop = top + height + 8 - input.clientHeight;
+    });
+    resize.observe(input);
+    return () => resize.disconnect();
+  }, [editing, preview]);
   function cancel() {
     if (busy) return;
     if (text !== session.plan) setConfirm("discard");
@@ -89,7 +130,11 @@ export default function WorkoutDialog({
         if (!open) cancel();
       }}
     >
-      <DialogContent className="max-h-[92dvh] overflow-y-auto p-4 sm:max-w-2xl sm:p-6">
+      <DialogContent
+        ref={dialog}
+        data-writing={editing && !preview}
+        className="workout-dialog max-h-[92dvh] overflow-y-auto p-4 sm:max-w-2xl sm:p-6"
+      >
         <DialogHeader>
           <DialogTitle>
             {session.activity} · {dateLabel(session.date)}
@@ -134,7 +179,7 @@ export default function WorkoutDialog({
           </Suspense>
         )}
         {editing && (
-          <div className="flex flex-wrap gap-1">
+          <div className="workout-tools flex flex-wrap gap-1">
             {!preview && (
               <>
                 <Button
@@ -142,21 +187,24 @@ export default function WorkoutDialog({
                   variant="outline"
                   onClick={() => insert("## ", "Abschnitt")}
                 >
-                  Überschrift
+                  <span className="workout-format">Überschrift</span>
+                  <Heading2 aria-hidden className="workout-format-icon" />
                 </Button>
                 <Button
                   size="xs"
                   variant="outline"
                   onClick={() => insert("**", "Text", "**")}
                 >
-                  Fett
+                  <span className="workout-format">Fett</span>
+                  <Bold aria-hidden className="workout-format-icon" />
                 </Button>
                 <Button
                   size="xs"
                   variant="outline"
                   onClick={() => insert("- ", "Übung")}
                 >
-                  Liste
+                  <span className="workout-format">Liste</span>
+                  <List aria-hidden className="workout-format-icon" />
                 </Button>
                 {session.activity === "Wasser" && (
                   <Button

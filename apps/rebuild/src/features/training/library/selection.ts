@@ -119,16 +119,20 @@ export function choices(
         }
         if (b.equipment.some((id) => explicit.materials?.includes(id)))
           reasons.push("Material bevorzugt");
-        if (
-          b.methods?.some((id) => prefs.some((p) => p.preferredMethod === id))
-        )
-          reasons.push("Bibliothekspräferenz");
+        const libraryPreference =
+          prefs.some((p) => p.preferredMethod) && !explicit.methods?.length
+            ? !!b.methods?.some((id) =>
+                prefs.some((p) => p.preferredMethod === id),
+              )
+            : undefined;
+        if (libraryPreference) reasons.push("Bibliothekspräferenz");
         const avoid =
           b.contents?.some((id) => explicit.avoidContents?.includes(id)) ||
           b.methods?.some((id) => explicit.avoidMethods?.includes(id));
         if (avoid) reasons.push("Eher vermeiden");
         return {
           avoid: !!avoid,
+          libraryPreference,
           ...check,
           id: b.id + "/" + v.id,
           block: b,

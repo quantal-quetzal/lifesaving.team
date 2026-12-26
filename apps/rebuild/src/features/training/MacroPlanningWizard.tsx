@@ -332,17 +332,19 @@ export function MacroPlanningWizard({
     } catch (saveError) {
       const code = saveError instanceof Error ? saveError.message : "";
       setError(
-        code.includes("SEASON_OVERLAP")
-          ? "Die berechnete Saison überschneidet sich mit einer anderen Saison der Gruppe."
-          : code.includes("PLAN_CHANGED_SINCE_OPEN")
-            ? "Die Planung wurde zwischenzeitlich geändert. Bitte erneut öffnen."
-            : code.includes("MANUAL_CYCLE_CONFLICT")
-              ? "Manuelle Zyklen schützen die bisherigen Grenzen. Zuerst die manuelle Planung prüfen."
-              : code.includes("INVALID_EVENT")
-                ? "Zeiträume und abweichende Wochen prüfen."
-                : code.includes("INVALID_PERIODIZATION")
-                  ? "Die Eingaben ergeben keine gültige Saisonplanung."
-                  : "Die Saisonplanung konnte nicht gespeichert werden.",
+        code.includes("FIXED_LIMIT")
+          ? "Zyklen mit Vorschlagsgrenzen würden entfallen. Entferne zuerst die Grenzen der betroffenen Zeiträume."
+          : code.includes("SEASON_OVERLAP")
+            ? "Die berechnete Saison überschneidet sich mit einer anderen Saison der Gruppe."
+            : code.includes("PLAN_CHANGED_SINCE_OPEN")
+              ? "Die Planung wurde zwischenzeitlich geändert. Bitte erneut öffnen."
+              : code.includes("MANUAL_CYCLE_CONFLICT")
+                ? "Manuelle Zyklen schützen die bisherigen Grenzen. Zuerst die manuelle Planung prüfen."
+                : code.includes("INVALID_EVENT")
+                  ? "Zeiträume und abweichende Wochen prüfen."
+                  : code.includes("INVALID_PERIODIZATION")
+                    ? "Die Eingaben ergeben keine gültige Saisonplanung."
+                    : "Die Saisonplanung konnte nicht gespeichert werden.",
       );
     } finally {
       setSaving(false);

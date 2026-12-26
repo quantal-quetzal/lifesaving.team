@@ -1,3 +1,4 @@
+import { duration, changed, scoreSequence, type Limits } from "./sequence";
 import { checkTrainingText } from "../../../../../../src/client/coach/markdown.ts";
 import type { Entry } from "./contract";
 import { resolveTrainingContext } from "../trainingContext";
@@ -27,7 +28,21 @@ export function propose(
   context: Parameters<typeof choices>[2],
   target: number,
   zone?: number,
+  limits: Limits = {},
 ) {
+  if (limits.blocked)
+    return {
+      error:
+        "Kein Vorschlag für diesen Tag. Trainingsausfall oder widersprüchliche Wochenvorgaben.",
+    };
+  if (limits.maxMeters && target > limits.maxMeters)
+    return {
+      error:
+        "Der Umfang überschreitet die Vorgabe von " + limits.maxMeters + " m.",
+    };
+  if (limits.maxZone && zone && zone > limits.maxZone)
+    return { error: "Die Zielzone überschreitet BZ " + limits.maxZone + "." };
+
   const resolved = resolveTrainingContext(
     session,
     context?.venues,
@@ -36,7 +51,11 @@ export function propose(
   const options = choices(bundle, session, context);
   const groups = new Map<string, Option[]>();
   for (const o of options) {
-    if (o.conflicts.length) continue;
+    if (
+      o.conflicts.length ||
+      (limits.maxZone && (!o.variant.zone || o.variant.zone > limits.maxZone))
+    )
+      continue;
     const list = groups.get(o.block.id) ?? [];
     list.push(o);
     groups.set(o.block.id, list);
@@ -46,7 +65,13 @@ export function propose(
       (e): e is Extract<Entry, { kind: "structure" }> => e.kind === "structure",
     )
     .sort((a, b) => (a.id < b.id ? -1 : 1));
-  let best: (Candidate & { text: string; title: string }) | undefined;
+  let best:
+    | (Candidate & {
+        text: string;
+        title: string;
+        factors: ReturnType<typeof scoreSequence>["factors"];
+      })
+    | undefined;
   let budget = 50000;
   const limit = session.minutes * 60;
   for (const template of templates) {
@@ -72,37 +97,27 @@ export function propose(
               error: "Suchgrenze erreicht. Bitte die Bibliothek eingrenzen.",
             };
           const meters = partial.meters + o.meters;
-          const v = o.variant;
-          const seconds =
-            partial.seconds +
-            (o.seconds ??
-              (v.repetitions - 1) *
-                (v.sendoffSeconds ??
-                  (v.swimSeconds ?? 0) + (v.restSeconds ?? 0)) +
-                (v.swimSeconds ?? 0) +
-                (o.block.setupSeconds ?? 0));
+          if (meters > target) continue;
+          const change = changed(partial.rows.at(-1), o);
+          const timing = duration(o, change, limits);
+          const seconds = partial.seconds + timing.seconds;
+          const unknown = partial.unknown || timing.unknown;
           if (
-            meters > target ||
+            timing.impossible ||
             seconds > limit ||
-            (seconds === limit && (partial.unknown || o.seconds === null))
+            (seconds === limit && unknown)
           )
             continue;
-          const prev = partial.rows.at(-1)?.block.equipment;
-          const change =
-            !!prev &&
-            (prev.length !== o.block.equipment.length ||
-              prev.some((x) => !o.block.equipment.includes(x)));
-          const score =
-            partial.score +
-            (zone && v.zone === zone ? o.meters : 0) +
-            (o.avoid ? -1 : o.reasons.length);
+          const rows = [...partial.rows, o];
+          const switches = partial.switches + Number(change);
           next.push({
-            rows: [...partial.rows, o],
+            rows,
             meters,
             seconds,
-            unknown: partial.unknown || o.seconds === null,
-            score,
-            switches: partial.switches + Number(change),
+            unknown,
+            switches,
+            score: scoreSequence(rows, switches, resolved, zone, limits.weights)
+              .score,
             key: partial.key + "|" + o.id,
           });
         }
@@ -124,15 +139,31 @@ export function propose(
         .join("\n\n");
       if (text.length > 19998) continue;
       const check = checkTrainingText(text);
-      let minimumTime = 0;
-      for (const { variant: v, block } of candidate.rows) {
+      let minimumTime = 0,
+        transitions = 0;
+      for (const [index, { variant: v, block }] of candidate.rows.entries()) {
+        const swim =
+          v.swimSeconds ??
+          (limits.pace ? Math.ceil((v.meters * limits.pace) / 100) : 0);
         minimumTime +=
           (block.setupSeconds ?? 0) +
-          (v.swimSeconds ?? 0) +
+          swim +
           (v.repetitions - 1) *
-            (v.sendoffSeconds ?? (v.swimSeconds ?? 0) + (v.restSeconds ?? 0));
+            (v.sendoffSeconds ?? swim + (v.restSeconds ?? 0));
+        if (
+          index &&
+          [...candidate.rows[index - 1].block.equipment].sort().join(",") !==
+            [...block.equipment].sort().join(",")
+        )
+          transitions++;
       }
-      if (minimumTime > limit || minimumTime !== candidate.seconds) continue;
+      minimumTime += transitions * (limits.changeSeconds ?? 0);
+      if (
+        minimumTime > limit ||
+        minimumTime !== candidate.seconds ||
+        transitions !== candidate.switches
+      )
+        continue;
       if (
         check.questions.length ||
         check.total !== target ||
@@ -141,6 +172,7 @@ export function propose(
           const o = candidate.rows[index];
           return (
             o.block.id !== ids[index] ||
+            (limits.maxZone && (!r.zone || Number(r.zone) > limits.maxZone)) ||
             r.distance !== estimate(o.variant, 0).meters ||
             r.zone !== String(o.variant.zone ?? "") ||
             r.rest !==
@@ -156,14 +188,28 @@ export function propose(
       )
         continue;
       if (zone && !check.series.some((r) => Number(r.zone) === zone)) continue;
-      best = { ...candidate, text, title: template.title };
+      best = {
+        ...candidate,
+        text,
+        title: template.title,
+        factors: scoreSequence(
+          candidate.rows,
+          candidate.switches,
+          resolved,
+          zone,
+          limits.weights,
+        ).factors,
+      };
       break;
     }
   }
   return (
     best ?? {
-      error:
-        "Kein geprüfter Entwurf für diese Strecke. Prüfe Struktur, Varianten, Material und Zeitfenster.",
+      error: limits.maxZone
+        ? "Kein passender Entwurf. Jede Serie braucht eine bekannte Zone bis BZ " +
+          limits.maxZone +
+          "."
+        : "Kein geprüfter Entwurf für diese Strecke. Prüfe Struktur, Varianten, Material und Zeitfenster.",
     }
   );
 }

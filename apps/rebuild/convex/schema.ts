@@ -219,6 +219,8 @@ export default defineSchema({
     .index("by_group_and_athlete", ["groupId", "athleteId"])
     .index("by_organization_and_athlete", ["organizationId", "athleteId"]),
   trainingPlans: defineTable({
+    maxMeters: v.optional(v.number()),
+    maxZone: v.optional(v.number()),
     events: extraEvents,
     holidayState: v.optional(holidayState),
     publicHolidayState: v.optional(holidayState),
