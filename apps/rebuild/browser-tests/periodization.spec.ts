@@ -247,12 +247,36 @@ for (const width of [375, 768, 1440])
       );
       const button = (name: string) =>
         page.getByRole("button", { name, exact: true });
+      const summary = page
+        .locator("summary")
+        .filter({ hasText: "Termine und Zeiträume" });
+      await expect(summary).toBeVisible();
+      const strip = page.locator("[data-event-strip]").first();
+      await expect(strip).toHaveCSS("height", "40px");
+      expect(
+        await strip.evaluate((el) => el.getBoundingClientRect().right),
+      ).toBeLessThanOrEqual(width);
+      const tops = await strip
+        .locator("button")
+        .evaluateAll((buttons) =>
+          buttons.map((b) => b.getBoundingClientRect().top),
+        );
+      expect(new Set(tops).size).toBe(1);
+      const trigger = strip.getByRole("button", { name: /Osterferien/ });
+      await trigger.press("Enter");
       await expect(
-        page.getByText("Osterferien", { exact: true }).first(),
-      ).toBeVisible();
+        page.getByRole("dialog", { name: "Termindetails" }),
+      ).toContainText("Osterferien");
+      await page.keyboard.press("Escape");
+      await expect(trigger).toBeFocused();
+      await summary.click();
       await expect(
-        page.getByText("Fronleichnam", { exact: true }).first(),
+        page
+          .locator("details[open] strong")
+          .filter({ hasText: "Fronleichnam" })
+          .first(),
       ).toBeVisible();
+      await summary.click();
       expect(
         await page.evaluate(() => document.documentElement.scrollWidth),
       ).toBeLessThanOrEqual(width);

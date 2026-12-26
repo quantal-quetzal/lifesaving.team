@@ -491,7 +491,7 @@ export function MacroPlanningWizard({
                 </span>
               </div>
               <ContentPanel padded={false} className="divide-y divide-ink/15">
-                <EventList events={display} />
+                <EventList compact events={display} />
                 {preview.macrocycles.map((macro, i) => (
                   <CycleTimeline
                     key={macro.highlight}

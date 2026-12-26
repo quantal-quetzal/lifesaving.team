@@ -70,7 +70,10 @@ export function PlanningTimeline({
     );
   return (
     <div className="divide-y divide-ink/15">
-      <EventList events={events} />
+      <EventList
+        compact={children.some((n) => n.kind === "MACRO")}
+        events={events}
+      />
       {selected.kind === "SEASON" && (
         <EventNotices
           feedback={

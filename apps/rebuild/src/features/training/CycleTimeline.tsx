@@ -50,25 +50,27 @@ export function CycleTimeline({
   const months = monthStarts(range);
   const heading = (
     <>
-      <span className="flex flex-wrap items-center gap-x-2 gap-y-1">
-        <span className="text-xs font-bold text-ink-soft">Makro {number}</span>
-        <strong className="min-w-0 [overflow-wrap:anywhere]">
+      <span className="flex min-w-0 items-center gap-2">
+        <span className="shrink-0 text-xs font-bold text-ink-soft">
+          Makro {number}
+        </span>
+        <strong className="min-w-0 truncate" title={title}>
           {title || (highlight ? "Hauptwettkampf" : "")}
         </strong>
         {highlight && (
-          <span className="inline-flex items-center gap-1 text-sm font-bold">
+          <span className="inline-flex shrink-0 items-center gap-1 text-xs font-bold">
             <Flag className="size-3.5 fill-coral" aria-hidden />
             {dateLabel(highlight)}
           </span>
         )}
       </span>
-      <span className="mt-1 block text-xs text-ink-soft sm:text-sm">
+      <span className="block truncate text-xs text-ink-soft">
         {dateLabel(range.start)} – {dateLabel(range.end)} · {duration(range)}
       </span>
     </>
   );
   return (
-    <article className="min-w-0 space-y-3 p-4 sm:p-5">
+    <article className="min-w-0 space-y-1 px-3 py-3 sm:px-4">
       <div className="flex items-center gap-1">
         {open ? (
           <button
@@ -86,12 +88,12 @@ export function CycleTimeline({
       </div>
       {phases.length > 0 && (
         <div className="max-w-full overflow-x-auto pb-1">
-          <div style={{ minWidth: (longest / 7) * 39 }}>
+          <div style={{ minWidth: (longest / 7) * 19 }}>
             <div style={{ width: (100 * days(range)) / longest + "%" }}>
               <EventStrip
                 range={range}
                 events={events}
-                minWidth={(days(range) * 39) / 7}
+                minWidth={(days(range) * 19) / 7}
               />
               <div className="relative h-5 text-[11px] text-ink-soft">
                 {months.map((date, i) => (
@@ -123,7 +125,7 @@ export function CycleTimeline({
                     dateLabel(p.end);
                   const props = {
                     className:
-                      "absolute h-full border-r border-white overflow-hidden whitespace-nowrap py-1.5 text-center text-xs " +
+                      "absolute @container h-full border-r border-white truncate py-1.5 text-center text-xs " +
                       (p.type ? colors[p.type] : "bg-paper"),
                     style: {
                       left: offset(p.start),
@@ -133,8 +135,13 @@ export function CycleTimeline({
                   };
                   const content = (
                     <>
-                      <strong className="block">{text}</strong>
-                      {duration(p).replace(/ Wochen?$/, " Wo.")}
+                      <strong className="block truncate">{text}</strong>
+                      <span className="@[38px]:hidden">
+                        {duration(p).replace(/ (W|T).*$/, "$1")}
+                      </span>
+                      <span className="hidden @[38px]:inline">
+                        {duration(p).replace(/ Wochen?$/, " Wo.")}
+                      </span>
                     </>
                   );
                   return p.open ? (
