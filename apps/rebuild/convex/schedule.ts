@@ -22,6 +22,7 @@ import {
 import type { Doc, Id } from "./_generated/dataModel";
 import { organizationMaterials, verifyIds, stockIds } from "./lib/materials";
 import {
+  normalizeRequiredName,
   requireOrganizationAdmin,
   requireMembership,
 } from "./lib/authorization";
@@ -188,7 +189,12 @@ export const saveTemplate = mutation({
         JSON.stringify(group.normalWeek?.find((slot) => slot.id === s.id)) !==
         JSON.stringify(s)
       )
-        await verifyResources(ctx, group, s);
+        await verifyResources(
+          ctx,
+          group,
+          s,
+          group.normalWeek?.find((slot) => slot.id === s.id)?.trainerId,
+        );
       if (
         !s.id ||
         s.id.length > 64 ||
@@ -409,10 +415,11 @@ export const saveSession = mutation({
   },
   handler: async (ctx, { groupId, existing, date, ...fields }) => {
     const group = await authorize(ctx, groupId);
-    await verifyResources(ctx, group, fields);
+
     validateDate(date);
     if (!validTiming(fields)) fail("INVALID_SLOT");
     const row = existing ? await current(ctx, { groupId, ...existing }) : null;
+    await verifyResources(ctx, group, fields, row?.trainerId);
     const { catalog } = await organizationMaterials(
       ctx,
       group.organizationId,
@@ -440,6 +447,7 @@ export const saveSession = mutation({
         ...fields,
         poolMeters: fields.poolMeters,
         poolUnknown: fields.poolUnknown,
+        trainerId: fields.trainerId,
         venueId: fields.venueId,
         materials: fields.materials,
         targets: fields.targets,
@@ -472,11 +480,19 @@ export const deleteSession = mutation({
 export const savePlan = mutation({
   args: { ...identity, plan: v.string() },
   handler: async (ctx, input) => {
-    await authorize(ctx, input.groupId);
+    const group = await authorize(ctx, input.groupId);
     const row = await current(ctx, input);
+    const plan = input.plan.trimEnd();
+    const { userId } = await requireMembership(ctx, group.organizationId);
     if (input.plan.length > 20000) fail("PLAN_TOO_LONG");
     await ctx.db.patch("trainingSessions", row._id, {
-      plan: input.plan.trimEnd(),
+      plan,
+      planAuthorId: plan ? (row.plan ? row.planAuthorId : userId) : undefined,
+      planEditorId: plan
+        ? plan === row.plan
+          ? row.planEditorId
+          : userId
+        : undefined,
       revision: row.revision + 1,
     });
   },
@@ -555,7 +571,12 @@ export const applyChanges = mutation({
       if (input.fields.includes("location")) patch.venueId = undefined;
       if (input.fields.includes("poolMeters")) patch.poolUnknown = undefined;
       if (input.fields.includes("poolUnknown")) patch.poolMeters = undefined;
-      await verifyResources(ctx, group, { ...row, ...patch } as Timing);
+      await verifyResources(
+        ctx,
+        group,
+        { ...row, ...patch } as Timing,
+        row.trainerId,
+      );
       if (input.fields.length)
         await ctx.db.patch("trainingSessions", row._id, {
           ...patch,
@@ -589,6 +610,10 @@ export const context = query({
       group.hiddenMaterials,
     );
     return {
+      trainers: await roster(ctx, group.organizationId),
+      leadTrainerId: group.leadTrainerId,
+      currentUserId: (await requireMembership(ctx, group.organizationId))
+        .userId,
       venues,
       catalog,
       hidden: group.hiddenMaterials ?? [],
@@ -761,7 +786,14 @@ async function calendarFor(ctx: QueryCtx, group: Doc<"trainingGroups">) {
       q.eq("groupId", group._id).eq("parentId", null),
     )
     .collect();
+  const availableTrainers = new Set(
+    (await roster(ctx, group.organizationId))
+      .filter((t) => !t.archived)
+      .map((t) => t._id),
+  );
   const active = (slot: NonNullable<typeof group.normalWeek>[number]) => {
+    if (slot.trainerId && !availableTrainers.has(slot.trainerId))
+      slot = { ...slot, trainerId: undefined };
     if (slot.materials === undefined && slot.equipment) {
       const equipment = slot.equipment
         .split(",")
@@ -857,5 +889,155 @@ export const proposalHistory = query({
           }),
         ),
     };
+  },
+});
+
+async function roster(ctx: QueryCtx, organizationId: Id<"organizations">) {
+  const people = await ctx.db
+    .query("trainers")
+    .withIndex("by_org", (q) => q.eq("organizationId", organizationId))
+    .collect();
+  return people.sort(
+    (a, b) =>
+      a.lastName.localeCompare(b.lastName, "de") ||
+      a.firstName.localeCompare(b.firstName, "de"),
+  );
+}
+export const trainers = query({
+  args: { organizationId: v.id("organizations") },
+  handler: async (ctx, { organizationId }) => {
+    await requireMembership(ctx, organizationId);
+    return roster(ctx, organizationId);
+  },
+});
+export const saveTrainer = mutation({
+  args: {
+    organizationId: v.id("organizations"),
+    id: v.optional(v.id("trainers")),
+    firstName: v.string(),
+    lastName: v.string(),
+    userId: v.optional(v.id("users")),
+    archived: v.boolean(),
+    revision: v.number(),
+  },
+  handler: async (ctx, input) => {
+    const { organizationId, id, userId, archived, revision } = input;
+    await requireOrganizationAdmin(ctx, organizationId);
+    const old = id ? await ctx.db.get("trainers", id) : null;
+    if (
+      id
+        ? old?.organizationId !== organizationId || old.revision !== revision
+        : revision !== 0 || archived
+    )
+      fail("CONFLICT");
+    const firstName = normalizeRequiredName(input.firstName),
+      lastName = normalizeRequiredName(input.lastName);
+    if (!firstName || !lastName) fail("INVALID_NAME");
+    if (userId) {
+      const member = await ctx.db
+        .query("memberships")
+        .withIndex("by_organization_and_user", (q) =>
+          q.eq("organizationId", organizationId).eq("userId", userId),
+        )
+        .unique();
+      if (!member) fail("INVALID_MEMBER");
+      if (
+        (await roster(ctx, organizationId)).some(
+          (p) => p._id !== id && p.userId === userId,
+        )
+      )
+        fail("TRAINER_LINKED");
+    }
+    const fields = {
+      organizationId,
+      firstName,
+      lastName,
+      userId,
+      archived,
+      revision: revision + 1,
+    };
+    if (!id) return ctx.db.insert("trainers", fields);
+    if (old?.archived !== archived) {
+      for await (const group of ctx.db
+        .query("trainingGroups")
+        .withIndex("by_organization_and_name", (q) =>
+          q.eq("organizationId", organizationId),
+        )) {
+        const remove = archived && group.trainerIds?.includes(id);
+        const affected =
+          group.normalWeek?.some((s) => s.trainerId === id) ||
+          (
+            await ctx.db
+              .query("trainingPlans")
+              .withIndex("by_group_and_parent", (q) =>
+                q.eq("groupId", group._id).eq("parentId", null),
+              )
+              .collect()
+          ).some((p) =>
+            p.events?.some((e) => e.week?.some((s) => s.trainerId === id)),
+          );
+        if (remove || affected)
+          await ctx.db.patch("trainingGroups", group._id, {
+            ...(remove
+              ? {
+                  trainerIds: group.trainerIds?.filter((t) => t !== id),
+                  leadTrainerId:
+                    group.leadTrainerId === id
+                      ? undefined
+                      : group.leadTrainerId,
+                }
+              : {}),
+            ...(affected
+              ? { weekRevision: (group.weekRevision ?? 0) + 1 }
+              : {}),
+          });
+      }
+    }
+    await ctx.db.patch("trainers", id, fields);
+    return id;
+  },
+});
+export const deleteTrainer = mutation({
+  args: {
+    organizationId: v.id("organizations"),
+    id: v.id("trainers"),
+    revision: v.number(),
+  },
+  handler: async (ctx, { organizationId, id, revision }) => {
+    await requireOrganizationAdmin(ctx, organizationId);
+    const person = await ctx.db.get("trainers", id);
+    if (
+      !person?.archived ||
+      person.organizationId !== organizationId ||
+      person.revision !== revision
+    )
+      fail("CONFLICT");
+    if (
+      await ctx.db
+        .query("trainingSessions")
+        .withIndex("by_trainer", (q) => q.eq("trainerId", id))
+        .first()
+    )
+      fail("TRAINER_USED");
+    for await (const g of ctx.db
+      .query("trainingGroups")
+      .withIndex("by_organization_and_name", (q) =>
+        q.eq("organizationId", organizationId),
+      )) {
+      if (
+        g.trainerIds?.includes(id) ||
+        g.normalWeek?.some((s) => s.trainerId === id)
+      )
+        fail("TRAINER_USED");
+      for await (const p of ctx.db
+        .query("trainingPlans")
+        .withIndex("by_group_and_parent", (q) =>
+          q.eq("groupId", g._id).eq("parentId", null),
+        )) {
+        if (p.events?.some((e) => e.week?.some((s) => s.trainerId === id)))
+          fail("TRAINER_USED");
+      }
+    }
+    await ctx.db.delete("trainers", id);
   },
 });

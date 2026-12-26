@@ -20,6 +20,7 @@ for (const width of [375, 768, 1440])
           return [
             "library:read",
             "schedule:week",
+            "schedule:trainers",
             "schedule:context",
             "schedule:proposalHistory",
             "schedule:organizationResources",
@@ -48,6 +49,11 @@ for (const width of [375, 768, 1440])
         await page.getByRole("combobox", { name, exact: true }).click();
         await page.getByRole("option", { name: option, exact: true }).click();
       };
+      await button("Trainer").click();
+      await page.getByLabel("Vorname").fill("Kim");
+      await page.getByLabel("Nachname").fill("Seidel");
+      await button("Speichern").click();
+      await expect(button("Kim Seidel")).toBeVisible();
       await button("Material").click();
       await page.getByLabel("Bezeichnung").fill("Flipeggs");
       await button("Speichern").click();
@@ -66,6 +72,17 @@ for (const width of [375, 768, 1440])
       await expect(page.getByText("Stadtbad")).toBeVisible();
       await check("organization");
       await page.goto("/browser-tests/fixtures/periodization.html");
+      await button("Aktionen für Wettkampfteam").click();
+      await page
+        .getByRole("menuitem", { name: "Bearbeiten", exact: true })
+        .click();
+      const trainer = page.getByRole("checkbox", { name: "Kim Seidel" });
+      await trainer.press("Space");
+      await expect(trainer).toBeFocused();
+      await choose("Gruppenleitung", "Kim Seidel");
+      await check("team");
+      await page.keyboard.press("Escape");
+      await expect(page.getByRole("dialog")).toHaveCount(0);
       await button("Training").click();
       await page.getByLabel("Woche wählen").fill("2099-01-05");
       await button("Normalwoche").click();
@@ -79,6 +96,7 @@ for (const width of [375, 768, 1440])
       await button("Speichern").click();
       await button("Zeitfenster").click();
 
+      await choose("Trainingsleitung", "Kim Seidel");
       await choose("Trainingsstätte", "Stadtbad");
       await page.getByText("Verfügbare Ressourcen").click();
       await choose("Bahnbelegung", "Mittel");
@@ -114,6 +132,7 @@ for (const width of [375, 768, 1440])
       await button("2 Termine anlegen").click();
       await expect(button("Plan schreiben")).toBeVisible();
       await check("week");
+      await expect(page.getByText(/Kim Seidel/).first()).toBeVisible();
       await button("Plan schreiben").click();
       const text = page.getByRole("textbox", { name: "Trainingsplan" });
       if (width === 375) {

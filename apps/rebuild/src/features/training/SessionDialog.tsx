@@ -1,3 +1,4 @@
+import type { Trainer } from "../organizations/trainers";
 import { FocusFields, StockFields, PickOne, Lanes } from "./ResourceFields";
 import type { Preferences, Venue } from "./trainingContext";
 import type { MaterialCatalog } from "./catalog";
@@ -28,7 +29,9 @@ import {
 } from "./weekModel";
 
 type Draft = Timing & { day: string };
+import { TrainerSelect } from "../organizations/TrainerSelect";
 export function SessionDialog({
+  trainers,
   initial,
   catalog,
   venues,
@@ -39,6 +42,7 @@ export function SessionDialog({
   close,
   save,
 }: {
+  trainers: Trainer[];
   initial: Draft;
   catalog: MaterialCatalog;
   venues: Venue[];
@@ -172,6 +176,11 @@ export function SessionDialog({
               </SelectContent>
             </Select>
           </div>
+          <TrainerSelect
+            people={trainers}
+            value={draft.trainerId}
+            change={(trainerId) => set({ ...draft, trainerId })}
+          />
           <div className="grid gap-1">
             <PickOne
               label="Trainingsstätte"

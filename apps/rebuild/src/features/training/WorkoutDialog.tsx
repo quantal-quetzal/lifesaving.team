@@ -31,10 +31,12 @@ import { applyMarkdownEdit, continueMarkdownLine } from "./markdownEditing";
 
 const Proposal = lazy(() => import("./library/Proposal"));
 export default function WorkoutDialog({
+  details,
   session,
   close,
 }: {
   session: Session;
+  details?: string;
   close: () => void;
 }) {
   const save = useMutation(api.schedule.savePlan);
@@ -146,6 +148,9 @@ export default function WorkoutDialog({
           <DialogDescription>
             {session.time} Uhr · {session.minutes} Min.{" "}
             {session.location && " · " + session.location}
+            {details && (
+              <span className="block [overflow-wrap:anywhere]">{details}</span>
+            )}
           </DialogDescription>
         </DialogHeader>
         {suggesting ? (

@@ -41,6 +41,7 @@ export const venueFields = {
 };
 
 export const timing = {
+  trainerId: v.optional(v.id("trainers")),
   time: v.string(),
   minutes: v.number(),
   activity: v.union(

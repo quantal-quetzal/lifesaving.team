@@ -60,6 +60,7 @@ function SpecialWeek({
       )}
       {editing && context && (
         <SessionDialog
+          trainers={context.trainers}
           template
           special
           catalog={context.catalog}
@@ -67,6 +68,7 @@ function SpecialWeek({
           initial={
             editing === "new"
               ? {
+                  trainerId: context.leadTrainerId,
                   day: "1",
                   minutes: 60,
                   time: "18:00",

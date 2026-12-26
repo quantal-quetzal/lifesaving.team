@@ -48,6 +48,7 @@ import {
   type Slot,
   type Timing,
 } from "./weekModel";
+import { trainerName } from "../organizations/trainers";
 import { SessionDialog } from "./SessionDialog";
 
 const WorkoutDialog = lazy(() => import("./WorkoutDialog"));
@@ -99,6 +100,19 @@ export function TrainingWeek({
   const [error, setError] = useState("");
   const current = weekMonday(now.date);
   if (!data || !context) return <p role="status">Woche wird geladen …</p>;
+  const trainer = (id?: Session["trainerId"]) => {
+    const p = context.trainers.find((t) => t._id === id);
+    return p && trainerName(p);
+  };
+  const author = (id: Session["planAuthorId"]) => {
+    if (!id) return;
+    const p = context.trainers.find((t) => t.userId === id);
+    return p
+      ? trainerName(p)
+      : id === context.currentUserId
+        ? "Du"
+        : "Mitglied " + id.slice(-6);
+  };
   const names = materialLabels(context.catalog);
   const rows: Row[] = template
     ? [...data.slots].sort(
@@ -328,6 +342,9 @@ export function TrainingWeek({
                     </div>
                     <div className="min-w-0 [overflow-wrap:anywhere]">
                       <strong>{row.activity}</strong>
+                      {row.trainerId && (
+                        <span> · {trainer(row.trainerId)}</span>
+                      )}
                       <p className="text-ink-soft">
                         {resolved.constraints.location}
                       </p>
@@ -399,6 +416,7 @@ export function TrainingWeek({
         )}
       {dialog && (dialog.kind === "edit" || dialog.kind === "copy") && (
         <SessionDialog
+          trainers={context.trainers}
           catalog={context.catalog}
           venues={context.venues}
           preferences={
@@ -412,6 +430,7 @@ export function TrainingWeek({
             location: item?.location ?? defaults.location,
             minutes: item?.minutes ?? defaults.minutes,
             time: item?.time ?? defaults.time,
+            trainerId: item ? item.trainerId : context.leadTrainerId,
             venueId: item?.venueId,
             materials: item?.materials,
             lanes: item?.lanes,
@@ -511,7 +530,19 @@ export function TrainingWeek({
       )}
       {plan && (
         <Suspense fallback={<p role="status">Plan wird geladen …</p>}>
-          <WorkoutDialog session={plan} close={() => setPlan(null)} />
+          <WorkoutDialog
+            details={[
+              trainer(plan.trainerId),
+              plan.planAuthorId && "Plan von " + author(plan.planAuthorId),
+              plan.planEditorId &&
+                plan.planEditorId !== plan.planAuthorId &&
+                "Bearbeitet von " + author(plan.planEditorId),
+            ]
+              .filter(Boolean)
+              .join(" · ")}
+            session={plan}
+            close={() => setPlan(null)}
+          />
         </Suspense>
       )}
     </div>

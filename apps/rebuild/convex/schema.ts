@@ -185,7 +185,17 @@ export default defineSchema({
     revision: v.number(),
     bundle: v.string(),
   }).index("by_group_coach", ["groupId", "coachId"]),
+  trainers: defineTable({
+    organizationId: v.id("organizations"),
+    firstName: v.string(),
+    lastName: v.string(),
+    userId: v.optional(v.id("users")),
+    archived: v.boolean(),
+    revision: v.number(),
+  }).index("by_org", ["organizationId"]),
   trainingSessions: defineTable({
+    planAuthorId: v.optional(v.id("users")),
+    planEditorId: v.optional(v.id("users")),
     groupId: v.id("trainingGroups"),
     date: v.string(),
     ...timing,
@@ -194,6 +204,7 @@ export default defineSchema({
     sourceSlot: v.optional(v.string()),
   })
     .index("by_group_date", ["groupId", "date", "time"])
+    .index("by_trainer", ["trainerId"])
     .index("by_venue", ["venueId"]),
   // Keep a marker even when a coach deliberately removes the last session.
   scheduledWeeks: defineTable({
@@ -201,6 +212,8 @@ export default defineSchema({
     monday: v.string(),
   }).index("by_group_week", ["groupId", "monday"]),
   trainingGroups: defineTable({
+    trainerIds: v.optional(v.array(v.id("trainers"))),
+    leadTrainerId: v.optional(v.id("trainers")),
     hiddenMaterials: v.optional(v.array(v.string())),
     normalWeek: v.optional(v.array(slot)),
     weekRevision: v.optional(v.number()),

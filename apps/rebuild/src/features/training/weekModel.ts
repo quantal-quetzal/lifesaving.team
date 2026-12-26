@@ -85,6 +85,8 @@ export function scheduleError(error: unknown) {
     return "Bahnen oder Material prüfen. Zusätzliches Material als mitgebracht markieren.";
   if (code.includes("INVALID_PREFERENCE"))
     return "Eine Auswahl kann nicht zugleich bevorzugt und vermieden werden.";
+  if (code.includes("INVALID_TRAINER"))
+    return "Bitte eine aktive Trainingsleitung wählen.";
   if (code.includes("INVALID_VENUE"))
     return "Trainingsstätte und Ausstattung prüfen.";
   if (code.includes("OVERLAP")) return "Zu dieser Zeit ist bereits Training.";

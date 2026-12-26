@@ -11,7 +11,7 @@ import {
 } from "./lib/trainingPlanning";
 import type { Doc, Id } from "./_generated/dataModel";
 import { extraEvents } from "./lib/seasonEvents";
-import { verifyResources } from "./lib/verifyResources";
+import { verifyTrainer, verifyResources } from "./lib/verifyResources";
 import { organizationMaterials, verifyIds, stockIds } from "./lib/materials";
 import { validTiming, overlaps } from "../src/features/training/weekModel";
 import {
@@ -100,6 +100,8 @@ export const listGroups = query({
           name: group.name,
           organizationId,
           years,
+          trainerIds: group.trainerIds,
+          leadTrainerId: group.leadTrainerId,
           hasNormalWeek: Boolean(group.normalWeek?.length),
           memberIds: (
             await ctx.db
@@ -704,7 +706,14 @@ async function saveEvents(
             .find((old) => old.id === s.id)?.materials,
         ),
       );
-      await verifyResources(ctx, group, s);
+      await verifyResources(
+        ctx,
+        group,
+        s,
+        season.events
+          ?.flatMap((e) => e.week ?? [])
+          .find((old) => old.id === s.id)?.trainerId,
+      );
     }
   }
   const events = chronological(input) as AdditionalEvent[];
@@ -990,6 +999,8 @@ export const deletePlanNode = mutation({
 
 export const saveGroup = mutation({
   args: {
+    trainerIds: v.optional(v.array(v.id("trainers"))),
+    leadTrainerId: v.optional(v.id("trainers")),
     organizationId: v.id("organizations"),
     groupId: v.optional(v.id("trainingGroups")),
     name: v.string(),
@@ -1002,6 +1013,14 @@ export const saveGroup = mutation({
       (g) =>
         g.name.toLocaleLowerCase("de-DE") === name.toLocaleLowerCase("de-DE"),
     );
+    const { trainerIds, leadTrainerId } = input;
+    if (leadTrainerId && !trainerIds?.includes(leadTrainerId))
+      throw new ConvexError("INVALID_TRAINER");
+    const team = trainerIds
+      ? { trainerIds: [...new Set(trainerIds)], leadTrainerId }
+      : {};
+    for (const id of team.trainerIds ?? [])
+      await verifyTrainer(ctx, input.organizationId, id);
     if (existing && existing._id !== input.groupId)
       throw new ConvexError("TRAINING_GROUP_EXISTS");
     const now = Date.now();
@@ -1009,10 +1028,11 @@ export const saveGroup = mutation({
       const group = await ctx.db.get(input.groupId);
       if (!group || group.organizationId !== input.organizationId)
         throw new ConvexError("TRAINING_GROUP_NOT_FOUND");
-      await ctx.db.patch(input.groupId, { name, updatedAt: now });
+      await ctx.db.patch(input.groupId, { name, ...team, updatedAt: now });
       return input.groupId;
     }
     return ctx.db.insert("trainingGroups", {
+      ...team,
       name,
       organizationId: input.organizationId,
       createdAt: now,

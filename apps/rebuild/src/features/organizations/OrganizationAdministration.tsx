@@ -1,3 +1,4 @@
+import { TrainerDirectory } from "./TrainerDirectory";
 import { ShareLinkDialog } from "@/components/layout/ShareLinkDialog";
 import { OrganizationResources } from "./OrganizationResources";
 import { useState, type FormEvent } from "react";
@@ -198,6 +199,11 @@ export function OrganizationAdministration({
           </form>
         </ContentPanel>
       </PageSection>
+      <TrainerDirectory
+        organizationId={organization._id}
+        admin={admin}
+        members={members}
+      />
       <OrganizationResources organizationId={organization._id} admin={admin} />
       <PageSection id="organization-members" title="Mitglieder">
         <ContentPanel padded={false}>

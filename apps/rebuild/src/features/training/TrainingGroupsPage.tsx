@@ -1,6 +1,13 @@
 import { TrainingWeek } from "./TrainingWeek";
 import { entryWeek } from "./weekModel";
 import { useState, type FormEvent } from "react";
+import { Checkbox } from "@/components/ui/checkbox";
+import { TrainerSelect } from "../organizations/TrainerSelect";
+import {
+  trainerName,
+  type Trainer,
+  type TrainerId,
+} from "../organizations/trainers";
 import { useMutation, useQuery } from "convex/react";
 import { Pencil, Plus, Trash2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -47,6 +54,8 @@ import { api } from "../../../convex/_generated/api";
 import type { Id } from "../../../convex/_generated/dataModel";
 
 type Group = {
+  trainerIds?: TrainerId[];
+  leadTrainerId?: TrainerId;
   id: string;
   name: string;
   memberIds: string[];
@@ -110,6 +119,13 @@ export function TrainingGroupsPage({
   const [groupFormOpen, setGroupFormOpen] = useState(false);
   const [membersOpen, setMembersOpen] = useState(false);
   const group = groups?.find((item) => item.id === selectedGroupId) ?? null;
+  const people = useQuery(
+    api.schedule.trainers,
+    groupFormOpen || group?.trainerIds?.length
+      ? { organizationId: organizationId as Id<"organizations"> }
+      : "skip",
+  );
+  const team = people?.filter((p) => group?.trainerIds?.includes(p._id)) ?? [];
   const athleteById = new Map(athletes.map((item) => [item.id, item]));
   const availableYears = [
     ...new Set([
@@ -207,6 +223,17 @@ export function TrainingGroupsPage({
               <div className="flex items-center gap-2">{groupMenu(group)}</div>
             }
           />
+          {!!team.length && (
+            <p className="text-sm text-ink-soft [overflow-wrap:anywhere]">
+              {team
+                .map(
+                  (p) =>
+                    trainerName(p) +
+                    (group.leadTrainerId === p._id ? " (Leitung)" : ""),
+                )
+                .join(" · ")}
+            </p>
+          )}
           <nav
             aria-label="Gruppenansicht"
             className="flex flex-wrap gap-1 border-b border-ink/15 pb-2"
@@ -429,8 +456,11 @@ export function TrainingGroupsPage({
           key={editing?.id ?? `new-${year}`}
           group={editing}
           onClose={() => setGroupFormOpen(false)}
-          onSave={async (name) => {
+          people={people ?? []}
+          onSave={async (name, trainerIds, leadTrainerId) => {
             const id = await saveGroup({
+              trainerIds,
+              leadTrainerId,
               organizationId: organizationId as Id<"organizations">,
               ...(editing
                 ? { groupId: editing.id as Id<"trainingGroups"> }
@@ -481,17 +511,25 @@ export function TrainingGroupsPage({
 }
 
 function GroupDialog({
+  people,
   group,
 
   onClose,
   onSave,
 }: {
   group: Group | null;
+  people: Trainer[];
 
   onClose: () => void;
-  onSave: (name: string) => Promise<void>;
+  onSave: (
+    name: string,
+    trainerIds: TrainerId[],
+    leadTrainerId?: TrainerId,
+  ) => Promise<void>;
 }) {
   const [name, setName] = useState(group?.name ?? "");
+  const [ids, select] = useState(group?.trainerIds ?? []);
+  const [lead, setLead] = useState(group?.leadTrainerId);
 
   const [error, setError] = useState("");
   const [saving, setSaving] = useState(false);
@@ -502,7 +540,7 @@ function GroupDialog({
     if (saving) return;
     setSaving(true);
     try {
-      await onSave(name.trim());
+      await onSave(name.trim(), ids, lead);
     } catch (err) {
       setError(
         String(err).includes("TRAINING_GROUP_EXISTS")
@@ -539,6 +577,40 @@ function GroupDialog({
               }}
             />
           </label>
+          {people.some((p) => !p.archived) && (
+            <fieldset>
+              <legend>Trainerteam</legend>
+              <div className="max-h-40 overflow-auto">
+                {people
+                  .filter((p) => !p.archived)
+                  .map((p) => (
+                    <label
+                      key={p._id}
+                      className="flex items-center gap-2 py-2 text-sm [overflow-wrap:anywhere]"
+                    >
+                      <Checkbox
+                        checked={ids.includes(p._id)}
+                        onCheckedChange={(checked) => {
+                          select(
+                            checked
+                              ? [...ids, p._id]
+                              : ids.filter((id) => id !== p._id),
+                          );
+                          if (!checked && lead === p._id) setLead(undefined);
+                        }}
+                      />
+                      {trainerName(p)}
+                    </label>
+                  ))}
+              </div>
+            </fieldset>
+          )}
+          <TrainerSelect
+            label="Gruppenleitung"
+            people={people.filter((p) => ids.includes(p._id))}
+            value={lead}
+            change={setLead}
+          />
           {error && (
             <p className="text-sm font-semibold text-destructive" role="alert">
               {error}

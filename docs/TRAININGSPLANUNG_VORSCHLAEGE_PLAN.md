@@ -28,7 +28,21 @@ Das gemeinsame Textformat nutzt Markdown-Überschriften und eine Serie je Zeile,
 
 [Suche](../apps/rebuild/src/features/training/library/proposal.ts) verwendet Terminbedingungen und persönliche Vorgaben. Maximal 256 Zwischenstände pro Schritt, 100 Serien pro Struktur und 50.000 Erweiterungen. Kein Treffer beweist keine Unlösbarkeit. Zeitrechnung ohne abschließende Pause, mit angegebenem Aufbau. Wechselzeiten ohne Zeitannahme bleiben offen. Unbekannte Dauer wird ausgewiesen.
 
-**Nächster Slice 4** Personalisierung aus tatsächlichen Entscheidungen. Weiterhin keine Erklärung der Berechnung in der regulären Oberfläche.
+### Slice 3b · Trainer und Verantwortlichkeiten
+
+Unter **Organisation → Trainerteam** verwalten Eigentümer und Admins Personen unabhängig von Kader und Login. Ein Organisationskonto ist optional und innerhalb der Organisation höchstens einmal verknüpfbar, auch im Archiv. Die Verknüpfung erteilt keine Rechte.
+
+Eine Gruppe kann mehrere Verantwortliche und eine Leitung aus diesem Team haben. Bei neuen Zeitfenstern und Einzelterminen ist die Gruppenleitung vorausgewählt. Die Trainingsleitung kann offen bleiben oder eine andere aktive Person der Organisation sein. Normal- und Sonderwochen kopieren die Zuordnung beim Anlegen. Spätere Änderungen an Gruppe, Vorlage oder Bedingungen überschreiben keine Vertretung.
+
+Archivieren entfernt Gruppenzuordnungen und erhält Termine und Vorlagen. Kopien aus einer Vorlage mit archivierter Leitung bleiben unbesetzt. Reaktivieren macht die Person für künftige Kopien wieder verfügbar. Nur archivierte Personen ohne Verweise sind löschbar.
+
+Beim ersten Speichern eines Plans wird das Konto als Autor erfasst. Eine Textänderung aktualisiert die letzte Bearbeitung. Bestehende Pläne ohne bekannte Urheberschaft bleiben ohne Autor. Löschen des Texts entfernt beide Angaben. Die Anzeige verwendet die jeweils aktuelle Kontoverknüpfung. Alle neuen Felder an Bestandsdaten sind optional.
+
+**Prüfung** Die Mutationstests nutzen isolierte Convex-Daten und zwei Konten. Playwright prüft die Kartei, Gruppenauswahl und Wochenübernahme bei 375, 768 und 1440 Pixeln mit simulierter Sitzung. Der Gruppendialog nutzt Fixture-Daten. Ein Durchlauf mit echtem Login und ein Screenreader-Test stehen aus. Deployment ausschließlich lokal.
+
+**Nächster Slice 3c** Persönliche, gruppenübergreifende Übungsbibliothek ohne Beispieldaten.
+
+**Slice 4** Personalisierung aus tatsächlichen Entscheidungen. Weiterhin keine Erklärung der Berechnung in der regulären Oberfläche.
 
 `trainingPlans` enthält Saisonprofil und Zyklen. Die Normalwoche der Jahresgruppe enthält Slots, `schedule.ts` erzeugt daraus geschützte Einzeltermine mit `sourceSlot`. `trainingSessions.plan` bleibt der manuell editierbare Text. Ein Bibliotheksimport darf weder Termine anlegen noch Plantext ändern.
 
