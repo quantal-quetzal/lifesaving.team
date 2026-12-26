@@ -12,7 +12,9 @@ import {
 import type { PlanningFeedback, DateRange } from "./seasonPeriodization";
 const color = (e: SeasonEvent) =>
   e.calendar
-    ? "#295ea1"
+    ? e.kind === "holiday"
+      ? "#086554"
+      : "#295ea1"
     : e.kind === "A"
       ? "#962712"
       : e.kind === "B"

@@ -93,12 +93,14 @@ test("Holiday display is season-local, reversible and absent from the schedule",
       expectedUpdatedAt: (await snapshot()).updatedAt,
       expectedNodes: [],
       holidayState,
+      publicHolidayState: holidayState,
     });
   const week = () =>
     coach.query(api.schedule.week, { groupId, monday: "2028-07-24" });
   const before = await week();
   await set("NW");
   assert.equal((await snapshot()).holidayState, "NW");
+  assert.equal((await snapshot()).publicHolidayState, "NW");
   assert.deepEqual(
     (await coach.query(a.listPlanNodes, { groupId }))!.find(
       (n) => n.id === first.id,
@@ -108,6 +110,7 @@ test("Holiday display is season-local, reversible and absent from the schedule",
   assert.deepEqual(await week(), before);
   await set(null);
   assert.equal((await snapshot()).holidayState, undefined);
+  assert.equal((await snapshot()).publicHolidayState, undefined);
   await coach.mutation(a.saveSeasonEvents, {
     groupId,
     seasonId: second,
@@ -138,5 +141,32 @@ test("All Länder have summer dates through 2030, including cross-year Christmas
   assert.deepEqual(
     displayEvents([], undefined, { start: "2027-01-01", end: "2027-12-31" }),
     [],
+  );
+});
+
+test("Feiertage je Bundesland und Jahreswechsel nur zur Anzeige", () => {
+  const range = { start: "2027-05-06", end: "2028-01-01" };
+  for (const state of keys(holidayStates)) {
+    const events = displayEvents([], undefined, range, state);
+    assert.equal(events[0].title, "Christi Himmelfahrt", state);
+    assert.equal(events.at(-1)?.date, "2028-01-01");
+    assert.equal(
+      events.find((e) => e.date === "2027-10-03")?.title,
+      "Tag der Deutschen Einheit",
+    );
+    assert.equal(
+      events.some((e) => e.date === "2027-05-27" && e.title === "Fronleichnam"),
+      ["BW", "BY", "HE", "NW", "RP", "SL"].includes(state),
+      state,
+    );
+  }
+  assert.equal(
+    displayEvents(
+      [{ kind: "holiday", title: "Himmelfahrt", date: range.start }],
+      undefined,
+      range,
+      "NW",
+    ).filter((e) => e.date === range.start).length,
+    1,
   );
 });

@@ -83,10 +83,15 @@ export function SeasonPrint({
   const pages = macros.length > 4 ? 2 : 1;
   const size = Math.ceil(macros.length / pages);
   const months = monthStarts({ start: season.startDate, end: season.endDate });
-  const events = displayEvents(seasonEvents(season), season.holidayState, {
-    start: season.startDate,
-    end: season.endDate,
-  });
+  const events = displayEvents(
+    seasonEvents(season),
+    season.holidayState,
+    {
+      start: season.startDate,
+      end: season.endDate,
+    },
+    season.publicHolidayState,
+  );
   return createPortal(
     <div className="season-print">
       {Array.from({ length: pages }, (_, i) => (
@@ -222,6 +227,12 @@ export function SeasonPrint({
           <footer>
             <span>
               ◆ Hauptwettkampf · Zahlen unter den Phasen = Kalenderwochen{" "}
+              {season.publicHolidayState && (
+                <span style={{ color: "#086554" }}>
+                  {" "}
+                  · Feiertage {season.publicHolidayState}
+                </span>
+              )}
               {season.holidayState && (
                 <span style={{ color: "#295ea1" }}>
                   {" "}

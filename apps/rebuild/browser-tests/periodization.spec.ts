@@ -250,6 +250,9 @@ for (const width of [375, 768, 1440])
       await expect(
         page.getByText("Osterferien", { exact: true }).first(),
       ).toBeVisible();
+      await expect(
+        page.getByText("Fronleichnam", { exact: true }).first(),
+      ).toBeVisible();
       expect(
         await page.evaluate(() => document.documentElement.scrollWidth),
       ).toBeLessThanOrEqual(width);
@@ -258,6 +261,9 @@ for (const width of [375, 768, 1440])
         path: info.outputPath("calendar.png"),
       });
       await page.emulateMedia({ media: "print" });
+      await expect(page.locator(".season-print").first()).toContainText(
+        "Christi Himmelfahrt",
+      );
       await expect(page.locator(".sp-cycle").first()).toContainText(
         "Osterferien",
       );
@@ -279,6 +285,8 @@ for (const width of [375, 768, 1440])
       await expect(page.getByLabel("Beginn")).toHaveValue("2029-01-01");
       await button("Abbrechen").click();
       await button("Saison planen").click();
+      await page.getByLabel("Feiertage anzeigen").click();
+      await page.getByRole("option", { name: "Nordrhein-Westfalen" }).click();
       await page.getByLabel("Schulferien anzeigen").click();
       await page.getByRole("option", { name: "Bayern" }).click();
       await expect(
@@ -290,6 +298,7 @@ for (const width of [375, 768, 1440])
       expect(saved).toMatchObject({
         seasonId: "season2",
         holidayState: "BY",
+        publicHolidayState: "NW",
         expectedNodes: [],
       });
     },

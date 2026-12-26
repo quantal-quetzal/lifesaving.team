@@ -21,10 +21,15 @@ export function PlanningTimeline({
 }) {
   const season = nodes.find((n) => n.kind === "SEASON");
   const all = seasonEvents(season ?? {});
-  const events = displayEvents(all, season?.holidayState, {
-    start: selected.startDate,
-    end: selected.endDate,
-  }).filter((e) =>
+  const events = displayEvents(
+    all,
+    season?.holidayState,
+    {
+      start: selected.startDate,
+      end: selected.endDate,
+    },
+    season?.publicHolidayState,
+  ).filter((e) =>
     intersects(e, { start: selected.startDate, end: selected.endDate }),
   );
   const longest = Math.max(

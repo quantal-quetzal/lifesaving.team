@@ -43,6 +43,7 @@ export type PlanNode = Pick<
   highlights?: SeasonHighlight[];
   events?: AdditionalEvent[];
   holidayState?: HolidayState;
+  publicHolidayState?: HolidayState;
 };
 export type PlanDraft = {
   nodeId?: Id<"trainingPlans">;

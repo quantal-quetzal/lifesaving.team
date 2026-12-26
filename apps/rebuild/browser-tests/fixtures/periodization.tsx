@@ -20,6 +20,7 @@ const nodes = [
   {
     ...common,
     holidayState: location.search.includes("calendar") ? "NW" : undefined,
+    publicHolidayState: location.search.includes("calendar") ? "NW" : undefined,
     id: "season",
     kind: "SEASON",
     parentId: null,
@@ -102,6 +103,7 @@ const data = {
             endDate: "2028-12-31",
             highlights: [],
             holidayState: undefined,
+            publicHolidayState: undefined,
           },
         ]
       : nodes,

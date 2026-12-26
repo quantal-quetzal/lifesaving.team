@@ -468,7 +468,9 @@ export function TrainingPlanning({
               {children.length ||
               selected.kind === "MICRO" ||
               (selected.kind === "SEASON" &&
-                (season.events?.length || season.holidayState)) ? (
+                (season.events?.length ||
+                  season.holidayState ||
+                  season.publicHolidayState)) ? (
                 <PlanningTimeline
                   selected={selected}
                   children={children}

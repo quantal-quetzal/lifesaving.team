@@ -185,6 +185,7 @@ export const listPlanNodes = query({
             distanceProfile: node.distanceProfile,
             events: node.events,
             holidayState: node.holidayState,
+            publicHolidayState: node.publicHolidayState,
             highlights: (node.highlights ?? []).map((highlight) => ({
               title: highlight.title,
               ...(highlight.endDate &&
@@ -563,6 +564,7 @@ export const saveMacroPlan = mutation({
 
 const planRevision = {
   holidayState: v.optional(v.union(holidayState, v.null())),
+  publicHolidayState: v.optional(v.union(holidayState, v.null())),
   groupId: v.id("trainingGroups"),
   seasonId: v.id("trainingPlans"),
   expectedUpdatedAt: v.number(),
@@ -691,6 +693,10 @@ export const saveSeasonEvents = mutation({
     const { season } = await loadSeasonForUpdate(ctx, input);
     const events = await saveEvents(ctx, season, input.events);
     await ctx.db.patch(season._id, {
+      publicHolidayState:
+        input.publicHolidayState === undefined
+          ? season.publicHolidayState
+          : (input.publicHolidayState ?? undefined),
       holidayState:
         input.holidayState === undefined
           ? season.holidayState
@@ -709,6 +715,10 @@ export const clearSeasonPeriodization = mutation({
       await ctx.db.delete("trainingPlans", node._id);
     await ctx.db.patch("trainingPlans", season._id, {
       highlights: [],
+      publicHolidayState:
+        input.publicHolidayState === undefined
+          ? season.publicHolidayState
+          : (input.publicHolidayState ?? undefined),
       holidayState:
         input.holidayState === undefined
           ? season.holidayState
@@ -782,6 +792,10 @@ export const saveSeasonPeriodization = mutation({
     );
     const now = Date.now();
     await ctx.db.patch("trainingPlans", season._id, {
+      publicHolidayState:
+        input.publicHolidayState === undefined
+          ? season.publicHolidayState
+          : (input.publicHolidayState ?? undefined),
       holidayState:
         input.holidayState === undefined
           ? season.holidayState

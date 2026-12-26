@@ -184,12 +184,17 @@ export function MacroPlanningWizard({
   const [startDate, setStartDate] = useState(season.startDate);
   const [events, setEvents] = useState<SeasonEvent[]>(() => {
     const entries = seasonEvents(season);
-    return entries.length || season.holidayState
+    return entries.length || season.holidayState || season.publicHolidayState
       ? entries
       : [{ kind: "A", date: "", title: "" }];
   });
   const [holidayState, setHolidayState] = useState(season.holidayState);
-  const holidayChanged = holidayState !== season.holidayState;
+  const [publicHolidayState, setPublicHolidayState] = useState(
+    season.publicHolidayState,
+  );
+  const holidayChanged =
+    holidayState !== season.holidayState ||
+    publicHolidayState !== season.publicHolidayState;
   const entries = events.filter(
     (e) =>
       !(
@@ -213,10 +218,15 @@ export function MacroPlanningWizard({
     ordered,
     holidayState,
     preview ?? { start: season.startDate, end: season.endDate },
+    publicHolidayState,
   );
   const onlyEvents =
     Boolean(
-      holidayChanged || holidayState || extras.length || season.events?.length,
+      holidayChanged ||
+        holidayState ||
+        publicHolidayState ||
+        extras.length ||
+        season.events?.length,
     ) &&
     startDate === season.startDate &&
     profile.trainingStage === season.trainingStage &&
@@ -278,9 +288,12 @@ export function MacroPlanningWizard({
           ...revision,
           events: calendarOnly ? undefined : extras,
           holidayState: holidayState ?? null,
+          publicHolidayState: publicHolidayState ?? null,
         });
         toast.success(
-          calendarOnly ? "Ferienanzeige gespeichert" : "Ereignisse gespeichert",
+          calendarOnly
+            ? "Kalenderanzeige gespeichert"
+            : "Ereignisse gespeichert",
         );
         onClose();
         return;
@@ -291,6 +304,7 @@ export function MacroPlanningWizard({
           seasonId: season.id,
           events: extras,
           holidayState: holidayState ?? null,
+          publicHolidayState: publicHolidayState ?? null,
           ...revision,
         });
         toast.success("Periodisierung entfernt");
@@ -305,6 +319,7 @@ export function MacroPlanningWizard({
         startDate,
         events: extras,
         holidayState: holidayState ?? null,
+        publicHolidayState: publicHolidayState ?? null,
         highlights: highlights.map(({ title, date, endDate }) => ({
           ...(endDate ? { endDate } : {}),
           title: title.trim(),
@@ -365,6 +380,22 @@ export function MacroPlanningWizard({
                 invalidatePreview();
               }}
             />
+            <PickOne
+              label="Feiertage anzeigen"
+              options={{ off: "Aus", ...holidayStates }}
+              value={publicHolidayState ?? "off"}
+              change={(v) => {
+                setPublicHolidayState(
+                  v === "off" ? undefined : (v as HolidayState),
+                );
+                invalidatePreview();
+              }}
+            />
+            {publicHolidayState && (
+              <p className="text-xs text-ink-soft">
+                Landesweite Feiertage · nur Anzeige.
+              </p>
+            )}
             {holidayState && (
               <p className="text-xs text-ink-soft">
                 Nur Anzeige · keine Trainingsänderung.{" "}

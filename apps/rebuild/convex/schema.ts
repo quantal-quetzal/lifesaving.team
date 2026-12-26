@@ -221,6 +221,7 @@ export default defineSchema({
   trainingPlans: defineTable({
     events: extraEvents,
     holidayState: v.optional(holidayState),
+    publicHolidayState: v.optional(holidayState),
     ...seasonOptions,
     organizationId: v.id("organizations"),
     groupId: v.id("trainingGroups"),
