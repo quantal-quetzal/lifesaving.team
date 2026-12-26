@@ -335,6 +335,7 @@ test("Saison-PDF vom Hochformat aus herunterladen", async ({ page }, info) => {
   );
   await page.getByRole("button", { name: "Aktionen für Saison 2027" }).click();
   const download = page.waitForEvent("download", { timeout: 15000 });
+  await expect(page.getByRole("menuitem", { name: /drucken/i })).toHaveCount(0);
   await page.getByRole("menuitem", { name: "Saison als PDF" }).click();
   const file = info.outputPath("mobile.pdf");
   await (await download).saveAs(file);

@@ -230,22 +230,13 @@ export function TrainingPlanning({
                   groupName + " - " + labelPlanNode(season, ordered),
                 );
               } catch {
-                toast.error(
-                  "PDF konnte nicht erstellt werden. Bitte über den Browser drucken.",
-                );
+                toast.error("PDF konnte nicht erstellt werden.");
               } finally {
                 setExporting(false);
               }
             }}
           >
             {exporting ? "PDF wird erstellt …" : "Saison als PDF"}
-          </DropdownMenuItem>
-        )}
-        {node.id === selected?.id && (
-          <DropdownMenuItem
-            onSelect={() => requestAnimationFrame(() => window.print())}
-          >
-            Saison drucken
           </DropdownMenuItem>
         )}
         {node.endDate >= today && onOpenWeek && (
