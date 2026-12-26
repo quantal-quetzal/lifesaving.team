@@ -23,13 +23,7 @@ import {
 } from "@/components/ui/dialog";
 import { DropdownMenuItem } from "@/components/ui/dropdown-menu";
 import { Input } from "@/components/ui/input";
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "@/components/ui/select";
+import { YearPicker } from "@/components/layout/YearPicker";
 import {
   Table,
   TableBody,
@@ -341,15 +335,12 @@ export function TrainingGroupsPage({
             athletes={athletes.filter((item) => !item.archived)}
             existingIds={new Set(group.memberIds)}
             onOpenChange={setMembersOpen}
-            onAdd={(ids) => {
-              report(
-                changeMembers({
-                  groupId: group.id as Id<"trainingGroups">,
-                  athleteIds: ids as Id<"athletes">[],
-                  add: true,
-                }),
-                "Mitglieder konnten nicht gespeichert werden.",
-              );
+            onAdd={async (ids) => {
+              await changeMembers({
+                groupId: group.id as Id<"trainingGroups">,
+                athleteIds: ids as Id<"athletes">[],
+                add: true,
+              });
               return true;
             }}
           />
@@ -360,21 +351,11 @@ export function TrainingGroupsPage({
             title="Trainingsgruppen"
             actions={
               <div className="flex items-center gap-2">
-                <Select
-                  onValueChange={(value) => onYearChange(Number(value))}
-                  value={String(year)}
-                >
-                  <SelectTrigger aria-label="Jahr auswählen" className="w-28">
-                    <SelectValue />
-                  </SelectTrigger>
-                  <SelectContent>
-                    {availableYears.map((item) => (
-                      <SelectItem key={item} value={String(item)}>
-                        {item}
-                      </SelectItem>
-                    ))}
-                  </SelectContent>
-                </Select>
+                <YearPicker
+                  year={year}
+                  years={availableYears}
+                  onChange={onYearChange}
+                />
                 <Button onClick={openCreate} size="sm">
                   <Plus aria-hidden="true" />
                   Gruppe anlegen
@@ -412,7 +393,9 @@ export function TrainingGroupsPage({
                           </span>
                         )}
                       </TableHead>
-                      <TableCell>{item.memberIds.length}</TableCell>
+                      <TableCell data-label="Athlet:innen">
+                        {item.memberIds.length}
+                      </TableCell>
                       <TableCell className="text-right">
                         <div className="flex flex-wrap justify-end gap-1">
                           {groupMenu(item)}
@@ -434,10 +417,9 @@ export function TrainingGroupsPage({
             </ContentPanel>
           ) : groups ? (
             <ContentPanel>
-              <Button onClick={openCreate} size="sm">
-                <Plus aria-hidden="true" />
-                Gruppe anlegen
-              </Button>
+              <p className="text-sm text-ink-soft">
+                Keine Trainingsgruppen für {year}.
+              </p>
             </ContentPanel>
           ) : null}
         </>
@@ -447,18 +429,16 @@ export function TrainingGroupsPage({
           key={editing?.id ?? `new-${year}`}
           group={editing}
           onClose={() => setGroupFormOpen(false)}
-          onSave={(name) => {
-            report(
-              saveGroup({
-                organizationId: organizationId as Id<"organizations">,
-                ...(editing
-                  ? { groupId: editing.id as Id<"trainingGroups"> }
-                  : {}),
-                name,
-              }),
-              "Trainingsgruppe konnte nicht gespeichert werden.",
-            );
+          onSave={async (name) => {
+            const id = await saveGroup({
+              organizationId: organizationId as Id<"organizations">,
+              ...(editing
+                ? { groupId: editing.id as Id<"trainingGroups"> }
+                : {}),
+              name,
+            });
             setGroupFormOpen(false);
+            if (!editing) onSelectionChange(id, year);
           }}
         />
       )}
@@ -509,22 +489,35 @@ function GroupDialog({
   group: Group | null;
 
   onClose: () => void;
-  onSave: (name: string) => void;
+  onSave: (name: string) => Promise<void>;
 }) {
   const [name, setName] = useState(group?.name ?? "");
 
   const [error, setError] = useState("");
-  function submit(event: FormEvent<HTMLFormElement>) {
+  const [saving, setSaving] = useState(false);
+  async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
 
     if (!name.trim()) return setError("Name erforderlich.");
-    onSave(name.trim());
+    if (saving) return;
+    setSaving(true);
+    try {
+      await onSave(name.trim());
+    } catch (err) {
+      setError(
+        String(err).includes("TRAINING_GROUP_EXISTS")
+          ? "Dieser Gruppenname ist schon vergeben."
+          : "Gruppe konnte nicht gespeichert werden.",
+      );
+    } finally {
+      setSaving(false);
+    }
   }
   return (
     <Dialog
       open
       onOpenChange={(open) => {
-        if (!open) onClose();
+        if (!open && !saving) onClose();
       }}
     >
       <DialogContent>
@@ -552,10 +545,17 @@ function GroupDialog({
             </p>
           )}
           <DialogFooter>
-            <Button onClick={onClose} type="button" variant="outline">
+            <Button
+              disabled={saving}
+              onClick={onClose}
+              type="button"
+              variant="outline"
+            >
               Abbrechen
             </Button>
-            <Button type="submit">{group ? "Speichern" : "Anlegen"}</Button>
+            <Button type="submit" disabled={saving}>
+              {saving ? "Speichern …" : group ? "Speichern" : "Anlegen"}
+            </Button>
           </DialogFooter>
         </form>
       </DialogContent>

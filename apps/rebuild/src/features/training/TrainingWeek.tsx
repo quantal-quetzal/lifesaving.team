@@ -1,3 +1,4 @@
+import { nanoid } from "nanoid";
 import { EventList, EventNotices } from "./EventStrip";
 
 import { GroupMaterials } from "./GroupMaterials";
@@ -435,7 +436,7 @@ export function TrainingWeek({
               const id =
                 item && !isSession(item) && dialog.kind === "edit"
                   ? item.id
-                  : crypto.randomUUID();
+                  : nanoid();
               await saveSlots(
                 [
                   ...dialog.slots.filter((s) => s.id !== id),

@@ -20,7 +20,7 @@ function SelectTrigger({
   return (
     <SelectPrimitive.Trigger
       className={cn(
-        "flex h-9 w-full items-center justify-between gap-2 rounded-md border border-input bg-white px-3 text-sm shadow-xs outline-none focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50",
+        "flex h-10 w-full min-w-0 items-center [&>span]:truncate justify-between gap-2 rounded-md border border-input bg-white px-3 text-sm shadow-xs outline-none focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50",
         className,
       )}
       data-slot="select-trigger"
@@ -28,7 +28,10 @@ function SelectTrigger({
     >
       {children}
       <SelectPrimitive.Icon asChild>
-        <ChevronDown aria-hidden="true" className="size-4 opacity-60" />
+        <ChevronDown
+          aria-hidden="true"
+          className="size-4 shrink-0 opacity-60"
+        />
       </SelectPrimitive.Icon>
     </SelectPrimitive.Trigger>
   );
@@ -44,7 +47,7 @@ function SelectContent({
     <SelectPrimitive.Portal>
       <SelectPrimitive.Content
         className={cn(
-          "z-50 max-h-72 min-w-32 overflow-hidden rounded-md border bg-white p-1 text-ink shadow-md",
+          "z-50 max-h-[min(18rem,var(--radix-select-content-available-height))] max-w-[calc(100vw-1.5rem)] min-w-32 overflow-hidden rounded-md border bg-white p-1 text-ink shadow-md",
           className,
         )}
         data-slot="select-content"

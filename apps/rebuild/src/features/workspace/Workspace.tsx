@@ -1,5 +1,5 @@
-import { lazy, Suspense, useState } from "react";
-import { useNavigate } from "@tanstack/react-router";
+import { lazy, Suspense, useState, useEffect } from "react";
+import { useNavigate, useLocation } from "@tanstack/react-router";
 import { useQuery } from "convex/react";
 import {
   Check,
@@ -36,8 +36,9 @@ import {
   SidebarMenuSubItem,
   SidebarProvider,
   SidebarTrigger,
+  useSidebar,
 } from "@/components/ui/sidebar";
-import { Separator } from "@/components/ui/separator";
+
 import { Brand } from "@/components/brand/Brand";
 import { CreateOrganizationDialog } from "@/features/organizations/CreateOrganizationDialog";
 import type {
@@ -117,7 +118,7 @@ type WorkspaceProps = {
   onDeleteExaminer: (id: string) => boolean;
   onSaveSquad: (id: string, name: string, year: number) => boolean;
   onDeleteSquad: (id: string) => boolean;
-  onAddSquadMembers: (squadId: string, athleteIds: string[]) => boolean;
+  onAddSquadMembers: (squadId: string, athleteIds: string[]) => boolean | Promise<boolean>;
   onRemoveSquadMembers: (squadId: string, athleteIds: string[]) => boolean;
   onUpdateAthlete: (
     athleteId: string,
@@ -249,14 +250,15 @@ export function Workspace({
 
   return (
     <SidebarProvider open>
+      <CloseNavigationOnRouteChange />
       <Sidebar collapsible="icon" variant="sidebar">
-        <SidebarHeader className="border-b-2 border-sidebar-border px-3 py-4">
+        <SidebarHeader className="border-b border-ink/15 px-3 py-4">
           <Brand />
           {activeOrganization && (
             <DropdownMenu>
               <DropdownMenuTrigger asChild>
                 <SidebarMenuButton
-                  className="mt-3 h-auto min-h-12 border-2 border-sidebar-border bg-white px-2 py-2 data-[state=open]:bg-sidebar-accent"
+                  className="mt-3 h-auto min-h-12 border border-ink/15 bg-white px-2 py-2 data-[state=open]:bg-sidebar-accent"
                   isActive={activeSection === "organization"}
                   size="lg"
                 >
@@ -430,7 +432,7 @@ export function Workspace({
             </SidebarMenuItem>
           </SidebarMenu>
         </SidebarContent>
-        <SidebarFooter className="border-t-2 border-sidebar-border p-3">
+        <SidebarFooter className="border-t border-ink/15 p-3">
           <div className="flex min-w-0 items-center gap-2">
             <span className="grid size-9 shrink-0 place-items-center rounded-md border-2 border-ink bg-white">
               <UserRound aria-hidden="true" className="size-4" />
@@ -451,12 +453,14 @@ export function Workspace({
         </SidebarFooter>
       </Sidebar>
 
-      <SidebarInset className="min-h-svh bg-paper">
-        <header className="flex h-14 shrink-0 items-center gap-3 px-4 md:hidden">
+      <SidebarInset className="min-h-svh min-w-0 bg-paper">
+        <header className="flex h-14 shrink-0 items-center gap-3 px-3 md:hidden">
           <SidebarTrigger aria-label="Navigation umschalten" />
-          <Separator orientation="vertical" className="h-5 bg-ink/20" />
+          <span className="text-sm font-bold truncate">
+            {activeOrganization?.organization.name ?? "lifesaving.team"}
+          </span>
         </header>
-        <main className="flex flex-1 items-start justify-center p-6 sm:p-10">
+        <main className="flex min-w-0 flex-1 items-start justify-center px-3 pb-8 sm:px-6 md:pt-6 lg:px-9">
           {!activeOrganization ? (
             <section className="grid justify-items-start gap-5 rounded-lg border-2 border-ink bg-white p-6 shadow-[6px_6px_0_var(--color-ink)] sm:p-8">
               <h1 className="text-2xl font-black tracking-[-0.05em]">
@@ -723,4 +727,13 @@ export function Workspace({
       />
     </SidebarProvider>
   );
+}
+
+function CloseNavigationOnRouteChange() {
+  const href = useLocation({ select: (l) => l.href });
+  const { setOpenMobile } = useSidebar();
+  useEffect(() => {
+    setOpenMobile(false);
+  }, [href, setOpenMobile]);
+  return null;
 }

@@ -1,3 +1,4 @@
+import {ContentPanel} from "@/components/layout/page-layout";
 import { useEffect, useRef, useState } from "react";
 import SignaturePad from "signature_pad";
 import { useAction, useQuery } from "convex/react";
@@ -244,17 +245,17 @@ export function SignaturePublicPage({ token }: { token: string }) {
     isValidCopyEmail(copyEmail) &&
     confirmed;
   return (
-    <main className="mx-auto max-w-3xl space-y-6 p-5 text-ink sm:p-10">
+    <main className="mx-auto max-w-3xl space-y-5 p-3 [overflow-wrap:anywhere] text-ink sm:p-10">
       <header className="border-b-2 border-ink pb-4">
         <p className="text-sm font-bold text-ink-soft">
           {snapshot.organization.name} · {snapshot.squad.name}{" "}
           {snapshot.squad.year}
         </p>
-        <h1 className="mt-1 text-3xl font-black">
+        <h1 className="mt-1 text-2xl sm:text-3xl font-bold tracking-tight">
           Startberechtigung unterschreiben
         </h1>
       </header>
-      <section className="space-y-4 rounded-lg border-2 border-ink bg-white p-4 sm:p-6">
+      <ContentPanel className="space-y-4">
         <h2 className="text-xl font-bold">Dokumente prüfen</h2>
         <p className="text-sm">
           Bitte prüfe die Angaben. Mit der Unterschrift bestätigst du die
@@ -295,8 +296,8 @@ export function SignaturePublicPage({ token }: { token: string }) {
             <ExternalLink aria-hidden="true" className="size-4" />
           </a>
         </div>
-      </section>
-      <section className="space-y-4 rounded-lg border-2 border-ink bg-white p-4 sm:p-6">
+      </ContentPanel>
+      <ContentPanel className="space-y-4">
         <h2 className="text-xl font-bold">Gesundheitszustand</h2>
         <RadioGroup
           onValueChange={(value) =>
@@ -323,8 +324,8 @@ export function SignaturePublicPage({ token }: { token: string }) {
             />
           </label>
         )}
-      </section>
-      <section className="space-y-4 rounded-lg border-2 border-ink bg-white p-4 sm:p-6">
+      </ContentPanel>
+      <ContentPanel className="space-y-4">
         <h2 className="text-xl font-bold">Unterschriften</h2>
         <label className="block space-y-2 text-sm font-bold">
           Name Athlet:in
@@ -403,7 +404,7 @@ export function SignaturePublicPage({ token }: { token: string }) {
         >
           {pending ? "Wird eingereicht …" : "Verbindlich unterschreiben"}
         </Button>
-      </section>
+      </ContentPanel>
     </main>
   );
 }

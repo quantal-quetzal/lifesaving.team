@@ -95,7 +95,7 @@ export function AthleteDetailsPage({
   const [editOpen, setEditOpen] = useState(false);
 
   return (
-    <PageLayout className="space-y-8">
+    <PageLayout className="max-w-4xl">
       <PageHeader
         actions={
           <Button
@@ -118,7 +118,7 @@ export function AthleteDetailsPage({
         title="Stammdaten"
       >
         <ContentPanel>
-          <dl className="grid gap-x-8 gap-y-5 sm:grid-cols-2">
+          <dl className="grid grid-cols-2 gap-4 [overflow-wrap:anywhere] lg:grid-cols-3">
             <div className="grid content-start gap-1">
               <dt className="text-xs font-bold uppercase tracking-wide text-ink-soft">
                 Geburtsdatum
@@ -145,7 +145,7 @@ export function AthleteDetailsPage({
             )}
             {athlete.address &&
               Object.values(athlete.address).some((value) => value.trim()) && (
-                <div className="grid content-start gap-1 sm:col-span-2 sm:border-t sm:border-ink/15 sm:pt-4">
+                <div className="grid content-start gap-1 col-span-full border-t border-ink/10 pt-3">
                   <dt className="text-xs font-bold uppercase tracking-wide text-ink-soft">
                     Adresse
                   </dt>

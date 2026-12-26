@@ -19,7 +19,7 @@ type Props = {
   athletes: Athlete[];
   existingIds: Set<string>;
   onOpenChange: (open: boolean) => void;
-  onAdd: (athleteIds: string[]) => boolean;
+  onAdd: (athleteIds: string[]) => boolean | Promise<boolean>;
 };
 
 export function AddSquadMembersDialog({
@@ -51,17 +51,24 @@ export function AddSquadMembersDialog({
     onOpenChange(nextOpen);
   }
 
-  function save() {
-    if (!selectedIds.length) return;
-    if (!onAdd(selectedIds)) {
+  const [saving, setSaving] = useState(false);
+
+  async function save() {
+    if (saving || !selectedIds.length) return;
+    setSaving(true);
+    setError("");
+    try {
+      if (await onAdd(selectedIds)) close(false);
+      else setError("Mitgliedschaften konnten nicht gespeichert werden.");
+    } catch {
       setError("Mitgliedschaften konnten nicht gespeichert werden.");
-      return;
+    } finally {
+      setSaving(false);
     }
-    close(false);
   }
 
   return (
-    <Dialog open={open} onOpenChange={close}>
+    <Dialog open={open} onOpenChange={(next) => !saving && close(next)}>
       <DialogContent className="max-h-[calc(100dvh-2rem)] overflow-y-auto">
         <DialogHeader>
           <DialogTitle>Athlet:innen zu {contextLabel} hinzufügen</DialogTitle>
@@ -72,8 +79,9 @@ export function AddSquadMembersDialog({
               className="grid gap-2 text-sm font-bold"
               htmlFor="squad-athlete-search"
             >
-              Suchen
+              Name suchen
               <SearchInput
+                autoFocus
                 id="squad-athlete-search"
                 onValueChange={setQuery}
                 value={query}
@@ -85,16 +93,17 @@ export function AddSquadMembersDialog({
             >
               {selectedIds.length} ausgewählt
             </p>
-            <div className="grid max-h-80 gap-1 overflow-y-auto rounded-md border p-2">
+            <div className="grid max-h-[min(42dvh,24rem)] gap-1 overflow-y-auto rounded-md border border-ink/15 p-1">
               {filteredAthletes.length ? (
                 filteredAthletes.map((athlete) => {
                   const checked = selectedIds.includes(athlete.id);
                   return (
                     <label
-                      className="flex min-h-11 cursor-pointer items-center gap-3 rounded px-2 py-1 hover:bg-lime/25"
+                      className="flex min-h-11 cursor-pointer items-center gap-3 rounded px-2 py-1 hover:bg-lime/25 has-[[data-state=checked]]:bg-lime/25"
                       key={athlete.id}
                     >
                       <Checkbox
+                        disabled={saving}
                         checked={checked}
                         aria-label={`Zuordnen: ${athlete.name}`}
                         onCheckedChange={(value) => {
@@ -125,7 +134,7 @@ export function AddSquadMembersDialog({
         ) : (
           <p className="py-5 text-sm text-ink-soft">
             {athletes.length
-              ? "Alle Athlet:innen sind bereits in diesem Kader."
+              ? "Alle aktiven Athlet:innen sind bereits zugeordnet."
               : "Keine aktiven Athlet:innen in der Organisation."}
           </p>
         )}
@@ -135,10 +144,14 @@ export function AddSquadMembersDialog({
           </p>
         )}
         <DialogFooter>
-          <Button onClick={() => close(false)} variant="outline">
+          <Button
+            disabled={saving}
+            onClick={() => close(false)}
+            variant="outline"
+          >
             Abbrechen
           </Button>
-          <Button disabled={!selectedIds.length} onClick={save}>
+          <Button disabled={saving || !selectedIds.length} onClick={save}>
             Hinzufügen{selectedIds.length ? ` (${selectedIds.length})` : ""}
           </Button>
         </DialogFooter>

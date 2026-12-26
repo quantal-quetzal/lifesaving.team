@@ -1,10 +1,17 @@
+import {
+  SignedDocumentDialog,
+  type SignedPreview,
+} from "@/features/signatures/SignedDocumentDialog";
+import { ShareLinkDialog } from "@/components/layout/ShareLinkDialog";
+import { SearchInput } from "@/components/layout/ExpandableSearch";
+import { searchAthletes } from "@/features/athletes/athleteSearch";
+import { SignatureStatus } from "./SignatureStatus";
 import { useState } from "react";
 import { useMutation, useQuery } from "convex/react";
 import { useAuthToken } from "@convex-dev/auth/react";
 import {
   Download,
   FileSignature,
-  MoreHorizontal,
   Pencil,
   Plus,
   Trash2,
@@ -24,27 +31,15 @@ import {
 import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Input } from "@/components/ui/input";
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "@/components/ui/select";
+import { YearPicker } from "@/components/layout/YearPicker";
 import {
   Dialog,
   DialogContent,
   DialogDescription,
-  DialogFooter,
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog";
-import {
-  DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuItem,
-  DropdownMenuTrigger,
-} from "@/components/ui/dropdown-menu";
+import { DropdownMenuItem } from "@/components/ui/dropdown-menu";
 import {
   Table,
   TableBody,
@@ -103,7 +98,7 @@ type Props = {
   memberships: SquadMembership[];
   onSaveSquad: (id: string, name: string, year: number) => boolean;
   onDeleteSquad: (id: string) => boolean;
-  onAddMembers: (squadId: string, athleteIds: string[]) => boolean;
+  onAddMembers: (squadId: string, athleteIds: string[]) => boolean | Promise<boolean>;
   onRemoveMembers: (squadId: string, athleteIds: string[]) => boolean;
   onOpenAthlete: (athleteId: string, squadId: string) => void;
   initialSelectedSquadId?: string | null;
@@ -250,14 +245,16 @@ export function SquadsPage({
   const [bulkPrintPending, setBulkPrintPending] = useState(false);
   const [signaturePending, setSignaturePending] = useState(false);
   const [signatureLink, setSignatureLink] = useState<string | null>(null);
+  const [memberSearch, setMemberSearch] = useState("");
+  const [onlyMissing, setOnlyMissing] = useState(false);
+  const [reviewId, setReviewId] = useState<string | null>(null);
   const [signatureManagerOpen, setSignatureManagerOpen] = useState(false);
   const [rejectingPacketId, setRejectingPacketId] = useState<string | null>(
     null,
   );
   const [rejectionReason, setRejectionReason] = useState("");
-  const [previewDocumentUrl, setPreviewDocumentUrl] = useState<string | null>(
-    null,
-  );
+  const [preview, setPreview] = useState<SignedPreview | null>(null);
+  const [processing, setProcessing] = useState(false);
   const squad = squads.find(
     (item) =>
       item.id === selectedSquadId && item.organizationId === organizationId,
@@ -265,6 +262,7 @@ export function SquadsPage({
   const visibleSquads = squads.filter((item) => item.year === year);
   const availableYears = [
     ...new Set([
+      year,
       new Date().getFullYear(),
       ...(new Date().getMonth() >= 11 ? [new Date().getFullYear() + 1] : []),
       ...squads.map((item) => item.year),
@@ -293,10 +291,75 @@ export function SquadsPage({
   const activeAthletes = athletes.filter(
     (athlete) => athlete.organizationId === organizationId && !athlete.archived,
   );
-  const allMembersSelected =
-    members.length > 0 &&
-    members.every((member) => selectedMemberIds.includes(member.id));
+  const records = squad
+    ? members.map((member) => {
+        const memberCertificates = certificates.filter(
+          (certificate) =>
+            certificate.organizationId === organizationId &&
+            certificate.athleteId === member.id,
+        );
+        const qualifyingCertificate = findStartAuthorizationCertificate(
+          member.dateOfBirth,
+          memberCertificates,
+          `${squad.year}-12-31`,
+        );
+        const profileChecks = getStartAuthorizationProfileChecks(
+          member.address,
+          member.organizationEntryDate,
+        );
+        const healthDeclaration = getValidHealthDeclaration(
+          healthDeclarations,
+          organizationId,
+          member.id,
+          squad.year,
+        );
+        const photoAvailable = Boolean(
+          member.passportPhotoStorageId || member.passportPhotoUrl,
+        );
+        const packet = signaturePackets?.find(
+          (item) => item.athleteId === member.id,
+        );
+        const athleteSigned = Boolean(
+          packet?.signatures.some((signature) => signature.role === "ATHLETE"),
+        );
+        const guardianSigned = Boolean(
+          packet?.signatures.some((signature) => signature.role === "GUARDIAN"),
+        );
 
+        const missing = getMissingStartAuthorizationData(
+          member,
+          qualifyingCertificate,
+        );
+        if (!photoAvailable) missing.push("Passfoto");
+        if (!healthDeclaration) missing.push("Gesundheitserklärung");
+        return {
+          member,
+          missing,
+          qualifyingCertificate,
+          profileChecks,
+          healthDeclaration,
+          packet,
+          athleteSigned,
+          guardianSigned,
+        };
+      })
+    : [];
+  const matching = new Set(
+    searchAthletes(members, memberSearch).map((m) => m.id),
+  );
+  const visibleRecords = records.filter(
+    (r) => matching.has(r.member.id) && (!onlyMissing || r.missing.length),
+  );
+  const allMembersSelected =
+    visibleRecords.length > 0 &&
+    visibleRecords.every((r) => selectedMemberIds.includes(r.member.id));
+  const missingCount = records.filter((r) => r.missing.length).length;
+  const reviewCount =
+    signaturePackets?.filter((p) => p.status === "READY_FOR_REVIEW").length ??
+    0;
+  const completingRecord = records.find(
+    (r) => r.member.id === completingMemberId,
+  );
   function startCreate() {
     setEditingSquad(undefined);
     setFormOpen(true);
@@ -392,27 +455,13 @@ export function SquadsPage({
     );
     if (!selectedMembers.length) return;
 
-    const selectedRecords = selectedMembers.map((member) => {
-      const memberCertificates = certificates.filter(
-        (certificate) =>
-          certificate.organizationId === organizationId &&
-          certificate.athleteId === member.id,
-      );
-      return {
+    const selectedRecords = records
+      .filter((r) => selectedMemberIds.includes(r.member.id))
+      .map(({ member, qualifyingCertificate, healthDeclaration }) => ({
         athlete: member,
-        qualifyingCertificate: findStartAuthorizationCertificate(
-          member.dateOfBirth,
-          memberCertificates,
-          `${squad.year}-12-31`,
-        ),
-        healthDeclaration: getValidHealthDeclaration(
-          healthDeclarations,
-          organizationId,
-          member.id,
-          squad.year,
-        ),
-      };
-    });
+        qualifyingCertificate,
+        healthDeclaration,
+      }));
     const incompleteRecords = selectedRecords
       .map(({ athlete, qualifyingCertificate }) => ({
         name: athlete.name,
@@ -517,13 +566,43 @@ export function SquadsPage({
     packetId: string,
     type: SignedDocumentType,
   ) {
+    if (processing) return;
+    setProcessing(true);
     try {
-      if (!authToken) throw new Error("Authentication is unavailable.");
+      if (!authToken) throw Error();
       const blob = await fetchSignedDocumentBlob(authToken, packetId, type);
-      setSignatureManagerOpen(false);
-      setPreviewDocumentUrl(URL.createObjectURL(blob));
+      const packet = signaturePackets?.find((p) => p.id === packetId);
+      setPreview({
+        blob,
+        type,
+        context: [packet?.athleteName, squad?.name].filter(Boolean).join(" · "),
+        year: squad?.year,
+      });
     } catch {
       toast.error("Dokument konnte nicht geladen werden");
+    } finally {
+      setProcessing(false);
+    }
+  }
+  async function review(packetId: string, approve: boolean) {
+    if (processing || (!approve && !rejectionReason.trim())) return;
+    setProcessing(true);
+    try {
+      await reviewSignaturePacket({
+        packetId: packetId as Id<"signaturePackets">,
+        approve,
+        ...(approve ? {} : { reason: rejectionReason.trim() }),
+      });
+      setRejectingPacketId(null);
+      setRejectionReason("");
+      setReviewId(null);
+      toast.success(approve ? "Dokumente freigegeben" : "Dokumente abgelehnt");
+    } catch {
+      toast.error(
+        approve ? "Freigabe fehlgeschlagen" : "Ablehnung fehlgeschlagen",
+      );
+    } finally {
+      setProcessing(false);
     }
   }
 
@@ -605,51 +684,40 @@ export function SquadsPage({
   }
 
   return (
-    <PageLayout className="space-y-8">
+    <PageLayout>
       {squad ? (
         <>
           <PageHeader
             actions={
               <>
-                <DropdownMenu>
-                  <DropdownMenuTrigger asChild>
-                    <Button
-                      aria-label="Weitere Kaderaktionen"
-                      size="sm"
-                      variant="outline"
-                    >
-                      <MoreHorizontal aria-hidden="true" />
-                    </Button>
-                  </DropdownMenuTrigger>
-                  <DropdownMenuContent align="end">
-                    <DropdownMenuItem onSelect={() => startEdit(squad)}>
-                      Bearbeiten
-                    </DropdownMenuItem>
-                    <DropdownMenuItem
-                      onSelect={() => setDeleteTarget(squad)}
-                      variant="destructive"
-                    >
-                      <Trash2 aria-hidden="true" />
-                      Kader löschen
-                    </DropdownMenuItem>
-                  </DropdownMenuContent>
-                </DropdownMenu>
+                <RowActionsMenu label="Weitere Kaderaktionen">
+                  <DropdownMenuItem onSelect={() => startEdit(squad)}>
+                    Bearbeiten
+                  </DropdownMenuItem>
+                  <DropdownMenuItem
+                    onSelect={() => setDeleteTarget(squad)}
+                    variant="destructive"
+                  >
+                    <Trash2 aria-hidden="true" />
+                    Kader löschen
+                  </DropdownMenuItem>
+                </RowActionsMenu>
                 <Button
                   onClick={() => setSignatureManagerOpen(true)}
                   size="sm"
                   variant="outline"
                 >
                   <FileSignature aria-hidden="true" />
-                  Unterschriften
+                  Unterschriften{reviewCount > 0 && " (" + reviewCount + ")"}
                 </Button>
                 <Button onClick={() => setAddMembersOpen(true)} size="sm">
                   <UserPlus aria-hidden="true" />
-                  Athlet:innen hinzufügen
+                  Hinzufügen
                 </Button>
               </>
             }
             backLabel="Kader"
-            description={`Wettkampfjahr ${squad.year}`}
+            description={`Wettkampfjahr ${squad.year} · ${members.length} ${members.length === 1 ? "Mitglied" : "Mitglieder"}`}
             onBack={() => {
               selectSquad(null);
               setSelectedMemberIds([]);
@@ -659,51 +727,64 @@ export function SquadsPage({
           <PageSection
             actions={
               <>
-                <span className="text-sm font-semibold text-ink-soft">
-                  {members.length}{" "}
-                  {members.length === 1 ? "Mitglied" : "Mitglieder"}
-                </span>
+                {!!members.length && (
+                  <>
+                    <SearchInput
+                      disabled={bulkPrintPending}
+                      id="squad-member-search"
+                      label="Mitglieder suchen"
+                      placeholder="Name suchen"
+                      className="h-10 w-40 max-w-full"
+                      value={memberSearch}
+                      onValueChange={(value) => {
+                        setMemberSearch(value);
+                        setSelectedMemberIds([]);
+                      }}
+                    />
+                    <Button
+                      disabled={bulkPrintPending}
+                      variant={onlyMissing ? "default" : "outline"}
+                      size="sm"
+                      aria-pressed={onlyMissing}
+                      onClick={() => {
+                        setOnlyMissing(!onlyMissing);
+                        setSelectedMemberIds([]);
+                      }}
+                    >
+                      Unvollständig ({missingCount})
+                    </Button>
+                  </>
+                )}
                 {selectedMemberIds.length > 0 && (
                   <div
                     aria-label="Ausgewählte Mitgliedschaften"
                     aria-busy={bulkPrintPending}
                     aria-live="polite"
-                    className="flex flex-wrap items-center gap-2 rounded-md border border-ink/20 bg-white px-3 py-2"
+                    className="flex flex-wrap items-center gap-2 rounded-lg bg-lime/20 px-2 py-1"
                     role="group"
                   >
                     <span className="text-sm font-semibold">
                       {selectedMemberIds.length} ausgewählt
                     </span>
-                    <DropdownMenu>
-                      <DropdownMenuTrigger asChild>
-                        <Button
-                          aria-label="Weitere Aktionen für Auswahl"
-                          disabled={bulkPrintPending}
-                          size="sm"
-                          variant="outline"
-                        >
-                          <MoreHorizontal aria-hidden="true" />
-                        </Button>
-                      </DropdownMenuTrigger>
-                      <DropdownMenuContent align="end">
-                        <DropdownMenuItem
-                          onSelect={() => setRemoveMembersOpen(true)}
-                          variant="destructive"
-                        >
-                          <Trash2 aria-hidden="true" />
-                          Aus Kader entfernen
-                        </DropdownMenuItem>
-                      </DropdownMenuContent>
-                    </DropdownMenu>
+                    <RowActionsMenu
+                      label="Weitere Aktionen für Auswahl"
+                      disabled={bulkPrintPending}
+                    >
+                      <DropdownMenuItem
+                        onSelect={() => setRemoveMembersOpen(true)}
+                        variant="destructive"
+                      >
+                        <Trash2 aria-hidden="true" />
+                        Aus Kader entfernen
+                      </DropdownMenuItem>
+                    </RowActionsMenu>
                     <Button
                       disabled={bulkPrintPending}
                       onClick={() => void downloadSelectedStartAuthorizations()}
                       size="sm"
                     >
                       <Download aria-hidden="true" />
-                      {bulkPrintPending
-                        ? "PDF wird erstellt …"
-                        : "Sammel-PDF herunterladen"}
+                      {bulkPrintPending ? "PDF wird erstellt …" : "Sammel-PDF"}
                     </Button>
                   </div>
                 )}
@@ -712,9 +793,29 @@ export function SquadsPage({
             id={`squad-${squad.id}-members`}
             title="Mitglieder"
           >
-            {members.length ? (
+            {members.length && !visibleRecords.length ? (
+              <ContentPanel>
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <p role="status">Keine Treffer</p>
+                  <Button
+                    variant="outline"
+                    size="sm"
+                    onClick={() => {
+                      setMemberSearch("");
+                      setOnlyMissing(false);
+                      setSelectedMemberIds([]);
+                    }}
+                  >
+                    Filter zurücksetzen
+                  </Button>
+                </div>
+              </ContentPanel>
+            ) : members.length ? (
               <ContentPanel padded={false}>
-                <Table aria-label={`Mitglieder von ${squad.name}`}>
+                <Table
+                  layout="members"
+                  aria-label={`Mitglieder von ${squad.name}`}
+                >
                   <TableHeader>
                     <TableRow>
                       <TableHead className="w-12">
@@ -722,21 +823,23 @@ export function SquadsPage({
                           aria-label={
                             allMembersSelected
                               ? "Auswahl aufheben"
-                              : "Alle Mitglieder auswählen"
+                              : "Alle sichtbaren Mitglieder auswählen"
                           }
-                          checked={allMembersSelected}
+                          checked={
+                            allMembersSelected ||
+                            (selectedMemberIds.length ? "indeterminate" : false)
+                          }
                           disabled={bulkPrintPending}
                           onCheckedChange={(checked) =>
                             setSelectedMemberIds(
-                              checked ? members.map((member) => member.id) : [],
+                              checked
+                                ? visibleRecords.map((r) => r.member.id)
+                                : [],
                             )
                           }
                         />
                       </TableHead>
-                      <TableHead>Name</TableHead>
-                      <TableHead className="hidden sm:table-cell">
-                        Geburtsdatum
-                      </TableHead>
+                      <TableHead>Name · {visibleRecords.length}</TableHead>
                       <TableHead>Unterschriften</TableHead>
                       <TableHead>Unterlagen ({squad.year})</TableHead>
                       <TableHead>
@@ -745,86 +848,62 @@ export function SquadsPage({
                     </TableRow>
                   </TableHeader>
                   <TableBody>
-                    {members.map((member) => {
-                      const memberCertificates = certificates.filter(
-                        (certificate) =>
-                          certificate.organizationId === organizationId &&
-                          certificate.athleteId === member.id,
-                      );
-                      const qualifyingCertificate =
-                        findStartAuthorizationCertificate(
-                          member.dateOfBirth,
-                          memberCertificates,
-                          `${squad.year}-12-31`,
+                    {visibleRecords.map(
+                      ({
+                        member,
+                        missing,
+                        qualifyingCertificate,
+                        healthDeclaration,
+                        packet,
+                        athleteSigned,
+                        guardianSigned,
+                      }) => {
+                        return (
+                          <SquadMemberRow
+                            key={member.id}
+                            athlete={member}
+                            athleteSigned={athleteSigned}
+                            guardianSigned={guardianSigned}
+                            onCreateSignatureLink={() =>
+                              void publishSignatureLink(
+                                member,
+                                qualifyingCertificate,
+                              )
+                            }
+                            onDownloadPdf={() =>
+                              void downloadStartAuthorization(
+                                member,
+                                qualifyingCertificate,
+                                healthDeclaration,
+                              )
+                            }
+                            onCompleteRequirements={() =>
+                              setCompletingMemberId(member.id)
+                            }
+                            onOpen={() => onOpenAthlete(member.id, squad.id)}
+                            onSelect={(checked) =>
+                              setSelectedMemberIds((current) =>
+                                checked
+                                  ? [...current, member.id]
+                                  : current.filter((id) => id !== member.id),
+                              )
+                            }
+                            packet={packet ?? null}
+                            missing={missing}
+                            onReview={() => {
+                              if (packet) {
+                                setReviewId(packet.id);
+                                setSignatureManagerOpen(true);
+                              }
+                            }}
+                            qualifyingCertificate={qualifyingCertificate}
+                            selected={selectedMemberIds.includes(member.id)}
+                            selectionDisabled={bulkPrintPending}
+                            signaturePending={signaturePending}
+                          />
                         );
-                      const profileChecks = getStartAuthorizationProfileChecks(
-                        member.address,
-                        member.organizationEntryDate,
-                      );
-                      const healthDeclaration = getValidHealthDeclaration(
-                        healthDeclarations,
-                        organizationId,
-                        member.id,
-                        squad.year,
-                      );
-                      const photoAvailable = Boolean(
-                        member.passportPhotoStorageId ||
-                          member.passportPhotoUrl,
-                      );
-                      const packet = signaturePackets?.find(
-                        (item) => item.athleteId === member.id,
-                      );
-                      const athleteSigned = Boolean(
-                        packet?.signatures.some(
-                          (signature) => signature.role === "ATHLETE",
-                        ),
-                      );
-                      const guardianSigned = Boolean(
-                        packet?.signatures.some(
-                          (signature) => signature.role === "GUARDIAN",
-                        ),
-                      );
-
-                      return (
-                        <SquadMemberRow
-                          athlete={member}
-                          athleteSigned={athleteSigned}
-                          guardianSigned={guardianSigned}
-                          healthDeclaration={healthDeclaration}
-                          onCreateSignatureLink={() =>
-                            void publishSignatureLink(
-                              member,
-                              qualifyingCertificate,
-                            )
-                          }
-                          onDownloadPdf={() =>
-                            void downloadStartAuthorization(
-                              member,
-                              qualifyingCertificate,
-                              healthDeclaration,
-                            )
-                          }
-                          onCompleteRequirements={() =>
-                            setCompletingMemberId(member.id)
-                          }
-                          onOpen={() => onOpenAthlete(member.id, squad.id)}
-                          onSelect={(checked) =>
-                            setSelectedMemberIds((current) =>
-                              checked
-                                ? [...current, member.id]
-                                : current.filter((id) => id !== member.id),
-                            )
-                          }
-                          packet={packet ?? null}
-                          photoAvailable={photoAvailable}
-                          profileChecks={profileChecks}
-                          qualifyingCertificate={qualifyingCertificate}
-                          selected={selectedMemberIds.includes(member.id)}
-                          selectionDisabled={bulkPrintPending}
-                          signaturePending={signaturePending}
-                        />
-                      );
-                    })}
+                      },
+                    )}
                   </TableBody>
                 </Table>
               </ContentPanel>
@@ -869,36 +948,14 @@ export function SquadsPage({
               </AlertDialogFooter>
             </AlertDialogContent>
           </AlertDialog>
-          {completingMember && squad && (
+          {completingMember && completingRecord && squad && (
             <AthleteRequirementDialog
-              addressComplete={
-                getStartAuthorizationProfileChecks(
-                  completingMember.address,
-                  completingMember.organizationEntryDate,
-                ).addressComplete
-              }
+              addressComplete={completingRecord.profileChecks.addressComplete}
               athlete={completingMember}
               examiners={examiners}
-              hasCertificate={Boolean(
-                findStartAuthorizationCertificate(
-                  completingMember.dateOfBirth,
-                  certificates.filter(
-                    (item) =>
-                      item.organizationId === organizationId &&
-                      item.athleteId === completingMember.id,
-                  ),
-                  `${squad.year}-12-31`,
-                ),
-              )}
-              hasHealthDeclaration={Boolean(
-                getValidHealthDeclaration(
-                  healthDeclarations,
-                  organizationId,
-                  completingMember.id,
-                  squad.year,
-                ),
-              )}
-              key={`${completingMember.id}-${completingMember.dateOfBirth}-${completingMember.organizationEntryDate}-${completingMember.passportPhotoStorageId}-${certificates.length}-${healthDeclarations.length}`}
+              hasCertificate={Boolean(completingRecord.qualifyingCertificate)}
+              hasHealthDeclaration={Boolean(completingRecord.healthDeclaration)}
+              key={completingMember.id}
               onOpenChange={(open) => {
                 if (!open) setCompletingMemberId(null);
               }}
@@ -927,31 +984,18 @@ export function SquadsPage({
           <PageHeader
             actions={
               <div className="flex items-center gap-2">
-                <Select
-                  onValueChange={(value) => onYearChange(Number(value))}
-                  value={String(year)}
-                >
-                  <SelectTrigger
-                    aria-label="Kaderjahr auswählen"
-                    className="w-28"
-                  >
-                    <SelectValue />
-                  </SelectTrigger>
-                  <SelectContent>
-                    {availableYears.map((item) => (
-                      <SelectItem key={item} value={String(item)}>
-                        {item}
-                      </SelectItem>
-                    ))}
-                  </SelectContent>
-                </Select>
+                <YearPicker
+                  year={year}
+                  years={availableYears}
+                  onChange={onYearChange}
+                  label="Kaderjahr auswählen"
+                />
                 <Button onClick={startCreate} size="sm">
                   <Plus aria-hidden="true" />
                   Kader anlegen
                 </Button>
               </div>
             }
-            description="Wettkämpfe und Startberechtigungen organisieren"
             title="Kader"
           />
           {visibleSquads.length ? (
@@ -960,7 +1004,7 @@ export function SquadsPage({
                 <TableHeader>
                   <TableRow>
                     <TableHead>Name</TableHead>
-                    <TableHead>Jahr</TableHead>
+
                     <TableHead>Mitglieder</TableHead>
                     <TableHead>
                       <span className="sr-only">Aktionen</span>
@@ -995,10 +1039,7 @@ export function SquadsPage({
                             {item.name}
                           </Button>
                         </TableHead>
-                        <TableCell className="tabular-nums">
-                          {item.year}
-                        </TableCell>
-                        <TableCell>{count}</TableCell>
+                        <TableCell data-label="Mitglieder">{count}</TableCell>
                         <TableCell>
                           <RowActionsMenu label={`Aktionen für ${item.name}`}>
                             <DropdownMenuItem onSelect={() => startEdit(item)}>
@@ -1039,239 +1080,192 @@ export function SquadsPage({
           squad={editingSquad}
         />
       )}
+      {signatureLink && (
+        <ShareLinkDialog
+          label="Unterschriftslink"
+          description="14 Tage gültig. Mit Athlet:in und gegebenenfalls einer sorgeberechtigten Person teilen."
+          link={signatureLink}
+          onClose={() => setSignatureLink(null)}
+        />
+      )}
       <Dialog
-        open={Boolean(signatureLink)}
+        open={signatureManagerOpen && !preview}
         onOpenChange={(open) => {
-          if (!open) setSignatureLink(null);
+          if (processing) return;
+          setSignatureManagerOpen(open);
+          if (!open) {
+            setReviewId(null);
+            setRejectingPacketId(null);
+            setRejectionReason("");
+          }
         }}
-      >
-        <DialogContent>
-          <DialogHeader>
-            <DialogTitle>Unterschriftslink bereit</DialogTitle>
-            <DialogDescription>
-              Teile den Link mit Athlet:in und gegebenenfalls einer
-              sorgeberechtigten Person. Er ist 14 Tage gültig.
-            </DialogDescription>
-          </DialogHeader>
-          <Input
-            aria-label="Unterschriftslink"
-            readOnly
-            value={signatureLink ?? ""}
-          />
-          <DialogFooter>
-            <Button
-              onClick={async () => {
-                if (!signatureLink) return;
-                try {
-                  await navigator.clipboard.writeText(signatureLink);
-                  toast.success("Link kopiert");
-                } catch {
-                  toast.error("Link konnte nicht kopiert werden");
-                }
-              }}
-            >
-              Link kopieren
-            </Button>
-          </DialogFooter>
-        </DialogContent>
-      </Dialog>
-      <Dialog
-        open={signatureManagerOpen}
-        onOpenChange={setSignatureManagerOpen}
       >
         <DialogContent className="max-h-[85vh] overflow-y-auto sm:max-w-2xl">
           <DialogHeader>
             <DialogTitle>Unterschriften · {squad?.name}</DialogTitle>
             <DialogDescription>
-              Offene Unterschriften prüfen und freigeben. Links kannst du über
-              das Symbol in der Kaderliste neu erstellen.
+              {reviewCount} zur Prüfung · {signaturePackets?.length ?? 0}{" "}
+              Anfragen
             </DialogDescription>
           </DialogHeader>
-          {!signaturePackets?.length ? (
+          {reviewId && (
+            <Button
+              size="sm"
+              variant="outline"
+              onClick={() => setReviewId(null)}
+            >
+              Alle Anfragen anzeigen
+            </Button>
+          )}
+          {!signaturePackets ? (
+            <p role="status">Anfragen werden geladen …</p>
+          ) : !signaturePackets.length ? (
             <p className="text-sm text-ink-soft">
               Noch keine Unterschriftsanfragen.
             </p>
           ) : (
-            <ul className="divide-y rounded-md border">
-              {signaturePackets.map((packet) => {
-                const status = packet.status;
-                return (
-                  <li className="space-y-2 p-3" key={packet.id}>
-                    <div className="flex flex-wrap items-center justify-between gap-2">
-                      <div>
-                        <p className="font-bold">{packet.athleteName}</p>
-                        <p className="text-xs text-ink-soft">
-                          Version {packet.revision} ·{" "}
-                          {new Date(packet.expiresAt).toLocaleDateString(
-                            "de-DE",
-                          )}
-                        </p>
+            <ul className="divide-y divide-ink/10 rounded-lg border border-ink/15">
+              {signaturePackets
+                .filter((p) => !reviewId || p.id === reviewId)
+                .sort(
+                  (a, b) =>
+                    Number(b.status === "READY_FOR_REVIEW") -
+                    Number(a.status === "READY_FOR_REVIEW"),
+                )
+                .map((packet) => {
+                  const status = packet.status;
+                  return (
+                    <li className="space-y-2 p-3" key={packet.id}>
+                      <div className="flex flex-wrap items-center justify-between gap-2">
+                        <div>
+                          <p className="font-bold">{packet.athleteName}</p>
+                          <p className="text-xs text-ink-soft">
+                            Version {packet.revision} · Frist{" "}
+                            {new Date(packet.expiresAt).toLocaleDateString(
+                              "de-DE",
+                            )}
+                          </p>
+                        </div>
+                        <SignatureStatus status={status} />
                       </div>
-                      <span className="text-sm font-semibold">
-                        {status === "AWAITING_SIGNATURES"
-                          ? "Wartet auf Unterschrift"
-                          : status === "SIGNING"
-                            ? "Wird verarbeitet"
-                            : status === "READY_FOR_REVIEW"
-                              ? "Prüfung erforderlich"
-                              : status === "APPROVED"
-                                ? "Freigegeben"
-                                : status === "REJECTED"
-                                  ? "Abgelehnt"
-                                  : status === "EXPIRED"
-                                    ? "Abgelaufen"
-                                    : "Ersetzt"}
-                      </span>
-                    </div>
-                    {packet.signatures.length > 0 && (
-                      <p className="text-sm text-ink-soft">
-                        Unterschrieben:{" "}
-                        {packet.signatures
-                          .map(
-                            (signature) =>
-                              signature.signerName +
-                              " (" +
-                              (signature.role === "ATHLETE"
-                                ? "Athlet:in"
-                                : "Sorgeberechtigte:r") +
-                              ")",
-                          )
-                          .join(", ")}
-                      </p>
-                    )}
-                    {status === "READY_FOR_REVIEW" &&
-                      packet.healthHasRestrictions && (
-                        <p className="text-sm font-semibold">
-                          Gesundheitliche Einschränkungen:{" "}
-                          {packet.healthRestrictions}
+                      {packet.signatures.length > 0 && (
+                        <p className="text-sm text-ink-soft">
+                          Unterschrieben:{" "}
+                          {packet.signatures
+                            .map(
+                              (signature) =>
+                                signature.signerName +
+                                " (" +
+                                (signature.role === "ATHLETE"
+                                  ? "Athlet:in"
+                                  : "Sorgeberechtigte:r") +
+                                ")",
+                            )
+                            .join(", ")}
                         </p>
                       )}
-                    {status === "READY_FOR_REVIEW" && packet.canReview && (
-                      <div className="flex flex-wrap gap-2">
-                        <Button
-                          onClick={() =>
-                            void previewSignedDocument(
-                              packet.id,
-                              "START_AUTHORIZATION",
-                            )
-                          }
-                          size="sm"
-                          variant="outline"
-                        >
-                          Startberechtigung ansehen
-                        </Button>
-                        <Button
-                          onClick={() =>
-                            void previewSignedDocument(
-                              packet.id,
-                              "HEALTH_SELF_DECLARATION",
-                            )
-                          }
-                          size="sm"
-                          variant="outline"
-                        >
-                          Gesundheit ansehen
-                        </Button>
-                        <Button
-                          onClick={() =>
-                            void reviewSignaturePacket({
-                              packetId: packet.id as Id<"signaturePackets">,
-                              approve: true,
-                            })
-                              .then(() =>
-                                toast.success("Dokumente freigegeben"),
+                      {status === "READY_FOR_REVIEW" &&
+                        packet.healthHasRestrictions && (
+                          <p className="text-sm font-semibold">
+                            Gesundheitliche Einschränkungen:{" "}
+                            {packet.healthRestrictions}
+                          </p>
+                        )}
+                      {status === "READY_FOR_REVIEW" && packet.canReview && (
+                        <div className="flex flex-wrap gap-2">
+                          <Button
+                            disabled={processing}
+                            onClick={() =>
+                              void previewSignedDocument(
+                                packet.id,
+                                "START_AUTHORIZATION",
                               )
-                              .catch(() =>
-                                toast.error("Freigabe fehlgeschlagen"),
+                            }
+                            size="sm"
+                            variant="outline"
+                          >
+                            Startberechtigung ansehen
+                          </Button>
+                          <Button
+                            disabled={processing}
+                            onClick={() =>
+                              void previewSignedDocument(
+                                packet.id,
+                                "HEALTH_SELF_DECLARATION",
                               )
-                          }
-                          size="sm"
-                        >
-                          Freigeben
-                        </Button>
-                        <Button
-                          onClick={() => {
-                            setRejectingPacketId(packet.id);
-                            setRejectionReason("");
-                          }}
-                          size="sm"
-                          variant="outline"
-                        >
-                          Ablehnen
-                        </Button>
-                      </div>
-                    )}
-                    {rejectingPacketId === packet.id && (
-                      <div className="flex flex-wrap gap-2">
-                        <Input
-                          aria-label={
-                            "Ablehnungsgrund für " + packet.athleteName
-                          }
-                          onChange={(event) =>
-                            setRejectionReason(event.target.value)
-                          }
-                          placeholder="Grund der Ablehnung"
-                          value={rejectionReason}
-                        />
-                        <Button
-                          disabled={!rejectionReason.trim()}
-                          onClick={() =>
-                            void reviewSignaturePacket({
-                              packetId: packet.id as Id<"signaturePackets">,
-                              approve: false,
-                              reason: rejectionReason,
-                            })
-                              .then(() => {
-                                setRejectingPacketId(null);
-                                toast.success("Dokumente abgelehnt");
-                              })
-                              .catch(() =>
-                                toast.error("Ablehnung fehlgeschlagen"),
-                              )
-                          }
-                          size="sm"
-                          variant="destructive"
-                        >
-                          Ablehnen
-                        </Button>
-                        <Button
-                          onClick={() => setRejectingPacketId(null)}
-                          size="sm"
-                          variant="ghost"
-                        >
-                          Abbrechen
-                        </Button>
-                      </div>
-                    )}
-                  </li>
-                );
-              })}
+                            }
+                            size="sm"
+                            variant="outline"
+                          >
+                            Gesundheit ansehen
+                          </Button>
+                          {rejectingPacketId === packet.id ? (
+                            <>
+                              <Input
+                                autoFocus
+                                aria-label={
+                                  "Ablehnungsgrund für " + packet.athleteName
+                                }
+                                onChange={(event) =>
+                                  setRejectionReason(event.target.value)
+                                }
+                                placeholder="Grund der Ablehnung"
+                                value={rejectionReason}
+                              />
+                              <Button
+                                disabled={processing || !rejectionReason.trim()}
+                                onClick={() => void review(packet.id, false)}
+                                size="sm"
+                                variant="destructive"
+                              >
+                                Ablehnen
+                              </Button>
+                              <Button
+                                disabled={processing}
+                                onClick={() => setRejectingPacketId(null)}
+                                size="sm"
+                                variant="ghost"
+                              >
+                                Abbrechen
+                              </Button>
+                            </>
+                          ) : (
+                            <>
+                              <Button
+                                disabled={processing}
+                                onClick={() => void review(packet.id, true)}
+                                size="sm"
+                              >
+                                Freigeben
+                              </Button>
+                              <Button
+                                disabled={processing}
+                                onClick={() => {
+                                  setRejectingPacketId(packet.id);
+                                  setRejectionReason("");
+                                }}
+                                size="sm"
+                                variant="outline"
+                              >
+                                Ablehnen
+                              </Button>
+                            </>
+                          )}
+                        </div>
+                      )}
+                    </li>
+                  );
+                })}
             </ul>
           )}
         </DialogContent>
       </Dialog>
-      <Dialog
-        open={Boolean(previewDocumentUrl)}
-        onOpenChange={(open) => {
-          if (!open && previewDocumentUrl) {
-            URL.revokeObjectURL(previewDocumentUrl);
-            setPreviewDocumentUrl(null);
-          }
-        }}
-      >
-        <DialogContent className="grid h-[85vh] max-w-5xl grid-rows-[auto_1fr]">
-          <DialogHeader>
-            <DialogTitle>Unterschriebenes Dokument</DialogTitle>
-          </DialogHeader>
-          {previewDocumentUrl && (
-            <iframe
-              className="h-full min-h-0 w-full rounded-md border"
-              src={previewDocumentUrl}
-              title="Unterschriebenes PDF"
-            />
-          )}
-        </DialogContent>
-      </Dialog>
+      {preview && (
+        <SignedDocumentDialog
+          preview={preview}
+          onClose={() => setPreview(null)}
+        />
+      )}
       <AlertDialog
         open={Boolean(deleteTarget)}
         onOpenChange={(open) => {

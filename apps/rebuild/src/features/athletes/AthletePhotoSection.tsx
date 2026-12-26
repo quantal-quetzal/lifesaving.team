@@ -1,14 +1,10 @@
 import { useRef, useState } from "react";
-import { MoreHorizontal, Trash2, Upload } from "lucide-react";
+import { Trash2, Upload } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { usePrivateFileUrl } from "@/convex/usePrivateFileUrl";
-import {
-  DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuItem,
-  DropdownMenuTrigger,
-} from "@/components/ui/dropdown-menu";
+import { DropdownMenuItem } from "@/components/ui/dropdown-menu";
+import { RowActionsMenu } from "@/components/layout/row-actions-menu";
 import type { Athlete } from "./model";
 
 const MAX_PHOTO_BYTES = 5 * 1024 * 1024;
@@ -24,13 +20,21 @@ type Props = {
 export function AthletePhotoSection({ athlete, onSavePhoto }: Props) {
   const inputRef = useRef<HTMLInputElement>(null);
   const [error, setError] = useState("");
-  const protectedPhoto = usePrivateFileUrl(athlete.passportPhotoStorageId
-    ? { kind: "athlete-photo", athleteId: athlete.id, storageId: athlete.passportPhotoStorageId }
-    : null);
+  const protectedPhoto = usePrivateFileUrl(
+    athlete.passportPhotoStorageId
+      ? {
+          kind: "athlete-photo",
+          athleteId: athlete.id,
+          storageId: athlete.passportPhotoStorageId,
+        }
+      : null,
+  );
   const photoUrl = athlete.passportPhotoStorageId
     ? protectedPhoto.url
     : athlete.passportPhotoUrl;
-  const hasPhoto = Boolean(athlete.passportPhotoStorageId || athlete.passportPhotoUrl);
+  const hasPhoto = Boolean(
+    athlete.passportPhotoStorageId || athlete.passportPhotoUrl,
+  );
 
   function choosePhoto(file: File | undefined) {
     if (!file) return;
@@ -72,14 +76,18 @@ export function AthletePhotoSection({ athlete, onSavePhoto }: Props) {
       {photoUrl ? (
         <img
           alt={`Passfoto von ${athlete.name}`}
-          className="h-40 w-30 rounded-md border-2 border-ink object-cover"
+          className="h-28 w-21 sm:h-36 sm:w-27 rounded-md border border-ink/15 object-cover"
           src={photoUrl}
         />
       ) : (
         <div
           aria-busy={protectedPhoto.status === "loading"}
-          aria-label={protectedPhoto.status === "loading" ? "Passfoto wird geladen" : "Kein Passfoto vorhanden"}
-          className="grid h-40 w-30 place-items-center rounded-md border-2 border-dashed border-ink/35 bg-paper text-center text-xs font-semibold text-ink-soft"
+          aria-label={
+            protectedPhoto.status === "loading"
+              ? "Passfoto wird geladen"
+              : "Kein Passfoto vorhanden"
+          }
+          className="grid h-28 w-21 sm:h-36 sm:w-27 place-items-center rounded-md border-2 border-dashed border-ink/35 bg-paper text-center text-xs font-semibold text-ink-soft"
           role="img"
         >
           {protectedPhoto.status === "loading"
@@ -89,11 +97,13 @@ export function AthletePhotoSection({ athlete, onSavePhoto }: Props) {
               : "Kein Foto"}
         </div>
       )}
-      <div className="grid content-start gap-3">
-        <div className="flex items-center gap-2">
+      <div className="grid min-w-0 content-start gap-3">
+        <div className="flex flex-wrap items-center gap-2">
           <Input
             accept="image/jpeg,image/png"
             className="sr-only"
+            tabIndex={-1}
+            aria-label="Passfoto auswählen"
             onChange={(event) => {
               choosePhoto(event.target.files?.[0]);
               event.target.value = "";
@@ -106,23 +116,13 @@ export function AthletePhotoSection({ athlete, onSavePhoto }: Props) {
             {hasPhoto ? "Foto ersetzen" : "Foto hinzufügen"}
           </Button>
           {hasPhoto && (
-            <DropdownMenu>
-              <DropdownMenuTrigger asChild>
-                <Button
-                  aria-label="Weitere Fotoaktionen"
-                  size="sm"
-                  variant="outline"
-                >
-                  <MoreHorizontal aria-hidden="true" />
-                </Button>
-              </DropdownMenuTrigger>
-              <DropdownMenuContent align="start">
-                <DropdownMenuItem onSelect={removePhoto} variant="destructive">
-                  <Trash2 aria-hidden="true" />
-                  Foto entfernen
-                </DropdownMenuItem>
-              </DropdownMenuContent>
-            </DropdownMenu>
+            <RowActionsMenu label="Weitere Fotoaktionen">
+              {" "}
+              <DropdownMenuItem onSelect={removePhoto} variant="destructive">
+                <Trash2 aria-hidden="true" />
+                Foto entfernen
+              </DropdownMenuItem>
+            </RowActionsMenu>
           )}
         </div>
         <p className="max-w-xs text-xs text-ink-soft">

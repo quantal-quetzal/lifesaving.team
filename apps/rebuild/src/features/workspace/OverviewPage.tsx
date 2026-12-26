@@ -1,3 +1,4 @@
+import {ContentPanel,PageLayout,PageHeader} from "@/components/layout/page-layout";
 import { Award, Cake } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import type { Athlete, AthleteCertificate } from "@/features/athletes/model";
@@ -34,10 +35,7 @@ export function OverviewPage({
   );
 
   return (
-    <div className="w-full max-w-6xl space-y-8">
-      <h1 className="border-b-2 border-ink pb-4 text-3xl font-black tracking-[-0.05em]">
-        Übersicht
-      </h1>
+    <PageLayout><PageHeader title="Übersicht"/>
       <div className="grid items-start gap-5 lg:grid-cols-2">
         <OverviewCard title="Geburtstage" icon={<Cake aria-hidden="true" />}>
           {birthdays.length ? (
@@ -85,7 +83,7 @@ export function OverviewPage({
           )}
         </OverviewCard>
       </div>
-    </div>
+    </PageLayout>
   );
 }
 
@@ -99,12 +97,12 @@ function OverviewCard({
   children: React.ReactNode;
 }) {
   return (
-    <section className="overflow-hidden rounded-lg border-2 border-ink bg-white">
-      <h2 className="flex min-h-12 items-center gap-2 border-b-2 border-ink bg-lime/35 px-3 font-extrabold">
+    <ContentPanel padded={false}>
+      <h2 className="flex min-h-12 items-center gap-2 border-b border-ink/10 bg-ink/[0.035] px-3 font-extrabold">
         {icon}
         {title}
       </h2>
       {children}
-    </section>
+    </ContentPanel>
   );
 }

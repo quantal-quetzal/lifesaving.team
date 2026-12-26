@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Archive, ArchiveRestore, MoreHorizontal, Plus } from "lucide-react";
+import { Archive, ArchiveRestore, Plus } from "lucide-react";
 import {
   AlertDialog,
   AlertDialogAction,
@@ -11,12 +11,7 @@ import {
   AlertDialogTitle,
 } from "@/components/ui/alert-dialog";
 import { Button } from "@/components/ui/button";
-import {
-  DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuItem,
-  DropdownMenuTrigger,
-} from "@/components/ui/dropdown-menu";
+import { DropdownMenuItem } from "@/components/ui/dropdown-menu";
 import { RowActionsMenu } from "@/components/layout/row-actions-menu";
 import { ExpandableSearch } from "@/components/layout/ExpandableSearch";
 import {
@@ -77,29 +72,18 @@ export function AthletesPage({
       <PageHeader
         actions={
           <div className="flex items-center gap-2">
-            <DropdownMenu>
-              <DropdownMenuTrigger asChild>
-                <Button
-                  aria-label="Weitere Athlet:innenaktionen"
-                  size="sm"
-                  variant="outline"
-                >
-                  <MoreHorizontal aria-hidden="true" />
-                </Button>
-              </DropdownMenuTrigger>
-              <DropdownMenuContent align="end">
-                <DropdownMenuItem
-                  onSelect={() => {
-                    setShowArchived((current) => !current);
-                    setQuery("");
-                  }}
-                >
-                  {showArchived
-                    ? "Aktive Athlet:innen anzeigen"
-                    : `Archivierte anzeigen${archivedCount ? ` (${archivedCount})` : ""}`}
-                </DropdownMenuItem>
-              </DropdownMenuContent>
-            </DropdownMenu>
+            <RowActionsMenu label="Weitere Athlet:innenaktionen">
+              <DropdownMenuItem
+                onSelect={() => {
+                  setShowArchived((current) => !current);
+                  setQuery("");
+                }}
+              >
+                {showArchived
+                  ? "Aktive Athlet:innen anzeigen"
+                  : `Archivierte anzeigen${archivedCount ? ` (${archivedCount})` : ""}`}
+              </DropdownMenuItem>
+            </RowActionsMenu>
             {visibleAthletes.length > 0 && (
               <ExpandableSearch
                 id="athlete-search"
@@ -161,10 +145,14 @@ export function AthletesPage({
                       {athlete.name}
                     </Button>
                   </TableHead>
-                  <TableCell className="tabular-nums">
-                    {athlete.dateOfBirth ? formatPlainDate(athlete.dateOfBirth) : "–"}
+                  <TableCell data-label="Geboren" className="tabular-nums">
+                    {athlete.dateOfBirth
+                      ? formatPlainDate(athlete.dateOfBirth)
+                      : "–"}
                   </TableCell>
-                  <TableCell>{genderLabels[athlete.gender]}</TableCell>
+                  <TableCell data-label="Geschlecht">
+                    {genderLabels[athlete.gender]}
+                  </TableCell>
                   <TableCell>
                     <RowActionsMenu label={`Aktionen für ${athlete.name}`}>
                       {showArchived ? (

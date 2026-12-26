@@ -1,3 +1,4 @@
+import { nanoid } from "nanoid";
 import { useState, type FormEvent } from "react";
 import { Button } from "@/components/ui/button";
 import {
@@ -44,7 +45,7 @@ export function SquadFormDialog({
       setError("Bitte ein gültiges Wettkampfjahr eingeben.");
       return;
     }
-    if (!onSave(squad?.id ?? crypto.randomUUID(), name, parsedYear)) {
+    if (!onSave(squad?.id ?? nanoid(), name, parsedYear)) {
       setError("Kader konnte nicht gespeichert werden.");
       return;
     }

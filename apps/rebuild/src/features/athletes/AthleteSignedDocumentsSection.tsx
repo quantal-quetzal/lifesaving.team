@@ -1,20 +1,16 @@
-import { useEffect, useState } from "react";
+import {
+  SignedDocumentDialog,
+  type SignedPreview,
+} from "@/features/signatures/SignedDocumentDialog";
+import { useState } from "react";
 import { useAuthToken } from "@convex-dev/auth/react";
 import { useQuery } from "convex/react";
-import { Download, ExternalLink } from "lucide-react";
+import { ExternalLink } from "lucide-react";
 import { toast } from "sonner";
 import type { Id } from "../../../convex/_generated/dataModel";
 import { api } from "../../../convex/_generated/api";
 import { Button } from "@/components/ui/button";
 import { ContentPanel, PageSection } from "@/components/layout/page-layout";
-import {
-  Dialog,
-  DialogContent,
-  DialogDescription,
-  DialogFooter,
-  DialogHeader,
-  DialogTitle,
-} from "@/components/ui/dialog";
 import {
   Table,
   TableBody,
@@ -40,19 +36,7 @@ export function AthleteSignedDocumentsSection({ athleteId }: Props) {
     athleteId: athleteId as Id<"athletes">,
   });
   const [pendingId, setPendingId] = useState<string | null>(null);
-  const [preview, setPreview] = useState<{
-    url: string;
-    label: string;
-    fileName: string;
-    squadName: string;
-  } | null>(null);
-
-  useEffect(() => {
-    return () => {
-      if (preview) URL.revokeObjectURL(preview.url);
-    };
-  }, [preview]);
-
+  const [preview, setPreview] = useState<SignedPreview | null>(null);
   async function downloadDocument(
     document: NonNullable<typeof documents>[number],
   ) {
@@ -65,10 +49,10 @@ export function AthleteSignedDocumentsSection({ athleteId }: Props) {
         document.type,
       );
       setPreview({
-        url: URL.createObjectURL(blob),
-        label: labels[document.type],
-        fileName: `${labels[document.type]}-${document.squadYear ?? "Dokument"}.pdf`,
-        squadName: document.squadName,
+        blob,
+        type: document.type,
+        context: document.squadName,
+        year: document.squadYear ?? undefined,
       });
     } catch {
       toast.error("Dokument konnte nicht geladen werden");
@@ -81,12 +65,12 @@ export function AthleteSignedDocumentsSection({ athleteId }: Props) {
 
   return (
     <>
-    <PageSection
-      className="max-w-4xl"
-      id="athlete-signed-documents"
-      title="Freigegebene Dokumente"
-    >
-      <ContentPanel padded={false}>
+      <PageSection
+        className="max-w-4xl"
+        id="athlete-signed-documents"
+        title="Freigegebene Dokumente"
+      >
+        <ContentPanel padded={false}>
           <Table aria-label="Freigegebene Dokumente">
             <TableHeader>
               <TableRow>
@@ -108,11 +92,16 @@ export function AthleteSignedDocumentsSection({ athleteId }: Props) {
                       {document.squadYear ? ` · ${document.squadYear}` : ""}
                     </span>
                   </TableCell>
-                  <TableCell className="tabular-nums">
+                  <TableCell
+                    data-label="Unterschrieben"
+                    className="tabular-nums"
+                  >
                     {formatTimestamp(document.signedAt)}
                   </TableCell>
-                  <TableCell className="tabular-nums">
-                    {document.validUntil ? formatPlainDate(document.validUntil) : "–"}
+                  <TableCell data-label="Gültig bis" className="tabular-nums">
+                    {document.validUntil
+                      ? formatPlainDate(document.validUntil)
+                      : "–"}
                   </TableCell>
                   <TableCell className="text-right">
                     <Button
@@ -130,43 +119,14 @@ export function AthleteSignedDocumentsSection({ athleteId }: Props) {
               ))}
             </TableBody>
           </Table>
-      </ContentPanel>
-    </PageSection>
-    <Dialog
-      onOpenChange={(open) => {
-        if (!open) setPreview(null);
-      }}
-      open={Boolean(preview)}
-    >
-      <DialogContent className="flex h-[min(90vh,60rem)] max-w-5xl flex-col">
-        <DialogHeader>
-          <DialogTitle>{preview?.label ?? "Dokument"}</DialogTitle>
-          <DialogDescription>{preview?.squadName}</DialogDescription>
-        </DialogHeader>
-        {preview && (
-          <iframe
-            className="min-h-0 flex-1 rounded border border-ink/20 bg-white"
-            src={preview.url}
-            title={preview.label}
-          />
-        )}
-        <DialogFooter>
-          {preview && (
-            <Button
-              onClick={() => {
-                const anchor = window.document.createElement("a");
-                anchor.href = preview.url;
-                anchor.download = preview.fileName;
-                anchor.click();
-              }}
-            >
-              <Download aria-hidden="true" />
-              Herunterladen
-            </Button>
-          )}
-        </DialogFooter>
-      </DialogContent>
-    </Dialog>
+        </ContentPanel>
+      </PageSection>
+      {preview && (
+        <SignedDocumentDialog
+          preview={preview}
+          onClose={() => setPreview(null)}
+        />
+      )}
     </>
   );
 }

@@ -1,32 +1,18 @@
-import {
-  BookUser,
-  Cake,
-  Camera,
-  Download,
-  FileSignature,
-  HeartPulse,
-  LogIn,
-  ShieldCheck,
-  UsersRound,
-  PenLine,
-} from "lucide-react";
+import { Download, FileSignature, ChevronRight, Check } from "lucide-react";
+import { SignatureStatus } from "./SignatureStatus";
 import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
-import {
-  DropdownMenuItem,
-} from "@/components/ui/dropdown-menu";
-import {
-  TableCell,
-  TableHead,
-  TableRow,
-} from "@/components/ui/table";
+import { DropdownMenuItem } from "@/components/ui/dropdown-menu";
+import { TableCell, TableHead, TableRow } from "@/components/ui/table";
 import { RowActionsMenu } from "@/components/layout/row-actions-menu";
 import type { Athlete } from "@/features/athletes/model";
 import { formatPlainDate } from "@/features/athletes/dateInput";
-import type { AthleteHealthDeclaration } from "@/features/athletes/healthDeclarationModel";
+
 import type { findStartAuthorizationCertificate } from "@/features/athletes/startAuthorization";
 
-type QualifyingCertificate = ReturnType<typeof findStartAuthorizationCertificate>;
+type QualifyingCertificate = ReturnType<
+  typeof findStartAuthorizationCertificate
+>;
 
 type Props = {
   athlete: Athlete;
@@ -34,40 +20,21 @@ type Props = {
   selectionDisabled: boolean;
   signaturePending: boolean;
   qualifyingCertificate: QualifyingCertificate;
-  healthDeclaration: AthleteHealthDeclaration | null;
-  profileChecks: { addressComplete: boolean; organizationEntryDateSet: boolean };
-  photoAvailable: boolean;
-  packet: { status: string; requiresGuardian: boolean } | null;
+  missing: string[];
+  packet: {
+    status: string;
+    requiresGuardian: boolean;
+    canReview?: boolean;
+  } | null;
   athleteSigned: boolean;
   guardianSigned: boolean;
   onSelect: (selected: boolean) => void;
   onOpen: () => void;
+  onReview?: () => void;
   onCompleteRequirements: () => void;
   onDownloadPdf: () => void;
   onCreateSignatureLink: () => void;
 };
-
-function RequirementStatusIcon({
-  label,
-  complete,
-  icon: Icon,
-}: {
-  label: string;
-  complete: boolean;
-  icon: typeof BookUser;
-}) {
-  const statusLabel = `${label}: ${complete ? "vollständig" : "fehlt"}`;
-  return (
-    <span
-      aria-label={statusLabel}
-      className={complete ? "text-emerald-700" : "text-muted-foreground"}
-      role="listitem"
-      title={statusLabel}
-    >
-      <Icon aria-hidden="true" className="size-4" />
-    </span>
-  );
-}
 
 export function SquadMemberRow({
   athlete,
@@ -75,148 +42,122 @@ export function SquadMemberRow({
   selectionDisabled,
   signaturePending,
   qualifyingCertificate,
-  healthDeclaration,
-  profileChecks,
-  photoAvailable,
+  missing,
   packet,
   athleteSigned,
   guardianSigned,
   onSelect,
   onOpen,
+  onReview,
   onCompleteRequirements,
   onDownloadPdf,
   onCreateSignatureLink,
 }: Props) {
-  const profileComplete = Boolean(
-    profileChecks.addressComplete &&
-      profileChecks.organizationEntryDateSet &&
-      athlete.dateOfBirth,
-  );
-  const documentsComplete = Boolean(
-    qualifyingCertificate && photoAvailable && healthDeclaration,
-  );
-  const completeCount = [
-    athlete.dateOfBirth,
-    profileChecks.addressComplete,
-    profileChecks.organizationEntryDateSet,
-    photoAvailable,
-    qualifyingCertificate,
-    healthDeclaration,
-  ].filter(Boolean).length;
-
+  const signed =
+    packet?.status === "AWAITING_SIGNATURES" || packet?.status === "SIGNING";
   return (
-    <TableRow>
-      <TableCell>
+    <TableRow data-selected={selected}>
+      <TableCell className="w-10 pr-0">
         <Checkbox
-          aria-label={`${athlete.name} auswählen`}
+          aria-label={athlete.name + " auswählen"}
           checked={selected}
           disabled={selectionDisabled}
-          onCheckedChange={(checked) => onSelect(checked === true)}
+          onCheckedChange={(v) => onSelect(v === true)}
         />
       </TableCell>
       <TableHead scope="row">
-        <Button
-          className="h-auto min-h-0 p-0 font-bold text-ink underline decoration-transparent underline-offset-2 hover:decoration-current"
+        <button
+          type="button"
+          className="text-left font-bold leading-tight hover:underline focus-visible:outline-ring"
           onClick={onOpen}
-          size="sm"
-          variant="link"
         >
           {athlete.name}
-        </Button>
+        </button>
+        <div className="mt-1 text-xs font-normal text-ink-soft tabular-nums">
+          {athlete.dateOfBirth
+            ? formatPlainDate(athlete.dateOfBirth)
+            : "Geburtsdatum fehlt"}
+        </div>
       </TableHead>
-      <TableCell className="hidden tabular-nums sm:table-cell">
-        {athlete.dateOfBirth ? formatPlainDate(athlete.dateOfBirth) : "–"}
-      </TableCell>
       <TableCell>
-        <div className="flex items-center gap-2">
-          <span
-            aria-label={`Athlet:in ${athleteSigned ? "hat unterschrieben" : "hat noch nicht unterschrieben"}`}
-            className={athleteSigned ? "text-emerald-700" : "text-muted-foreground"}
-            title={`Athlet:in ${athleteSigned ? "hat unterschrieben" : "hat noch nicht unterschrieben"}`}
+        {packet?.status === "READY_FOR_REVIEW" &&
+        packet.canReview &&
+        onReview ? (
+          <button
+            type="button"
+            onClick={onReview}
+            className="rounded-full hover:underline"
+            aria-label={"Unterschriften von " + athlete.name + " prüfen"}
           >
-            <PenLine aria-hidden="true" className="size-4" />
+            <SignatureStatus status={packet.status} />
+          </button>
+        ) : (
+          <SignatureStatus status={packet?.status} />
+        )}
+        {signed && (
+          <span className="ml-1 inline-block text-xs text-ink-soft">
+            {!athleteSigned ? "Athlet:in offen" : "Athlet:in unterschrieben"}
+            {packet?.requiresGuardian &&
+              (guardianSigned
+                ? " · Sorgeberechtigte unterschrieben"
+                : " · Sorgeberechtigte offen")}
           </span>
-          <span
-            aria-label={
-              !packet
-                ? "Noch keine Unterschriftsanfrage"
-                : packet.requiresGuardian
-                  ? `Sorgeberechtigte:r ${guardianSigned ? "hat unterschrieben" : "hat noch nicht unterschrieben"}`
-                  : "Keine Unterschrift einer sorgeberechtigten Person erforderlich"
-            }
-            className={
-              !packet
-                ? "text-muted-foreground"
-                : packet.requiresGuardian && guardianSigned
-                  ? "text-emerald-700"
-                  : packet.requiresGuardian
-                    ? "text-muted-foreground"
-                    : "text-muted-foreground/30"
-            }
-            title={
-              !packet
-                ? "Noch keine Unterschriftsanfrage"
-                : packet.requiresGuardian
-                  ? `Sorgeberechtigte:r ${guardianSigned ? "hat unterschrieben" : "hat noch nicht unterschrieben"}`
-                  : "Keine Unterschrift einer sorgeberechtigten Person erforderlich"
-            }
-          >
-            <UsersRound aria-hidden="true" className="size-4" />
-          </span>
-          {packet?.status === "REJECTED" && (
-            <span className="text-xs font-semibold text-destructive">Überarbeitung</span>
-          )}
-          {packet?.status === "READY_FOR_REVIEW" && (
-            <span className="text-xs font-semibold">Prüfung</span>
-          )}
-        </div>
-        <p className="mt-1 text-xs text-ink-soft">
-          {packet
-            ? `${athleteSigned ? "Athlet:in unterschrieben" : "Athlet:in offen"}${packet.requiresGuardian ? ` · ${guardianSigned ? "Sorgeberechtigte:r unterschrieben" : "Sorgeberechtigte:r offen"}` : ""}`
-            : "Keine Anfrage"}
-        </p>
-      </TableCell>
-      <TableCell>
-        <div
-          aria-label={`${athlete.name}: Vollständigkeit der Unterlagen`}
-          className="flex items-center gap-2"
-          role="list"
-        >
-          <RequirementStatusIcon complete={Boolean(athlete.dateOfBirth)} icon={Cake} label="Geburtsdatum" />
-          <RequirementStatusIcon complete={profileChecks.addressComplete} icon={BookUser} label="Adresse" />
-          <RequirementStatusIcon complete={profileChecks.organizationEntryDateSet} icon={LogIn} label="Eintrittsdatum" />
-          <RequirementStatusIcon complete={photoAvailable} icon={Camera} label="Foto" />
-          <RequirementStatusIcon complete={Boolean(qualifyingCertificate)} icon={ShieldCheck} label="Gültiges Abzeichen" />
-          <RequirementStatusIcon complete={Boolean(healthDeclaration)} icon={HeartPulse} label="Gültige Gesundheitserklärung" />
-        </div>
-        <p className="mt-1 text-xs text-ink-soft">{completeCount}/6 vollständig</p>
-        {qualifyingCertificate && (
-          <p className="mt-1 text-xs text-ink-soft">
-            {qualifyingCertificate.certificate.type} · {formatPlainDate(qualifyingCertificate.certificate.date)}
-            {qualifyingCertificate.combinedExercise && <> · Kombi {formatPlainDate(qualifyingCertificate.combinedExercise.date)}</>}
-          </p>
         )}
       </TableCell>
       <TableCell>
-        <div className="flex items-center justify-end gap-2 whitespace-nowrap">
-          <RowActionsMenu label={`Weitere Aktionen für ${athlete.name}`}>
-            <DropdownMenuItem disabled={signaturePending} onSelect={onCreateSignatureLink}>
-              <FileSignature aria-hidden="true" />
+        {missing.length ? (
+          <button
+            type="button"
+            title={missing.join(", ")}
+            aria-label={"Angaben ergänzen für " + athlete.name}
+            onClick={onCompleteRequirements}
+            className="flex min-h-10 flex-wrap items-center gap-x-3 gap-y-1 text-left text-xs hover:underline"
+          >
+            <span className="tabular-nums font-semibold text-ink-soft">
+              {6 - missing.length}/6 vollständig
+            </span>
+            <span className="inline-flex items-center font-bold text-blue-800">
+              Angaben ergänzen
+              <ChevronRight className="size-4" aria-hidden />
+            </span>
+          </button>
+        ) : (
+          <span className="inline-flex items-center gap-1 text-xs font-semibold text-emerald-800">
+            <Check className="size-4" aria-hidden />
+            6/6 vollständig
+          </span>
+        )}
+        {qualifyingCertificate && (
+          <div className="text-xs text-ink-soft">
+            {qualifyingCertificate.certificate.type} ·{" "}
+            {formatPlainDate(qualifyingCertificate.certificate.date)}
+            {qualifyingCertificate.combinedExercise &&
+              " · Kombi " +
+                formatPlainDate(qualifyingCertificate.combinedExercise.date)}
+          </div>
+        )}
+      </TableCell>
+      <TableCell>
+        <div className="flex justify-end gap-1">
+          <RowActionsMenu label={"Weitere Aktionen für " + athlete.name}>
+            <DropdownMenuItem
+              disabled={signaturePending}
+              onSelect={onCreateSignatureLink}
+            >
+              <FileSignature aria-hidden />
               Unterschriftslink erstellen
             </DropdownMenuItem>
           </RowActionsMenu>
-          {(!profileComplete || !documentsComplete) && (
-            <Button onClick={onCompleteRequirements} size="sm" variant="outline">
-              Angaben ergänzen
-            </Button>
-          )}
           <Button
-            aria-label={`Startberechtigung für ${athlete.name} als PDF herunterladen`}
+            title="Startberechtigung als PDF"
+            aria-label={
+              "Startberechtigung für " + athlete.name + " als PDF herunterladen"
+            }
             onClick={onDownloadPdf}
-            size="sm"
+            size="icon"
             variant="outline"
           >
-            <Download aria-hidden="true" />PDF
+            <Download aria-hidden />
           </Button>
         </div>
       </TableCell>

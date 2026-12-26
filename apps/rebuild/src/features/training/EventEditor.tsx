@@ -1,3 +1,4 @@
+import { nanoid } from "nanoid";
 import { useState } from "react";
 import { useQuery } from "convex/react";
 import { Plus, Trash2 } from "lucide-react";
@@ -79,7 +80,7 @@ function SpecialWeek({
           save={async ({ day, ...data }) => {
             const next = {
               ...data,
-              id: editing === "new" ? crypto.randomUUID() : editing.id,
+              id: editing === "new" ? nanoid() : editing.id,
               weekday: Number(day),
             };
             const others = week.filter((s) => s !== editing);

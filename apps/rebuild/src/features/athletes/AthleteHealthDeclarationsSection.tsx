@@ -122,10 +122,10 @@ export function AthleteHealthDeclarationsSection({
                       <TableCell className="whitespace-nowrap tabular-nums">
                         {formatDateInput(declaration.signedAt)}
                       </TableCell>
-                      <TableCell>
+                      <TableCell data-label="Dokument">
                         <DeclarationFileLink declaration={declaration} />
                       </TableCell>
-                      <TableCell>
+                      <TableCell data-label="Gültigkeit">
                         <span
                           className={
                             valid

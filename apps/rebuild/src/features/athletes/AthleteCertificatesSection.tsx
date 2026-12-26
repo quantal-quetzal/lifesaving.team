@@ -136,7 +136,7 @@ export function AthleteCertificatesSection({
                     <TableHead className="font-bold" scope="row">
                       {certificate.type}
                     </TableHead>
-                    <TableCell className="tabular-nums">
+                    <TableCell data-label="Datum und Ort" className="tabular-nums">
                       <p>
                         {formatPlainDate(certificate.date)}
                       </p>
@@ -146,7 +146,7 @@ export function AthleteCertificatesSection({
                         </p>
                       )}
                     </TableCell>
-                    <TableCell>
+                    <TableCell data-label="Prüfer:in">
                       {examiner ? (
                         <>
                           <span>{examiner.name}</span>

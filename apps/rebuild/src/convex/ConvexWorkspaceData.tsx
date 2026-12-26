@@ -396,15 +396,12 @@ export function ConvexWorkspaceData({ route }: { route: WorkspaceRouteState }) {
           );
           return true;
         }}
-        onAddSquadMembers={(squadId, athleteIds) => {
-          report(
-            changeMembers({
-              squadId: squadId as Id<"squads">,
-              athleteIds: athleteIds as Id<"athletes">[],
-              add: true,
-            }),
-            "Zuordnung konnte nicht gespeichert werden.",
-          );
+        onAddSquadMembers={async (squadId, athleteIds) => {
+          await changeMembers({
+            squadId: squadId as Id<"squads">,
+            athleteIds: athleteIds as Id<"athletes">[],
+            add: true,
+          });
           return true;
         }}
         onRemoveSquadMembers={(squadId, athleteIds) => {

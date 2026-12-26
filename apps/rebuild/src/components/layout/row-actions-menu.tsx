@@ -10,17 +10,22 @@ import {
 type RowActionsMenuProps = {
   label: string;
   children: ReactNode;
+  disabled?: boolean;
 };
 
-export function RowActionsMenu({ label, children }: RowActionsMenuProps) {
+export function RowActionsMenu({
+  label,
+  children,
+  disabled,
+}: RowActionsMenuProps) {
   return (
     <DropdownMenu>
       <DropdownMenuTrigger asChild>
         <Button
+          disabled={disabled}
           aria-label={label}
           onClick={(event) => event.stopPropagation()}
-          className="h-10 w-10 min-h-10 p-0"
-          size="sm"
+          size="icon"
           variant="ghost"
         >
           <MoreHorizontal aria-hidden="true" />

@@ -11,6 +11,7 @@ type SearchInputProps = {
   autoFocus?: boolean;
   className?: string;
   placeholder?: string;
+  disabled?: boolean;
 };
 
 export function SearchInput({
@@ -21,10 +22,12 @@ export function SearchInput({
   autoFocus = false,
   className,
   placeholder,
+  disabled,
 }: SearchInputProps) {
   return (
     <Input
       id={id}
+      disabled={disabled}
       aria-label={label}
       autoComplete="off"
       autoFocus={autoFocus}
@@ -77,7 +80,15 @@ export function ExpandableSearch({
   }
 
   return (
-    <div className="flex items-center gap-1">
+    <div
+      className="flex min-w-0 items-center gap-1"
+      onKeyDown={(e) => {
+        if (e.key === "Escape") {
+          onValueChange("");
+          setExpanded(false);
+        }
+      }}
+    >
       <SearchInput
         id={id}
         label={label}

@@ -1,3 +1,4 @@
+import { nanoid } from "nanoid";
 import { useState, type FormEvent } from "react";
 import { Pencil, Plus, Trash2 } from "lucide-react";
 import {
@@ -66,7 +67,7 @@ export function ExaminerManagerDialog({
       setError("Name erforderlich.");
       return;
     }
-    if (!onSave(editingId ?? crypto.randomUUID(), name, licenseNumber)) {
+    if (!onSave(editingId ?? nanoid(), name, licenseNumber)) {
       setError("Prüfer:in konnte nicht gespeichert werden.");
       return;
     }

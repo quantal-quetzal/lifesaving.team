@@ -9,7 +9,7 @@ function Checkbox({
   return (
     <CheckboxPrimitive.Root
       className={cn(
-        "peer size-4 shrink-0 rounded-[4px] border border-ink shadow-xs outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50 disabled:cursor-not-allowed disabled:opacity-50 data-[state=checked]:border-ink data-[state=checked]:bg-lime data-[state=checked]:text-ink",
+        "peer inline-grid size-5 place-items-center shrink-0 rounded-[5px] border border-ink/50 shadow-xs outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50 disabled:cursor-not-allowed disabled:opacity-50 data-[state=checked]:border-ink data-[state=checked]:bg-lime data-[state=checked]:text-ink",
         className,
       )}
       data-slot="checkbox"

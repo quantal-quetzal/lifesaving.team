@@ -1,3 +1,4 @@
+import {ContentPanel} from "@/components/layout/page-layout";
 import { useEffect, useState, type FormEvent } from "react";
 import { useMutation, useQuery } from "convex/react";
 import {
@@ -30,7 +31,7 @@ export function SignInPage() {
         <Brand />
       </header>
       <section className="mx-auto mt-12 w-full max-w-md px-6 sm:mt-20">
-        <div className="rounded-xl border-2 border-ink bg-white p-6 shadow-[5px_5px_0_var(--color-ink)] sm:p-8">
+        <ContentPanel className="sm:p-8">
           <h1 className="text-3xl font-black tracking-tight">Anmelden</h1>
           {sentTo ? (
             <div className="mt-6 space-y-4" role="status" aria-live="polite">
@@ -67,7 +68,7 @@ export function SignInPage() {
               </Button>
             </form>
           )}
-        </div>
+        </ContentPanel>
       </section>
     </main>
   );
@@ -102,17 +103,17 @@ export function AcceptInvitation({ token }: { token: string }) {
   if (!invitation)
     return (
       <main className="grid min-h-screen place-items-center bg-paper p-6">
-        <section className="rounded-xl border-2 border-ink bg-white p-6">
+        <ContentPanel>
           <h1 className="text-xl font-black">Einladung nicht verfügbar</h1>
           <p className="mt-2">
             Der Link ist ungültig, abgelaufen oder widerrufen.
           </p>
-        </section>
+        </ContentPanel>
       </main>
     );
   return (
     <main className="grid min-h-screen place-items-center bg-paper p-6">
-      <section className="rounded-xl border-2 border-ink bg-white p-6">
+      <ContentPanel>
         <h1 className="text-xl font-black">Einladung annehmen</h1>
         <p className="mt-2">Organisation: {invitation.organizationName}</p>
         <Button
@@ -130,7 +131,7 @@ export function AcceptInvitation({ token }: { token: string }) {
         >
           {busy ? "Wird hinzugefügt …" : "Beitreten"}
         </Button>
-      </section>
+      </ContentPanel>
     </main>
   );
 }

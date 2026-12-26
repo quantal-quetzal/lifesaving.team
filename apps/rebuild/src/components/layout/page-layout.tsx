@@ -12,7 +12,7 @@ export function PageLayout({ children, className }: PageLayoutProps) {
   return (
     <div
       className={cn(
-        "mx-auto w-full max-w-5xl space-y-8 self-stretch",
+        "mx-auto w-full min-w-0 max-w-5xl space-y-6 self-stretch",
         className,
       )}
     >
@@ -37,13 +37,13 @@ export function PageHeader({
   actions,
 }: PageHeaderProps) {
   return (
-    <header className="border-b-2 border-ink pb-5">
-      <div className="flex min-h-16 flex-wrap items-end justify-between gap-4">
-        <div className="flex min-w-0 flex-1 items-center gap-3 sm:gap-4">
+    <header className="border-b border-ink/15 pb-4">
+      <div className="flex flex-wrap items-end justify-between gap-3">
+        <div className="flex min-w-0 flex-auto flex-col items-start gap-1">
           {onBack && (
             <Button
               aria-label={`Zurück zu ${backLabel}`}
-              className="shrink-0"
+              className="-ml-2 min-h-9 shrink-0 text-ink-soft"
               onClick={onBack}
               size="sm"
               variant="ghost"
@@ -53,7 +53,9 @@ export function PageHeader({
             </Button>
           )}
           <div className="min-w-0 flex-1">
-            <h1 className="text-3xl font-black tracking-[-0.06em]">{title}</h1>
+            <h1 className="text-2xl sm:text-3xl font-extrabold tracking-tight [overflow-wrap:anywhere]">
+              {title}
+            </h1>
             {description && (
               <p className="mt-1 text-sm font-medium text-ink-soft">
                 {description}
@@ -62,7 +64,7 @@ export function PageHeader({
           </div>
         </div>
         {actions && (
-          <div className="flex shrink-0 flex-wrap items-center gap-2">
+          <div className="flex min-w-0 max-w-full flex-wrap items-center gap-2 [&>div]:max-w-full [&>div]:flex-wrap">
             {actions}
           </div>
         )}
@@ -92,7 +94,10 @@ export function PageSection({
       className={cn("space-y-3", className)}
     >
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <h2 className="text-lg font-extrabold" id={`${id}-heading`}>
+        <h2
+          className="text-lg font-bold tracking-tight [overflow-wrap:anywhere]"
+          id={`${id}-heading`}
+        >
           {title}
         </h2>
         {actions && (
@@ -118,8 +123,8 @@ export function ContentPanel({
   return (
     <div
       className={cn(
-        "overflow-hidden rounded-lg border-2 border-ink bg-white",
-        padded && "p-5 sm:p-6",
+        "min-w-0 overflow-hidden rounded-xl border border-ink/15 bg-white shadow-xs",
+        padded && "p-4 sm:p-5",
         className,
       )}
     >
