@@ -1,3 +1,6 @@
+import { displayEvents } from "./holidayDisplay";
+import { PickOne } from "./ResourceFields";
+import { holidayStates, type HolidayState } from "./holidayStates";
 import { Popover } from "radix-ui";
 import { Info, X } from "lucide-react";
 import {
@@ -181,8 +184,12 @@ export function MacroPlanningWizard({
   const [startDate, setStartDate] = useState(season.startDate);
   const [events, setEvents] = useState<SeasonEvent[]>(() => {
     const entries = seasonEvents(season);
-    return entries.length ? entries : [{ kind: "A", date: "", title: "" }];
+    return entries.length || season.holidayState
+      ? entries
+      : [{ kind: "A", date: "", title: "" }];
   });
+  const [holidayState, setHolidayState] = useState(season.holidayState);
+  const holidayChanged = holidayState !== season.holidayState;
   const entries = events.filter(
     (e) =>
       !(
@@ -190,7 +197,7 @@ export function MacroPlanningWizard({
         !e.date &&
         !e.title &&
         !e.endDate &&
-        events.some((other) => other.kind !== "A") &&
+        (holidayChanged || events.some((other) => other.kind !== "A")) &&
         !season.highlights?.length
       ),
   );
@@ -202,8 +209,15 @@ export function MacroPlanningWizard({
   const result = ready ? planSeason(startDate, ordered, profile) : null;
   const malformed = entries.some((e) => !validEvent(e) || e.week?.length === 0);
   const preview = result?.data;
+  const display = displayEvents(
+    ordered,
+    holidayState,
+    preview ?? { start: season.startDate, end: season.endDate },
+  );
   const onlyEvents =
-    Boolean(extras.length || season.events?.length) &&
+    Boolean(
+      holidayChanged || holidayState || extras.length || season.events?.length,
+    ) &&
     startDate === season.startDate &&
     profile.trainingStage === season.trainingStage &&
     profile.distanceProfile === season.distanceProfile &&
@@ -255,13 +269,19 @@ export function MacroPlanningWizard({
     setError(null);
     try {
       if (onlyEvents) {
+        const calendarOnly =
+          holidayChanged &&
+          JSON.stringify(extras) === JSON.stringify(season.events ?? []);
         await saveEvents({
           groupId: season.groupId,
           seasonId: season.id,
           ...revision,
-          events: extras,
+          events: calendarOnly ? undefined : extras,
+          holidayState: holidayState ?? null,
         });
-        toast.success("Ereignisse gespeichert");
+        toast.success(
+          calendarOnly ? "Ferienanzeige gespeichert" : "Ereignisse gespeichert",
+        );
         onClose();
         return;
       }
@@ -270,6 +290,7 @@ export function MacroPlanningWizard({
           groupId: season.groupId,
           seasonId: season.id,
           events: extras,
+          holidayState: holidayState ?? null,
           ...revision,
         });
         toast.success("Periodisierung entfernt");
@@ -283,6 +304,7 @@ export function MacroPlanningWizard({
         ...profile,
         startDate,
         events: extras,
+        holidayState: holidayState ?? null,
         highlights: highlights.map(({ title, date, endDate }) => ({
           ...(endDate ? { endDate } : {}),
           title: title.trim(),
@@ -295,15 +317,17 @@ export function MacroPlanningWizard({
     } catch (saveError) {
       const code = saveError instanceof Error ? saveError.message : "";
       setError(
-        code.includes("PLAN_CHANGED_SINCE_OPEN")
-          ? "Die Planung wurde zwischenzeitlich geändert. Bitte erneut öffnen."
-          : code.includes("MANUAL_CYCLE_CONFLICT")
-            ? "Manuelle Zyklen schützen die bisherigen Grenzen. Zuerst die manuelle Planung prüfen."
-            : code.includes("INVALID_EVENT")
-              ? "Zeiträume und abweichende Wochen prüfen."
-              : code.includes("INVALID_PERIODIZATION")
-                ? "Die Eingaben ergeben keine gültige Saisonplanung."
-                : "Die Saisonplanung konnte nicht gespeichert werden.",
+        code.includes("SEASON_OVERLAP")
+          ? "Die berechnete Saison überschneidet sich mit einer anderen Saison der Gruppe."
+          : code.includes("PLAN_CHANGED_SINCE_OPEN")
+            ? "Die Planung wurde zwischenzeitlich geändert. Bitte erneut öffnen."
+            : code.includes("MANUAL_CYCLE_CONFLICT")
+              ? "Manuelle Zyklen schützen die bisherigen Grenzen. Zuerst die manuelle Planung prüfen."
+              : code.includes("INVALID_EVENT")
+                ? "Zeiträume und abweichende Wochen prüfen."
+                : code.includes("INVALID_PERIODIZATION")
+                  ? "Die Eingaben ergeben keine gültige Saisonplanung."
+                  : "Die Saisonplanung konnte nicht gespeichert werden.",
       );
     } finally {
       setSaving(false);
@@ -331,6 +355,31 @@ export function MacroPlanningWizard({
               }}
             />
           </label>
+          <div className="space-y-1 text-sm">
+            <PickOne
+              label="Schulferien anzeigen"
+              options={{ off: "Aus", ...holidayStates }}
+              value={holidayState ?? "off"}
+              change={(v) => {
+                setHolidayState(v === "off" ? undefined : (v as HolidayState));
+                invalidatePreview();
+              }}
+            />
+            {holidayState && (
+              <p className="text-xs text-ink-soft">
+                Nur Anzeige · keine Trainingsänderung.{" "}
+                <a
+                  className="underline"
+                  href="https://www.openholidaysapi.org/"
+                  target="_blank"
+                  rel="noreferrer"
+                >
+                  OpenHolidays
+                </a>{" "}
+                (ODbL) · ab Herbst 2030 lückenhaft.
+              </p>
+            )}
+          </div>
           <EventEditor
             groupId={season.groupId}
             events={events}
@@ -409,13 +458,13 @@ export function MacroPlanningWizard({
                 </span>
               </div>
               <ContentPanel padded={false} className="divide-y divide-ink/15">
-                <EventList events={ordered} />
+                <EventList events={display} />
                 {preview.macrocycles.map((macro, i) => (
                   <CycleTimeline
                     key={macro.highlight}
                     number={i + 1}
                     range={macro}
-                    events={ordered}
+                    events={display}
                     longest={Math.max(...preview.macrocycles.map(days))}
                     title={
                       highlights.find((h) => h.date === macro.highlight)?.title
@@ -457,7 +506,7 @@ export function MacroPlanningWizard({
             </>
           ) : onlyEvents ? (
             <>
-              <EventList events={ordered} />
+              <EventList events={display} />
               {notices.map((n, i) => (
                 <p key={i}>{feedbackLabels[n.code]}</p>
               ))}

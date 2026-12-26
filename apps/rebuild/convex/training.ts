@@ -1,3 +1,4 @@
+import { holidayState } from "./lib/holidayState";
 import { seasonOptions } from "./lib/seasonOptions";
 import { ConvexError, v, type ObjectType } from "convex/values";
 import { mutation, query, type MutationCtx } from "./_generated/server";
@@ -38,97 +39,104 @@ function childKind(parent: PlanKind): PlanKind | null {
         : null;
 }
 
-async function findGroupName(
-  ctx: Parameters<typeof requireMembership>[0],
-  organizationId: Id<"organizations">,
-  year: number,
-  name: string,
-) {
-  const groups = await ctx.db
+type ReadContext = Parameters<typeof requireMembership>[0];
+function groupsFor(ctx: ReadContext, id: Id<"organizations">) {
+  return ctx.db
     .query("trainingGroups")
-    .withIndex("by_organization_and_year_and_name", (q) =>
-      q.eq("organizationId", organizationId).eq("year", year),
+    .withIndex("by_organization_and_name", (q) => q.eq("organizationId", id))
+    .collect();
+}
+function seasonsFor(ctx: ReadContext, id: Id<"trainingGroups">) {
+  return ctx.db
+    .query("trainingPlans")
+    .withIndex("by_group_and_parent", (q) =>
+      q.eq("groupId", id).eq("parentId", null),
     )
     .collect();
-  const normalizedName = name.toLocaleLowerCase("de-DE");
-  return groups.find(
-    (group) => group.name.toLocaleLowerCase("de-DE") === normalizedName,
+}
+async function checkSeasonRange(
+  ctx: ReadContext,
+  id: Id<"trainingGroups">,
+  start: string,
+  end: string,
+  except?: Id<"trainingPlans">,
+) {
+  if (
+    (await seasonsFor(ctx, id)).some(
+      (s) =>
+        s._id !== except && rangesOverlap(start, end, s.startDate, s.endDate),
+    )
+  )
+    planError("SEASON_OVERLAP");
+}
+async function groupCalendar(ctx: ReadContext, id: Id<"organizations">) {
+  await requireMembership(ctx, id);
+  return Promise.all(
+    (await groupsFor(ctx, id)).map(async (group) => {
+      const years = new Set<number>();
+      for (const season of await seasonsFor(ctx, group._id)) {
+        for (
+          let y = Number(season.startDate.slice(0, 4));
+          y <= Number(season.endDate.slice(0, 4));
+          y++
+        )
+          years.add(y);
+      }
+      return { group, years: [...years].sort((a, b) => a - b) };
+    }),
   );
 }
-
 export const listGroups = query({
-  args: { organizationId: v.id("organizations"), year: v.number() },
-  handler: async (ctx, { organizationId, year }) => {
-    await requireMembership(ctx, organizationId);
-    const groups = await ctx.db
-      .query("trainingGroups")
-      .withIndex("by_organization_and_year_and_name", (q) =>
-        q.eq("organizationId", organizationId).eq("year", year),
-      )
-      .collect();
-    return Promise.all(
-      groups.map(async (group) => ({
-        id: group._id,
-        organizationId: group.organizationId,
-        name: group.name,
-        year: group.year,
-        hasNormalWeek: Boolean(group.normalWeek?.length),
-        memberIds: (
-          await ctx.db
-            .query("trainingGroupMembers")
-            .withIndex("by_group", (q) => q.eq("groupId", group._id))
-            .collect()
-        ).map((item) => item.athleteId),
-      })),
-    );
-  },
+  args: { organizationId: v.id("organizations"), year: v.optional(v.number()) },
+  handler: async (ctx, { organizationId, year }) =>
+    Promise.all(
+      (await groupCalendar(ctx, organizationId))
+        .filter(
+          ({ years }) =>
+            year === undefined || !years.length || years.includes(year),
+        )
+        .map(async ({ group, years }) => ({
+          id: group._id,
+          name: group.name,
+          organizationId,
+          years,
+          hasNormalWeek: Boolean(group.normalWeek?.length),
+          memberIds: (
+            await ctx.db
+              .query("trainingGroupMembers")
+              .withIndex("by_group", (q) => q.eq("groupId", group._id))
+              .collect()
+          ).map((m) => m.athleteId),
+        })),
+    ),
 });
-
 export const listYears = query({
   args: { organizationId: v.id("organizations") },
-  handler: async (ctx, { organizationId }) => {
-    await requireMembership(ctx, organizationId);
-    const groups = await ctx.db
-      .query("trainingGroups")
-      .withIndex("by_organization_and_year_and_name", (q) =>
-        q.eq("organizationId", organizationId),
-      )
-      .collect();
-    return [...new Set(groups.map((group) => group.year))].sort(
-      (a, b) => b - a,
-    );
-  },
+  handler: async (ctx, { organizationId }) =>
+    [
+      ...new Set(
+        (await groupCalendar(ctx, organizationId)).flatMap((g) => g.years),
+      ),
+    ].sort((a, b) => b - a),
 });
-
 export const listNavigationGroups = query({
-  args: {
-    organizationId: v.id("organizations"),
-    years: v.array(v.number()),
-  },
-  handler: async (ctx, { organizationId, years }) => {
-    await requireMembership(ctx, organizationId);
-    const groups = await Promise.all(
-      [...new Set(years)]
-        .filter(
-          (year) => Number.isInteger(year) && year >= 1900 && year <= 2200,
-        )
-        .map((year) =>
-          ctx.db
-            .query("trainingGroups")
-            .withIndex("by_organization_and_year_and_name", (q) =>
-              q.eq("organizationId", organizationId).eq("year", year),
-            )
-            .collect(),
-        ),
-    );
-    return groups.flatMap((rows) =>
-      rows.map((group) => ({
-        id: group._id,
-        name: group.name,
-        year: group.year,
-      })),
-    );
-  },
+  args: { organizationId: v.id("organizations"), years: v.array(v.number()) },
+  handler: async (ctx, { organizationId, years }) =>
+    (await groupCalendar(ctx, organizationId)).flatMap(
+      ({ group, years: active }) => {
+        const matching = [...new Set(years)].filter((y) => active.includes(y));
+        return matching.length
+          ? [
+              {
+                id: group._id,
+                name: group.name,
+                year: matching[0]!,
+                years: matching,
+              },
+            ]
+          : [];
+      },
+    ),
 });
 
 export const listPlanNodes = query({
@@ -143,16 +151,13 @@ export const listPlanNodes = query({
         q.eq("organizationId", group.organizationId).eq("groupId", groupId),
       )
       .collect();
-    const fallbackStart = `${group.year}-01-01`;
-    const fallbackEnd = `${group.year}-12-31`;
     return nodes.map((node) => ({
       id: node._id,
       groupId: node.groupId,
       parentId: node.parentId,
       kind: node.kind,
-      startDate:
-        node.startDate ?? (node.kind === "SEASON" ? fallbackStart : ""),
-      endDate: node.endDate ?? (node.kind === "SEASON" ? fallbackEnd : ""),
+      startDate: node.startDate,
+      endDate: node.endDate,
       updatedAt: node.updatedAt,
       ...(node.kind === "MACRO"
         ? {
@@ -179,6 +184,7 @@ export const listPlanNodes = query({
             trainingStage: node.trainingStage,
             distanceProfile: node.distanceProfile,
             events: node.events,
+            holidayState: node.holidayState,
             highlights: (node.highlights ?? []).map((highlight) => ({
               title: highlight.title,
               ...(highlight.endDate &&
@@ -245,14 +251,21 @@ export const savePlanNode = mutation({
 
     if (input.kind === "SEASON") {
       if (input.parentId !== null) planError("INVALID_PLAN_PARENT");
-      const seasons = await ctx.db
-        .query("trainingPlans")
-        .withIndex("by_group_and_parent", (q) =>
-          q.eq("groupId", input.groupId).eq("parentId", null),
-        )
-        .collect();
-      if (seasons.some((season) => season._id !== input.nodeId))
-        planError("TRAINING_SEASON_EXISTS");
+      if (
+        existing?.events?.length &&
+        (input.startDate !== existing.startDate ||
+          input.endDate !== existing.endDate)
+      )
+        await ctx.db.patch(group._id, {
+          weekRevision: (group.weekRevision ?? 0) + 1,
+        });
+      await checkSeasonRange(
+        ctx,
+        input.groupId,
+        input.startDate,
+        input.endDate,
+        input.nodeId,
+      );
     } else {
       if (!input.parentId) planError("INVALID_PLAN_PARENT");
       const parent = await ctx.db.get(input.parentId);
@@ -298,30 +311,29 @@ export const savePlanNode = mutation({
         )
       )
         planError("PLAN_SIBLING_OVERLAP");
-
-      // Narrowing a parent must not strand existing children outside its range.
-      if (input.nodeId && input.kind !== "MICRO") {
-        const children = await ctx.db
-          .query("trainingPlans")
-          .withIndex("by_group_and_parent", (q) =>
-            q.eq("groupId", input.groupId).eq("parentId", input.nodeId!),
-          )
-          .collect();
-        if (
-          children.some(
-            (child) =>
-              !child.startDate ||
-              !child.endDate ||
-              !containsRange(
-                input.startDate,
-                input.endDate,
-                child.startDate,
-                child.endDate,
-              ),
-          )
+    }
+    // Narrowing a parent must not strand existing children outside its range.
+    if (input.nodeId && input.kind !== "MICRO") {
+      const children = await ctx.db
+        .query("trainingPlans")
+        .withIndex("by_group_and_parent", (q) =>
+          q.eq("groupId", input.groupId).eq("parentId", input.nodeId!),
         )
-          planError("PLAN_HAS_CHILD_OUTSIDE_RANGE");
-      }
+        .collect();
+      if (
+        children.some(
+          (child) =>
+            !child.startDate ||
+            !child.endDate ||
+            !containsRange(
+              input.startDate,
+              input.endDate,
+              child.startDate,
+              child.endDate,
+            ),
+        )
+      )
+        planError("PLAN_HAS_CHILD_OUTSIDE_RANGE");
     }
 
     const now = Date.now();
@@ -385,8 +397,8 @@ export const saveMacroPlan = mutation({
     if (season.updatedAt !== input.expectedUpdatedAt)
       planError("PLAN_CHANGED_SINCE_OPEN");
 
-    const seasonStart = season.startDate ?? `${group.year}-01-01`;
-    const seasonEnd = season.endDate ?? `${group.year}-12-31`;
+    const seasonStart = season.startDate;
+    const seasonEnd = season.endDate;
     if (!isValidPlainDate(seasonStart) || !isValidPlainDate(seasonEnd))
       planError("INVALID_SEASON_RANGE");
 
@@ -550,6 +562,7 @@ export const saveMacroPlan = mutation({
 });
 
 const planRevision = {
+  holidayState: v.optional(v.union(holidayState, v.null())),
   groupId: v.id("trainingGroups"),
   seasonId: v.id("trainingPlans"),
   expectedUpdatedAt: v.number(),
@@ -678,6 +691,10 @@ export const saveSeasonEvents = mutation({
     const { season } = await loadSeasonForUpdate(ctx, input);
     const events = await saveEvents(ctx, season, input.events);
     await ctx.db.patch(season._id, {
+      holidayState:
+        input.holidayState === undefined
+          ? season.holidayState
+          : (input.holidayState ?? undefined),
       events,
       updatedAt: Math.max(Date.now(), season.updatedAt + 1),
     });
@@ -692,6 +709,10 @@ export const clearSeasonPeriodization = mutation({
       await ctx.db.delete("trainingPlans", node._id);
     await ctx.db.patch("trainingPlans", season._id, {
       highlights: [],
+      holidayState:
+        input.holidayState === undefined
+          ? season.holidayState
+          : (input.holidayState ?? undefined),
       events: await saveEvents(ctx, season, input.events),
       origin: "manual",
       updatedAt: Date.now(),
@@ -752,8 +773,19 @@ export const saveSeasonPeriodization = mutation({
       ) === JSON.stringify(highlights.map((h) => h.date));
     const manual = descendants.some((n) => n.origin === "manual");
     if (manual && !unchanged) planError("MANUAL_CYCLE_CONFLICT");
+    await checkSeasonRange(
+      ctx,
+      season.groupId,
+      generated.data.start,
+      manual ? season.endDate : generated.data.end,
+      season._id,
+    );
     const now = Date.now();
     await ctx.db.patch("trainingPlans", season._id, {
+      holidayState:
+        input.holidayState === undefined
+          ? season.holidayState
+          : (input.holidayState ?? undefined),
       trainingStage: input.trainingStage,
       distanceProfile: input.distanceProfile,
       origin: "periodization",
@@ -865,6 +897,13 @@ export const deletePlanNode = mutation({
     await requireMembership(ctx, node.organizationId);
     if (expectedUpdatedAt !== undefined && node.updatedAt !== expectedUpdatedAt)
       planError("PLAN_CHANGED_SINCE_OPEN");
+    if (node.kind === "SEASON" && node.events?.length) {
+      const group = await ctx.db.get(node.groupId);
+      if (group)
+        await ctx.db.patch(group._id, {
+          weekRevision: (group.weekRevision ?? 0) + 1,
+        });
+    }
     const pending = [node];
     const descendants = [];
     while (pending.length) {
@@ -905,23 +944,14 @@ export const saveGroup = mutation({
     organizationId: v.id("organizations"),
     groupId: v.optional(v.id("trainingGroups")),
     name: v.string(),
-    year: v.number(),
   },
   handler: async (ctx, input) => {
     await requireMembership(ctx, input.organizationId);
     const name = normalizeRequiredName(input.name);
-    if (
-      !name ||
-      !Number.isInteger(input.year) ||
-      input.year < 1900 ||
-      input.year > 2200
-    )
-      throw new ConvexError("INVALID_TRAINING_GROUP");
-    const existing = await findGroupName(
-      ctx,
-      input.organizationId,
-      input.year,
-      name,
+    if (!name) throw new ConvexError("INVALID_TRAINING_GROUP");
+    const existing = (await groupsFor(ctx, input.organizationId)).find(
+      (g) =>
+        g.name.toLocaleLowerCase("de-DE") === name.toLocaleLowerCase("de-DE"),
     );
     if (existing && existing._id !== input.groupId)
       throw new ConvexError("TRAINING_GROUP_EXISTS");
@@ -930,102 +960,15 @@ export const saveGroup = mutation({
       const group = await ctx.db.get(input.groupId);
       if (!group || group.organizationId !== input.organizationId)
         throw new ConvexError("TRAINING_GROUP_NOT_FOUND");
-      if (group.year !== input.year) {
-        if (
-          await ctx.db
-            .query("trainingSessions")
-            .withIndex("by_group_date", (q) => q.eq("groupId", group._id))
-            .first()
-        )
-          throw new ConvexError("TRAINING_GROUP_YEAR_LOCKED");
-        const plans = await ctx.db
-          .query("trainingPlans")
-          .withIndex("by_organization_and_group", (q) =>
-            q
-              .eq("organizationId", group.organizationId)
-              .eq("groupId", group._id),
-          )
-          .collect();
-        if (plans.some((plan) => plan.kind !== "SEASON"))
-          throw new ConvexError("TRAINING_GROUP_YEAR_LOCKED");
-      }
-      await ctx.db.patch(input.groupId, {
-        name,
-        year: input.year,
-        updatedAt: now,
-      });
+      await ctx.db.patch(input.groupId, { name, updatedAt: now });
       return input.groupId;
     }
-    const groupId = await ctx.db.insert("trainingGroups", {
-      organizationId: input.organizationId,
+    return ctx.db.insert("trainingGroups", {
       name,
-      year: input.year,
-      createdAt: now,
-      updatedAt: now,
-    });
-    await ctx.db.insert("trainingPlans", {
       organizationId: input.organizationId,
-      groupId,
-      parentId: null,
-      kind: "SEASON",
       createdAt: now,
       updatedAt: now,
     });
-    return groupId;
-  },
-});
-
-export const copyGroupToYear = mutation({
-  args: { groupId: v.id("trainingGroups"), year: v.number() },
-  handler: async (ctx, { groupId, year }) => {
-    const source = await ctx.db.get(groupId);
-    if (!source) throw new ConvexError("TRAINING_GROUP_NOT_FOUND");
-    await requireMembership(ctx, source.organizationId);
-    if (
-      !Number.isInteger(year) ||
-      year < 1900 ||
-      year > 2200 ||
-      year === source.year
-    )
-      throw new ConvexError("INVALID_TRAINING_GROUP_YEAR");
-    if (await findGroupName(ctx, source.organizationId, year, source.name))
-      throw new ConvexError("TRAINING_GROUP_EXISTS");
-    const sourceMembers = await ctx.db
-      .query("trainingGroupMembers")
-      .withIndex("by_group", (q) => q.eq("groupId", groupId))
-      .collect();
-    const now = Date.now();
-    const copyId = await ctx.db.insert("trainingGroups", {
-      organizationId: source.organizationId,
-      name: source.name,
-      year,
-      createdAt: now,
-      updatedAt: now,
-    });
-    await ctx.db.insert("trainingPlans", {
-      organizationId: source.organizationId,
-      groupId: copyId,
-      parentId: null,
-      kind: "SEASON",
-      createdAt: now,
-      updatedAt: now,
-    });
-    for (const member of sourceMembers) {
-      const athlete = await ctx.db.get(member.athleteId);
-      if (
-        !athlete ||
-        athlete.archived ||
-        athlete.organizationId !== source.organizationId
-      )
-        continue;
-      await ctx.db.insert("trainingGroupMembers", {
-        organizationId: source.organizationId,
-        groupId: copyId,
-        athleteId: member.athleteId,
-        createdAt: now,
-      });
-    }
-    return copyId;
   },
 });
 
@@ -1096,8 +1039,7 @@ export const deleteGroup = mutation({
         q.eq("organizationId", group.organizationId).eq("groupId", groupId),
       )
       .collect();
-    if (plans.some((plan) => plan.kind !== "SEASON"))
-      throw new ConvexError("TRAINING_GROUP_HAS_PLANS");
+    if (plans.length) throw new ConvexError("TRAINING_GROUP_HAS_PLANS");
     const members = await ctx.db
       .query("trainingGroupMembers")
       .withIndex("by_group", (q) => q.eq("groupId", groupId))

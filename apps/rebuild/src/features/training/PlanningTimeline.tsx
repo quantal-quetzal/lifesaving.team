@@ -1,3 +1,4 @@
+import { displayEvents } from "./holidayDisplay";
 import { seasonEvents, intersects, adjustEvents } from "./seasonEvents";
 import { EventList, EventNotices } from "./EventStrip";
 import { ChevronRight } from "lucide-react";
@@ -20,7 +21,10 @@ export function PlanningTimeline({
 }) {
   const season = nodes.find((n) => n.kind === "SEASON");
   const all = seasonEvents(season ?? {});
-  const events = all.filter((e) =>
+  const events = displayEvents(all, season?.holidayState, {
+    start: selected.startDate,
+    end: selected.endDate,
+  }).filter((e) =>
     intersects(e, { start: selected.startDate, end: selected.endDate }),
   );
   const longest = Math.max(

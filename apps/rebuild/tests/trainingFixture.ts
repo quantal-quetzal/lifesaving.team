@@ -42,8 +42,8 @@ export async function trainingFixture(role: "ADMIN" | "COACH" = "COACH") {
   const coach = t.withIdentity({ subject: userId });
   const groupId = await coach.mutation(api.training.saveGroup, {
     organizationId,
-    year: 2027,
     name: "A",
   });
-  return { t, coach, groupId, organizationId };
+  await coach.mutation(api.training.savePlanNode,{groupId,parentId:null,kind:"SEASON",startDate:"2027-01-01",endDate:"2027-12-31"});
+ return { t, coach, groupId, organizationId };
 }

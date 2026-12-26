@@ -11,17 +11,19 @@ import {
 } from "./seasonEvents";
 import type { PlanningFeedback, DateRange } from "./seasonPeriodization";
 const color = (e: SeasonEvent) =>
-  e.kind === "A"
-    ? "#962712"
-    : e.kind === "B"
-      ? "#af4808"
-      : e.kind === "C"
-        ? "#663cb8"
-        : e.kind === "D"
-          ? "#79542b"
-          : e.availability === "none"
-            ? "#b72135"
-            : "#016b87";
+  e.calendar
+    ? "#295ea1"
+    : e.kind === "A"
+      ? "#962712"
+      : e.kind === "B"
+        ? "#af4808"
+        : e.kind === "C"
+          ? "#663cb8"
+          : e.kind === "D"
+            ? "#79542b"
+            : e.availability === "none"
+              ? "#b72135"
+              : "#016b87";
 const shortDate = (date: string) =>
   date.slice(8) + "." + date.slice(5, 7) + ".";
 export function EventStrip({

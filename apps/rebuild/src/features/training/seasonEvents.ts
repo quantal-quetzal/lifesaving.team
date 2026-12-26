@@ -28,6 +28,7 @@ export const loadLabels = {
   increase: "Belastung erhöhen",
 };
 export type SeasonEvent = {
+  calendar?: string;
   kind: keyof typeof competitions | keyof typeof periods;
   title: string;
   date: string;
@@ -57,6 +58,7 @@ export function eventName(e: SeasonEvent) {
   return e.title.trim() || eventLabels[e.kind];
 }
 export function eventEffect(e: SeasonEvent) {
+  if (e.calendar) return "Schulferien · " + e.calendar + " · Nur Anzeige";
   if (e.kind === "A") return "Makrogrenze";
   if (e.kind === "B")
     return e.load === "reduce" ? loadLabels.reduce : "Qualifikation";

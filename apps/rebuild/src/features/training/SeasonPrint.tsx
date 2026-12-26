@@ -1,3 +1,4 @@
+import { displayEvents } from "./holidayDisplay";
 import { monthStarts } from "./planningDates";
 import { EventStrip } from "./EventStrip";
 import { seasonEvents, eventName } from "./seasonEvents";
@@ -82,7 +83,10 @@ export function SeasonPrint({
   const pages = macros.length > 4 ? 2 : 1;
   const size = Math.ceil(macros.length / pages);
   const months = monthStarts({ start: season.startDate, end: season.endDate });
-  const events = seasonEvents(season);
+  const events = displayEvents(seasonEvents(season), season.holidayState, {
+    start: season.startDate,
+    end: season.endDate,
+  });
   return createPortal(
     <div className="season-print">
       {Array.from({ length: pages }, (_, i) => (
@@ -217,7 +221,13 @@ export function SeasonPrint({
           </section>
           <footer>
             <span>
-              ◆ Hauptwettkampf · Zahlen unter den Phasen = Kalenderwochen
+              ◆ Hauptwettkampf · Zahlen unter den Phasen = Kalenderwochen{" "}
+              {season.holidayState && (
+                <span style={{ color: "#295ea1" }}>
+                  {" "}
+                  · Schulferien {season.holidayState} · OpenHolidays API (ODbL)
+                </span>
+              )}
             </span>
             <b>
               {i + 1} / {pages}

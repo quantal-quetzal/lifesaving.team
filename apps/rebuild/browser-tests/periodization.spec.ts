@@ -237,3 +237,60 @@ for (const width of [375, 768, 1440])
       await expect(page.locator("output")).not.toContainText("replaceExisting");
     },
   );
+for (const width of [375, 768, 1440])
+  test(
+    "Ferienkalender und Saisonwechsel bei " + width + "px",
+    async ({ page }, info) => {
+      await page.setViewportSize({ width, height: 900 });
+      await page.goto(
+        "/browser-tests/fixtures/periodization.html?multi&calendar",
+      );
+      const button = (name: string) =>
+        page.getByRole("button", { name, exact: true });
+      await expect(
+        page.getByText("Osterferien", { exact: true }).first(),
+      ).toBeVisible();
+      expect(
+        await page.evaluate(() => document.documentElement.scrollWidth),
+      ).toBeLessThanOrEqual(width);
+      await page.screenshot({
+        fullPage: true,
+        path: info.outputPath("calendar.png"),
+      });
+      await page.emulateMedia({ media: "print" });
+      await expect(page.locator(".sp-cycle").first()).toContainText(
+        "Osterferien",
+      );
+      if (width === 1440)
+        await page.pdf({
+          path: info.outputPath("calendar.pdf"),
+          preferCSSPageSize: true,
+          printBackground: true,
+        });
+      await page.emulateMedia({ media: "screen" });
+      await page.getByLabel("Saison wechseln").click();
+      await page.getByRole("option", { name: /2028/ }).click();
+      await expect(button("Saison planen")).toBeVisible();
+      await expect(page.getByText("Osterferien", { exact: true })).toHaveCount(
+        0,
+      );
+      await button("Aktionen für Saison 2028").click();
+      await page.getByRole("menuitem", { name: "Saison anlegen" }).click();
+      await expect(page.getByLabel("Beginn")).toHaveValue("2029-01-01");
+      await button("Abbrechen").click();
+      await button("Saison planen").click();
+      await page.getByLabel("Schulferien anzeigen").click();
+      await page.getByRole("option", { name: "Bayern" }).click();
+      await expect(
+        page.getByRole("region", { name: "Vorschau" }),
+      ).toContainText("Sommerferien");
+      await button("Saison speichern").click();
+      const saved = JSON.parse(await page.locator("output").innerText());
+      expect(saved.events).toBeUndefined();
+      expect(saved).toMatchObject({
+        seasonId: "season2",
+        holidayState: "BY",
+        expectedNodes: [],
+      });
+    },
+  );

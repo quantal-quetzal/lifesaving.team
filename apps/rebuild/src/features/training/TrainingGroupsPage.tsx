@@ -2,7 +2,7 @@ import { TrainingWeek } from "./TrainingWeek";
 import { entryWeek } from "./weekModel";
 import { useState, type FormEvent } from "react";
 import { useMutation, useQuery } from "convex/react";
-import { Copy, Pencil, Plus, Trash2 } from "lucide-react";
+import { Pencil, Plus, Trash2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import {
   AlertDialog,
@@ -55,7 +55,6 @@ import type { Id } from "../../../convex/_generated/dataModel";
 type Group = {
   id: string;
   name: string;
-  year: number;
   memberIds: string[];
 };
 type Props = {
@@ -71,7 +70,7 @@ type Props = {
   planningWizardStep?: "setup" | "review";
   onYearChange: (year: number) => void;
   onSelectionChange: (groupId: string | null, year: number) => void;
-  onPlanSelectionChange: (planId: string | undefined) => void;
+  onPlanSelectionChange: (planId: string | undefined, year?: number) => void;
   onPlanningWizardChange: (
     wizard: "periodization" | undefined,
     step?: "setup" | "review",
@@ -98,13 +97,18 @@ export function TrainingGroupsPage({
   const currentYear = new Date().getFullYear();
   const groups = useQuery(api.training.listGroups, {
     organizationId: organizationId as Id<"organizations">,
-    year,
+    year: selectedGroupId ? undefined : year,
   });
-  const savedYears = useQuery(api.training.listYears, {
-    organizationId: organizationId as Id<"organizations">,
-  }) as number[] | undefined;
+  const savedYears = useQuery(
+    api.training.listYears,
+    selectedGroupId
+      ? "skip"
+      : {
+          organizationId: organizationId as Id<"organizations">,
+        },
+  ) as number[] | undefined;
   const saveGroup = useMutation(api.training.saveGroup);
-  const copyGroupToYear = useMutation(api.training.copyGroupToYear);
+
   const deleteGroup = useMutation(api.training.deleteGroup);
   const changeMembers = useMutation(api.training.changeMembers);
   const [editing, setEditing] = useState<Group | null>(null);
@@ -115,6 +119,7 @@ export function TrainingGroupsPage({
   const athleteById = new Map(athletes.map((item) => [item.id, item]));
   const availableYears = [
     ...new Set([
+      year,
       currentYear - 1,
       currentYear,
       currentYear + 1,
@@ -134,36 +139,8 @@ export function TrainingGroupsPage({
     setGroupFormOpen(true);
   }
   function groupMenu(item: Group) {
-    const carryTargets = [
-      { year: item.year + 1, label: `In ${item.year + 1} übernehmen` },
-      {
-        year: currentYear,
-        label: `Ins aktuelle Jahr (${currentYear}) übernehmen`,
-      },
-    ].filter(
-      (target, index, targets) =>
-        target.year !== item.year &&
-        targets.findIndex((other) => other.year === target.year) === index,
-    );
     return (
-      <RowActionsMenu label={`Aktionen für ${item.name} ${item.year}`}>
-        {carryTargets.map(({ year: targetYear, label }) => (
-          <DropdownMenuItem
-            key={targetYear}
-            onSelect={() =>
-              report(
-                copyGroupToYear({
-                  groupId: item.id as Id<"trainingGroups">,
-                  year: targetYear,
-                }),
-                `Gruppe konnte nicht in ${targetYear} übernommen werden.`,
-              )
-            }
-          >
-            <Copy aria-hidden="true" />
-            {label}
-          </DropdownMenuItem>
-        ))}
+      <RowActionsMenu label={`Aktionen für ${item.name}`}>
         <DropdownMenuItem onSelect={() => openEdit(item)}>
           <Pencil aria-hidden="true" />
           Bearbeiten
@@ -206,7 +183,7 @@ export function TrainingGroupsPage({
       <PageLayout>
         <TrainingPlanning
           groupId={group.id}
-          groupYear={group.year}
+          filterYear={year}
           groupName={group.name}
           selectedPlanId={selectedPlanId}
           onSelectionChange={onPlanSelectionChange}
@@ -229,8 +206,8 @@ export function TrainingGroupsPage({
       {group ? (
         <>
           <PageHeader
-            backLabel={`Trainingsgruppen · ${group.year}`}
-            onBack={() => onSelectionChange(null, group.year)}
+            backLabel="Trainingsgruppen"
+            onBack={() => onSelectionChange(null, year)}
             title={group.name}
             actions={
               <div className="flex items-center gap-2">{groupMenu(group)}</div>
@@ -252,11 +229,7 @@ export function TrainingGroupsPage({
                   onClick={() =>
                     i === 0
                       ? onPlanSelectionChange(undefined)
-                      : onWeekChange(
-                          group.id,
-                          week ?? entryWeek(group.year),
-                          i === 2,
-                        )
+                      : onWeekChange(group.id, week ?? entryWeek(year), i === 2)
                   }
                 >
                   {label}
@@ -280,7 +253,7 @@ export function TrainingGroupsPage({
               onOpenTemplate={(date) => onWeekChange(group.id, date, true)}
               onOpenWeek={(date) => onWeekChange(group.id, date, false)}
               groupId={group.id}
-              groupYear={group.year}
+              filterYear={year}
               groupName={group.name}
               selectedPlanId={selectedPlanId}
               onSelectionChange={onPlanSelectionChange}
@@ -305,9 +278,7 @@ export function TrainingGroupsPage({
 
             <ContentPanel padded={false}>
               {group.memberIds.length ? (
-                <Table
-                  aria-label={`Mitglieder von ${group.name} ${group.year}`}
-                >
+                <Table aria-label={`Mitglieder von ${group.name}`}>
                   <TableHeader>
                     <TableRow>
                       <TableHead>Name</TableHead>
@@ -430,11 +401,16 @@ export function TrainingGroupsPage({
                         <button
                           aria-label={`Trainingsgruppe öffnen: ${item.name}`}
                           className="text-left font-bold underline-offset-4 hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
-                          onClick={() => onSelectionChange(item.id, item.year)}
+                          onClick={() => onSelectionChange(item.id, year)}
                           type="button"
                         >
                           {item.name}
                         </button>
+                        {!item.years.length && (
+                          <span className="ml-2 text-xs text-ink-soft">
+                            Ohne Saison
+                          </span>
+                        )}
                       </TableHead>
                       <TableCell>{item.memberIds.length}</TableCell>
                       <TableCell className="text-right">
@@ -444,7 +420,7 @@ export function TrainingGroupsPage({
                             variant="outline"
                             size="sm"
                             onClick={() =>
-                              onWeekChange(item.id, entryWeek(item.year), false)
+                              onWeekChange(item.id, entryWeek(year), false)
                             }
                           >
                             Training
@@ -470,9 +446,8 @@ export function TrainingGroupsPage({
         <GroupDialog
           key={editing?.id ?? `new-${year}`}
           group={editing}
-          defaultYear={year}
           onClose={() => setGroupFormOpen(false)}
-          onSave={(name, groupYear) => {
+          onSave={(name) => {
             report(
               saveGroup({
                 organizationId: organizationId as Id<"organizations">,
@@ -480,7 +455,6 @@ export function TrainingGroupsPage({
                   ? { groupId: editing.id as Id<"trainingGroups"> }
                   : {}),
                 name,
-                year: groupYear,
               }),
               "Trainingsgruppe konnte nicht gespeichert werden.",
             );
@@ -498,9 +472,8 @@ export function TrainingGroupsPage({
           <AlertDialogHeader>
             <AlertDialogTitle>Trainingsgruppe löschen?</AlertDialogTitle>
             <AlertDialogDescription>
-              {deleteTarget?.name} · {deleteTarget?.year}. Die
-              Mitgliederzuordnungen, die Normalwoche, die persönlichen
-              Bibliotheken aller Trainer und die Saisonwurzel werden gelöscht.
+              {deleteTarget?.name}. Die Mitgliederzuordnungen, die Normalwoche
+              und die persönlichen Bibliotheken aller Trainer werden gelöscht.
               Athlet:innen bleiben erhalten.
             </AlertDialogDescription>
           </AlertDialogHeader>
@@ -529,29 +502,23 @@ export function TrainingGroupsPage({
 
 function GroupDialog({
   group,
-  defaultYear,
+
   onClose,
   onSave,
 }: {
   group: Group | null;
-  defaultYear: number;
+
   onClose: () => void;
-  onSave: (name: string, year: number) => void;
+  onSave: (name: string) => void;
 }) {
   const [name, setName] = useState(group?.name ?? "");
-  const [year, setYear] = useState(String(group?.year ?? defaultYear));
+
   const [error, setError] = useState("");
   function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    const numericYear = Number(year);
+
     if (!name.trim()) return setError("Name erforderlich.");
-    if (
-      !Number.isInteger(numericYear) ||
-      numericYear < 1900 ||
-      numericYear > 2200
-    )
-      return setError("Bitte ein gültiges Jahr eingeben.");
-    onSave(name.trim(), numericYear);
+    onSave(name.trim());
   }
   return (
     <Dialog
@@ -577,17 +544,6 @@ function GroupDialog({
                 setName(event.target.value);
                 setError("");
               }}
-            />
-          </label>
-          <label className="grid gap-2 text-sm font-bold">
-            Jahr
-            <Input
-              inputMode="numeric"
-              type="number"
-              min="1900"
-              max="2200"
-              value={year}
-              onChange={(event) => setYear(event.target.value)}
             />
           </label>
           {error && (

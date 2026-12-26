@@ -1,3 +1,4 @@
+import { holidayState } from "./lib/holidayState";
 import { extraEvents } from "./lib/seasonEvents";
 import { timing, slot, venueFields, slotPreference } from "./lib/schedule";
 import { seasonOptions } from "./lib/seasonOptions";
@@ -205,14 +206,9 @@ export default defineSchema({
     weekRevision: v.optional(v.number()),
     organizationId: v.id("organizations"),
     name: v.string(),
-    year: v.number(),
     createdAt: v.number(),
     updatedAt: v.number(),
-  }).index("by_organization_and_year_and_name", [
-    "organizationId",
-    "year",
-    "name",
-  ]),
+  }).index("by_organization_and_name", ["organizationId", "name"]),
   trainingGroupMembers: defineTable({
     organizationId: v.id("organizations"),
     groupId: v.id("trainingGroups"),
@@ -224,6 +220,7 @@ export default defineSchema({
     .index("by_organization_and_athlete", ["organizationId", "athleteId"]),
   trainingPlans: defineTable({
     events: extraEvents,
+    holidayState: v.optional(holidayState),
     ...seasonOptions,
     organizationId: v.id("organizations"),
     groupId: v.id("trainingGroups"),
@@ -234,8 +231,8 @@ export default defineSchema({
       v.literal("MESO"),
       v.literal("MICRO"),
     ),
-    startDate: v.optional(v.string()),
-    endDate: v.optional(v.string()),
+    startDate: v.string(),
+    endDate: v.string(),
     origin: v.optional(
       v.union(v.literal("manual"), v.literal("periodization")),
     ),

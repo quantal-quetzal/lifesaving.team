@@ -2,6 +2,7 @@ import { verifyResources } from "./lib/verifyResources";
 import {
   dayEffects,
   adjustEvents,
+  chronological,
   seasonEvents,
   intersects,
   type SeasonEvent,
@@ -659,19 +660,23 @@ export const deleteVenue = mutation({
     if (session) fail("VENUE_USED");
     const groups = ctx.db
       .query("trainingGroups")
-      .withIndex("by_organization_and_year_and_name", (q) =>
+      .withIndex("by_organization_and_name", (q) =>
         q.eq("organizationId", organizationId),
       );
     for await (const row of groups) {
       if (row.normalWeek?.some((slot) => slot.venueId === id))
         fail("VENUE_USED");
-      const season = await ctx.db
+      const seasons = await ctx.db
         .query("trainingPlans")
         .withIndex("by_group_and_parent", (q) =>
           q.eq("groupId", row._id).eq("parentId", null),
         )
-        .first();
-      if (season?.events?.some((e) => e.week?.some((s) => s.venueId === id)))
+        .collect();
+      if (
+        seasons.some((season) =>
+          season.events?.some((e) => e.week?.some((s) => s.venueId === id)),
+        )
+      )
         fail("VENUE_USED");
     }
     await ctx.db.delete("trainingVenues", id);
@@ -750,12 +755,12 @@ async function calendarFor(ctx: QueryCtx, group: Doc<"trainingGroups">) {
     group.organizationId,
     group.hiddenMaterials,
   );
-  const season = await ctx.db
+  const seasons = await ctx.db
     .query("trainingPlans")
     .withIndex("by_group_and_parent", (q) =>
       q.eq("groupId", group._id).eq("parentId", null),
     )
-    .first();
+    .collect();
   const active = (slot: NonNullable<typeof group.normalWeek>[number]) => {
     if (slot.materials === undefined && slot.equipment) {
       const equipment = slot.equipment
@@ -779,29 +784,30 @@ async function calendarFor(ctx: QueryCtx, group: Doc<"trainingGroups">) {
     };
   };
   const slots = (group.normalWeek ?? []).map(active);
-  const events: SeasonEvent[] = season
-    ? seasonEvents({
-        highlights: season.highlights?.map((h) => ({
-          date: h.date ?? h.startDate ?? h.endDate ?? "",
-          title: h.title,
-          endDate: h.endDate,
-        })),
-        events: season.events,
-      })
-    : [];
-  const start = season?.startDate ?? group.year + "-01-01",
-    end = season?.endDate ?? group.year + "-12-31";
-  const adjusted = adjustEvents({ start, end }, events);
-  return {
-    slots,
-    events: adjusted.events.map((e) => ({
-      ...e,
-      date: e.date < start ? start : e.date,
-      endDate: (e.endDate ?? e.date) > end ? end : e.endDate,
-      week: e.week?.map(active),
-    })),
-    feedback: adjusted.feedback,
-  };
+  const events: SeasonEvent[] = [];
+  const feedback: PlanningFeedback[] = [];
+  for (const season of seasons) {
+    const source = seasonEvents({
+      highlights: season.highlights?.map((h) => ({
+        date: h.date ?? h.startDate ?? h.endDate ?? "",
+        title: h.title,
+        endDate: h.endDate,
+      })),
+      events: season.events,
+    });
+    const { startDate: start, endDate: end } = season;
+    const adjusted = adjustEvents({ start, end }, source);
+    feedback.push(...adjusted.feedback);
+    events.push(
+      ...adjusted.events.map((e) => ({
+        ...e,
+        date: e.date < start ? start : e.date,
+        endDate: (e.endDate ?? e.date) > end ? end : e.endDate,
+        week: e.week?.map(active),
+      })),
+    );
+  }
+  return { slots, events: chronological(events), feedback };
 }
 function forDate(
   calendar: Awaited<ReturnType<typeof calendarFor>>,

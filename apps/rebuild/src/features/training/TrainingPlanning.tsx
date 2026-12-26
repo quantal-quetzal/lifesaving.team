@@ -1,3 +1,4 @@
+import { PickOne } from "./ResourceFields";
 import { SeasonPrint } from "./SeasonPrint";
 import { ApplyTemplateDialog } from "./ApplyTemplateDialog";
 import { berlinNow } from "./weekModel";
@@ -56,7 +57,7 @@ function descendantsOf(nodes: PlanNode[], nodeId: Id<"trainingPlans">) {
 
 export function TrainingPlanning({
   groupId,
-  groupYear,
+  filterYear,
   groupName,
   selectedPlanId,
   onOpenWeek,
@@ -67,13 +68,13 @@ export function TrainingPlanning({
   onPlanningWizardChange,
 }: {
   groupId: string;
-  groupYear: number;
+  filterYear: number;
   groupName: string;
   selectedPlanId: string | undefined;
   hasNormalWeek?: boolean;
   onOpenTemplate?: (date: string) => void;
   onOpenWeek?: (date: string) => void;
-  onSelectionChange: (planId: string | undefined) => void;
+  onSelectionChange: (planId: string | undefined, year?: number) => void;
   planningWizard: "periodization" | undefined;
   planningWizardStep: "setup" | "review" | undefined;
   onPlanningWizardChange: (
@@ -98,12 +99,52 @@ export function TrainingPlanning({
   const deletePlanNode = useMutation(api.training.deletePlanNode);
   const [draft, setDraft] = useState<PlanDraft | null>(null);
   const [deleteTarget, setDeleteTarget] = useState<PlanNode | null>(null);
-  const ordered = useMemo(() => {
-    return [...(nodes ?? [])].sort((a, b) =>
-      a.startDate.localeCompare(b.startDate),
-    );
-  }, [nodes]);
-  const season = ordered.find((node) => node.kind === "SEASON");
+  const all = useMemo(
+    () =>
+      [...(nodes ?? [])].sort((a, b) => a.startDate.localeCompare(b.startDate)),
+    [nodes],
+  );
+  const seasons = all.filter((n) => n.kind === "SEASON");
+  let root = all.find((n) => n.id === selectedPlanId);
+  while (root?.parentId) {
+    const id = root.parentId;
+    root = all.find((n) => n.id === id);
+  }
+  const season =
+    root ??
+    seasons.find(
+      (n) =>
+        n.startDate <= today &&
+        n.endDate >= today &&
+        today.startsWith(String(filterYear)),
+    ) ??
+    seasons.find(
+      (n) =>
+        n.startDate <= filterYear + "-12-31" &&
+        n.endDate >= filterYear + "-01-01",
+    ) ??
+    seasons.at(-1);
+  const ids = season && descendantsOf(all, season.id);
+  const ordered = all.filter((n) => ids?.has(n.id));
+  function selectSeason(
+    id: string,
+    range: { startDate: string; endDate: string },
+  ) {
+    const start = Number(range.startDate.slice(0, 4)),
+      end = Number(range.endDate.slice(0, 4));
+    onSelectionChange(id, Math.min(end, Math.max(start, filterYear)));
+  }
+  function newSeason() {
+    const end = seasons.at(-1)?.endDate;
+    const first = filterYear + "-01-01";
+    const startDate = end && end >= first ? asDate(day(end) + 1) : first;
+    setDraft({
+      kind: "SEASON",
+      parentId: null,
+      startDate,
+      endDate: startDate.slice(0, 4) + "-12-31",
+    });
+  }
   const selected = ordered.find((node) => node.id === selectedPlanId) ?? season;
   const children = selected
     ? ordered.filter((node) => node.parentId === selected.id)
@@ -158,6 +199,12 @@ export function TrainingPlanning({
   function menu(node: PlanNode) {
     return (
       <RowActionsMenu label={"Aktionen für " + labelPlanNode(node, ordered)}>
+        {node.kind === "SEASON" && (
+          <DropdownMenuItem onSelect={newSeason}>
+            <Plus aria-hidden />
+            Saison anlegen
+          </DropdownMenuItem>
+        )}
         {(node.id !== selected?.id ||
           node.kind === "SEASON" ||
           node.kind === "MICRO" ||
@@ -222,21 +269,24 @@ export function TrainingPlanning({
         ...draft,
       });
       setDraft(null);
-      if (!draft.nodeId) onSelectionChange(nodeId);
+      if (draft.kind === "SEASON") selectSeason(nodeId, draft);
+      else if (!draft.nodeId) onSelectionChange(nodeId);
       toast.success(`${labels[draft.kind]} gespeichert`);
     } catch (error) {
       const code = error instanceof Error ? error.message : "";
-      const message = code.includes("PLAN_SIBLING_OVERLAP")
-        ? "Der Zeitraum überschneidet sich mit einem anderen Zyklus auf dieser Ebene."
-        : code.includes("PLAN_HAS_CHILD_OUTSIDE_RANGE")
-          ? "Der Zeitraum kann nicht verkürzt werden, solange ein Unterzyklus außerhalb liegt."
-          : code.includes("PLAN_CHANGED_SINCE_OPEN")
-            ? "Die Planung wurde zwischenzeitlich geändert. Bitte erneut öffnen."
-            : code.includes("OUTSIDE_PARENT")
-              ? "Der Zeitraum muss innerhalb des übergeordneten Zyklus liegen."
-              : code.includes("MICRO_MUST")
-                ? "Eine Trainingswoche läuft von Montag bis Sonntag."
-                : "Planungszeitraum konnte nicht gespeichert werden.";
+      const message = code.includes("SEASON_OVERLAP")
+        ? "Die Saison überschneidet sich mit einer anderen Saison dieser Gruppe."
+        : code.includes("PLAN_SIBLING_OVERLAP")
+          ? "Der Zeitraum überschneidet sich mit einem anderen Zyklus auf dieser Ebene."
+          : code.includes("PLAN_HAS_CHILD_OUTSIDE_RANGE")
+            ? "Der Zeitraum kann nicht verkürzt werden, solange ein Unterzyklus außerhalb liegt."
+            : code.includes("PLAN_CHANGED_SINCE_OPEN")
+              ? "Die Planung wurde zwischenzeitlich geändert. Bitte erneut öffnen."
+              : code.includes("OUTSIDE_PARENT")
+                ? "Der Zeitraum muss innerhalb des übergeordneten Zyklus liegen."
+                : code.includes("MICRO_MUST")
+                  ? "Eine Trainingswoche läuft von Montag bis Sonntag."
+                  : "Planungszeitraum konnte nicht gespeichert werden.";
       toast.error(message);
     }
   }
@@ -283,21 +333,29 @@ export function TrainingPlanning({
       {!nodes ? (
         <p role="status">Planung wird geladen …</p>
       ) : !season || !selected ? (
-        <Button
-          onClick={() =>
-            setDraft({
-              parentId: null,
-              kind: "SEASON",
-              startDate: groupYear + "-01-01",
-              endDate: groupYear + "-12-31",
-            })
-          }
-        >
+        <Button onClick={newSeason}>
           <Plus aria-hidden />
           Saison anlegen
         </Button>
       ) : (
         <>
+          {seasons.length > 1 && (
+            <div className="max-w-sm text-xs">
+              <PickOne
+                label="Saison wechseln"
+                value={season.id}
+                change={(id) =>
+                  selectSeason(id, seasons.find((s) => s.id === id)!)
+                }
+                options={Object.fromEntries(
+                  seasons.map((s) => [
+                    s.id,
+                    dateLabel(s.startDate) + " – " + dateLabel(s.endDate),
+                  ]),
+                )}
+              />
+            </div>
+          )}
           {lineage.length > 1 && (
             <nav
               aria-label="Planungspfad"
@@ -409,7 +467,8 @@ export function TrainingPlanning({
               </div>
               {children.length ||
               selected.kind === "MICRO" ||
-              (selected.kind === "SEASON" && season.events?.length) ? (
+              (selected.kind === "SEASON" &&
+                (season.events?.length || season.holidayState)) ? (
                 <PlanningTimeline
                   selected={selected}
                   children={children}

@@ -210,7 +210,6 @@ test("mutations isolate libraries and protect edits and linked entries", async (
   );
   const second = await coach.mutation(api.training.saveGroup, {
     organizationId,
-    year: 2027,
     name: "B",
   });
   assert.equal(

@@ -202,7 +202,7 @@ export function Workspace({
       ? {
           organizationId: activeOrganization.organization
             .id as Id<"organizations">,
-          years: navigationYears,
+          years: route.section === "training" ? [route.year] : navigationYears,
         }
       : "skip",
   );
@@ -406,7 +406,7 @@ export function Workspace({
                           navigationTarget?.type === "training" &&
                           navigationTarget.id === group.id
                         }
-                        title={`${group.name} · ${group.year}`}
+                        title={group.name}
                       >
                         <button
                           onClick={() =>
@@ -419,7 +419,7 @@ export function Workspace({
                         >
                           <span>{group.name}</span>
                           <span className="ml-auto shrink-0 text-[10px] text-sidebar-foreground/60">
-                            {group.year}
+                            {group.years.join(" · ")}
                           </span>
                         </button>
                       </SidebarMenuSubButton>
@@ -624,12 +624,12 @@ export function Workspace({
                         search: { year: selectedYear },
                       })
                 }
-                onPlanSelectionChange={(planId) => {
+                onPlanSelectionChange={(planId, seasonYear) => {
                   if (route.section === "training" && route.groupId)
                     void navigate({
                       to: "/training/$groupId",
                       params: { groupId: route.groupId },
-                      search: { year: route.year, plan: planId },
+                      search: { year: seasonYear ?? route.year, plan: planId },
                     });
                 }}
                 onPlanningWizardChange={(wizard, wizardStep, planId) => {

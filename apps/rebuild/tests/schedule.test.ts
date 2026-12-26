@@ -48,7 +48,6 @@ test("one template per group, access control, revision, validation and deletion"
   await assert.rejects(coach.mutation(saveTemplate, input), /CONFLICT/);
   const otherGroup = await coach.mutation(api.training.saveGroup, {
     organizationId,
-    year: 2099,
     name: "B",
   });
   assert.deepEqual(

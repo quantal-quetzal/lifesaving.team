@@ -211,7 +211,6 @@ test("venue lifecycle guards access and references across groups", async () => {
   const id = await coach.mutation(api.schedule.saveVenue, input);
   const groupB = await coach.mutation(api.training.saveGroup, {
     organizationId,
-    year: 2028,
     name: "B",
   });
   await coach.mutation(api.schedule.saveTemplate, {
@@ -277,7 +276,6 @@ test("organization material stays stable across renames and remains optional per
   );
   const other = await coach.mutation(api.training.saveGroup, {
     organizationId,
-    year: 2027,
     name: "B",
   });
   const slots = [{ ...timing, materials: [{ id }], id: "x", weekday: 1 }];
@@ -382,7 +380,6 @@ test("organization material stays stable across renames and remains optional per
   );
   const foreignGroup = await member.mutation(api.training.saveGroup, {
     organizationId: foreign.foreign,
-    year: 2027,
     name: "C",
   });
   await assert.rejects(

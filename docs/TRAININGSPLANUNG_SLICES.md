@@ -1,6 +1,6 @@
 # Trainingsplanung – nächste Implementierungsschritte
 
-Stand 25.12.2026 · Rebuild · [Zeitliche Periodisierung](TRAININGSPLANUNG_KONZEPT.md) · [Erweiterung](TRAININGSPLANUNG_ERWEITERUNG.md) · [Gruppenkontext](TRAINING_GROUPS_AND_PLANNING_CONCEPT.md)
+Stand 26.12.2026 · Rebuild · [Zeitliche Periodisierung](TRAININGSPLANUNG_KONZEPT.md) · [Erweiterung](TRAININGSPLANUNG_ERWEITERUNG.md) · [Gruppenkontext](TRAINING_GROUPS_AND_PLANNING_CONCEPT.md)
 
 ## Streamline
 
@@ -12,13 +12,27 @@ Beim aktuellen Assistenten ist das erste Datumsfeld direkt sichtbar. Wer den let
 
 ## Ausgangspunkt
 
-Die Jahresgruppe hat eine Saisonwurzel in `trainingPlans`. Start und Hauptwettkampftermine genügen. Namen, Trainingsetappe und Distanzprofil sind optional. Der Assistent und die Convex-Mutation verwenden `generateSeason` aus `src/features/training/seasonPeriodization.ts`. Die Zeitachse verwendet in Vorschau und Detailansicht `CycleTimeline`. Datums- und Phasenbeschriftungen kommen aus `planningDates.ts` und `planningModel.ts`.
+Eine Trainingsgruppe kann mehrere Saisons in `trainingPlans` haben. Start und Hauptwettkampftermine genügen. Namen, Trainingsetappe und Distanzprofil sind optional. Der Assistent und die Convex-Mutation verwenden `generateSeason` aus `src/features/training/seasonPeriodization.ts`. Die Zeitachse verwendet in Vorschau und Detailansicht `CycleTimeline`. Datums- und Phasenbeschriftungen kommen aus `planningDates.ts` und `planningModel.ts`.
+
+## Gruppen und Saisons
+
+Eine Gruppe wird organisationsweit mit Namen angelegt. Über **Saison anlegen** wird der erste Zeitraum angelegt, weitere über das Menü der Saison. Der Wechsel erfolgt anhand der genauen Datumsbereiche. Saisons einer Gruppe dürfen sich auch nach einer Neuberechnung nicht überschneiden. Der Assistent, die Revisionsprüfung und die Druckansicht verwenden nur den ausgewählten Teilbaum. Normalwoche, Mitglieder, konkrete Einheiten und persönliche Bibliotheken bleiben bei der Gruppe. Es gibt keine Jahreskopie.
+
+Die Navigation zeigt die Gruppe einmal, wenn eine ihrer Saisons das gefilterte Kalenderjahr berührt. Gruppen ohne Saison bleiben in der Gruppenübersicht unter „Ohne Saison“ erreichbar. Die lokale Einmalmigration hat `trainingGroups.year` entfernt. Für fehlende Saisondaten wurde vor dem Schemawechsel das alte Kalenderjahr als Zeitraum verwendet. Die vorhandene Saison hatte bereits beide Datumsgrenzen. Gruppen mit vorhandenen Saisons oder Einheiten sind vor dem Löschen geschützt.
+
+## Ferienkalender
+
+Unter **Saison bearbeiten → Schulferien anzeigen** ein Bundesland wählen oder die Anzeige ausschalten. Ausschließlich das Bundesland wird als `holidayState` an der Saison gespeichert. `holidayDisplay.ts` ergänzt die Daten erst für die Darstellung. Der Kalender beeinflusst weder Ereignisse noch Verfügbarkeit, Belastung oder Termine. Bei Bedarf separat einen Zeitraum mit konkreter Wirkung anlegen.
+
+Der einmalige Datenabzug in `apps/rebuild/src/features/training/schoolHolidays.json` enthält je Bundesland Beginn, inklusives Ende und Bezeichnung. Quelle ist die [OpenHolidays API](https://www.openholidaysapi.org/), Abfrage vom 26.12.2026 für Deutschland, 2025 bis 2038. Die bearbeitete Datenbank steht unter [ODbL 1.0](https://opendatacommons.org/licenses/odbl/1-0/). Die Datumsangaben reichen für alle Länder bis Sommer 2030, danach gibt es nur einzelne Einträge bis Mai 2031. Keine Hochrechnung und kein Laufzeitabruf. Allgemeinbildende Schulen, keine Sondertermine der schleswig-holsteinischen Inseln oder beruflichen Schulen in Mecklenburg-Vorpommern. Bewegliche Ferientage sind nicht verlässlich erfasst.
+
+`tests/groupSeasons.test.ts` prüft Jahreswechsel, Überschneidungen, Kalenderabdeckung und unveränderte Wochen. `browser-tests/periodization.spec.ts` prüft Auswahl, Vorschau, Saisonwechsel und Druck.
 
 ## Umgesetzt · Vier Slices für die tägliche Arbeit
 
 ### 1 · Normalwoche
 
-Jede Jahresgruppe hat genau eine optionale **Normalwoche**. Sie enthält bis zu 35 Zeitfenster mit Wochentag, Uhrzeit, Dauer in Minuten, Trainingsart und optionalem Ort. Mehrere kollisionsfreie Termine pro Tag sind möglich. Zeitfenster lassen sich anlegen, bearbeiten, kopieren und löschen. Die gesamte Vorlage kann geleert werden. Trainingsstätten sind organisationsweit verfügbar. Persönliche Zeitfensterwünsche sind je Trainer und Jahresgruppe getrennt. Es gibt keine automatische Übernahme beim Jahreswechsel.
+Jede Trainingsgruppe hat genau eine optionale **Normalwoche**. Sie enthält bis zu 35 Zeitfenster mit Wochentag, Uhrzeit, Dauer in Minuten, Trainingsart und optionalem Ort. Mehrere kollisionsfreie Termine pro Tag sind möglich. Zeitfenster lassen sich anlegen, bearbeiten, kopieren und löschen. Die gesamte Vorlage kann geleert werden. Trainingsstätten sind organisationsweit verfügbar. Persönliche Zeitfensterwünsche sind je Trainer und Trainingsgruppe getrennt. Es gibt keine automatische Übernahme beim Jahreswechsel.
 
 **Normalwoche anwenden** bietet die aktuelle Auswahl, Saison, Makro, Meso und einen eigenen Datumsbereich bis 104 Wochen. Sie zeigt neue Termine und übersprungene Kalenderwochen. Alternativ lassen sich einzelne Ressourcen bestehender zukünftiger Termine aktualisieren. Vorschau und Mutation verwenden dieselbe Berechnung in `convex/schedule.ts`. Die Mutation prüft die Revision der Vorlage und den aktuellen Datenbestand erneut. Wenn zwischenzeitlich jemand eine Woche bearbeitet hat, wird sie ausgelassen.
 

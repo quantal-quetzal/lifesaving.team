@@ -1,3 +1,4 @@
+import type { HolidayState } from "./holidayStates";
 import type { AdditionalEvent, Highlight } from "./seasonEvents";
 import type { MesocycleType, SeasonConfig } from "./seasonPeriodization";
 import type { Id } from "../../../convex/_generated/dataModel";
@@ -41,6 +42,7 @@ export type PlanNode = Pick<
   occurrence?: number;
   highlights?: SeasonHighlight[];
   events?: AdditionalEvent[];
+  holidayState?: HolidayState;
 };
 export type PlanDraft = {
   nodeId?: Id<"trainingPlans">;

@@ -19,6 +19,7 @@ const common = { groupId: "group", updatedAt: 1 };
 const nodes = [
   {
     ...common,
+    holidayState: location.search.includes("calendar") ? "NW" : undefined,
     id: "season",
     kind: "SEASON",
     parentId: null,
@@ -83,7 +84,7 @@ const data = {
     {
       id: "group",
       name: "Wettkampfteam",
-      year: 2027,
+      years: [2027],
       hasNormalWeek: true,
       memberIds: [],
     },
@@ -91,7 +92,19 @@ const data = {
   "training:listYears": [2027],
   "training:listPlanNodes": location.search.includes("empty")
     ? [{ ...nodes[0], highlights: [] }]
-    : nodes,
+    : location.search.includes("multi")
+      ? [
+          ...nodes,
+          {
+            ...nodes[0],
+            id: "season2",
+            startDate: "2028-01-01",
+            endDate: "2028-12-31",
+            highlights: [],
+            holidayState: undefined,
+          },
+        ]
+      : nodes,
 };
 declare global {
   interface Window {
