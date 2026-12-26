@@ -1,6 +1,6 @@
 import { lazy, Suspense, useState, useRef } from "react";
 import { useMutation } from "convex/react";
-import MarkdownIt from "markdown-it";
+import { WorkoutPreview } from "./WorkoutPreview";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
@@ -28,11 +28,6 @@ import { dateLabel } from "./planningDates";
 import { applyMarkdownEdit, continueMarkdownLine } from "./markdownEditing";
 
 const LibraryDialog = lazy(() => import("./library/LibraryDialog"));
-const markdown = new MarkdownIt({
-  html: false,
-  breaks: true,
-  linkify: false,
-}).disable("image");
 export default function WorkoutDialog({
   session,
   close,
@@ -215,11 +210,7 @@ export default function WorkoutDialog({
             }}
           />
         ) : (
-          <article
-            aria-label="Trainingsplan"
-            className="min-h-32 min-w-0 overflow-auto leading-relaxed [overflow-wrap:anywhere] [&_p]:mb-3 [&_ul]:list-disc [&_ol]:list-decimal [&_li]:ml-5 [&_h1]:text-xl [&_h2]:text-lg [&_h1]:font-black [&_h2]:font-black [&_h3]:font-bold [&_th]:border [&_td]:border [&_td]:p-2 [&_th]:p-2"
-            dangerouslySetInnerHTML={{ __html: markdown.render(text) }}
-          />
+          <WorkoutPreview text={text} />
         )}
         {error && <p role="alert">{error}</p>}
         <DialogFooter className="flex-row flex-wrap">

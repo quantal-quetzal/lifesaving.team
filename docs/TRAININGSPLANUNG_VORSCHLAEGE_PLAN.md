@@ -2,7 +2,17 @@
 
 ## Ausgangslage und Grenze
 
-Der ursprüngliche Editor in `src/client/coach` zerlegt Text mit `markdown.ts`, `series.ts` und `interpretation.ts` in Lesarten, Strecken, Pausen und Abgänge. Diese Logik bleibt im Original. Nach der Vorbemerkung im [Auftrag](TRAININGSPLANUNG_VORSCHLÄGE_UND%20FEEDBACK.md) erfolgt die einmalige Aufbereitung extern. Im Rebuild rendert Markdown ausschließlich die Leseansicht.
+Der ursprüngliche Editor in `src/client/coach` zerlegt Text mit `markdown.ts`, `series.ts` und `interpretation.ts` in Lesarten, Strecken, Pausen und Abgänge. Der Rebuild nutzt diesen lokalen Interpreter direkt für Vorschau, Lesen und die Gegenprüfung generierter Entwürfe. Der strukturierte Import bleibt getrennt. Aus Freitext werden keine Lernsignale erzeugt.
+
+## Slice 2 · Stand und Wiedereinstieg
+
+Im Planeditor unter **Bausteine → Einheit vorschlagen** eine Zielstrecke und optional eine Schwerpunktzone angeben. Voraussetzung ist mindestens eine Struktur in der persönlichen Bibliothek. Mit der Beispielbibliothek funktionieren etwa 1.100 m mit BZ 3. Die Struktur gibt die Reihenfolge der Bausteine vor, pro Vorkommen wird eine Variante gewählt. Der Fokus verlangt mindestens eine Serie der Zone. Der Vorschlag wird am Cursor eingefügt und erst mit Speichern übernommen. Die Prüfungen beziehen sich auf den Entwurf allein.
+
+Das gemeinsame Textformat nutzt Markdown-Überschriften und eine Serie je Zeile, etwa `4 × 50 m Kraul, BZ3, P. 15 s` oder `2 × 100 m Rücken, Abgang 120 s`. Für einen künftigen Textimport liefert `checkTrainingText` Serien und offene Fragen. Herkunft, Material und nicht eindeutige Angaben müssen vor einem Import in v2 bestätigt werden.
+
+[Suche](../apps/rebuild/src/features/training/library/proposal.ts) verwendet Terminbedingungen und persönliche Vorgaben. Maximal 256 Zwischenstände pro Schritt, 100 Serien pro Struktur und 50.000 Erweiterungen. Kein Treffer beweist keine Unlösbarkeit. Zeitrechnung ohne abschließende Pause, mit angegebenem Aufbau. Wechselzeiten bleiben offen. Unbekannte Dauer wird ausgewiesen.
+
+**Fortsetzung 2b** Saison, Meso und Woche samt fixierten Belastungsgrenzen anbinden, fachliche Zeitannahmen klären, Materialwechsel über die gesamte Folge zeitlich prüfen und das vorläufige Ranking durch die fachlichen Gewichte ersetzen. Danach erst historische Vergleiche.
 
 `trainingPlans` enthält Saisonprofil und Zyklen. Die Normalwoche der Jahresgruppe enthält Slots, `schedule.ts` erzeugt daraus geschützte Einzeltermine mit `sourceSlot`. `trainingSessions.plan` bleibt der manuell editierbare Text. Ein Bibliotheksimport darf weder Termine anlegen noch Plantext ändern.
 

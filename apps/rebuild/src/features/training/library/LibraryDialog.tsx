@@ -1,3 +1,4 @@
+import { Proposal } from "./Proposal";
 import { methods } from "../catalog";
 import { useState, useMemo } from "react";
 import { useQuery, useMutation } from "convex/react";
@@ -371,6 +372,19 @@ export default function LibraryDialog({ groupId, close, picker }: Props) {
               picker &&
               library.entries.length > 0 && (
                 <>
+                  {library.entries.some((e) => e.kind === "structure") && (
+                    <Proposal
+                      key={JSON.stringify([
+                        result?.revision,
+                        context,
+                        picker.session,
+                      ])}
+                      bundle={library}
+                      session={picker.session}
+                      context={context}
+                      insert={picker.insert}
+                    />
+                  )}
                   <p className="text-xs text-ink-soft">
                     Einzelserien nach Ziel und Vorlieben. Die Gesamtzeit des
                     Plans wird nicht geprüft.

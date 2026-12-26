@@ -224,3 +224,46 @@ test("mutations isolate libraries and protect edits and linked entries", async (
     });
   assert.equal((await get()).revision, 4);
 });
+
+import { propose } from "../src/features/training/library/proposal";
+import {
+  checkTrainingText,
+  renderTrainingText,
+} from "../../../src/client/coach/markdown.ts";
+test("Vorschlag mit 1900 Metern, BZ3 und offenen Zeiten", () => {
+  const data = structuredClone(base);
+  const template = data.entries.find((e) => e.kind === "structure")!;
+  template.sections[1].blocks.push("aerob", "aerob");
+  const session = {
+    date: "2026-03-04",
+    time: "16:00",
+    activity: "Wasser" as const,
+    minutes: 60,
+    location: "",
+  };
+  const result = propose(data, session, undefined, 1900, 3);
+  assert.ok("text" in result);
+  assert.equal(result.unknown, true);
+  assert.equal(checkTrainingText(result.text).total, 1900);
+  data.entries.reverse();
+  assert.deepEqual(propose(data, session, undefined, 1900, 3), result);
+  for (const target of [1901, 9999])
+    assert.ok("error" in propose(data, session, undefined, target));
+  assert.ok(
+    "error" in propose(data, { ...session, lanes: 0 }, undefined, 1900),
+  );
+  assert.ok(
+    "error" in propose(data, { ...session, minutes: 1 }, undefined, 1900),
+  );
+  assert.ok("error" in propose(data, session, undefined, 1900, 8));
+});
+test("Interpreter trennt Abgang und Pause und lässt Freitext sicher stehen", () => {
+  const text =
+    "4 × 50 m Kraul, BZ3, P. 15 s\n2 × 100 m Rücken, Abgang 120 s\n\n<script>alert(1)</script>";
+  const result = checkTrainingText(text);
+  assert.equal(result.total, 400);
+  assert.equal(result.series[0].rest, "15 s");
+  assert.equal(result.series[1].sendoff, "120 s");
+  assert.equal(result.series[0].zone, "3");
+  assert.ok(!renderTrainingText(text).includes("<script>"));
+});

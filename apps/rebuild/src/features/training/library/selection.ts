@@ -23,7 +23,7 @@ export function describe(b: Block, v: Variant) {
     v.sendoffSeconds && "Abgang " + v.sendoffSeconds + " s",
   ]
     .filter(Boolean)
-    .join(" · ");
+    .join(", ");
 }
 export function estimate(v: Variant, setup: number | undefined) {
   const n = v.repetitions;
@@ -131,6 +131,8 @@ export function choices(
           avoid: !!avoid,
           ...check,
           id: b.id + "/" + v.id,
+          block: b,
+          variant: v,
           label: describe(b, v),
           reasons,
           origin: v.origin,

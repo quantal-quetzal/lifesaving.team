@@ -257,3 +257,22 @@ table[data-layout] tbody td:last-child {
     font-size: 1rem;
   }
 }
+
+.workout-preview {container-type:inline-size;font-variant-numeric:tabular-nums}
+.workout-preview :is(h1,h2,h3,h4){margin:.75rem 0 .25rem;font-weight:800}
+.workout-preview .coach-series-row{
+ display:grid;grid-template-columns:7rem 1fr 5rem 6rem 4rem;gap:.45rem;align-items:center;
+ padding:.65rem .25rem;border-bottom:1px solid #17181520;font-size:.875rem;
+}
+.workout-preview .coach-series-row b{text-align:right}
+.workout-preview .coach-series-intensity:not(:empty){background:#d7f45a;padding:.15rem .4rem;border-radius:.4rem;font-weight:700;justify-self:start}
+.workout-preview .coach-series-timing{color:#2548b6;font-weight:600}
+.workout-preview .coach-distance{margin-top:.75rem;text-align:right}
+@container(max-width: 32rem){
+ .workout-preview .coach-series-row{grid-template-columns:auto 1fr auto}
+ .workout-preview .coach-series-row strong{grid-column:1/3}
+ .workout-preview .coach-series-row b{grid-column:3;grid-row:1}
+ .workout-preview .coach-series-row span:first-of-type{grid-column:1/-1}
+ .workout-preview .coach-series-row span:empty{display:none}
+ .workout-preview .coach-series-timing{grid-column:2/-1;text-align:right}
+}

@@ -125,6 +125,15 @@ for (const width of [375, 768, 1440])
         page.getByRole("button", { name: /Puppe schleppen/ }),
       ).toBeDisabled();
       await check("library");
+      await page.getByText("Einheit vorschlagen").click();
+      await page.getByLabel("Ziel in Metern").fill("1100");
+      await button("Vorschlagen").click();
+      await expect(button("Entwurf einfügen")).toBeVisible();
+      await check("proposal");
+      await button("Entwurf einfügen").click();
+      await expect(text).toHaveValue(/^## Technik\n\n## Einstieg/);
+      await text.fill("## Technik");
+      await button("Bausteine").click();
       await series.focus();
       await expect(series).toBeFocused();
       await series.press("Enter");
@@ -133,10 +142,17 @@ for (const width of [375, 768, 1440])
       await text.press("Enter");
       await expect(text).toHaveValue(/\n- $/);
       await text.pressSequentially("200 m locker");
+      await text.fill(
+        "## Technik\n\n4 × 50 m Kraul, BZ3, P. 15 s\n2 × 100 m Rücken, Abgang 120 s",
+      );
       await button("Vorschau").click();
       await expect(
         page.getByRole("heading", { name: "Technik" }),
       ).toBeVisible();
+      await expect(page.locator(".coach-series-timing")).toHaveText([
+        "P. 15 s",
+        "Abgang 120 s",
+      ]);
       await check("workout");
       await button("Speichern").click();
       await button("Plan lesen").click();
