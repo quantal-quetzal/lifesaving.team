@@ -397,3 +397,144 @@ test("Aufbau und Materialwechsel werden in der gesamten Folge geprüft", () => {
     "error" in propose(base, session, undefined, 1100, 3, { maxZone: 3 }),
   );
 });
+
+import { comparisons } from "../src/features/training/library/history";
+test("Historie beeinflusst die Auswahl, ohne Plantext oder harte Grenzen zu übernehmen", () => {
+  const session = {
+    date: "2026-03-04",
+    time: "16:00",
+    activity: "Wasser" as const,
+    minutes: 60,
+    location: "",
+  };
+  const past = {
+    date: "2026-02-25",
+    minutes: 60,
+    plan: "300 m vertraulich\n4 × 100 m Technik\n6 × 100 m Kraul, BZ3\n150 m locker",
+  };
+  const plans = [
+    past,
+    { ...past, date: session.date },
+    { ...past, plan: "4x50 m oder 100 m" },
+  ];
+  const examples = comparisons(base, session, [], {
+    before: session.date,
+    plans,
+  });
+  assert.equal(examples.length, 1);
+  assert.equal(examples[0].profile.meters, 1450);
+  assert.ok(examples[0].coverage < 1);
+  const first = propose(
+    base,
+    session,
+    undefined,
+    undefined,
+    undefined,
+    {},
+    examples,
+  );
+  assert.ok("text" in first);
+  assert.equal(first.meters, 1450);
+  assert.doesNotMatch(first.text, /vertraulich/);
+  const second = propose(
+    base,
+    session,
+    undefined,
+    undefined,
+    undefined,
+    {},
+    examples,
+    [first.text],
+  );
+  assert.ok("text" in second && second.text !== first.text);
+  const capped = propose(
+    base,
+    session,
+    undefined,
+    undefined,
+    undefined,
+    { maxMeters: 900 },
+    examples,
+  );
+  assert.ok("text" in capped && capped.meters <= 900);
+  assert.deepEqual(
+    comparisons(base, session, [], {
+      before: session.date,
+      plans: plans.reverse(),
+    }),
+    examples,
+  );
+});
+test("Nur ältere Wasserpläne derselben Gruppe sind Vergleichsdaten", async () => {
+  const { coach, t, groupId, organizationId } = await trainingFixture();
+  const other = await coach.mutation(api.training.saveGroup, {
+    organizationId,
+    name: "B",
+  });
+  const id = await t.run(async (ctx) => {
+    const session = {
+      groupId,
+      date: "2020-04-04",
+      time: "16:00",
+      activity: "Wasser" as const,
+      minutes: 60,
+      location: "",
+      revision: 1,
+      plan: "200 m locker",
+    };
+    await ctx.db.insert("trainingSessions", session);
+    await ctx.db.insert("trainingSessions", { ...session, groupId: other });
+    await ctx.db.insert("trainingSessions", { ...session, date: "2020-04-06" });
+    return ctx.db.insert("trainingSessions", {
+      ...session,
+      date: "2020-04-05",
+    });
+  });
+  const history = await coach.query(api.schedule.proposalHistory, {
+    groupId,
+    id,
+  });
+  assert.deepEqual(
+    history.plans.map((s) => s.date),
+    ["2020-04-04"],
+  );
+  await assert.rejects(
+    coach.query(api.schedule.proposalHistory, { groupId: other, id }),
+  );
+  await assert.rejects(t.query(api.schedule.proposalHistory, { groupId, id }));
+});
+
+test("Historische Importe werden nach Datum, Quelle und Kontext eingeordnet", () => {
+  const bundle = structuredClone(base);
+  const record = {
+    kind: "history" as const,
+    id: "vergleich",
+    title: "Vergleich",
+    date: "2020-01-03",
+    minutes: 60,
+    source: { origin: "observed" as const, reference: "test", confidence: 0.7 },
+    series: [{ blockId: "aerob", variantId: "r6d100" }],
+  };
+  bundle.entries.push(
+    record,
+    { ...record, id: "future", date: "2028-01-01" },
+    {
+      ...record,
+      id: "unrelated",
+      minutes: 15,
+      source: { ...record.source, confidence: 0.2 },
+    },
+  );
+  const examples = comparisons(
+    bundle,
+    { date: "2027-01-01", minutes: 60 },
+    [],
+    { before: "2026-01-01", plans: [] },
+  );
+  assert.deepEqual(
+    examples.map((h) => h.origin),
+    ["vergleich", "unrelated"],
+  );
+  assert.equal(examples[0].profile.zones[3], 600);
+  assert.equal(examples[0].confidence, 0.7);
+});

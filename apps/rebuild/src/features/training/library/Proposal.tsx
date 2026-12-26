@@ -1,120 +1,138 @@
-import type { cycleContext } from "./cycleContext";
-import { useState } from "react";
+import { useMemo, useState } from "react";
+import { useQuery } from "convex/react";
+import { api } from "../../../../convex/_generated/api";
 import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
+import { DialogFooter } from "@/components/ui/dialog";
 import { WorkoutPreview } from "../WorkoutPreview";
+import type { Session } from "../weekModel";
+import { cycleContext } from "./cycleContext";
+import { parseBundle, type Bundle } from "./contract";
+import baseline from "./basis.json";
+import { comparisons } from "./history";
 import { propose } from "./proposal";
 
-export function Proposal({
-  cycle,
-  bundle,
+const starter = parseBundle(JSON.stringify(baseline));
+
+// Only known variants may supply instructions. Structured imports can also
+// supply a sequence when they have no separately authored template.
+function proposalSource(data: Bundle, before: string): Bundle {
+  if (data.entries.some((e) => e.kind === "structure")) return data;
+  const templates = data.entries
+    .filter((e) => e.kind === "history")
+    .filter((h) => h.date < before && h.source.confidence > 0)
+    .map((h) => ({
+      kind: "structure" as const,
+      id: "history-" + h.id,
+      title: h.title,
+      source: h.source,
+      sections: [{ name: "Training", blocks: h.series.map((s) => s.blockId) }],
+    }));
+  return templates.length
+    ? { ...data, entries: [...data.entries, ...templates] }
+    : starter;
+}
+export default function Proposal({
   session,
-  context,
-  insert,
+  original,
+  accept,
+  back,
 }: {
-  cycle: ReturnType<typeof cycleContext> | undefined;
-  bundle: Parameters<typeof propose>[0];
-  session: Parameters<typeof propose>[1];
-  context: Parameters<typeof propose>[2];
-  insert: (text: string) => void;
+  session: Session;
+  original: string;
+  accept: (text: string) => void;
+  back: () => void;
 }) {
-  const [result, setResult] = useState<ReturnType<typeof propose>>();
+  const groupId = session.groupId;
+  const context = useQuery(api.schedule.context, { groupId });
+  const nodes = useQuery(api.training.listPlanNodes, { groupId });
+  const library = useQuery(api.library.read, { groupId });
+  const history = useQuery(api.schedule.proposalHistory, {
+    groupId,
+    id: session._id,
+  });
+  const [alternatives, setAlternatives] = useState<{
+    source: unknown;
+    texts: string[];
+  }>();
+  const prepared = useMemo(() => {
+    if (!nodes || !library || !context || !history) return;
+    const imported = parseBundle(library.bundle);
+    const bundle = proposalSource(imported, history.before);
+    return {
+      context,
+      bundle,
+      cycle: cycleContext(nodes, session.date),
+      examples: comparisons(
+        imported.entries.length ? imported : bundle,
+        session,
+        nodes,
+        history,
+      ),
+    };
+  }, [context, nodes, library, history, session]);
+  const seen = useMemo(
+    () =>
+      alternatives?.source === prepared && alternatives
+        ? alternatives.texts
+        : [],
+    [prepared, alternatives],
+  );
+  const result = useMemo(
+    () =>
+      prepared &&
+      propose(
+        prepared.bundle,
+        session,
+        prepared.context,
+        undefined,
+        undefined,
+        prepared.cycle,
+        prepared.examples,
+        [original.trim(), ...seen],
+      ),
+    [prepared, session, original, seen],
+  );
+  const current = result && "text" in result ? result.text : undefined;
+  const text = current ?? seen.at(-1);
   return (
-    <details className="rounded-lg border p-3">
-      <summary className="cursor-pointer font-bold">
-        Einheit vorschlagen
-      </summary>
-      {cycle?.summary && (
-        <p className="mt-2 text-sm text-ink-soft">{cycle.summary}</p>
-      )}
-      {cycle?.load && (
-        <p className="text-sm">
-          Ziel und Zone gemäß Belastungsvorgabe wählen. Keine automatische
-          Umrechnung.
+    <>
+      {!result ? (
+        <p role="status">Vorschlag wird erstellt …</p>
+      ) : text ? (
+        <WorkoutPreview text={text} />
+      ) : (
+        <p role="status">
+          {prepared?.cycle.blocked
+            ? "An diesem Tag ist kein Training möglich."
+            : "Für diesen Termin ist kein passender Vorschlag verfügbar."}
         </p>
       )}
-      <form
-        className="my-3 flex flex-wrap items-end gap-2 text-sm"
-        onChange={() => setResult(undefined)}
-        onSubmit={(event) => {
-          event.preventDefault();
-          const data = new FormData(event.currentTarget);
-          setResult(
-            propose(
-              bundle,
-              session,
-              context,
-              Number(data.get("meters")),
-              Number(data.get("zone")) || undefined,
-              {
-                ...cycle,
-                changeSeconds: data.get("change")
-                  ? Number(data.get("change"))
-                  : undefined,
-                pace: Number(data.get("pace")) || undefined,
-              },
-            ),
-          );
-        }}
-      >
-        <label className="w-32">
-          Ziel in Metern
-          <Input type="number" name="meters" min={1} required step={0.5} />
-        </label>
-        <label className="w-28">
-          BZ-Fokus
-          <Input
-            name="zone"
-            type="number"
-            min={1}
-            max={8}
-            placeholder="Optional"
-          />
-        </label>
-        <Button disabled={!context || !cycle}>Vorschlagen</Button>
-        <details className="w-full">
-          <summary className="cursor-pointer">Zeitannahmen</summary>
-          <div className="grid gap-2 sm:grid-cols-2 mt-2">
-            <label>
-              Fehlende Schwimmzeit (s/100 m)
-              <Input name="pace" type="number" min={1} placeholder="Offen" />
-            </label>
-            <label>
-              Je Materialwechsel (s)
-              <Input name="change" type="number" min={0} placeholder="Offen" />
-            </label>
-          </div>
-        </details>
-      </form>
-      {result &&
-        ("error" in result ? (
-          <p role="status">{result.error}</p>
-        ) : (
-          <>
-            <strong>{result.title}</strong>
-            <WorkoutPreview text={result.text} />
-            <p className="mb-2 text-sm">
-              {result.unknown
-                ? "Dauer offen · Zeitangaben fehlen"
-                : Math.ceil(result.seconds / 60) + " Min. geschätzt"}{" "}
-              · {result.switches} Materialwechsel
-            </p>
-            {result.factors.length > 0 && (
-              <details className="mb-3 text-sm">
-                <summary className="cursor-pointer">Bewertung</summary>
-                {result.factors.map((f) => (
-                  <p key={f.name}>
-                    {f.name} · {Math.round(100 * f.score)} % erfüllt ·{" "}
-                    {Math.round(100 * f.share)} % Gewicht
-                  </p>
-                ))}
-              </details>
-            )}
-            <Button onClick={() => insert("\n" + result.text + "\n")}>
-              Entwurf einfügen
-            </Button>
-          </>
-        ))}
-    </details>
+      {result && !current && text && (
+        <p role="status" className="text-sm">
+          Kein weiterer passender Vorschlag.
+        </p>
+      )}
+      <DialogFooter className="flex-row flex-wrap gap-1">
+        <Button size="sm" variant="ghost" onClick={back}>
+          Zurück
+        </Button>
+        {current && (
+          <Button
+            size="sm"
+            variant="outline"
+            onClick={() =>
+              setAlternatives({ source: prepared, texts: [...seen, current] })
+            }
+          >
+            Neuer Vorschlag
+          </Button>
+        )}
+        {text && (
+          <Button size="sm" onClick={() => accept(text)}>
+            Übernehmen
+          </Button>
+        )}
+      </DialogFooter>
+    </>
   );
 }

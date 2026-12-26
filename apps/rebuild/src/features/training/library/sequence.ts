@@ -97,6 +97,7 @@ export function scoreSequence(
   const weight = criteria.reduce((sum, c) => sum + c.weight, 0);
   const factors = criteria.map((c) => ({
     name: c.name,
+    weight: c.weight,
     share: c.weight / weight,
     score: c.values.reduce((a, b) => a + b, 0) / c.values.length,
   }));

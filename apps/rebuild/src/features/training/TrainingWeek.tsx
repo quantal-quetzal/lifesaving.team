@@ -50,7 +50,6 @@ import {
 } from "./weekModel";
 import { SessionDialog } from "./SessionDialog";
 
-const LibraryDialog = lazy(() => import("./library/LibraryDialog"));
 const WorkoutDialog = lazy(() => import("./WorkoutDialog"));
 type Row = Session | Slot;
 const isSession = (row: Row): row is Session => "date" in row;
@@ -91,7 +90,7 @@ export function TrainingWeek({
   const saveSession = useMutation(api.schedule.saveSession);
   const remove = useMutation(api.schedule.deleteSession);
   const [materialSettings, showMaterials] = useState(false);
-  const [library, setLibrary] = useState(false);
+
   const [plan, setPlan] = useState<Session | null>(null);
   const [dialog, setDialog] = useState<
     (Action & { revision: number; slots: Slot[] }) | null
@@ -236,9 +235,6 @@ export function TrainingWeek({
               <RowActionsMenu label="Aktionen für Normalwoche">
                 <DropdownMenuItem onSelect={() => showMaterials(true)}>
                   Material der Gruppe
-                </DropdownMenuItem>
-                <DropdownMenuItem onSelect={() => setLibrary(true)}>
-                  Meine Bibliothek
                 </DropdownMenuItem>
                 {rows.length > 0 && (
                   <DropdownMenuItem
@@ -512,11 +508,6 @@ export function TrainingWeek({
           revision={data.revision}
           close={() => showMaterials(false)}
         />
-      )}
-      {library && (
-        <Suspense fallback={<p role="status">Bibliothek wird geladen …</p>}>
-          <LibraryDialog groupId={groupId} close={() => setLibrary(false)} />
-        </Suspense>
       )}
       {plan && (
         <Suspense fallback={<p role="status">Plan wird geladen …</p>}>

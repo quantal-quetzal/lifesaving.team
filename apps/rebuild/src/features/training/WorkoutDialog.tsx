@@ -29,7 +29,7 @@ import { scheduleError, type Session } from "./weekModel";
 import { dateLabel } from "./planningDates";
 import { applyMarkdownEdit, continueMarkdownLine } from "./markdownEditing";
 
-const LibraryDialog = lazy(() => import("./library/LibraryDialog"));
+const Proposal = lazy(() => import("./library/Proposal"));
 export default function WorkoutDialog({
   session,
   close,
@@ -38,7 +38,7 @@ export default function WorkoutDialog({
   close: () => void;
 }) {
   const save = useMutation(api.schedule.savePlan);
-  const [library, setLibrary] = useState(false);
+  const [suggesting, setSuggesting] = useState(false);
   const [editing, setEditing] = useState(!session.plan);
   const [preview, setPreview] = useState(false);
   const [text, setText] = useState(session.plan);
@@ -84,9 +84,13 @@ export default function WorkoutDialog({
     });
     resize.observe(input);
     return () => resize.disconnect();
-  }, [editing, preview]);
+  }, [editing, preview, suggesting]);
   function cancel() {
     if (busy) return;
+    if (suggesting) {
+      setSuggesting(false);
+      return;
+    }
     if (text !== session.plan) setConfirm("discard");
     else close();
   }
@@ -132,7 +136,7 @@ export default function WorkoutDialog({
     >
       <DialogContent
         ref={dialog}
-        data-writing={editing && !preview}
+        data-writing={editing && !preview && !suggesting}
         className="workout-dialog max-h-[92dvh] overflow-y-auto p-4 sm:max-w-2xl sm:p-6"
       >
         <DialogHeader>
@@ -144,149 +148,139 @@ export default function WorkoutDialog({
             {session.location && " · " + session.location}
           </DialogDescription>
         </DialogHeader>
-        {library && (
-          <Suspense fallback={<p role="status">Bibliothek wird geladen …</p>}>
-            <LibraryDialog
-              groupId={session.groupId}
-              close={() => setLibrary(false)}
-              picker={{
-                session,
-                insert: (line) => {
-                  const pos = field.current?.selectionEnd ?? text.length;
-                  const before = text.slice(0, pos),
-                    after = text.slice(pos);
-                  const next =
-                    before +
-                    (before && !before.endsWith("\n") ? "\n" : "") +
-                    line;
-                  const value =
-                    next +
-                    (after && !after.startsWith("\n") ? "\n" : "") +
-                    after;
-                  setLibrary(false);
-                  if (value.length > 20000) {
-                    setError("Zu wenig Platz im Trainingsplan.");
-                    return;
-                  }
-                  setText(value);
-                  requestAnimationFrame(() => {
-                    field.current?.focus();
-                    field.current?.setSelectionRange(next.length, next.length);
-                  });
-                },
+        {suggesting ? (
+          <Suspense fallback={<p role="status">Vorschlag wird erstellt …</p>}>
+            <Proposal
+              session={session}
+              original={text}
+              back={() => setSuggesting(false)}
+              accept={(value) => {
+                setText(value);
+                setPreview(false);
+                setSuggesting(false);
+                setError("");
               }}
             />
           </Suspense>
-        )}
-        {editing && (
-          <div className="workout-tools flex flex-wrap gap-1">
-            {!preview && (
-              <>
-                <Button
-                  size="xs"
-                  variant="outline"
-                  onClick={() => insert("## ", "Abschnitt")}
-                >
-                  <span className="workout-format">Überschrift</span>
-                  <Heading2 aria-hidden className="workout-format-icon" />
-                </Button>
-                <Button
-                  size="xs"
-                  variant="outline"
-                  onClick={() => insert("**", "Text", "**")}
-                >
-                  <span className="workout-format">Fett</span>
-                  <Bold aria-hidden className="workout-format-icon" />
-                </Button>
-                <Button
-                  size="xs"
-                  variant="outline"
-                  onClick={() => insert("- ", "Übung")}
-                >
-                  <span className="workout-format">Liste</span>
-                  <List aria-hidden className="workout-format-icon" />
-                </Button>
-                {session.activity === "Wasser" && (
-                  <Button
-                    size="xs"
-                    variant="outline"
-                    onClick={() => setLibrary(true)}
-                  >
-                    Bausteine
-                  </Button>
-                )}
-              </>
-            )}
-            <Button
-              size="xs"
-              className="ml-auto"
-              variant="ghost"
-              onClick={() => setPreview(!preview)}
-            >
-              {preview ? "Schreiben" : "Vorschau"}
-            </Button>
-          </div>
-        )}
-        {editing && !preview ? (
-          <Textarea
-            ref={field}
-            aria-label="Trainingsplan"
-            autoFocus
-            maxLength={20000}
-            className="min-h-64 resize-y leading-relaxed"
-            value={text}
-            onChange={(e) => setText(e.target.value)}
-            onKeyDown={(event) => {
-              if (event.key !== "Enter" || event.nativeEvent.isComposing)
-                return;
-              if (event.ctrlKey || event.metaKey) {
-                event.preventDefault();
-                if (!busy && text.trim()) void submit(text);
-                return;
-              }
-              if (event.shiftKey || event.altKey) return;
-              const el = event.currentTarget;
-              const change = continueMarkdownLine(
-                text,
-                el.selectionStart,
-                el.selectionEnd,
-              );
-              if (change) {
-                event.preventDefault();
-                applyMarkdownEdit(el, change, setText);
-              }
-            }}
-          />
         ) : (
-          <WorkoutPreview text={text} />
+          <>
+            {editing && (
+              <div className="workout-tools flex flex-wrap gap-1">
+                {!preview && (
+                  <>
+                    <Button
+                      size="xs"
+                      variant="outline"
+                      onClick={() => insert("## ", "Abschnitt")}
+                    >
+                      <span className="workout-format">Überschrift</span>
+                      <Heading2 aria-hidden className="workout-format-icon" />
+                    </Button>
+                    <Button
+                      size="xs"
+                      variant="outline"
+                      onClick={() => insert("**", "Text", "**")}
+                    >
+                      <span className="workout-format">Fett</span>
+                      <Bold aria-hidden className="workout-format-icon" />
+                    </Button>
+                    <Button
+                      size="xs"
+                      variant="outline"
+                      onClick={() => insert("- ", "Übung")}
+                    >
+                      <span className="workout-format">Liste</span>
+                      <List aria-hidden className="workout-format-icon" />
+                    </Button>
+                  </>
+                )}
+                <Button
+                  size="xs"
+                  className="ml-auto"
+                  variant="ghost"
+                  onClick={() => setPreview(!preview)}
+                >
+                  {preview ? "Schreiben" : "Vorschau"}
+                </Button>
+              </div>
+            )}
+            {editing && !preview ? (
+              <Textarea
+                ref={field}
+                aria-label="Trainingsplan"
+                autoFocus
+                maxLength={20000}
+                className="min-h-64 resize-y leading-relaxed"
+                value={text}
+                onChange={(e) => setText(e.target.value)}
+                onKeyDown={(event) => {
+                  if (event.key !== "Enter" || event.nativeEvent.isComposing)
+                    return;
+                  if (event.ctrlKey || event.metaKey) {
+                    event.preventDefault();
+                    if (!busy && text.trim()) void submit(text);
+                    return;
+                  }
+                  if (event.shiftKey || event.altKey) return;
+                  const el = event.currentTarget;
+                  const change = continueMarkdownLine(
+                    text,
+                    el.selectionStart,
+                    el.selectionEnd,
+                  );
+                  if (change) {
+                    event.preventDefault();
+                    applyMarkdownEdit(el, change, setText);
+                  }
+                }}
+              />
+            ) : (
+              <WorkoutPreview text={text} />
+            )}
+            {error && <p role="alert">{error}</p>}
+            <DialogFooter className="flex-row flex-wrap">
+              {editing ? (
+                <>
+                  {session.activity === "Wasser" && (
+                    <Button
+                      variant="outline"
+                      className="mr-auto px-2"
+                      disabled={busy}
+                      onClick={() => setSuggesting(true)}
+                    >
+                      Vorschlag
+                    </Button>
+                  )}
+                  <Button
+                    className="px-2"
+                    variant="outline"
+                    disabled={busy}
+                    onClick={cancel}
+                  >
+                    Abbrechen
+                  </Button>
+                  <Button
+                    disabled={busy || !text.trim() || text === session.plan}
+                    onClick={() => void submit(text)}
+                  >
+                    Speichern
+                  </Button>
+                </>
+              ) : (
+                <>
+                  <Button
+                    variant="ghost"
+                    className="mr-auto text-destructive"
+                    onClick={() => setConfirm("delete")}
+                  >
+                    Plan löschen
+                  </Button>
+                  <Button onClick={() => setEditing(true)}>Bearbeiten</Button>
+                </>
+              )}
+            </DialogFooter>
+          </>
         )}
-        {error && <p role="alert">{error}</p>}
-        <DialogFooter className="flex-row flex-wrap">
-          {editing ? (
-            <>
-              <Button variant="outline" disabled={busy} onClick={cancel}>
-                Abbrechen
-              </Button>
-              <Button
-                disabled={busy || !text.trim() || text === session.plan}
-                onClick={() => void submit(text)}
-              >
-                Speichern
-              </Button>
-            </>
-          ) : (
-            <>
-              <Button
-                variant="ghost"
-                className="mr-auto text-destructive"
-                onClick={() => setConfirm("delete")}
-              >
-                Plan löschen
-              </Button>
-              <Button onClick={() => setEditing(true)}>Bearbeiten</Button>
-            </>
-          )}
-        </DialogFooter>
         <AlertDialog
           open={!!confirm}
           onOpenChange={(open) => {

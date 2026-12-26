@@ -1,3 +1,4 @@
+import { affinity, type Comparison } from "./history";
 import { duration, changed, scoreSequence, type Limits } from "./sequence";
 import { checkTrainingText } from "../../../../../../src/client/coach/markdown.ts";
 import type { Entry } from "./contract";
@@ -26,16 +27,18 @@ export function propose(
   bundle: Parameters<typeof choices>[0],
   session: Parameters<typeof choices>[1],
   context: Parameters<typeof choices>[2],
-  target: number,
+  target: number | undefined,
   zone?: number,
   limits: Limits = {},
+  examples: Comparison[] = [],
+  excluded: readonly string[] = [],
 ) {
   if (limits.blocked)
     return {
       error:
         "Kein Vorschlag für diesen Tag. Trainingsausfall oder widersprüchliche Wochenvorgaben.",
     };
-  if (limits.maxMeters && target > limits.maxMeters)
+  if (limits.maxMeters && target !== undefined && target > limits.maxMeters)
     return {
       error:
         "Der Umfang überschreitet die Vorgabe von " + limits.maxMeters + " m.",
@@ -43,6 +46,7 @@ export function propose(
   if (limits.maxZone && zone && zone > limits.maxZone)
     return { error: "Die Zielzone überschreitet BZ " + limits.maxZone + "." };
 
+  const ceiling = target ?? limits.maxMeters ?? Infinity;
   const resolved = resolveTrainingContext(
     session,
     context?.venues,
@@ -97,7 +101,7 @@ export function propose(
               error: "Suchgrenze erreicht. Bitte die Bibliothek eingrenzen.",
             };
           const meters = partial.meters + o.meters;
-          if (meters > target) continue;
+          if (meters > ceiling) continue;
           const change = changed(partial.rows.at(-1), o);
           const timing = duration(o, change, limits);
           const seconds = partial.seconds + timing.seconds;
@@ -124,8 +128,26 @@ export function propose(
       pool = next.sort(rank).slice(0, 256);
       if (!pool.length) break;
     }
+    for (const candidate of pool) {
+      if (examples.length) {
+        const factors = scoreSequence(
+          candidate.rows,
+          candidate.switches,
+          resolved,
+          zone,
+          limits.weights,
+        );
+        const weight = factors.factors.reduce((sum, c) => sum + c.weight, 0);
+        candidate.score =
+          (candidate.score * weight + 10 * affinity(candidate.rows, examples)) /
+          (weight + 10);
+      }
+    }
     for (const candidate of pool.sort(rank)) {
-      if (candidate.meters !== target || (best && rank(best, candidate) <= 0))
+      if (
+        (target !== undefined && candidate.meters !== target) ||
+        (best && rank(best, candidate) <= 0)
+      )
         continue;
       let i = 0;
       const text = template.sections
@@ -137,7 +159,7 @@ export function propose(
             s.blocks.map(() => candidate.rows[i++].label).join("\n"),
         )
         .join("\n\n");
-      if (text.length > 19998) continue;
+      if (text.length > 19998 || excluded.includes(text)) continue;
       const check = checkTrainingText(text);
       let minimumTime = 0,
         transitions = 0;
@@ -166,7 +188,7 @@ export function propose(
         continue;
       if (
         check.questions.length ||
-        check.total !== target ||
+        check.total !== candidate.meters ||
         check.series.length !== ids.length ||
         check.series.some((r, index) => {
           const o = candidate.rows[index];

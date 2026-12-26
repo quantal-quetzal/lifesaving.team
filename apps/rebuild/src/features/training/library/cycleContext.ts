@@ -39,6 +39,9 @@ export function cycleContext(nodes: PlanNode[], date: string) {
     .join(" · ");
   return {
     summary,
+    stage: path[0]?.trainingStage,
+    profile: path[0]?.distanceProfile,
+    phase: path[2]?.mesocycleType,
     maxZone,
     maxMeters,
     blocked: effects.blocked,

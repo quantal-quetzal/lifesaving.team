@@ -21,6 +21,7 @@ for (const width of [375, 768, 1440])
             "library:read",
             "schedule:week",
             "schedule:context",
+            "schedule:proposalHistory",
             "schedule:organizationResources",
             "schedule:upcoming",
             "schedule:previewTemplate",
@@ -155,28 +156,20 @@ for (const width of [375, 768, 1440])
         });
       }
       await text.fill("## Technik");
-      await button("Bausteine").click();
-      await button("Beispielbibliothek").click();
-      await button("Importieren").click();
-      const series = page.getByRole("button", { name: /6 × 100 m Kraul/ });
-      await expect(series).toContainText("Ziel bevorzugt");
-      await expect(
-        page.getByRole("button", { name: /Puppe schleppen/ }),
-      ).toBeDisabled();
-      await check("library");
-      await page.getByText("Einheit vorschlagen").click();
-      await page.getByLabel("Ziel in Metern").fill("1100");
-      await button("Vorschlagen").click();
-      await expect(button("Entwurf einfügen")).toBeVisible();
+      await expect(button("Bausteine")).toHaveCount(0);
+      await button("Vorschlag").click();
+      const article = page.getByRole("article", { name: "Trainingsplan" });
+      await expect(article).toContainText("Einstieg");
+      const first = await article.innerText();
+      await expect(page.getByText("Bewertung")).toHaveCount(0);
+      await button("Neuer Vorschlag").click();
+      await expect.poll(() => article.innerText()).not.toBe(first);
       await check("proposal");
-      await button("Entwurf einfügen").click();
-      await expect(text).toHaveValue(/^## Technik\n\n## Einstieg/);
-      await text.fill("## Technik");
-      await button("Bausteine").click();
-      await series.focus();
-      await expect(series).toBeFocused();
-      await series.press("Enter");
-      await expect(text).toHaveValue(/^## Technik\n6 × 100 m Kraul/);
+      await button("Zurück").click();
+      await expect(text).toHaveValue("## Technik");
+      await button("Vorschlag").click();
+      await button("Übernehmen").click();
+      await expect(text).toHaveValue(/^## Einstieg/);
       await text.fill("## Technik\n\n- 4 × 50 m");
       await text.press("Enter");
       await expect(text).toHaveValue(/\n- $/);

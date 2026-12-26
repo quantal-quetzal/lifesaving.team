@@ -815,3 +815,47 @@ function forDate(
 ) {
   return dayEffects(calendar.events, date).week ?? calendar.slots;
 }
+
+// Read only on request. Older plans are examples of planning, not attendance.
+export const proposalHistory = query({
+  args: { groupId, id: v.id("trainingSessions") },
+  handler: async (ctx, { groupId, id }) => {
+    await authorize(ctx, groupId);
+    const session = await ctx.db.get(id);
+    if (!session || session.groupId !== groupId) fail("SESSION_NOT_FOUND");
+    const today = berlinNow(Date.now()).date;
+    const before = session.date < today ? session.date : today;
+    const recent = await ctx.db
+      .query("trainingSessions")
+      .withIndex("by_group_date", (q) =>
+        q.eq("groupId", groupId).lt("date", before),
+      )
+      .order("desc")
+      .take(60);
+    return {
+      before,
+      plans: recent
+        .filter((s) => s.activity === "Wasser" && s.plan.trim())
+        .slice(0, 24)
+        .map(
+          ({
+            date,
+            minutes,
+            occupancy,
+            targets,
+            materials,
+            sourceSlot,
+            plan,
+          }) => ({
+            date,
+            minutes,
+            occupancy,
+            targets,
+            materials,
+            sourceSlot,
+            plan,
+          }),
+        ),
+    };
+  },
+});
