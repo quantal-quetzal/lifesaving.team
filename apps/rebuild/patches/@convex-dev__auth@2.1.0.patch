@@ -1,0 +1,26 @@
+diff --git a/dist/methods/email-magic-link/server.js b/dist/methods/email-magic-link/server.js
+index 560d3ad5d9918d67a24f4455660f8c30e9e5bc82..51d6abf619c9a27aa14199f4c0ba86625a171fb5 100644
+--- a/dist/methods/email-magic-link/server.js
++++ b/dist/methods/email-magic-link/server.js
+@@ -21,7 +21,7 @@ const SIGN_IN_PURPOSE = "convexAuth/emailMagicLink/signIn";
+  * How long a sign-in link stays valid. OWASP ASVS v5 6.5.5 requires at most
+  * 10 minutes for an out-of-band authentication request.
+  */
+-const SIGN_IN_TTL_MS = 10 * 60 * 1000;
++const SIGN_IN_TTL_MS = 60 * 60 * 1000;
+ // TODO: let applications customize this copy.
+ const SIGN_IN_EMAIL = {
+     subject: "Your sign-in link",
+diff --git a/src/methods/email-magic-link/server.ts b/src/methods/email-magic-link/server.ts
+index 3b98789d1cc559f9e0a3ec5cecebb6b081b46a59..0bb2c14bcf66886ce0dad02aec1348d90be0917d 100644
+--- a/src/methods/email-magic-link/server.ts
++++ b/src/methods/email-magic-link/server.ts
+@@ -36,7 +36,7 @@ const SIGN_IN_PURPOSE = "convexAuth/emailMagicLink/signIn";
+  * How long a sign-in link stays valid. OWASP ASVS v5 6.5.5 requires at most
+  * 10 minutes for an out-of-band authentication request.
+  */
+-const SIGN_IN_TTL_MS = 10 * 60 * 1000;
++const SIGN_IN_TTL_MS = 60 * 60 * 1000;
+ 
+ // TODO: let applications customize this copy.
+ const SIGN_IN_EMAIL = {

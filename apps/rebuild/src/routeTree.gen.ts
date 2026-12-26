@@ -12,6 +12,7 @@ import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as LoginRouteImport } from './routes/login'
 import { Route as OrganizationRouteImport } from './routes/organization'
+import { Route as PasswordRouteImport } from './routes/password'
 import { Route as SignInWithLinkRouteImport } from './routes/sign-in-with-link'
 import { Route as AthletesIndexRouteImport } from './routes/athletes.index'
 import { Route as AthletesAthleteIdRouteImport } from './routes/athletes.$athleteId'
@@ -35,6 +36,11 @@ const LoginRoute = LoginRouteImport.update({
 const OrganizationRoute = OrganizationRouteImport.update({
   id: '/organization',
   path: '/organization',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const PasswordRoute = PasswordRouteImport.update({
+  id: '/password',
+  path: '/password',
   getParentRoute: () => rootRouteImport,
 } as any)
 const SignInWithLinkRoute = SignInWithLinkRouteImport.update({
@@ -87,6 +93,7 @@ export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/login': typeof LoginRoute
   '/organization': typeof OrganizationRoute
+  '/password': typeof PasswordRoute
   '/sign-in-with-link': typeof SignInWithLinkRoute
   '/athletes/$athleteId': typeof AthletesAthleteIdRoute
   '/invite/$token': typeof InviteTokenRoute
@@ -101,6 +108,7 @@ export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/login': typeof LoginRoute
   '/organization': typeof OrganizationRoute
+  '/password': typeof PasswordRoute
   '/sign-in-with-link': typeof SignInWithLinkRoute
   '/athletes/$athleteId': typeof AthletesAthleteIdRoute
   '/invite/$token': typeof InviteTokenRoute
@@ -116,6 +124,7 @@ export interface FileRoutesById {
   '/': typeof IndexRoute
   '/login': typeof LoginRoute
   '/organization': typeof OrganizationRoute
+  '/password': typeof PasswordRoute
   '/sign-in-with-link': typeof SignInWithLinkRoute
   '/athletes/$athleteId': typeof AthletesAthleteIdRoute
   '/invite/$token': typeof InviteTokenRoute
@@ -132,6 +141,7 @@ export interface FileRouteTypes {
     | '/'
     | '/login'
     | '/organization'
+    | '/password'
     | '/sign-in-with-link'
     | '/athletes/$athleteId'
     | '/invite/$token'
@@ -146,6 +156,7 @@ export interface FileRouteTypes {
     | '/'
     | '/login'
     | '/organization'
+    | '/password'
     | '/sign-in-with-link'
     | '/athletes/$athleteId'
     | '/invite/$token'
@@ -160,6 +171,7 @@ export interface FileRouteTypes {
     | '/'
     | '/login'
     | '/organization'
+    | '/password'
     | '/sign-in-with-link'
     | '/athletes/$athleteId'
     | '/invite/$token'
@@ -175,6 +187,7 @@ export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   LoginRoute: typeof LoginRoute
   OrganizationRoute: typeof OrganizationRoute
+  PasswordRoute: typeof PasswordRoute
   SignInWithLinkRoute: typeof SignInWithLinkRoute
   AthletesAthleteIdRoute: typeof AthletesAthleteIdRoute
   InviteTokenRoute: typeof InviteTokenRoute
@@ -207,6 +220,13 @@ declare module '@tanstack/react-router' {
       path: '/organization'
       fullPath: '/organization'
       preLoaderRoute: typeof OrganizationRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/password': {
+      id: '/password'
+      path: '/password'
+      fullPath: '/password'
+      preLoaderRoute: typeof PasswordRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/sign-in-with-link': {
@@ -279,6 +299,7 @@ const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   LoginRoute: LoginRoute,
   OrganizationRoute: OrganizationRoute,
+  PasswordRoute: PasswordRoute,
   SignInWithLinkRoute: SignInWithLinkRoute,
   AthletesAthleteIdRoute: AthletesAthleteIdRoute,
   InviteTokenRoute: InviteTokenRoute,

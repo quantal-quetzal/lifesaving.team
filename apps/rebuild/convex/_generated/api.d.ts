@@ -24,6 +24,7 @@ import type * as lib_trainingPlanning from "../lib/trainingPlanning.js";
 import type * as lib_validation from "../lib/validation.js";
 import type * as lib_verifyResources from "../lib/verifyResources.js";
 import type * as library from "../library.js";
+import type * as mailTemplate from "../mailTemplate.js";
 import type * as organizations from "../organizations.js";
 import type * as records from "../records.js";
 import type * as schedule from "../schedule.js";
@@ -56,6 +57,7 @@ declare const fullApi: ApiFromModules<{
   "lib/validation": typeof lib_validation;
   "lib/verifyResources": typeof lib_verifyResources;
   library: typeof library;
+  mailTemplate: typeof mailTemplate;
   organizations: typeof organizations;
   records: typeof records;
   schedule: typeof schedule;
@@ -95,5 +97,6 @@ export declare const internal: FilterApi<
 export declare const components: {
   auth: import("@convex-dev/auth/_generated/component.js").ComponentApi<"auth">;
   authEmail: import("@convex-dev/auth/components/email/_generated/component.js").ComponentApi<"authEmail">;
+  authPassword: import("@convex-dev/auth/components/password/_generated/component.js").ComponentApi<"authPassword">;
   resend: import("@convex-dev/resend/_generated/component.js").ComponentApi<"resend">;
 };

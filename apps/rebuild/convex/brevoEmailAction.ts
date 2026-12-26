@@ -1,5 +1,6 @@
 "use node";
 
+import { renderMail } from "./mailTemplate";
 import nodemailer from "nodemailer";
 import { v } from "convex/values";
 import { env, internalAction } from "./_generated/server";
@@ -47,8 +48,7 @@ export const deliver = internalAction({
     await transporter.sendMail({
       from: message.from,
       to: message.to,
-      subject: message.subject,
-      text: message.text,
+      ...renderMail(message.subject, message.text),
       attachments,
     });
   },

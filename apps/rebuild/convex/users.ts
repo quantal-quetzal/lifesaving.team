@@ -4,7 +4,7 @@ import { v } from "convex/values";
 export const createUserEmailMagicLink = internalMutation({
   args: {
     method: v.object({
-      name: v.literal("emailMagicLink"),
+      name: v.union(v.literal("emailMagicLink"), v.literal("emailPassword")),
       profile: v.object({}),
     }),
   },
