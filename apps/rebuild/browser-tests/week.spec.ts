@@ -177,12 +177,45 @@ for (const width of [375, 768, 1440])
       await text.fill("## Technik");
       await expect(button("Bausteine")).toHaveCount(0);
       await button("Vorschlag").click();
+      await expect(page.getByText(/Importiere zuerst/)).toBeVisible();
+      await button("Zurück").click();
+      await coach.mutation(api.library.changeArchive, {
+        revision: 0,
+        action: {
+          kind: "import",
+          replace: false,
+          jsonl: ["Kraul", "Rücken"]
+            .map((task) =>
+              JSON.stringify({
+                version: 2,
+                id: task === "Kraul" ? "a" : "b",
+                sections: [
+                  {
+                    name: "Einstieg",
+                    sets: [
+                      {
+                        task,
+                        meters: 50,
+                        repetitions: 4,
+                        equipment: [],
+                        restSeconds: 15,
+                      },
+                    ],
+                  },
+                ],
+              }),
+            )
+            .join("\n"),
+        },
+      });
+      await button("Vorschlag").click();
       const article = page.getByRole("article", { name: "Trainingsplan" });
       await expect(article).toContainText("Einstieg");
       const first = await article.innerText();
       await expect(page.getByText("Bewertung")).toHaveCount(0);
       await button("Neuer Vorschlag").click();
       await expect.poll(() => article.innerText()).not.toBe(first);
+      await expect(button("Neuer Vorschlag")).toHaveCount(0);
       await check("proposal");
       await button("Zurück").click();
       await expect(text).toHaveValue("## Technik");

@@ -40,7 +40,7 @@ Beim ersten Speichern eines Plans wird das Konto als Autor erfasst. Eine Textän
 
 **Prüfung** Die Mutationstests nutzen isolierte Convex-Daten und zwei Konten. Playwright prüft die Kartei, Gruppenauswahl und Wochenübernahme bei 375, 768 und 1440 Pixeln mit simulierter Sitzung. Der Gruppendialog nutzt Fixture-Daten. Ein Durchlauf mit echtem Login und ein Screenreader-Test stehen aus. Deployment ausschließlich lokal.
 
-**[Slice 3c · Persönliches Trainingsarchiv](TRAININGSPLANUNG_SLICE_3C.md)** Der Consumer für strukturierte JSONL-Dateien ist umgesetzt. Als Nächstes folgt die Nutzung des persönlichen Archivs für Vorschläge ohne synthetische Ersatzpläne.
+**[Slice 3c · Persönliches Trainingsarchiv](TRAININGSPLANUNG_SLICE_3C.md)** Import und Vorschläge nutzen das persönliche Archiv. Gruppenhistorie, Terminbedingungen und Zyklusgrenzen ergänzen die Auswahl. Synthetische Ersatzpläne entfallen.
 
 **Slice 4** Personalisierung aus tatsächlichen Entscheidungen. Weiterhin keine Erklärung der Berechnung in der regulären Oberfläche.
 

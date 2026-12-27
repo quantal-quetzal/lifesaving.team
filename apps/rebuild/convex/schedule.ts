@@ -1,3 +1,6 @@
+import { archiveSource } from "../src/features/training/library/archiveSource";
+import { resolveTrainingContext } from "../src/features/training/trainingContext";
+import type { ImportedSession } from "../src/features/training/archive/contract";
 import { verifyResources } from "./lib/verifyResources";
 import {
   dayEffects,
@@ -852,11 +855,52 @@ function forDate(
 export const proposalHistory = query({
   args: { groupId, id: v.id("trainingSessions") },
   handler: async (ctx, { groupId, id }) => {
-    await authorize(ctx, groupId);
+    const group = await authorize(ctx, groupId);
     const session = await ctx.db.get(id);
     if (!session || session.groupId !== groupId) fail("SESSION_NOT_FOUND");
     const today = berlinNow(Date.now()).date;
     const before = session.date < today ? session.date : today;
+    const { userId, library } = await resources(ctx, group);
+    const rows = await ctx.db
+      .query("archivedSessions")
+      .withIndex("by_owner_id", (q) => q.eq("owner", userId))
+      .collect();
+    const members = rows.length
+      ? await ctx.db
+          .query("trainingGroupMembers")
+          .withIndex("by_group", (q) => q.eq("groupId", groupId))
+          .take(100)
+      : [];
+    const athletes = await Promise.all(
+      members.map((m) => ctx.db.get(m.athleteId)),
+    );
+    const ages = athletes
+      .flatMap((a) =>
+        a?.dateOfBirth
+          ? [
+              Number(session.date.slice(0, 4)) -
+                Number(a.dateOfBirth.slice(0, 4)),
+            ]
+          : [],
+      )
+      .filter(Number.isFinite);
+    const venue = session.venueId ? await ctx.db.get(session.venueId) : null;
+    const { catalog } = await organizationMaterials(
+      ctx,
+      group.organizationId,
+      group.hiddenMaterials,
+    );
+    const archive = archiveSource(
+      rows.map((r) => JSON.parse(r.json) as ImportedSession),
+      before,
+      resolveTrainingContext(
+        session,
+        venue ? [venue] : [],
+        library?.slotPreferences,
+      ),
+      catalog,
+      ages,
+    );
     const recent = await ctx.db
       .query("trainingSessions")
       .withIndex("by_group_date", (q) =>
@@ -866,6 +910,7 @@ export const proposalHistory = query({
       .take(60);
     return {
       before,
+      archive: { ...archive, hasData: rows.length > 0 },
       plans: recent
         .filter((s) => s.activity === "Wasser" && s.plan.trim())
         .slice(0, 24)

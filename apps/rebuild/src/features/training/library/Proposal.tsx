@@ -7,11 +7,9 @@ import { WorkoutPreview } from "../WorkoutPreview";
 import type { Session } from "../weekModel";
 import { cycleContext } from "./cycleContext";
 import { parseBundle, type Bundle } from "./contract";
-import baseline from "./basis.json";
+
 import { comparisons } from "./history";
 import { propose } from "./proposal";
-
-const starter = parseBundle(JSON.stringify(baseline));
 
 // Only known variants may supply instructions. Structured imports can also
 // supply a sequence when they have no separately authored template.
@@ -29,7 +27,7 @@ function proposalSource(data: Bundle, before: string): Bundle {
     }));
   return templates.length
     ? { ...data, entries: [...data.entries, ...templates] }
-    : starter;
+    : data;
 }
 export default function Proposal({
   session,
@@ -57,17 +55,18 @@ export default function Proposal({
   const prepared = useMemo(() => {
     if (!nodes || !library || !context || !history) return;
     const imported = parseBundle(library.bundle);
-    const bundle = proposalSource(imported, history.before);
+    const legacy = proposalSource(imported, history.before);
+    const bundle = {
+      ...legacy,
+      entries: [...legacy.entries, ...history.archive.entries],
+    };
     return {
       context,
+      scores: history.archive.scores,
+      recent: history.plans[0]?.plan,
       bundle,
       cycle: cycleContext(nodes, session.date),
-      examples: comparisons(
-        imported.entries.length ? imported : bundle,
-        session,
-        nodes,
-        history,
-      ),
+      examples: comparisons(bundle, session, nodes, history),
     };
   }, [context, nodes, library, history, session]);
   const seen = useMemo(
@@ -77,9 +76,9 @@ export default function Proposal({
         : [],
     [prepared, alternatives],
   );
-  const result = useMemo(
-    () =>
-      prepared &&
+  const result = useMemo(() => {
+    if (!prepared) return;
+    const generate = (skip: string[]) =>
       propose(
         prepared.bundle,
         session,
@@ -88,12 +87,15 @@ export default function Proposal({
         undefined,
         prepared.cycle,
         prepared.examples,
-        [original.trim(), ...seen],
-      ),
-    [prepared, session, original, seen],
-  );
-  const current = result && "text" in result ? result.text : undefined;
-  const text = current ?? seen.at(-1);
+        [original.trim(), ...skip],
+        prepared.scores,
+        prepared.recent,
+      );
+    const candidate = generate(seen);
+    const current = "text" in candidate ? candidate.text : undefined;
+    return { current, more: current && "text" in generate([...seen, current]) };
+  }, [prepared, session, original, seen]);
+  const text = result?.current;
   return (
     <>
       {!result ? (
@@ -104,24 +106,21 @@ export default function Proposal({
         <p role="status">
           {prepared?.cycle.blocked
             ? "An diesem Tag ist kein Training möglich."
-            : "Für diesen Termin ist kein passender Vorschlag verfügbar."}
-        </p>
-      )}
-      {result && !current && text && (
-        <p role="status" className="text-sm">
-          Kein weiterer passender Vorschlag.
+            : !history?.archive.hasData && !prepared?.bundle.entries.length
+              ? "Importiere zuerst eigene Pläne im Trainingsarchiv."
+              : "Für diesen Termin ist kein passender Vorschlag verfügbar."}
         </p>
       )}
       <DialogFooter className="flex-row flex-wrap gap-1">
         <Button size="sm" variant="ghost" onClick={back}>
           Zurück
         </Button>
-        {current && (
+        {text && result?.more && (
           <Button
             size="sm"
             variant="outline"
             onClick={() =>
-              setAlternatives({ source: prepared, texts: [...seen, current] })
+              setAlternatives({ source: prepared, texts: [...seen, text] })
             }
           >
             Neuer Vorschlag

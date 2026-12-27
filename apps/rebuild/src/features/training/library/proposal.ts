@@ -23,6 +23,13 @@ function rank(a: Candidate, b: Candidate) {
     (a.key < b.key ? -1 : a.key > b.key ? 1 : 0)
   );
 }
+function identity(text: string) {
+  return text
+    .replace(/^#+ .*$/gm, "")
+    .replace(/\s+/g, " ")
+    .trim()
+    .toLowerCase();
+}
 export function propose(
   bundle: Parameters<typeof choices>[0],
   session: Parameters<typeof choices>[1],
@@ -32,6 +39,8 @@ export function propose(
   limits: Limits = {},
   examples: Comparison[] = [],
   excluded: readonly string[] = [],
+  scores: Record<string, number> = {},
+  recent?: string,
 ) {
   if (limits.blocked)
     return {
@@ -46,6 +55,7 @@ export function propose(
   if (limits.maxZone && zone && zone > limits.maxZone)
     return { error: "Die Zielzone überschreitet BZ " + limits.maxZone + "." };
 
+  const skipped = new Set(excluded.map(identity));
   const ceiling = target ?? limits.maxMeters ?? Infinity;
   const resolved = resolveTrainingContext(
     session,
@@ -143,6 +153,11 @@ export function propose(
           (weight + 10);
       }
     }
+    for (const candidate of pool) {
+      const fit = scores[template.id];
+      if (typeof fit === "number")
+        candidate.score = 0.7 * candidate.score + 0.3 * fit;
+    }
     for (const candidate of pool.sort(rank)) {
       if (
         (target !== undefined && candidate.meters !== target) ||
@@ -159,7 +174,11 @@ export function propose(
             s.blocks.map(() => candidate.rows[i++].label).join("\n"),
         )
         .join("\n\n");
-      if (text.length > 19998 || excluded.includes(text)) continue;
+      if (text.length > 19998 || skipped.has(identity(text))) continue;
+      if (recent && identity(recent) === identity(text)) {
+        candidate.score -= 0.2;
+        if (best && rank(best, candidate) <= 0) continue;
+      }
       const check = checkTrainingText(text);
       let minimumTime = 0,
         transitions = 0;
@@ -222,7 +241,7 @@ export function propose(
           limits.weights,
         ).factors,
       };
-      break;
+      if (!recent || identity(recent) !== identity(text)) break;
     }
   }
   return (

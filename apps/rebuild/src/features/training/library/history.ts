@@ -27,6 +27,7 @@ type Features = {
   methods: string[];
   equipment: string[];
   shape: string[];
+  timing: string[];
 };
 
 function features(rows: Row[]): Features {
@@ -41,6 +42,13 @@ function features(rows: Row[]): Features {
     meters,
     zones,
     blocks: rows.map((r) => r.block.id),
+    timing: rows.flatMap(({ variant: v }) =>
+      v.sendoffSeconds
+        ? ["a" + v.sendoffSeconds]
+        : v.restSeconds !== undefined
+          ? ["p" + v.restSeconds]
+          : [],
+    ),
     shape: rows.map(({ variant: v }) => v.repetitions + "x" + v.meters),
     objectives: rows.flatMap((r) => r.block.objectives),
     contents: rows.flatMap((r) => r.block.contents ?? []),
@@ -84,7 +92,11 @@ export function comparisons(
   bundle: Bundle,
   session: Context,
   nodes: PlanNode[],
-  history: { before: string; plans: Previous[] },
+  history: {
+    before: string;
+    plans: Previous[];
+    archive?: { scores: Record<string, number> };
+  },
 ) {
   const blocks = bundle.entries.filter((e) => e.kind === "block");
   const variants = new Map<string, Row>();
@@ -156,7 +168,37 @@ export function comparisons(
     // No free text or inferred equipment enters a generated plan.
     return [entry(s, profile, 1, "session")];
   });
-  return [...previous, ...imported]
+  // Keep the group comparison sample independent of the number of templates.
+  const patterns = bundle.entries
+    .filter(
+      (e) =>
+        e.kind === "structure" &&
+        e.source.origin === "observed" &&
+        e.id.startsWith("archive/"),
+    )
+    .slice(0, 8)
+    .flatMap((e) => {
+      if (e.kind !== "structure") return [];
+      const score = history.archive?.scores[e.id];
+      if (!score) return [];
+      const rows = e.sections.flatMap((section) =>
+        section.blocks.flatMap((id) => variants.get(id + "/original") ?? []),
+      );
+      if (!rows.length) return [];
+      const profile = features(rows);
+      profile.blocks = [];
+      return [
+        {
+          score,
+          coverage: 1,
+          date: "",
+          origin: "archive",
+          confidence: 1,
+          profile,
+        },
+      ];
+    });
+  const comparable = [...previous, ...imported]
     .filter((h) => h.confidence > 0)
     .sort(
       (a, b) =>
@@ -166,6 +208,7 @@ export function comparisons(
         a.origin.localeCompare(b.origin),
     )
     .slice(0, 8);
+  return [...comparable, ...patterns];
 }
 export type Comparison = ReturnType<typeof comparisons>[number];
 
@@ -191,6 +234,7 @@ export function affinity(rows: Row[], examples: Comparison[]) {
           : undefined,
       ],
       [2, overlap(profile.shape, other.shape)],
+      [1, overlap(profile.timing, other.timing)],
       [2, overlap(profile.blocks, other.blocks)],
       [1, overlap(profile.contents, other.contents)],
       [1, overlap(profile.methods, other.methods)],

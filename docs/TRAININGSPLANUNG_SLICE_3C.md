@@ -1,6 +1,6 @@
 # Slice 3c · Persönliches Trainingsarchiv
 
-Stand 27.12.2026 · Consumer umgesetzt · [Vorschläge und Feedback](TRAININGSPLANUNG_VORSCHLAEGE_PLAN.md) · [Importvertrag](../apps/rebuild/src/features/training/archive/contract.ts)
+Stand 27.12.2026 · Consumer und Proposer umgesetzt · [Vorschläge und Feedback](TRAININGSPLANUNG_VORSCHLAEGE_PLAN.md) · [Importvertrag](../apps/rebuild/src/features/training/archive/contract.ts)
 
 **Ziel** Eine Trainerin oder ein Trainer importiert eine gemischte Sammlung einmal und kann sie in allen eigenen Trainingsgruppen für Vorschläge nutzen. Der Import erzeugt weder Termine noch fiktive Durchführungen. Der Editor bleibt bei **Schreiben**, **Vorschlag**, **Neuer Vorschlag** und **Übernehmen**. Erst Speichern verändert den Termin.
 
@@ -15,21 +15,20 @@ Stand 27.12.2026 · Consumer umgesetzt · [Vorschläge und Feedback](TRAININGSPL
 
 **Nachweis** In isoliertem Convex mit simulierter Sitzung wurden alle 147 Einheiten aus sessions.v2.jsonl übernommen. Wiederholung ergab null neue Einträge. Tests prüfen getrennte Konten, fehlende Anmeldung, ungültige Zeilen, Abbruch, Konflikte, Export und Löschen. Browser-Fixtures mit synthetischen Daten bei 375, 768 und 1440 Pixeln. Kein Import in Nutzerkonten und kein Browserlauf mit echter Anmeldung.
 
-## Nächster Schritt · Proposer
+## Vorschläge aus eigenen Einheiten
 
-### Vorschläge aus eigenen Einheiten
+**Vorschlag** öffnet eine geprüfte Vorschau. **Neuer Vorschlag** erscheint nur bei einer weiteren passenden Variante. **Zurück** erhält den Entwurf. **Übernehmen** ändert den Editorinhalt bis zum expliziten Speichern. Ohne passende Daten bleibt freies Schreiben möglich. Die Demo-Bibliothek dient nur noch Tests.
 
-- [ ] In [history.ts](../apps/rebuild/src/features/training/library/history.ts) das persönliche Archiv ergänzen. Die bisherige Gruppenhistorie bleibt separat. Datierte Beispiele müssen vor dem bestehenden Stichtag liegen. Undatierte Beispiele dürfen als Muster dienen, ohne Aktualitätsbonus oder erfundene Saisonphase. Fehlende Dauer schließt Zeitvergleiche aus.
-- [ ] Aus sicheren Serien wiederverwendbare Aufgaben, Varianten und Abschnittsfolgen ableiten. Zuerst mindestens eine reale Serienfolge aus dem Archiv bis zur Vorschau nachweisen. Ziel, Inhalt und Methode nur aus eindeutigen Zuordnungen übernehmen. Keine Namen, privaten Notizen oder unkontrollierten Freitexte in Entwürfe kopieren.
-- [ ] Aktuelle Terminbedingungen, verfügbare Ausrüstung, Bahnlänge, Belegung und Zeitgrenzen mit den bestehenden Filtern prüfen. Historisch benutztes Material ist keine aktuelle Bestandszusage. Herkunft und Rechenweg bleiben im normalen Editor verborgen.
-- [ ] In [Proposal.tsx](../apps/rebuild/src/features/training/library/Proposal.tsx) den automatischen Rückgriff auf `basis.json` entfernen. Bestehende persönliche v2-Inhalte und Zeitfensterpräferenzen erhalten. Ohne geeignete Quelle bleibt freies Schreiben möglich. Keine künstlichen Vorschläge und keine Bausteinauswahl.
-- [ ] Nur bei angefordertem Vorschlag begrenzte, passende Ableitungen laden. Das vollständige Archiv bleibt aus Wochenansicht und Editorinitialisierung heraus. Gleiche Eingaben ergeben unabhängig von Dateireihenfolge dieselbe Auswahl.
+- Erst auf Anfrage liest Convex das private Archiv des angemeldeten Kontos. [archiveSource.ts](../apps/rebuild/src/features/training/library/archiveSource.ts) liefert bis zu 48 unterschiedliche Folgen mit zusammen höchstens 480 Aufgaben. Quellen, Originaltexte und private Notizen bleiben draußen. Aufgaben und Abschnittstitel müssen beim Import für eine Veröffentlichung geeignet sein. Es gibt keine automatische Erkennung von Personennamen im Aufgabentext.
+- Datierte Vorlagen müssen vor heute und vor dem Termin liegen. Undatierte Muster erhalten keine fiktive Saisonphase. Die Vorauswahl vergleicht bekannte Dauer, Becken, Bahnen, Belegung, Ziele und Jahrgangsalter von bis zu 100 Gruppenmitgliedern. Eine längere bekannte Dauer schließt die Vorlage aus. Fehlende Schwimmzeiten erlauben nur die Prüfung einer Zeituntergrenze.
+- Ganze Folgen behalten Runden und Reihenfolge. Ungeeignete Aufgaben können durch eine geprüfte Aufgabe einer anderen Vorlage mit gleichem Abschnitt, expliziten Ziel- oder Inhaltsmerkmalen, gleichen Tags, Wiederholungen, Strecke, Zone und Zeitvorgaben ersetzt werden. Unbekanntes Material gilt nie als verfügbar.
+- Die acht ersten passenden Originalmuster liefern Vergleichswerte für Umfang, Serien, Pausen, Abgänge und Zonen. Bis zu acht Gruppen- und persönliche Bibliotheksbeispiele werden getrennt ausgewählt. Die bestehende Bewertung berücksichtigt diese Ähnlichkeiten. Bei Archivfolgen zählt die Kontextpassung zu 30 Prozent, Ersatz erhält einen Abschlag von 0,1 auf die Passung. Die letzte identische Gruppeneinheit erhält 0,2 Punkte Abzug. Diese Werte steuern die Sortierung und verändern keine Belastung.
+- Die Abschlussprüfung verwendet weiterhin den Trainingsplaninterpreter und die Termin- und Zyklusgrenzen. Gruppenfreitext liefert Vergleichswerte. Er wird nie direkt als Anweisung übernommen.
 
-## Abnahme vor Slice 4
+## Abnahme und offene Prüfungen
 
-- [ ] Mit den 147 strukturierten Einheiten die Vorschlagsqualität prüfen. Wiederholte Abschnittsfolgen getrennt von tatsächlichen Nutzungsentscheidungen bewerten.
-- [ ] Mit zwei Konten, zwei Organisationen und einer Vertretung die Sichtbarkeit testen. Fremdzugriff, abgebrochene Übernahme, paralleler Import, Konflikte, Export und Löschen einschließlich letzter Einheit prüfen.
-- [ ] Vorschlag mit und ohne nutzbare Historie, unbekanntem Material, undatiertem Zeitfenster und nach Löschung prüfen. Entwurf, Abbrechen und Neuladen dürfen Originale und geplante Einheiten nicht verändern.
-- [ ] [Verbindliche Quality Gates](TRAININGSPLANUNG_SLICES.md#verbindliche-quality-gates-pro-slice) einschließlich Tastatur, 375/768/1440 px, Logik-, Browser- und Convex-Tests erfüllen. Aktives Deployment vorab prüfen. Echte Archivdaten werden bei Tests nicht automatisch hochgeladen.
+Alle 147 Einheiten isoliert eingelesen. Für 45, 60 und 90 Minuten bei 25 m ohne zugesichertes Material ergaben sich 19, 26 und 26 Kandidaten vor der Abschlussprüfung. Je fünf unterschiedliche Vorschläge erfolgreich geprüft. Kein Upload der Testdaten. Die sportfachliche Eignung bleibt Trainerentscheidung.
+
+26 Logik-Testdateien, 30 Browserfälle mit Fixtures, Sichtprüfung bei 375, 768 und 1440 Pixeln, lokaler Convex-Push und Logprüfung. Tests decken unter anderem Kontoisolation bei Adminzugriff, Löschung, Austausch, Zeitgrenzen, Wiederholungen und Abbruch ab. Noch offen bleibt ein echter Anmeldetest mit Vertretung über zwei Organisationen. [Quality Gates](TRAININGSPLANUNG_SLICES.md#verbindliche-quality-gates-pro-slice).
 
 **Danach folgt Slice 4.** Erst dort fließen tatsächliche Entscheidungen über Vorschläge in persönliche Präferenzen ein. Der Import allein belegt weder Durchführung noch Zustimmung.
