@@ -6,6 +6,8 @@ Stand 26.12.2026 · Rebuild · [Zeitliche Periodisierung](TRAININGSPLANUNG_KONZE
 
 ## Streamline
 
+**Vorgemerkter Slice** [TP-STREAMLINE-01 · Einstellungen, Ziele und geführte Ersteinrichtung](TP-STREAMLINE-01.md)
+
 Schnelles, intuitives Arbeiten ist ein Abnahmekriterium. Der häufigste Weg braucht so wenig Eingaben und Entscheidungen wie möglich. Eine klare Hauptaktion, vertraute Begriffe und dieselben Komponenten für dieselbe Aufgabe. Zusätzliche Optionen erst bei Bedarf zeigen. Texte streichen, wenn die sichtbaren Daten oder Bedienelemente schon dasselbe sagen.
 
 **Schlank und vollständig** gilt für jeden Slice. Vor dem Bau für jede neue Entität Anlegen, Anzeigen, Ändern und Löschen durchspielen. Auch Abbrechen, den letzten Eintrag entfernen, Abhängigkeiten, gesperrte Daten, Rückkehr und erneutes Anlegen prüfen. Wenn eine Operation fachlich ausgeschlossen ist, den Grund und den vorgesehenen Weg dokumentieren. Eine gelungene Erstanlage allein reicht für die Abnahme nicht aus.
