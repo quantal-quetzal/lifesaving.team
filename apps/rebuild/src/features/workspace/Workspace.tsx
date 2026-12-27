@@ -1,3 +1,4 @@
+import { ArchiveButton } from "@/features/training/archive/ArchiveButton";
 import { lazy, Suspense, useState, useEffect } from "react";
 import { useNavigate, useLocation } from "@tanstack/react-router";
 import { useQuery } from "convex/react";
@@ -433,6 +434,7 @@ export function Workspace({
           </SidebarMenu>
         </SidebarContent>
         <SidebarFooter className="border-t border-ink/15 p-3">
+          <ArchiveButton />
           <div className="flex min-w-0 items-center gap-2">
             <span className="grid size-9 shrink-0 place-items-center rounded-md border-2 border-ink bg-white">
               <UserRound aria-hidden="true" className="size-4" />

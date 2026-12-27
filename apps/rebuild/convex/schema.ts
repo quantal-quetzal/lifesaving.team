@@ -178,6 +178,15 @@ export default defineSchema({
     revision: v.number(),
     archived: v.optional(v.boolean()),
   }).index("by_org", ["organizationId"]),
+  archiveVersions: defineTable({
+    owner: v.id("users"),
+    revision: v.number(),
+  }).index("by_owner", ["owner"]),
+  archivedSessions: defineTable({
+    owner: v.id("users"),
+    externalId: v.string(),
+    json: v.string(),
+  }).index("by_owner_id", ["owner", "externalId"]),
   trainingLibraries: defineTable({
     slotPreferences: v.optional(v.array(slotPreference)),
     groupId: v.id("trainingGroups"),

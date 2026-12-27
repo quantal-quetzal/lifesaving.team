@@ -1,8 +1,10 @@
 # Trainingsdaten importieren
 
-Für historische Einheiten als JSONL gilt der [Plan für Slice 3c](../TRAININGSPLANUNG_SLICE_3C.md) mit einem [eigenen Schema](session-archive.v1.schema.json). Der Import ist noch nicht implementiert. Die folgende Anleitung beschreibt die frühere Bibliotheksoberfläche. Seit Slice 3 sind die Bausteinauswahl und die Bibliotheksverwaltung ausgeblendet.
+Unter **Trainingsarchiv → JSONL importieren** eine UTF-8-Datei mit einer strukturierten Einheit pro Zeile auswählen. [Format v2](../../apps/rebuild/src/features/training/archive/contract.ts) und [Ablauf](../TRAININGSPLANUNG_SLICE_3C.md). Das Archiv ist persönlich und gruppenübergreifend.
 
 ## Bisheriger Bibliotheksimport v2
+
+Historische Anleitung. Diese Oberfläche ist seit Slice 3 ausgeblendet.
 
 Die Bibliothek gehört jeweils einem Trainer und einer Jahresgruppe. Beim Löschen der Gruppe werden alle zugehörigen Bibliotheken entfernt. Vorher bei Bedarf JSON exportieren.
 

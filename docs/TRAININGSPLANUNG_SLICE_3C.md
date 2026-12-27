@@ -1,65 +1,23 @@
 # Slice 3c · Persönliches Trainingsarchiv
 
-Stand 27.12.2026 · Geplant · [Vorschläge und Feedback](TRAININGSPLANUNG_VORSCHLAEGE_PLAN.md) · [Importvertrag](training-import/session-archive.v1.schema.json)
+Stand 27.12.2026 · Consumer umgesetzt · [Vorschläge und Feedback](TRAININGSPLANUNG_VORSCHLAEGE_PLAN.md) · [Importvertrag](../apps/rebuild/src/features/training/archive/contract.ts)
 
 **Ziel** Eine Trainerin oder ein Trainer importiert eine gemischte Sammlung einmal und kann sie in allen eigenen Trainingsgruppen für Vorschläge nutzen. Der Import erzeugt weder Termine noch fiktive Durchführungen. Der Editor bleibt bei **Schreiben**, **Vorschlag**, **Neuer Vorschlag** und **Übernehmen**. Erst Speichern verändert den Termin.
 
-## Ausgangsdaten und Messlatte
+## Consumer · umgesetzt
 
-Die lokale Datei `historical_sessions.jsonl` im Projektstamm ist bytegleich mit `~/Downloads/trainingspläne/sessions.jsonl`. Für den Probelauf genau eine Kopie verwenden. Private Originale und Auswertungen außerhalb von Git, Browser-Bundle und Test-Fixtures halten. Den Import erst nach ausdrücklicher Auswahl der Datei starten.
+**Seitenleiste → Trainingsarchiv → JSONL importieren** öffnet die Dateiauswahl. Die lokale Vorschau zeigt neue, unveränderte und geänderte Einträge. Gleiche IDs mit geändertem Inhalt werden nur nach ausdrücklicher Auswahl ersetzt. Die Bestätigung gilt für die gesamte Datei, auch bei aktiver Suche. Änderungen sind per erneutem Import möglich. Suche, Einzelansicht, JSONL-Export und bestätigtes Löschen stehen direkt im Archiv zur Verfügung.
 
-| Quelle | Einheiten | Mit Datum | Mit Zeitfenster |
-|---|---:|---:|---:|
-| 2014_2015.pdf | 67 | 66 | 0 |
-| 2017.pdf | 30 | 30 | 0 |
-| wochenplan.pdf | 128 | 83 | 124 |
-| Gesamt | 225 | 179 | 124 |
+- Der Provider liefert eine vollständige Wassereinheit pro Zeile mit stabiler ID, Abschnitten, geordneten Serien und Materialangabe. Herkunft ist optional. Manuell erstellte Beispiele sind zulässig. Keine Abhängigkeit von Kalender, PDFs oder Textinterpreter.
+- [Zod-Vertrag v2](../apps/rebuild/src/features/training/archive/contract.ts) mit gemeinsamen Katalogen. Einträge im alten [Textformat v1](training-import/session-archive.v1.schema.json) müssen beim Provider konvertiert werden. Das bisherige Bibliotheksformat mit Einträgen und Varianten bleibt separat.
+- [Convex](../apps/rebuild/convex/library.ts) ermittelt das Konto aus der Sitzung. Die Kartei ist organisationsbezogen, das Archiv kontoweit privat. Eine Vertretung oder Adminrolle gibt keinen Zugriff. Die ID ist nur innerhalb des eigenen Archivs eindeutig. Pro Eintrag ein Dokument, pro Konto ein Revisionszähler. Die Mutation prüft Datei und Revision erneut und speichert atomar.
+- Die erste Fassung lädt das Archiv beim Öffnen und begrenzt es auf 2.000 Einheiten und 4 MiB, je Zeile 128 KiB. Für größere Datenmengen später paginieren und Paketimport prüfen. Rohdaten nicht in Git einchecken.
 
-225 eindeutige IDs, 213 verschiedene Workout-Texte. Alle Einträge enthalten Originaltext, Quelle und Seite. 220 enthalten eine Dauer, 186 Altersangaben. Kein Datensatz liefert strukturierte Serien (`sets`) oder Ziele (`focus`). Die 124 Zeitfenster enthalten Wochentag und Block, keine explizite Wiederholungsregel. Ein Datum und ein Zeitfenster können gemeinsam vorkommen.
+**Nachweis** In isoliertem Convex mit simulierter Sitzung wurden alle 147 Einheiten aus sessions.v2.jsonl übernommen. Wiederholung ergab null neue Einträge. Tests prüfen getrennte Konten, fehlende Anmeldung, ungültige Zeilen, Abbruch, Konflikte, Export und Löschen. Browser-Fixtures mit synthetischen Daten bei 375, 768 und 1440 Pixeln. Kein Import in Nutzerkonten und kein Browserlauf mit echter Anmeldung.
 
-**Befund mit dem Interpreter aus Slice 3b** Alle 225 Datensätze sind formal gültig. 187 erfordern Prüfung. Die folgenden Kategorien schließen einander aus.
+## Nächster Schritt · Proposer
 
-| Ergebnis | Einheiten | Erkannte Serien | Verwendung vor Prüfung |
-|---|---:|---:|---|
-| Keine erkannte Distanz | 104 | 0 | Nur archivieren |
-| Distanz und offene Lesarten | 81 | 425 | Teilvorschau, keine Gesamtwerte für Vorschläge |
-| Distanz und nur manuelle Prüfhinweise | 2 | 15 | Hinweise klären |
-| Distanz ohne offene Hinweise | 38 | 305 | Kandidaten für die fachliche Prüfung |
-
-Sieben Datensätze enthalten bereits `review`. Fünf davon fallen auch in andere Prüfgründe. Die 38 Kandidaten sind keine Garantie für vollständig erkannte Trainingsaufgaben. Gültiges JSON, eine plausible Gesamtdistanz und eine wiederverwendbare Übung sind drei getrennte Prüfschritte.
-
-Lokale Kontrolle aus dem Projektstamm mit dem eingefrorenen Validator des Parsers
-
-```sh
-node ~/Downloads/trainingspläne/validate_sessions.cjs historical_sessions.jsonl
-```
-
-Der Ausgangsstand liefert Exitcode 2 für Prüfbedarf. Exitcode 1 bezeichnet ungültige Daten oder doppelte IDs. Nach Änderungen zusätzlich mit dem **aktuellen** App-Interpreter messen. Der gebündelte Validator aktualisiert sich nicht mit dem Rebuild.
-
-## Umsetzung in Reihenfolge
-
-### 1 · Vertrag und Probelauf ohne Schreibzugriff
-
-- [ ] JSONL als UTF-8 zeilenweise lesen. Den [Schema-Snapshot](training-import/session-archive.v1.schema.json) mit Zod 4 und den [App-Katalogen](../apps/rebuild/src/features/training/catalog.ts) abbilden. Für neue Parser-Exporte das Schema daraus generieren. Das bestehende [Bibliotheksformat v2](training-import/README.md) bleibt separat.
-- [ ] Pflichtfelder auf `version: 1`, stabile `id` und nicht leeres `workout` begrenzen. Unbekannte Dauer, Datum, Ausstattung und Ziele offen lassen. ISO-Wochentag 1–7, Blocknummer ab 1. Keine Termine aus `slot` ableiten.
-- [ ] Zusätzlich zu JSON Schema Altersgrenzen, Datum gegen Wochentag, eindeutige und gültige Zeilenverweise in `sets` sowie doppelte IDs prüfen. Zeilennummern im Workout beginnen bei 1 einschließlich Überschriften und Leerzeilen. Fehler mit JSONL-Zeile und Feld melden.
-- [ ] Einen reproduzierbaren lokalen Prüfbericht je Quelle erstellen. Ungültige Zeilen, Prüfgründe, erkannte Serien und verwendbare Einheiten getrennt zählen. Im ersten Durchlauf die obige Verteilung reproduzieren. Synthetische Regressionstests aus den Fehlerklassen ableiten.
-
-### 2 · Gemeinsame Interpretation verbessern
-
-- [ ] [checkTrainingText](../src/client/coach/markdown.ts) für Import, Editor und Vorschau wiederverwenden. Zuerst Fälle mit vorangestellten Intensitäten wie `locker 3 x 100m`, verrutschten PDF-Spalten und umgebrochenen Aufgaben untersuchen. Zahlen aus Pausen, Uhrzeiten und Summenspalten dürfen keine zusätzliche Strecke erzeugen.
-- [ ] Stichproben je Quelle und Fehlerklasse gegen die PDF-Seite prüfen. Vorher und nachher erkannte Gesamtdistanz, Wiederholungen, Teilstrecke, Zone, Pause und Abgang vergleichen. Falsch positive Erkennungen gesondert dokumentieren. Unklare Lesarten offen lassen.
-- [ ] Optionale Serienangaben mit der Interpretation abgleichen. Abweichungen zur Prüfung vorlegen. Ein unbekanntes Gerät, ein nicht interpretierter Aufgabenrest oder eine fehlende Materialangabe darf keine Freigabe als materialfreie Serie erzeugen.
-- [ ] Original, bearbeitete Fassung, bestätigte Lesarten und versionierte Ableitungen getrennt speichern. Neuinterpretation muss ohne erneuten PDF-Import möglich sein und bestätigte Korrekturen schützen.
-
-### 3 · Privates Archiv und sichere Übernahme
-
-- [ ] Eigentümer serverseitig aus dem angemeldeten Konto bestimmen. Autor im Dokument, Gruppenleitung und Vertretung verleihen keinen Archivzugriff. Auch Organisationsadmins sehen keine fremden Archive. Gruppenlöschung oder Trainerarchivierung dürfen den Bestand nicht löschen.
-- [ ] Je Konto und externer ID einen Eintrag speichern. Gleiche ID und identischer Inhalt werden übersprungen. Geänderter Inhalt derselben ID erfordert eine explizite Entscheidung mit Revisionsprüfung. Verschiedene IDs mit gleichem Text behalten ihre Quellen. Identische Beispiele in der Rangfolge nicht mehrfach gewichten.
-- [ ] Vorschau vor dem Schreiben. Formal ungültige Zeilen sperren den Import bis zur Korrektur. Fachlich offene Einheiten dürfen ins Archiv, bleiben für Vorschläge gesperrt. Serverseitig erneut validieren. Begrenzte Pakete mit Import-ID, Fortschritt, Wiederaufnahme und sicherem Abbruch vorsehen. Teilimporte erst nach Abschluss für Vorschläge freischalten.
-- [ ] Unter **Mein Profil → Trainingsarchiv** Import, Suche, Lesen, Korrigieren, Ausschließen, Export und Löschen anbieten. Standardansicht mit **Alle** und **Zu prüfen**. Bestehende Trainingsvorschau und Dialoge nutzen. Bei Löschen eines Imports nur dessen neue Einträge betreffen, nachträglich bearbeitete Einträge schützen. Gespeicherte Trainingspläne bleiben unverändert.
-
-### 4 · Vorschläge aus eigenen Einheiten
+### Vorschläge aus eigenen Einheiten
 
 - [ ] In [history.ts](../apps/rebuild/src/features/training/library/history.ts) das persönliche Archiv ergänzen. Die bisherige Gruppenhistorie bleibt separat. Datierte Beispiele müssen vor dem bestehenden Stichtag liegen. Undatierte Beispiele dürfen als Muster dienen, ohne Aktualitätsbonus oder erfundene Saisonphase. Fehlende Dauer schließt Zeitvergleiche aus.
 - [ ] Aus sicheren Serien wiederverwendbare Aufgaben, Varianten und Abschnittsfolgen ableiten. Zuerst mindestens eine reale Serienfolge aus dem Archiv bis zur Vorschau nachweisen. Ziel, Inhalt und Methode nur aus eindeutigen Zuordnungen übernehmen. Keine Namen, privaten Notizen oder unkontrollierten Freitexte in Entwürfe kopieren.
@@ -69,7 +27,7 @@ Der Ausgangsstand liefert Exitcode 2 für Prüfbedarf. Exitcode 1 bezeichnet ung
 
 ## Abnahme vor Slice 4
 
-- [ ] Probelauf mit allen 225 Einträgen. Zweiter Import erzeugt null zusätzliche Einträge. Keine neuen Gruppen, Termine oder Wochenmarker. Prüfquote und Stichproben nach den Parseränderungen dokumentieren.
+- [ ] Mit den 147 strukturierten Einheiten die Vorschlagsqualität prüfen. Wiederholte Abschnittsfolgen getrennt von tatsächlichen Nutzungsentscheidungen bewerten.
 - [ ] Mit zwei Konten, zwei Organisationen und einer Vertretung die Sichtbarkeit testen. Fremdzugriff, abgebrochene Übernahme, paralleler Import, Konflikte, Export und Löschen einschließlich letzter Einheit prüfen.
 - [ ] Vorschlag mit und ohne nutzbare Historie, unbekanntem Material, undatiertem Zeitfenster und nach Löschung prüfen. Entwurf, Abbrechen und Neuladen dürfen Originale und geplante Einheiten nicht verändern.
 - [ ] [Verbindliche Quality Gates](TRAININGSPLANUNG_SLICES.md#verbindliche-quality-gates-pro-slice) einschließlich Tastatur, 375/768/1440 px, Logik-, Browser- und Convex-Tests erfüllen. Aktives Deployment vorab prüfen. Echte Archivdaten werden bei Tests nicht automatisch hochgeladen.

@@ -1,3 +1,9 @@
+import { getAuthUserId } from "@convex-dev/auth/server";
+import {
+  parseJsonl,
+  previewImport,
+  checkSize,
+} from "../src/features/training/archive/contract";
 import { organizationMaterials, verifyIds } from "./lib/materials";
 import { ConvexError, v } from "convex/values";
 import { query, mutation, type QueryCtx } from "./_generated/server";
@@ -82,5 +88,101 @@ export const update = mutation({
         revision: 1,
         bundle,
       });
+  },
+});
+
+// An archive belongs to the signed-in author across all groups and organisations.
+async function personalArchive(ctx: QueryCtx) {
+  const owner = await getAuthUserId(ctx);
+  if (!owner) throw new ConvexError("UNAUTHENTICATED");
+  const version = await ctx.db
+    .query("archiveVersions")
+    .withIndex("by_owner", (q) => q.eq("owner", owner))
+    .unique();
+  const rows = await ctx.db
+    .query("archivedSessions")
+    .withIndex("by_owner_id", (q) => q.eq("owner", owner))
+    .collect();
+  return { owner, version, rows, revision: version?.revision ?? 0 };
+}
+export const archive = query({
+  args: {},
+  handler: async (ctx) => {
+    const { revision, rows } = await personalArchive(ctx);
+    return {
+      revision,
+      rows: rows.map(({ externalId, json }) => ({ externalId, json })),
+    };
+  },
+});
+export const changeArchive = mutation({
+  args: {
+    revision: v.number(),
+    action: v.union(
+      v.object({
+        kind: v.literal("import"),
+        jsonl: v.string(),
+        replace: v.boolean(),
+      }),
+      v.object({ kind: v.literal("remove"), id: v.string() }),
+    ),
+  },
+  handler: async (ctx, { revision, action }) => {
+    const {
+      owner,
+      version,
+      rows,
+      revision: current,
+    } = await personalArchive(ctx);
+    if (current !== revision) throw new ConvexError("CONFLICT");
+    const byId = new Map(rows.map((r) => [r.externalId, r]));
+    let count = 0;
+    if (action.kind === "remove") {
+      const row = byId.get(action.id);
+      if (!row) throw new ConvexError("MISSING");
+      await ctx.db.delete("archivedSessions", row._id);
+      count = 1;
+    } else {
+      let changes;
+      try {
+        const preview = previewImport(rows, parseJsonl(action.jsonl));
+        changes = preview.rows.filter(
+          (r) =>
+            r.status === "new" || (action.replace && r.status === "changed"),
+        );
+        const enc = new TextEncoder();
+        const bytes = (s: string) => enc.encode(s).length + 1;
+        const total =
+          rows.reduce((n, r) => n + bytes(r.json), 0) +
+          changes.reduce(
+            (n, r) => n + bytes(r.json) - (r.previous ? bytes(r.previous) : 0),
+            0,
+          );
+        checkSize(total, rows.length + preview.added);
+      } catch (e) {
+        throw new ConvexError(
+          e instanceof Error ? e.message : "INVALID_IMPORT",
+        );
+      }
+      for (const { session, json } of changes) {
+        const row = byId.get(session.id);
+        if (row) await ctx.db.patch("archivedSessions", row._id, { json });
+        else
+          await ctx.db.insert("archivedSessions", {
+            owner,
+            externalId: session.id,
+            json,
+          });
+        count++;
+      }
+    }
+    if (count) {
+      if (version)
+        await ctx.db.patch("archiveVersions", version._id, {
+          revision: revision + 1,
+        });
+      else await ctx.db.insert("archiveVersions", { owner, revision: 1 });
+    }
+    return count;
   },
 });

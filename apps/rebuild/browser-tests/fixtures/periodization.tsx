@@ -1,3 +1,4 @@
+import { ArchiveButton } from "@/features/training/archive/ArchiveButton";
 import { TrainerDirectory } from "@/features/organizations/TrainerDirectory";
 import { OrganizationResources } from "@/features/organizations/OrganizationResources";
 import type { Id } from "../../convex/_generated/dataModel";
@@ -177,7 +178,9 @@ export function Fixture() {
 }
 createRoot(document.getElementById("root")!).render(
   <ConvexProvider client={client}>
-    {location.search.includes("resources") ? (
+    {location.search.includes("archive") ? (
+      <ArchiveButton />
+    ) : location.search.includes("resources") ? (
       <div className="p-3 space-y-4">
         <TrainerDirectory organizationId={"org" as Id<"organizations">} admin />
         <OrganizationResources
