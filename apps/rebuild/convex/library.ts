@@ -6,13 +6,20 @@ import {
 } from "../src/features/training/archive/contract";
 import { organizationMaterials, verifyIds } from "./lib/materials";
 import { ConvexError, v } from "convex/values";
-import { query, mutation, type QueryCtx } from "./_generated/server";
+import {
+  query,
+  mutation,
+  internalMutation,
+  type QueryCtx,
+} from "./_generated/server";
 import type { Id } from "./_generated/dataModel";
 import { requireMembership } from "./lib/authorization";
 import {
   changeEntry,
   mergeBundle,
   parseBundle,
+  personalBundle,
+  checkedBundle,
 } from "../src/features/training/library/contract";
 
 async function load(ctx: QueryCtx, groupId: Id<"trainingGroups">) {
@@ -34,7 +41,9 @@ export const read = query({
     const { doc } = await load(ctx, groupId);
     return {
       revision: doc?.revision ?? 0,
-      bundle: doc?.bundle ?? '{"version":2,"entries":[]}',
+      bundle: doc
+        ? JSON.stringify(personalBundle(parseBundle(doc.bundle)))
+        : '{"version":2,"entries":[]}',
     };
   },
 });
@@ -56,12 +65,14 @@ export const update = mutation({
     const { doc, userId, organizationId } = await load(ctx, groupId);
     if (revision !== (doc?.revision ?? 0)) throw new ConvexError("CONFLICT");
     const current = doc
-      ? parseBundle(doc.bundle)
+      ? personalBundle(parseBundle(doc.bundle))
       : { version: 2 as const, entries: [] };
     let bundle: string;
     try {
       if (action.kind === "import") {
         const incoming = parseBundle(action.json);
+        if (incoming.entries.length !== personalBundle(incoming).entries.length)
+          throw Error("Beispieldaten können nicht importiert werden.");
         const { catalog } = await organizationMaterials(ctx, organizationId);
         for (const entry of incoming.entries)
           if (entry.kind === "block") verifyIds(entry.equipment, catalog.all);
@@ -184,5 +195,28 @@ export const changeArchive = mutation({
       else await ctx.db.insert("archiveVersions", { owner, revision: 1 });
     }
     return count;
+  },
+});
+
+// One-off, idempotent cleanup. Abort on dependent personal entries instead
+// of erasing or orphaning them. Never touch archived sessions or slot settings.
+export const purgeStarter = internalMutation({
+  args: {},
+  handler: async (ctx) => {
+    const docs = await ctx.db.query("trainingLibraries").take(101);
+    if (docs.length > 100) throw new ConvexError("MIGRATION_SCOPE");
+    let removed = 0;
+    for (const doc of docs) {
+      const before = parseBundle(doc.bundle);
+      const after = personalBundle(before);
+      if (before.entries.length === after.entries.length) continue;
+      checkedBundle(after.entries);
+      await ctx.db.patch(doc._id, {
+        bundle: JSON.stringify(after),
+        revision: doc.revision + 1,
+      });
+      removed += before.entries.length - after.entries.length;
+    }
+    return { removed };
   },
 });

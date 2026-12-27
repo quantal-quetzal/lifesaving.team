@@ -6,7 +6,7 @@ import { DialogFooter } from "@/components/ui/dialog";
 import { WorkoutPreview } from "../WorkoutPreview";
 import type { Session } from "../weekModel";
 import { cycleContext } from "./cycleContext";
-import { parseBundle, type Bundle } from "./contract";
+import { parseBundle, personalBundle, type Bundle } from "./contract";
 
 import { comparisons } from "./history";
 import { propose } from "./proposal";
@@ -54,7 +54,7 @@ export default function Proposal({
   }>();
   const prepared = useMemo(() => {
     if (!nodes || !library || !context || !history) return;
-    const imported = parseBundle(library.bundle);
+    const imported = personalBundle(parseBundle(library.bundle));
     const legacy = proposalSource(imported, history.before);
     const bundle = {
       ...legacy,

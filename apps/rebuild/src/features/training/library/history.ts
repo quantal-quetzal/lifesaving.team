@@ -57,7 +57,7 @@ function features(rows: Row[]): Features {
   };
 }
 
-function overlap(
+export function overlap(
   left: readonly string[] | undefined,
   right: readonly string[] | undefined,
 ) {

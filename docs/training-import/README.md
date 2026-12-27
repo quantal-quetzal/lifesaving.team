@@ -4,14 +4,7 @@ Unter **Trainingsarchiv → JSONL importieren** eine UTF-8-Datei mit einer struk
 
 ## Bisheriger Bibliotheksimport v2
 
-Historische Anleitung. Diese Oberfläche ist seit Slice 3 ausgeblendet.
-
-Die Bibliothek gehört jeweils einem Trainer und einer Jahresgruppe. Beim Löschen der Gruppe werden alle zugehörigen Bibliotheken entfernt. Vorher bei Bedarf JSON exportieren.
-
-1. Unter **Training → Normalwoche → … → Meine Bibliothek** die [Beispielbibliothek](../../apps/rebuild/src/features/training/library/basis.json) wählen. Die Vorschau prüfen und importieren.
-2. Über **JSON laden** die [Ergänzung](ergaenzung.json) einlesen. Sie verweist auf die Basis und ergänzt eine historische Einheit und eine Präferenz für volle Bahnen. Beide Dateien sind synthetisch.
-3. Unter **Verfügbare Ressourcen** das Material auswählen. Persönliche Wünsche stehen am Zeitfenster unter **Meine Präferenzen**, konkrete Ziele am Wassertermin unter **Trainingsvorgaben**. Die Übernahme der Normalwoche kopiert diese Angaben auf neue Termine.
-4. Im Planeditor **Bausteine** öffnen. Die Auswahl fügt die Serie am Cursor ein. Erst das Speichern des Plans ändert den Termin. Spätere Änderungen der Bibliothek lassen den Plantext unberührt.
+Persönliche Bibliotheken bleiben gruppenbezogen erhalten. Die frühere Beispielbibliothek ist ausschließlich ein Testdatensatz. Die Anwendung filtert den Herkunftsvermerk `Rebuild · Beispiel 1` beim Lesen und lehnt erneute Importe ab.
 
 Fehlendes Material oder eine unbekannte, aber erforderliche Bahnlänge oder Belegung sperrt eine Serie. Ziele, Inhalte, Methoden und bevorzugtes Material beeinflussen die Reihenfolge. Auch weniger gewünschte Serien bleiben auswählbar, wenn alle Voraussetzungen erfüllt sind. Die Zeit bezieht sich auf eine Serie einschließlich Aufbau und ohne Schlusspause. Bei unbekannter Dauer prüft die Auswahl nur die bekannte Untergrenze. Gesamtzeit und Belastung des Plans prüft der Trainer.
 

@@ -228,6 +228,17 @@ export function parseBundle(json: string): Bundle {
   return result.data;
 }
 
+// This provenance is reserved for the retired starter library. IDs alone
+// are not unique across coaches and must never be used to purge data.
+export function personalBundle(bundle: Bundle): Bundle {
+  return {
+    ...bundle,
+    entries: bundle.entries.filter(
+      (e) => e.source.reference.trim() !== "Rebuild · Beispiel 1",
+    ),
+  };
+}
+
 export function checkedBundle(entries: Entry[]): Bundle {
   const bundle = parseBundle(JSON.stringify({ version: 2, entries }));
   const index = new Map(bundle.entries.map((e) => [e.id, e]));

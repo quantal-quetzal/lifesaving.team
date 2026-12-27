@@ -2,7 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { z } from "zod";
-import { api } from "../convex/_generated/api";
+import { api, internal } from "../convex/_generated/api";
 import { trainingFixture } from "./trainingFixture";
 import {
   contract,
@@ -14,11 +14,9 @@ import { choices, estimate } from "../src/features/training/library/selection";
 
 const read = (path: string) =>
   readFileSync(new URL(path, import.meta.url), "utf8");
-const json = read("../src/features/training/library/basis.json");
+const json = read("./fixtures/basis.json");
 const base = parseBundle(json);
-const extra = parseBundle(
-  read("../../../docs/training-import/ergaenzung.json"),
-);
+const extra = parseBundle(read("./fixtures/ergaenzung.json"));
 const block = base.entries.find((e) => e.kind === "block")!;
 test("v2 matches published schema and rejects malformed or contradictory data", () => {
   assert.deepEqual(
@@ -166,7 +164,10 @@ test("v1 retains legacy fields without treating unknown equipment as available",
 });
 test("mutations isolate libraries and protect edits and linked entries", async () => {
   const { t, coach, groupId, organizationId } = await trainingFixture();
-  const action = { kind: "import" as const, json };
+  const action = {
+    kind: "import" as const,
+    json: json.replaceAll("Rebuild · Beispiel 1", "Eigene Serien"),
+  };
   const get = () => coach.query(api.library.read, { groupId });
   await assert.rejects(t.query(api.library.read, { groupId }));
   await coach.mutation(api.library.update, { groupId, revision: 0, action });
@@ -446,7 +447,8 @@ test("Historie beeinflusst die Auswahl, ohne Plantext oder harte Grenzen zu übe
     examples,
     [first.text],
   );
-  assert.ok("text" in second && second.text !== first.text);
+  // The fixture only changes repetitions and distances within one sequence.
+  assert.ok("error" in second);
   const capped = propose(
     base,
     session,
@@ -537,4 +539,46 @@ test("Historische Importe werden nach Datum, Quelle und Kontext eingeordnet", ()
   );
   assert.equal(examples[0].profile.zones[3], 600);
   assert.equal(examples[0].confidence, 0.7);
+});
+
+test("Purge removes only the old starter, protects personal entries and blocks reimport", async () => {
+  const { coach, t, groupId, organizationId } = await trainingFixture();
+  const own = {
+    ...block,
+    id: "own",
+    source: { ...block.source, reference: "Training" },
+  };
+  const doc = await t.run(async (ctx) => {
+    const member = await ctx.db
+      .query("memberships")
+      .filter((q) => q.eq(q.field("organizationId"), organizationId))
+      .first();
+    return ctx.db.insert("trainingLibraries", {
+      groupId,
+      coachId: member!.userId,
+      revision: 7,
+      slotPreferences: [],
+      bundle: JSON.stringify({ ...base, entries: [...base.entries, own] }),
+    });
+  });
+  const visible = await coach.query(api.library.read, { groupId });
+  assert.deepEqual(JSON.parse(visible.bundle).entries, [own]);
+  assert.deepEqual(await t.mutation(internal.library.purgeStarter, {}), {
+    removed: base.entries.length,
+  });
+  assert.deepEqual(await t.mutation(internal.library.purgeStarter, {}), {
+    removed: 0,
+  });
+  const saved = await t.run((ctx) => ctx.db.get(doc));
+  assert.equal(saved?.revision, 8);
+  assert.deepEqual(saved?.slotPreferences, []);
+  assert.deepEqual(JSON.parse(saved!.bundle).entries, [own]);
+  await assert.rejects(
+    coach.mutation(api.library.update, {
+      groupId,
+      revision: 8,
+      action: { kind: "import", json },
+    }),
+    /Beispieldaten/,
+  );
 });

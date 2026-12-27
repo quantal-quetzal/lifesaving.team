@@ -145,3 +145,19 @@ test("Proposal uses the caller's archive only, omits source and refreshes after 
     [],
   );
 });
+test("New proposal skips dosage-only changes and prefers new tasks", () => {
+  const a = sample("A"),
+    b = sample("B"),
+    c = sample("C");
+  a.sections[0].sets[0].task = "Kraul";
+  b.sections[0].sets[0].task = "Kraul";
+  b.sections[0].sets[0].meters = 100;
+  b.sections[0].sets.push({ ...b.sections[0].sets[0], task: "Brust" });
+  const source = derive([a, b, c]);
+  const next = suggest(source, [
+    "## Andere Überschrift\n\n8 × 100 m Kraul, BZ1, P. 30 s",
+  ]);
+  assert.ok("text" in next);
+  assert.match(next.text, /50 m C,/);
+  assert.ok("error" in suggest(derive([a]), ["8 × 100 m Kraul, BZ1, P. 30 s"]));
+});
