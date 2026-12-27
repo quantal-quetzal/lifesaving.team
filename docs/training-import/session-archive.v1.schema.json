@@ -1,0 +1,413 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "properties": {
+    "version": {
+      "type": "number",
+      "const": 1
+    },
+    "id": {
+      "type": "string",
+      "maxLength": 128,
+      "pattern": "\\S"
+    },
+    "title": {
+      "type": "string",
+      "pattern": "\\S"
+    },
+    "source": {
+      "type": "string",
+      "pattern": "\\S"
+    },
+    "page": {
+      "type": "integer",
+      "exclusiveMinimum": 0,
+      "maximum": 9007199254740991
+    },
+    "author": {
+      "type": "string",
+      "pattern": "\\S"
+    },
+    "date": {
+      "type": "string",
+      "format": "date",
+      "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))$"
+    },
+    "slot": {
+      "type": "object",
+      "properties": {
+        "weekday": {
+          "type": "integer",
+          "exclusiveMinimum": 0,
+          "maximum": 7
+        },
+        "block": {
+          "type": "integer",
+          "exclusiveMinimum": 0,
+          "maximum": 9007199254740991
+        },
+        "recurrence": {
+          "type": "string",
+          "const": "weekly"
+        },
+        "startTime": {
+          "type": "string",
+          "pattern": "^([01]\\d|2[0-3]):[0-5]\\d$"
+        }
+      },
+      "required": [
+        "weekday",
+        "block"
+      ],
+      "additionalProperties": false
+    },
+    "context": {
+      "type": "object",
+      "properties": {
+        "durationMinutes": {
+          "type": "integer",
+          "exclusiveMinimum": 0,
+          "maximum": 1440
+        },
+        "poolMeters": {
+          "type": "string",
+          "enum": [
+            "25",
+            "50"
+          ]
+        },
+        "lanes": {
+          "type": "integer",
+          "exclusiveMinimum": 0,
+          "maximum": 9007199254740991
+        },
+        "participants": {
+          "type": "integer",
+          "exclusiveMinimum": 0,
+          "maximum": 9007199254740991
+        },
+        "occupancy": {
+          "type": "string",
+          "enum": [
+            "LOW",
+            "MEDIUM",
+            "HIGH"
+          ]
+        },
+        "equipment": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "enum": [
+              "fins",
+              "raceFins",
+              "board",
+              "pullBuoy",
+              "paddles",
+              "snorkel",
+              "resistanceBelt",
+              "manikin",
+              "rescueTube",
+              "obstacle",
+              "ring"
+            ]
+          }
+        },
+        "additionalEquipment": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "pattern": "\\S"
+          }
+        }
+      },
+      "additionalProperties": false
+    },
+    "audience": {
+      "type": "object",
+      "properties": {
+        "ageMin": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 9007199254740991
+        },
+        "ageMax": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 9007199254740991
+        },
+        "level": {
+          "type": "string",
+          "enum": [
+            "beginner",
+            "intermediate",
+            "advanced",
+            "competitive",
+            "elite"
+          ]
+        },
+        "sport": {
+          "type": "string",
+          "enum": [
+            "swimming",
+            "lifesaving",
+            "mixed"
+          ]
+        }
+      },
+      "additionalProperties": false
+    },
+    "focus": {
+      "type": "object",
+      "properties": {
+        "objectives": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "enum": [
+              "aerobic",
+              "anaerobic",
+              "speed",
+              "speedEndurance",
+              "strengthEndurance",
+              "maxStrength",
+              "power",
+              "mobility",
+              "recovery",
+              "technique",
+              "bodyPosition",
+              "propulsion",
+              "coordination",
+              "breathing",
+              "start",
+              "turn",
+              "manikinPickup",
+              "manikinExchange",
+              "tubePickup",
+              "obstacleDive"
+            ]
+          }
+        },
+        "contents": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "enum": [
+              "crawl",
+              "breaststroke",
+              "backstroke",
+              "butterfly",
+              "medley",
+              "kick",
+              "arms",
+              "finSwim",
+              "carry",
+              "tubeSwim",
+              "obstacleSwim",
+              "sprints",
+              "rescueCombination",
+              "warmup",
+              "cooldown"
+            ]
+          }
+        },
+        "methods": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "enum": [
+              "continuous",
+              "extensive",
+              "intensive",
+              "repetition",
+              "race",
+              "interval",
+              "progressive",
+              "drill"
+            ]
+          }
+        },
+        "raceDistances": {
+          "type": "array",
+          "items": {
+            "type": "integer",
+            "exclusiveMinimum": 0,
+            "maximum": 9007199254740991
+          }
+        }
+      },
+      "additionalProperties": false
+    },
+    "workout": {
+      "type": "string",
+      "pattern": "\\S"
+    },
+    "originalText": {
+      "type": "string",
+      "pattern": "\\S"
+    },
+    "sets": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "line": {
+            "type": "integer",
+            "exclusiveMinimum": 0,
+            "maximum": 9007199254740991
+          },
+          "repetitions": {
+            "type": "integer",
+            "exclusiveMinimum": 0,
+            "maximum": 9007199254740991
+          },
+          "meters": {
+            "type": "number",
+            "exclusiveMinimum": 0
+          },
+          "zone": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 8
+          },
+          "restSeconds": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9007199254740991
+          },
+          "sendoffSeconds": {
+            "type": "integer",
+            "exclusiveMinimum": 0,
+            "maximum": 9007199254740991
+          },
+          "swimSeconds": {
+            "type": "integer",
+            "exclusiveMinimum": 0,
+            "maximum": 9007199254740991
+          },
+          "equipment": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "enum": [
+                "fins",
+                "raceFins",
+                "board",
+                "pullBuoy",
+                "paddles",
+                "snorkel",
+                "resistanceBelt",
+                "manikin",
+                "rescueTube",
+                "obstacle",
+                "ring"
+              ]
+            }
+          },
+          "additionalEquipment": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "pattern": "\\S"
+            }
+          },
+          "objectives": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "enum": [
+                "aerobic",
+                "anaerobic",
+                "speed",
+                "speedEndurance",
+                "strengthEndurance",
+                "maxStrength",
+                "power",
+                "mobility",
+                "recovery",
+                "technique",
+                "bodyPosition",
+                "propulsion",
+                "coordination",
+                "breathing",
+                "start",
+                "turn",
+                "manikinPickup",
+                "manikinExchange",
+                "tubePickup",
+                "obstacleDive"
+              ]
+            }
+          },
+          "contents": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "enum": [
+                "crawl",
+                "breaststroke",
+                "backstroke",
+                "butterfly",
+                "medley",
+                "kick",
+                "arms",
+                "finSwim",
+                "carry",
+                "tubeSwim",
+                "obstacleSwim",
+                "sprints",
+                "rescueCombination",
+                "warmup",
+                "cooldown"
+              ]
+            }
+          },
+          "methods": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "enum": [
+                "continuous",
+                "extensive",
+                "intensive",
+                "repetition",
+                "race",
+                "interval",
+                "progressive",
+                "drill"
+              ]
+            }
+          }
+        },
+        "required": [
+          "line"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "notes": {
+      "type": "string",
+      "pattern": "\\S"
+    },
+    "tags": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "pattern": "\\S"
+      }
+    },
+    "review": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "pattern": "\\S"
+      }
+    }
+  },
+  "required": [
+    "version",
+    "id",
+    "workout"
+  ],
+  "additionalProperties": false
+}
