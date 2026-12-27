@@ -46,6 +46,31 @@ Beim ersten Speichern eines Plans wird das Konto als Autor erfasst. Eine Textän
 
 `trainingPlans` enthält Saisonprofil und Zyklen. Die Normalwoche der Jahresgruppe enthält Slots, `schedule.ts` erzeugt daraus geschützte Einzeltermine mit `sourceSlot`. `trainingSessions.plan` bleibt der manuell editierbare Text. Ein Bibliotheksimport darf weder Termine anlegen noch Plantext ändern.
 
+## Option für die Weiterentwicklung · KI als Trainingsassistenz
+
+Eine KI könnte auf Wunsch ein kurzes, editierbares Grundgerüst für eine Einheit zusammenstellen. Das ist eine Prüfoption. Für den laufenden Betrieb ist kein KI-Dienst vorgesehen.
+
+**Am Beckenrand muss ein Blick genügen.** Kurze Abschnittstitel, eine Zeile je Serie, Gesamtstrecke am Ende. Pro Serie genügen Wiederholungen, Strecke, konkrete Aufgabe und bei Bedarf Material, Belastung und Pause oder Abgang. Keine Einleitung, Begründung oder ausformulierten Coachingtexte. Die Trainerin oder der Trainer gestaltet die Ausführung und passt die Einheit vor Ort an.
+
+**Verbindliche Grenze für alle Vorschläge**
+Rettungssportspezifische Technikhinweise niemals selbst ergänzen. „Puppenübergabe“ benennt die Aufgabe. Wie und wann jemand zugreift oder welche Schleppposition einzunehmen ist, entscheidet das Trainerteam. Eine solche Anweisung darf nur übernommen werden, wenn sie in einem früheren Plan oder im persönlichen Archiv ausdrücklich belegt ist und zur konkreten Übung, Gruppe und Zielsetzung passt. Intern müssen Einheit und genaue Textstelle nachvollziehbar sein. Ein Stichwort wie „Puppe“ oder eine ähnliche Übung reicht als Beleg nicht aus. Im Zweifel entfällt der Hinweis.
+
+**Belastung gezielt steuern**
+Die Auswahl berücksichtigt Saisonphase, benachbarte Einheiten, Trainingsziel, Gruppe, Zeit und verfügbare Ressourcen. Belastungsangaben nur aufnehmen, wenn sie das Ziel der Serie unterstützen. Bei kurzen Antritten kann etwa die Begrenzung auf sechs schnelle Armzüge mit anschließendem lockerem Schwimmen den Reiz präzisieren. Keine pauschalen Belastungszonen, sekundengenauen Pausen oder festen Abgänge ohne fachliche Grundlage. Eine Archivzeile wie „6 × 50 m wettkampfspezifisch“ allein liefert noch keine konkrete Aufgabe.
+
+**Beispiel für die gewünschte Kürze** · Auszug, kein vollständiger Plan
+
+```text
+## Start und Schnelligkeit
+4 × 50 m Startsprung, 6 Armzüge K Sprint, Rest locker K
+
+## Puppenstaffel
+4 × 25 m je Person, Puppenübergabe
+4 × 25 m je Person, gleiche Aufgabe, schnell
+```
+
+**Abnahme** Den Entwurf mit echten Terminen und dem persönlichen Archiv prüfen. Lässt sich jede Serie ohne Rückfrage organisieren? Ist jede Belastungsangabe für das Ziel nützlich? Bleiben unbelegte Technikdetails auch dann aus, wenn das Archiv nur Stichworte enthält? Der vorhandene Interpreter prüft Darstellung und Strecken. Übernahme und Speichern bleiben getrennte Entscheidungen.
+
 ## Reihenfolge und Abnahme
 
 1. **Grundlagen und nutzbarer Import.** Ein versionierter Vertrag für Serienvarianten, Strukturen, Historie und Ausgangspräferenzen. Persönliche Bibliothek je Trainer und Jahresgruppe. Slotbedingungen in den Termin kopieren. Im Editor eine passende, explizit erlaubte Variante von Hand einfügen. Fehlende Voraussetzungen anzeigen. Wiederholungen, Teilimporte, manuelle Korrekturen, Rechte und Konflikte testen. Umgesetzt.
