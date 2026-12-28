@@ -1,24 +1,18 @@
 import { v } from "convex/values";
-import {
-  keys,
-  objectives,
-  contents,
-  methods,
-  venueTypes,
-} from "../../src/features/training/catalog";
+import { keys, venueTypes } from "../../src/features/training/catalog";
 function ids<T extends Record<string, string>>(catalog: T) {
   return v.union(...keys(catalog).map((id) => v.literal(id)));
 }
 const tags = {
-  objectives: v.optional(v.array(ids(objectives))),
-  contents: v.optional(v.array(ids(contents))),
-  methods: v.optional(v.array(ids(methods))),
+  objectives: v.optional(v.array(v.string())),
+  contents: v.optional(v.array(v.string())),
+  methods: v.optional(v.array(v.string())),
 };
 export const preferences = v.object({
   ...tags,
   materials: v.optional(v.array(v.string())),
-  avoidContents: v.optional(v.array(ids(contents))),
-  avoidMethods: v.optional(v.array(ids(methods))),
+  avoidContents: v.optional(v.array(v.string())),
+  avoidMethods: v.optional(v.array(v.string())),
   minimalChanges: v.optional(v.boolean()),
   simpleSetup: v.optional(v.boolean()),
 });
@@ -29,7 +23,7 @@ export const slotPreference = v.object({
 const poolLength = v.optional(v.union(v.literal(25), v.literal(50)));
 const lanes = v.optional(v.number());
 const stock = { id: v.string(), quantity: v.optional(v.number()) };
-const inventory = v.optional(
+export const inventory = v.optional(
   v.union(v.literal("unknown"), v.array(v.object(stock))),
 );
 export const venueFields = {
@@ -37,7 +31,6 @@ export const venueFields = {
   kind: ids(venueTypes),
   poolMeters: poolLength,
   lanes,
-  inventory,
 };
 
 export const timing = {
@@ -52,9 +45,20 @@ export const timing = {
   ),
   location: v.string(),
   poolMeters: poolLength,
-  poolUnknown: v.optional(v.boolean()),
   lanes,
   venueId: v.optional(v.id("trainingVenues")),
+  objective: v.optional(v.string()),
+};
+export const slot = v.object({
+  ...timing,
+  id: v.string(),
+  weekday: v.number(),
+});
+
+// Storage compatibility only. New schedule mutations accept just timing.
+export const storedTiming = {
+  ...timing,
+  poolUnknown: v.optional(v.boolean()),
   materials: v.optional(
     v.union(
       v.literal("unknown"),
@@ -67,10 +71,9 @@ export const timing = {
   ),
   equipment: v.optional(v.string()),
   preferredMeters: v.optional(v.number()),
-  objective: v.optional(v.string()),
 };
-export const slot = v.object({
-  ...timing,
+export const storedSlot = v.object({
+  ...storedTiming,
   id: v.string(),
   weekday: v.number(),
 });

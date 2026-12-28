@@ -11,18 +11,15 @@ for (const width of [375, 768, 1440])
       await page.exposeFunction(
         "scheduleCall",
         async (name: string, args: Record<string, unknown>) => {
-          if (!/^(schedule|library):/.test(name))
-            throw Error("Unknown test function");
+          if (!/^schedule:/.test(name)) throw Error("Unknown test function");
           const input =
             "organizationId" in args
               ? { ...args, organizationId }
               : { ...args, groupId };
           return [
-            "library:read",
             "schedule:week",
             "schedule:trainers",
             "schedule:context",
-            "schedule:proposalHistory",
             "schedule:organizationResources",
             "schedule:upcoming",
             "schedule:previewTemplate",
@@ -54,20 +51,12 @@ for (const width of [375, 768, 1440])
       await page.getByLabel("Nachname").fill("Seidel");
       await button("Speichern").click();
       await expect(button("Kim Seidel")).toBeVisible();
-      await button("Material").click();
-      await page.getByLabel("Bezeichnung").fill("Flipeggs");
-      await button("Speichern").click();
-      await expect(button("Flipeggs")).toBeVisible();
-      await button("Schnorchel").click();
-      await button("Deaktivieren").click();
-      await expect(page.getByText("Inaktiv (1)")).toBeVisible();
       await button("Trainingsstätte").click();
       await page.getByLabel("Name", { exact: true }).fill("Stadtbad");
       await choose("Bahnlänge", "25 m");
       await page
         .getByRole("spinbutton", { name: "Bahnen", exact: true })
         .fill("5");
-      await choose("Ausstattung", "Schwimmbrett");
       await button("Speichern").click();
       await expect(page.getByText("Stadtbad")).toBeVisible();
       await check("organization");
@@ -79,49 +68,28 @@ for (const width of [375, 768, 1440])
       const trainer = page.getByRole("checkbox", { name: "Kim Seidel" });
       await trainer.press("Space");
       await expect(trainer).toBeFocused();
-      await choose("Gruppenleitung", "Kim Seidel");
+      await expect(
+        page.getByRole("combobox", { name: "Gruppenleitung" }),
+      ).toContainText("Kim Seidel");
       await check("team");
       await page.keyboard.press("Escape");
       await expect(page.getByRole("dialog")).toHaveCount(0);
       await button("Training").click();
       await page.getByLabel("Woche wählen").fill("2099-01-05");
       await button("Normalwoche").click();
-      await button("Aktionen für Normalwoche").click();
-      await page.getByRole("menuitem", { name: "Material der Gruppe" }).click();
-      await expect(
-        page.getByRole("checkbox", { name: "Schnorchel" }),
-      ).toHaveCount(0);
-      await page.getByRole("checkbox", { name: "Flipeggs" }).press("Space");
-      await check("group-material");
-      await button("Speichern").click();
       await button("Zeitfenster").click();
 
       await choose("Trainingsleitung", "Kim Seidel");
       await choose("Trainingsstätte", "Stadtbad");
-      await page.getByText("Verfügbare Ressourcen").click();
-      await choose("Bahnbelegung", "Mittel");
       await page.getByLabel("Bahnen von 5").fill("1");
-      await page
-        .getByRole("combobox", { name: "Material", exact: true })
-        .click();
-      await expect(page.getByRole("option", { name: "Flipeggs" })).toHaveCount(
-        0,
-      );
-      await page.getByRole("option", { name: "Schwimmbrett" }).click();
-      await page.getByText("Meine Präferenzen").click();
-      await page.getByText("Konditionelle Ziele").click();
-      await page
-        .getByRole("checkbox", { name: "Aerobe Ausdauer", exact: true })
-        .click();
-      await page.getByText("Konditionelle Ziele").click();
-      await expect(page.getByLabel(/Teilstrecke/)).toHaveCount(0);
+      await page.getByLabel("Schwerpunkt").fill("Technik");
       await check("conditions");
       await button("Speichern").click();
       await expect(page.getByText("Stadtbad")).toBeVisible();
       await expect(
-        page.getByText("25-m-Bahn · 1 Bahn · Belegung mittel · Schwimmbrett"),
+        page.getByText("Stadtbad · 25-m-Bahn · 1 Bahn"),
       ).toBeVisible();
-      await expect(page.getByText("Bevorzugt · Aerobe Ausdauer")).toBeVisible();
+      await expect(page.getByText("Technik")).toBeVisible();
       await check("normal");
       await button("Normalwoche anwenden").click();
       await page.getByRole("combobox", { name: "Zeitraum" }).click();
@@ -134,6 +102,9 @@ for (const width of [375, 768, 1440])
       await check("week");
       await expect(page.getByText(/Kim Seidel/).first()).toBeVisible();
       await button("Plan schreiben").click();
+      await expect(
+        page.getByRole("dialog").getByText("Technik", { exact: true }),
+      ).toBeVisible();
       const text = page.getByRole("textbox", { name: "Trainingsplan" });
       if (width === 375) {
         await text.fill("50 m locker\n".repeat(90));
@@ -176,52 +147,7 @@ for (const width of [375, 768, 1440])
       }
       await text.fill("## Technik");
       await expect(button("Bausteine")).toHaveCount(0);
-      await button("Vorschlag").click();
-      await expect(page.getByText(/Importiere zuerst/)).toBeVisible();
-      await button("Zurück").click();
-      await coach.mutation(api.library.changeArchive, {
-        revision: 0,
-        action: {
-          kind: "import",
-          replace: false,
-          jsonl: ["Kraul", "Rücken"]
-            .map((task) =>
-              JSON.stringify({
-                version: 2,
-                id: task === "Kraul" ? "a" : "b",
-                sections: [
-                  {
-                    name: "Einstieg",
-                    sets: [
-                      {
-                        task,
-                        meters: 50,
-                        repetitions: 4,
-                        equipment: [],
-                        restSeconds: 15,
-                      },
-                    ],
-                  },
-                ],
-              }),
-            )
-            .join("\n"),
-        },
-      });
-      await button("Vorschlag").click();
-      const article = page.getByRole("article", { name: "Trainingsplan" });
-      await expect(article).toContainText("Einstieg");
-      const first = await article.innerText();
-      await expect(page.getByText("Bewertung")).toHaveCount(0);
-      await button("Neuer Vorschlag").click();
-      await expect.poll(() => article.innerText()).not.toBe(first);
-      await expect(button("Neuer Vorschlag")).toHaveCount(0);
-      await check("proposal");
-      await button("Zurück").click();
-      await expect(text).toHaveValue("## Technik");
-      await button("Vorschlag").click();
-      await button("Übernehmen").click();
-      await expect(text).toHaveValue(/^## Einstieg/);
+      await expect(button("Vorschlag")).toHaveCount(0);
       await text.fill("## Technik\n\n- 4 × 50 m");
       await text.press("Enter");
       await expect(text).toHaveValue(/\n- $/);
@@ -254,7 +180,7 @@ for (const width of [375, 768, 1440])
         revision: snapshot.revision,
         slots: snapshot.slots.map((slot) => ({
           ...slot,
-          materials: [{ id: "fins" as const, brought: true }],
+          objective: "Sprint",
           venueId: undefined,
           location: "Freibad",
         })),
@@ -263,13 +189,13 @@ for (const width of [375, 768, 1440])
       await button("Training").click();
       await page.getByLabel("Woche wählen").fill("2099-01-05");
       await button("Normalwoche anwenden").click();
-      await page.getByRole("checkbox", { name: "Material (1)" }).click();
+      await page.getByRole("checkbox", { name: "Schwerpunkt (1)" }).click();
       await check("changes");
       await button("1 Termin ändern").click();
       await expect(page.getByRole("alertdialog")).toHaveCount(0);
       const updated = (await coach.query(api.schedule.week, weekArgs))
         .sessions[0];
-      expect(updated.materials).toEqual([{ id: "fins", brought: true }]);
+      expect(updated.objective).toBe("Sprint");
       expect(updated.venueId).toBe(snapshot.slots[0].venueId);
       await button("Plan lesen").click();
       await expect(

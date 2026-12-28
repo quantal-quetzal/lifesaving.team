@@ -143,7 +143,7 @@ export function TrainerDirectory({
             if (!v && !busy) set(undefined);
           }}
         >
-          <DialogContent>
+          <DialogContent className="max-h-[92dvh] overflow-y-auto">
             <DialogHeader>
               <DialogTitle>
                 {deleting
@@ -159,7 +159,7 @@ export function TrainerDirectory({
                     ? "Archiviert"
                     : draft.id
                       ? "Archivieren entfernt die Person aus Gruppenteams. Geplante Einheiten bleiben erhalten."
-                      : "Ein Konto ist optional."}
+                      : null}
               </DialogDescription>
             </DialogHeader>
             <form
@@ -171,20 +171,22 @@ export function TrainerDirectory({
             >
               {!deleting && (
                 <>
-                  {(["firstName", "lastName"] as const).map((key) => (
-                    <label key={key}>
-                      {key === "firstName" ? "Vorname" : "Nachname"}
-                      <Input
-                        required
-                        maxLength={255}
-                        pattern={".*\\S.*"}
-                        value={draft[key]}
-                        onChange={(e) =>
-                          set({ ...draft, [key]: e.target.value })
-                        }
-                      />
-                    </label>
-                  ))}
+                  <div className="grid gap-3 sm:grid-cols-2">
+                    {(["firstName", "lastName"] as const).map((key) => (
+                      <label className="grid gap-1 text-sm font-bold" key={key}>
+                        {key === "firstName" ? "Vorname" : "Nachname"}
+                        <Input
+                          required
+                          maxLength={255}
+                          pattern={".*\\S.*"}
+                          value={draft[key]}
+                          onChange={(e) =>
+                            set({ ...draft, [key]: e.target.value })
+                          }
+                        />
+                      </label>
+                    ))}
+                  </div>
                   {!!members?.length && (
                     <PickOne
                       label="Konto"

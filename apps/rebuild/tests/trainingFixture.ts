@@ -6,7 +6,6 @@ import { api } from "../convex/_generated/api";
 export async function trainingFixture(role: "ADMIN" | "COACH" = "COACH") {
   const t = convexTest(schema, {
     "./_generated/api.js": () => import("../convex/_generated/api"),
-    "./library.ts": () => import("../convex/library"),
     "./schedule.ts": () => import("../convex/schedule"),
     "./training.ts": () => import("../convex/training"),
   });
@@ -44,6 +43,12 @@ export async function trainingFixture(role: "ADMIN" | "COACH" = "COACH") {
     organizationId,
     name: "A",
   });
-  await coach.mutation(api.training.savePlanNode,{groupId,parentId:null,kind:"SEASON",startDate:"2027-01-01",endDate:"2027-12-31"});
- return { t, coach, groupId, organizationId };
+  await coach.mutation(api.training.savePlanNode, {
+    groupId,
+    parentId: null,
+    kind: "SEASON",
+    startDate: "2027-01-01",
+    endDate: "2027-12-31",
+  });
+  return { t, coach, groupId, organizationId };
 }

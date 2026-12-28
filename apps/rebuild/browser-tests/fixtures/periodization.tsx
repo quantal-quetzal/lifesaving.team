@@ -1,4 +1,3 @@
-import { ArchiveButton } from "@/features/training/archive/ArchiveButton";
 import { TrainerDirectory } from "@/features/organizations/TrainerDirectory";
 import { OrganizationResources } from "@/features/organizations/OrganizationResources";
 import type { Id } from "../../convex/_generated/dataModel";
@@ -122,11 +121,11 @@ client.watchQuery = (ref, args) => {
   const key = name + JSON.stringify(args);
   return {
     localQueryResult: () =>
-      /^(schedule|library):/.test(name)
+      /^schedule:/.test(name)
         ? cache.get(key)
         : data[name as keyof typeof data],
     onUpdate: (notify: () => void) => {
-      if (!/^(schedule|library):/.test(name)) return () => {};
+      if (!/^schedule:/.test(name)) return () => {};
       const refresh = async () => {
         cache.set(key, await window.scheduleCall(name, args));
         notify();
@@ -142,7 +141,7 @@ client.watchQuery = (ref, args) => {
   };
 };
 client.mutation = async (ref, args) => {
-  if (/^(schedule|library):/.test(getFunctionName(ref))) {
+  if (/^schedule:/.test(getFunctionName(ref))) {
     const result = await window.scheduleCall(getFunctionName(ref), args);
     await Promise.all([...watches].map((refresh) => refresh()));
     return result;
@@ -178,9 +177,7 @@ export function Fixture() {
 }
 createRoot(document.getElementById("root")!).render(
   <ConvexProvider client={client}>
-    {location.search.includes("archive") ? (
-      <ArchiveButton />
-    ) : location.search.includes("resources") ? (
+    {location.search.includes("resources") ? (
       <div className="p-3 space-y-4">
         <TrainerDirectory organizationId={"org" as Id<"organizations">} admin />
         <OrganizationResources

@@ -1,6 +1,6 @@
 # Trainingsdaten importieren
 
-Unter **Trainingsarchiv → JSONL importieren** eine UTF-8-Datei mit einer strukturierten Einheit pro Zeile auswählen. [Format v2](../../apps/rebuild/src/features/training/archive/contract.ts) und [Ablauf](../TRAININGSPLANUNG_SLICE_3C.md). Das Archiv ist persönlich und gruppenübergreifend.
+> Historischer Stand. Seit [TP-STREAMLINE-01](../TP-STREAMLINE-01.md) sind Vorschläge und Archivimport außer Betrieb. Die früheren Quellpfade beziehen sich auf den Stand vor der Umstellung.
 
 ## Bisheriger Bibliotheksimport v2
 

@@ -37,12 +37,7 @@ export function validTiming(t: Timing) {
     Number.isInteger(t.minutes) &&
     t.minutes > 0 &&
     minute(t) + t.minutes <= 1440 &&
-    (t.equipment?.length ?? 0) <= 200 &&
-    (t.objective?.length ?? 0) <= 80 &&
-    (t.preferredMeters === undefined ||
-      (Number.isInteger(t.preferredMeters) &&
-        t.preferredMeters > 0 &&
-        t.preferredMeters <= 10000)) &&
+    (t.objective?.length ?? 0) <= 120 &&
     t.location.length <= 120
   );
 }
@@ -59,11 +54,8 @@ export function candidates(
   if (monday < weekMonday(now.date)) return [];
   return slots.flatMap(({ weekday, id, ...timing }) => {
     const date = offsetDate(monday, weekday - 1);
-    if (timing.materials !== undefined) delete timing.equipment;
-    delete timing.preferredMeters;
-    delete timing.objective;
     return date > now.date || (date === now.date && timing.time > now.time)
-      ? [{ ...timing, date, sourceSlot: id }]
+      ? [{ ...scheduleFields(timing), date, sourceSlot: id }]
       : [];
   });
 }
@@ -77,18 +69,13 @@ export function entryWeek(year: number) {
 }
 export function scheduleError(error: unknown) {
   const code = String(error);
-  if (code.includes("INVALID_MATERIAL"))
-    return "Material unbekannt, inaktiv oder bereits vorhanden.";
   if (code.includes("VENUE_USED"))
     return "Diese Trainingsstätte wird noch verwendet und bleibt im Archiv.";
   if (code.includes("INVALID_RESOURCE"))
-    return "Bahnen oder Material prüfen. Zusätzliches Material als mitgebracht markieren.";
-  if (code.includes("INVALID_PREFERENCE"))
-    return "Eine Auswahl kann nicht zugleich bevorzugt und vermieden werden.";
+    return "Bitte die Anzahl der Bahnen prüfen.";
   if (code.includes("INVALID_TRAINER"))
     return "Bitte eine aktive Trainingsleitung wählen.";
-  if (code.includes("INVALID_VENUE"))
-    return "Trainingsstätte und Ausstattung prüfen.";
+  if (code.includes("INVALID_VENUE")) return "Trainingsstätte prüfen.";
   if (code.includes("OVERLAP")) return "Zu dieser Zeit ist bereits Training.";
   if (code.includes("CONFLICT"))
     return "Die Planung hat sich geändert. Bitte erneut öffnen.";
@@ -98,15 +85,11 @@ export function scheduleError(error: unknown) {
 }
 
 export const transferable = {
+  objective: "Schwerpunkt",
   location: "Ort",
   poolMeters: "Bahnlänge",
-  occupancy: "Bahnbelegung",
-  equipment: "Material (Altbestand)",
-
   venueId: "Trainingsstätte",
   lanes: "Bahnen",
-  materials: "Material",
-  poolUnknown: "Bahnlänge",
 };
 export type TransferField = keyof typeof transferable;
 export const transferFields = Object.keys(transferable) as TransferField[];
@@ -127,11 +110,6 @@ export function templateDifferences(
   if (!slot) return [];
   return transferFields.flatMap((field) => {
     const value = slot[field];
-    if (
-      field === "equipment" &&
-      (slot.materials !== undefined || row.materials !== undefined)
-    )
-      return [];
     if (
       value === undefined ||
       JSON.stringify(value) === JSON.stringify(row[field]) ||
@@ -165,8 +143,30 @@ export function selectedChanges(rows: TransferRow[], selected: string[]) {
       : [];
   });
 }
-export const occupancyLabels = {
-  LOW: "Gering",
-  MEDIUM: "Mittel",
-  HIGH: "Hoch",
-};
+
+export function scheduleFields(t: Timing) {
+  const {
+    activity,
+    time,
+    minutes,
+    location,
+    venueId,
+    trainerId,
+    objective,
+    lanes,
+    poolMeters,
+  } = t;
+  return {
+    activity,
+    time,
+    minutes,
+    location,
+    venueId,
+    trainerId,
+    objective,
+    ...(activity === "Wasser" ? { lanes, poolMeters } : {}),
+  };
+}
+export function cleanSlot(s: Slot) {
+  return { ...scheduleFields(s), id: s.id, weekday: s.weekday };
+}

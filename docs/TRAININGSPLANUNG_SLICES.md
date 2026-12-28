@@ -1,12 +1,10 @@
 # Trainingsplanung – nächste Implementierungsschritte
 
-Stand 26.12.2026 · Rebuild · [Zeitliche Periodisierung](TRAININGSPLANUNG_KONZEPT.md) · [Erweiterung](TRAININGSPLANUNG_ERWEITERUNG.md) · [Gruppenkontext](TRAINING_GROUPS_AND_PLANNING_CONCEPT.md)
+Stand 28.12.2026 · Rebuild · [Zeitliche Periodisierung](TRAININGSPLANUNG_KONZEPT.md) · [Erweiterung](TRAININGSPLANUNG_ERWEITERUNG.md) · [Gruppenkontext](TRAINING_GROUPS_AND_PLANNING_CONCEPT.md)
 
-**Nächster Schritt** [Slice 3c · Persönliches Trainingsarchiv und Aufgabenliste](TRAININGSPLANUNG_SLICE_3C.md)
+**Aktueller Stand** [TP-STREAMLINE-01 · Manuelle Trainingsplanung](TP-STREAMLINE-01.md). Frühere Beschreibungen zu Vorschlägen, Material und Import sind historisch.
 
 ## Streamline
-
-**Vorgemerkter Slice** [TP-STREAMLINE-01 · Einstellungen, Ziele und geführte Ersteinrichtung](TP-STREAMLINE-01.md)
 
 Schnelles, intuitives Arbeiten ist ein Abnahmekriterium. Der häufigste Weg braucht so wenig Eingaben und Entscheidungen wie möglich. Eine klare Hauptaktion, vertraute Begriffe und dieselben Komponenten für dieselbe Aufgabe. Zusätzliche Optionen erst bei Bedarf zeigen. Texte streichen, wenn die sichtbaren Daten oder Bedienelemente schon dasselbe sagen.
 

@@ -3,13 +3,7 @@ import { PickOne } from "./ResourceFields";
 import { holidayStates, type HolidayState } from "./holidayStates";
 import { Popover } from "radix-ui";
 import { Info, X } from "lucide-react";
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "@/components/ui/select";
+
 import { useState } from "react";
 import { useMutation } from "convex/react";
 import { EventList } from "./EventStrip";
@@ -332,19 +326,17 @@ export function MacroPlanningWizard({
     } catch (saveError) {
       const code = saveError instanceof Error ? saveError.message : "";
       setError(
-        code.includes("FIXED_LIMIT")
-          ? "Zyklen mit Vorschlagsgrenzen würden entfallen. Entferne zuerst die Grenzen der betroffenen Zeiträume."
-          : code.includes("SEASON_OVERLAP")
-            ? "Die berechnete Saison überschneidet sich mit einer anderen Saison der Gruppe."
-            : code.includes("PLAN_CHANGED_SINCE_OPEN")
-              ? "Die Planung wurde zwischenzeitlich geändert. Bitte erneut öffnen."
-              : code.includes("MANUAL_CYCLE_CONFLICT")
-                ? "Manuelle Zyklen schützen die bisherigen Grenzen. Zuerst die manuelle Planung prüfen."
-                : code.includes("INVALID_EVENT")
-                  ? "Zeiträume und abweichende Wochen prüfen."
-                  : code.includes("INVALID_PERIODIZATION")
-                    ? "Die Eingaben ergeben keine gültige Saisonplanung."
-                    : "Die Saisonplanung konnte nicht gespeichert werden.",
+        code.includes("SEASON_OVERLAP")
+          ? "Die berechnete Saison überschneidet sich mit einer anderen Saison der Gruppe."
+          : code.includes("PLAN_CHANGED_SINCE_OPEN")
+            ? "Die Planung wurde zwischenzeitlich geändert. Bitte erneut öffnen."
+            : code.includes("MANUAL_CYCLE_CONFLICT")
+              ? "Manuelle Zyklen schützen die bisherigen Grenzen. Zuerst die manuelle Planung prüfen."
+              : code.includes("INVALID_EVENT")
+                ? "Zeiträume und abweichende Wochen prüfen."
+                : code.includes("INVALID_PERIODIZATION")
+                  ? "Die Eingaben ergeben keine gültige Saisonplanung."
+                  : "Die Saisonplanung konnte nicht gespeichert werden.",
       );
     } finally {
       setSaving(false);
@@ -372,7 +364,46 @@ export function MacroPlanningWizard({
               }}
             />
           </label>
-          <div className="space-y-1 text-sm">
+          <EventEditor
+            groupId={season.groupId}
+            events={events}
+            change={(rows) => {
+              setEvents(rows);
+              invalidatePreview();
+            }}
+          />
+          <div className="relative border-t border-ink/15 pt-4">
+            <div className="relative">
+              <h2 className="text-sm font-bold leading-8">Saisonprofil</h2>
+              <SeasonProfileHelp />
+            </div>
+            <div className="grid gap-3 text-sm sm:grid-cols-2">
+              {(["trainingStage", "distanceProfile"] as const).map((field) => (
+                <PickOne
+                  key={field}
+                  label={options[field].label}
+                  value={profile[field] ?? "none"}
+                  options={{
+                    none: "Offen",
+                    ...Object.fromEntries(
+                      Object.entries(options[field].values).map(([k, item]) => [
+                        k,
+                        item.label,
+                      ]),
+                    ),
+                  }}
+                  change={(v) => {
+                    setProfile((prev) => ({
+                      ...prev,
+                      [field]: v === "none" ? undefined : v,
+                    }));
+                    invalidatePreview();
+                  }}
+                />
+              ))}
+            </div>
+          </div>
+          <div className="grid gap-3 border-t border-ink/15 pt-4 text-sm sm:grid-cols-2">
             <PickOne
               label="Schulferien anzeigen"
               options={{ off: "Aus", ...holidayStates }}
@@ -394,12 +425,12 @@ export function MacroPlanningWizard({
               }}
             />
             {publicHolidayState && (
-              <p className="text-xs text-ink-soft">
+              <p className="col-span-full text-xs text-ink-soft">
                 Landesweite Feiertage · nur Anzeige.
               </p>
             )}
             {holidayState && (
-              <p className="text-xs text-ink-soft">
+              <p className="col-span-full text-xs text-ink-soft">
                 Nur Anzeige · keine Trainingsänderung.{" "}
                 <a
                   className="underline"
@@ -412,64 +443,6 @@ export function MacroPlanningWizard({
                 (ODbL) · ab Herbst 2030 lückenhaft.
               </p>
             )}
-          </div>
-          <EventEditor
-            groupId={season.groupId}
-            events={events}
-            change={(rows) => {
-              setEvents(rows);
-              invalidatePreview();
-            }}
-          />
-          <div className="relative">
-            <details
-              className="max-w-xl text-sm"
-              open={
-                profile.trainingStage !== undefined ||
-                profile.distanceProfile !== undefined
-              }
-            >
-              <summary className="mr-10 cursor-pointer font-bold">
-                Saisonprofil
-              </summary>
-              <div className="mt-2 grid gap-2 sm:grid-cols-2">
-                {(["trainingStage", "distanceProfile"] as const).map(
-                  (field) => (
-                    <div key={field} className="grid gap-1">
-                      {options[field].label}
-                      <Select
-                        value={profile[field] ?? "none"}
-                        onValueChange={(value) => {
-                          setProfile((previous) => ({
-                            ...previous,
-                            [field]: value === "none" ? undefined : value,
-                          }));
-                          invalidatePreview();
-                        }}
-                      >
-                        <SelectTrigger
-                          aria-label={options[field].label}
-                          className="w-full"
-                        >
-                          <SelectValue />
-                        </SelectTrigger>
-                        <SelectContent>
-                          <SelectItem value="none">Keine Angabe</SelectItem>
-                          {Object.entries(options[field].values).map(
-                            ([key, { label }]) => (
-                              <SelectItem key={key} value={key}>
-                                {label}
-                              </SelectItem>
-                            ),
-                          )}
-                        </SelectContent>
-                      </Select>
-                    </div>
-                  ),
-                )}
-              </div>
-            </details>
-            <SeasonProfileHelp />
           </div>
         </ContentPanel>
         <section

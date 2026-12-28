@@ -190,8 +190,6 @@ export function TrainingPlanning({
   function edit(node: PlanNode) {
     setDraft({
       nodeId: node.id,
-      maxMeters: node.maxMeters,
-      maxZone: node.maxZone,
       expectedUpdatedAt: node.updatedAt,
       parentId: node.parentId,
       kind: node.kind,

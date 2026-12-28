@@ -188,9 +188,9 @@ test("selective updates match manual sessions, protect history and reject stale 
     revision: 0,
     slots: slots.map((s) => ({
       ...s,
-      occupancy: "HIGH" as const,
+      objective: "Sprint" as const,
       location: "",
-      equipment: "Flossen",
+      lanes: 2,
     })),
   });
   const create = (date: string, time: string) =>
@@ -204,13 +204,13 @@ test("selective updates match manual sessions, protect history and reject stale 
   assert.equal(preview.rows.length, 2);
   assert.deepEqual(
     preview.rows[0].changes.map((c) => c.field),
-    ["occupancy", "equipment"],
+    ["objective", "lanes"],
   );
   const apply = (ids: (typeof id)[], revision = 1) =>
     coach.mutation(api.schedule.applyChanges, {
       groupId,
       revision: 1,
-      rows: ids.map((id) => ({ id, revision, fields: ["occupancy"] })),
+      rows: ids.map((id) => ({ id, revision, fields: ["objective"] })),
     });
   await assert.rejects(apply([past]), /CONFLICT/);
   await coach.mutation(savePlan, {
@@ -226,8 +226,8 @@ test("selective updates match manual sessions, protect history and reject stale 
   const row = result.sessions[1];
   assert.equal(row.plan, "Technik");
   assert.equal(row.location, "Halle");
-  assert.equal(row.occupancy, "HIGH");
-  assert.equal(row.equipment, undefined);
+  assert.equal(row.objective, "Sprint");
+  assert.equal(row.lanes, undefined);
 });
 test("custom range clips creation and selective changes to inclusive days", async () => {
   const { coach, groupId } = await trainingFixture();
@@ -249,7 +249,7 @@ test("custom range clips creation and selective changes to inclusive days", asyn
   await coach.mutation(saveTemplate, {
     groupId,
     revision: 1,
-    slots: template.map((slot) => ({ ...slot, equipment: "Brett" })),
+    slots: template.map((slot) => ({ ...slot, objective: "Technik" })),
   });
   const changes = await coach.query(api.schedule.previewChanges, {
     ...range,
@@ -269,5 +269,100 @@ test("custom range clips creation and selective changes to inclusive days", asyn
   await assert.rejects(
     coach.query(api.schedule.previewTemplate, { ...range, to: "2099-01-05" }),
     /INVALID_DATE/,
+  );
+});
+
+test("Stored normal weeks carry only schedule fields forward, leaving plans and archive untouched", async () => {
+  const { coach, t, groupId } = await trainingFixture();
+  const archive = await t.run(async (ctx) => {
+    const owner = await ctx.db.insert("users", {});
+    await ctx.db.patch(groupId, {
+      normalWeek: [
+        {
+          ...slots[0],
+          objective: "Schnelligkeit, Puppe",
+          equipment: "Brett",
+          occupancy: "HIGH",
+          preferredMeters: 200,
+          materials: [{ id: "fins" }],
+        },
+      ],
+      weekRevision: 1,
+    });
+    return ctx.db.insert("archivedSessions", {
+      owner,
+      externalId: "A",
+      json: "original",
+    });
+  });
+  await coach.mutation(applyTemplate, {
+    groupId,
+    monday,
+    count: 1,
+    revision: 1,
+  });
+  const [row] = (await coach.query(week, { groupId, monday })).sessions;
+  assert.equal(row.objective, "Schnelligkeit, Puppe");
+  for (const key of [
+    "materials",
+    "equipment",
+    "occupancy",
+    "preferredMeters",
+    "targets",
+  ])
+    assert.ok(!(key in row));
+  await coach.mutation(savePlan, {
+    groupId,
+    id: row._id,
+    revision: 1,
+    plan: "4 × 50 m mit Brett",
+  });
+  await coach.mutation(saveSession, {
+    groupId,
+    ...timing,
+    existing: { id: row._id, revision: 2 },
+    date: monday,
+    objective: "   ",
+  });
+  const [edited] = (await coach.query(week, { groupId, monday })).sessions;
+  assert.equal(edited.objective, undefined);
+  assert.equal(edited.plan, "4 × 50 m mit Brett");
+  assert.equal((await t.run((ctx) => ctx.db.get(archive)))?.json, "original");
+});
+test("The optional focus also works on land and sessions can diverge from their template", async () => {
+  const { coach, groupId } = await trainingFixture();
+  const slot = {
+    ...slots[0],
+    activity: "Athletik" as const,
+    objective: "  Stabilität  ",
+  };
+  await coach.mutation(saveTemplate, { groupId, revision: 0, slots: [slot] });
+  await coach.mutation(applyTemplate, {
+    groupId,
+    monday,
+    count: 1,
+    revision: 1,
+  });
+  const [row] = (await coach.query(week, { groupId, monday })).sessions;
+  assert.equal(row.objective, "Stabilität");
+  await coach.mutation(saveSession, {
+    groupId,
+    ...timing,
+    activity: "Athletik",
+    existing: { id: row._id, revision: 1 },
+    date: monday,
+    objective: "Mobilität",
+  });
+  const result = await coach.query(week, { groupId, monday });
+  assert.equal(result.sessions[0].objective, "Mobilität");
+  assert.equal(result.slots[0].objective, "Stabilität");
+  await assert.rejects(
+    coach.mutation(saveSession, {
+      groupId,
+      ...timing,
+      date: "2099-01-06",
+      objective: "x".repeat(121),
+    }),
+    /INVALID_SLOT/,
   );
 });

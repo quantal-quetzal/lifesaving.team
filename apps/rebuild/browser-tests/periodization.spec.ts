@@ -58,7 +58,6 @@ for (const width of [375, 768, 1440]) {
     await check("profile");
     await page.keyboard.press("Escape");
     await expect(help).toBeFocused();
-    await page.getByText("Saisonprofil", { exact: true }).click();
     await page.getByRole("combobox", { name: "Trainingsetappe" }).click();
     await page.getByRole("option", { name: "Aufbautraining" }).click();
     await check("setup");

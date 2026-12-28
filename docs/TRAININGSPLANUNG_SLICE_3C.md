@@ -1,5 +1,7 @@
 # Slice 3c · Persönliches Trainingsarchiv
 
+> Historischer Stand. Seit [TP-STREAMLINE-01](TP-STREAMLINE-01.md) sind Vorschläge und Archivimport außer Betrieb. Die früheren Quellpfade beziehen sich auf den Stand vor der Umstellung.
+
 Stand 27.12.2026 · Consumer und Proposer umgesetzt · [Vorschläge und Feedback](TRAININGSPLANUNG_VORSCHLAEGE_PLAN.md) · [Importvertrag](../apps/rebuild/src/features/training/archive/contract.ts)
 
 **Ziel** Eine Trainerin oder ein Trainer importiert eine gemischte Sammlung einmal und kann sie in allen eigenen Trainingsgruppen für Vorschläge nutzen. Der Import erzeugt weder Termine noch fiktive Durchführungen. Der Editor bleibt bei **Schreiben**, **Vorschlag**, **Neuer Vorschlag** und **Übernehmen**. Erst Speichern verändert den Termin.

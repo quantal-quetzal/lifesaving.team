@@ -283,7 +283,14 @@ export function TrainingGroupsPage({
               onPlanningWizardChange={onPlanningWizardChange}
             />
           )}
-          <details className="group">
+          <details
+            className="group"
+            key={"members-" + group.id}
+            open={
+              (group.memberIds.length === 0 && !week && !planningWizard) ||
+              undefined
+            }
+          >
             <summary className="cursor-pointer py-2 font-bold">
               Mitglieder ({group.memberIds.length})
             </summary>
@@ -482,9 +489,8 @@ export function TrainingGroupsPage({
           <AlertDialogHeader>
             <AlertDialogTitle>Trainingsgruppe löschen?</AlertDialogTitle>
             <AlertDialogDescription>
-              {deleteTarget?.name}. Die Mitgliederzuordnungen, die Normalwoche
-              und die persönlichen Bibliotheken aller Trainer werden gelöscht.
-              Athlet:innen bleiben erhalten.
+              {deleteTarget?.name}. Die Normalwoche und alle Gruppenzuordnungen
+              werden gelöscht. Athlet:innen bleiben erhalten.
             </AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>
@@ -558,7 +564,10 @@ function GroupDialog({
         if (!open && !saving) onClose();
       }}
     >
-      <DialogContent>
+      <DialogContent
+        className="max-h-[92dvh] overflow-y-auto"
+        aria-describedby={undefined}
+      >
         <DialogHeader>
           <DialogTitle>
             {group ? "Trainingsgruppe bearbeiten" : "Trainingsgruppe anlegen"}
@@ -579,8 +588,8 @@ function GroupDialog({
           </label>
           {people.some((p) => !p.archived) && (
             <fieldset>
-              <legend>Trainerteam</legend>
-              <div className="max-h-40 overflow-auto">
+              <legend className="text-sm font-bold">Trainerteam</legend>
+              <div className="mt-1 max-h-40 divide-y divide-ink/10 overflow-auto rounded-md border border-ink/15 px-3">
                 {people
                   .filter((p) => !p.archived)
                   .map((p) => (
@@ -596,6 +605,7 @@ function GroupDialog({
                               ? [...ids, p._id]
                               : ids.filter((id) => id !== p._id),
                           );
+                          if (checked && ids.length === 0) setLead(p._id);
                           if (!checked && lead === p._id) setLead(undefined);
                         }}
                       />
@@ -625,7 +635,7 @@ function GroupDialog({
             >
               Abbrechen
             </Button>
-            <Button type="submit" disabled={saving}>
+            <Button type="submit" disabled={saving || !name.trim()}>
               {saving ? "Speichern …" : group ? "Speichern" : "Anlegen"}
             </Button>
           </DialogFooter>

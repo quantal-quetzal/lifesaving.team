@@ -103,53 +103,6 @@ export function PlanningDialogs({
                 </label>
               )}
             </div>
-            {draft && (
-              <details>
-                <summary className="cursor-pointer text-sm font-bold">
-                  Grenzen je Trainingsvorschlag
-                  {draft.maxMeters || draft.maxZone ? " · aktiv" : ""}
-                </summary>
-                <div className="mt-3 grid grid-cols-2 gap-3 text-sm">
-                  <label>
-                    Max. Meter
-                    <Input
-                      type="number"
-                      step={0.5}
-                      min={0.5}
-                      max={1000000}
-                      placeholder="Offen"
-                      value={draft.maxMeters ?? ""}
-                      onChange={(e) =>
-                        onDraftChange({
-                          ...draft,
-                          maxMeters: e.target.value
-                            ? Number(e.target.value)
-                            : null,
-                        })
-                      }
-                    />
-                  </label>
-                  <label>
-                    Max. BZ
-                    <Input
-                      type="number"
-                      min={1}
-                      max={8}
-                      placeholder="Offen"
-                      value={draft.maxZone ?? ""}
-                      onChange={(e) =>
-                        onDraftChange({
-                          ...draft,
-                          maxZone: e.target.value
-                            ? Number(e.target.value)
-                            : null,
-                        })
-                      }
-                    />
-                  </label>
-                </div>
-              </details>
-            )}
             <DialogFooter>
               <Button
                 type="button"

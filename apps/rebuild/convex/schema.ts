@@ -1,6 +1,12 @@
 import { holidayState } from "./lib/holidayState";
-import { extraEvents } from "./lib/seasonEvents";
-import { timing, slot, venueFields, slotPreference } from "./lib/schedule";
+import { storedEvents as extraEvents } from "./lib/seasonEvents";
+import {
+  storedTiming as timing,
+  storedSlot as slot,
+  inventory,
+  venueFields,
+  slotPreference,
+} from "./lib/schedule";
 import { seasonOptions } from "./lib/seasonOptions";
 import { defineSchema, defineTable } from "convex/server";
 import { v } from "convex/values";
@@ -175,6 +181,7 @@ export default defineSchema({
   trainingVenues: defineTable({
     organizationId: v.id("organizations"),
     ...venueFields,
+    inventory,
     revision: v.number(),
     archived: v.optional(v.boolean()),
   }).index("by_org", ["organizationId"]),

@@ -12,8 +12,11 @@ import {
 import type { Doc, Id } from "./_generated/dataModel";
 import { extraEvents } from "./lib/seasonEvents";
 import { verifyTrainer, verifyResources } from "./lib/verifyResources";
-import { organizationMaterials, verifyIds, stockIds } from "./lib/materials";
-import { validTiming, overlaps } from "../src/features/training/weekModel";
+import {
+  validTiming,
+  overlaps,
+  cleanSlot,
+} from "../src/features/training/weekModel";
 import {
   validEvent,
   chronological,
@@ -155,8 +158,6 @@ export const listPlanNodes = query({
       .collect();
     return nodes.map((node) => ({
       id: node._id,
-      maxMeters: node.maxMeters,
-      maxZone: node.maxZone,
       groupId: node.groupId,
       parentId: node.parentId,
       kind: node.kind,
@@ -187,7 +188,10 @@ export const listPlanNodes = query({
         ? {
             trainingStage: node.trainingStage,
             distanceProfile: node.distanceProfile,
-            events: node.events,
+            events: node.events?.map((e) => ({
+              ...e,
+              week: e.week?.map(cleanSlot),
+            })),
             holidayState: node.holidayState,
             publicHolidayState: node.publicHolidayState,
             highlights: (node.highlights ?? []).map((highlight) => ({
@@ -211,8 +215,6 @@ export const listPlanNodes = query({
 
 export const savePlanNode = mutation({
   args: {
-    maxMeters: v.optional(v.union(v.number(), v.null())),
-    maxZone: v.optional(v.union(v.number(), v.null())),
     groupId: v.id("trainingGroups"),
     nodeId: v.optional(v.id("trainingPlans")),
     expectedUpdatedAt: v.optional(v.number()),
@@ -239,25 +241,6 @@ export const savePlanNode = mutation({
     )
       planError("MICRO_MUST_BE_ISO_WEEK");
 
-    if (
-      (input.maxMeters != null &&
-        (!Number.isSafeInteger(input.maxMeters * 2) ||
-          input.maxMeters <= 0 ||
-          input.maxMeters > 1000000)) ||
-      (input.maxZone != null &&
-        (!Number.isInteger(input.maxZone) ||
-          input.maxZone < 1 ||
-          input.maxZone > 8))
-    )
-      planError("INVALID_PLAN_RANGE");
-    const limits = {
-      ...(input.maxMeters !== undefined
-        ? { maxMeters: input.maxMeters ?? undefined }
-        : {}),
-      ...(input.maxZone !== undefined
-        ? { maxZone: input.maxZone ?? undefined }
-        : {}),
-    };
     let existing;
     if (input.nodeId) {
       existing = await ctx.db.get(input.nodeId);
@@ -365,7 +348,6 @@ export const savePlanNode = mutation({
     const now = Date.now();
     if (input.nodeId) {
       await ctx.db.patch(input.nodeId, {
-        ...limits,
         origin:
           existing &&
           existing.startDate === input.startDate &&
@@ -381,7 +363,6 @@ export const savePlanNode = mutation({
       return input.nodeId;
     }
     return ctx.db.insert("trainingPlans", {
-      ...limits,
       organizationId: group.organizationId,
       groupId: input.groupId,
       parentId: input.parentId,
@@ -668,11 +649,6 @@ async function saveEvents(
   if (input.length > 180) planError("INVALID_EVENT");
   const group = await ctx.db.get(season.groupId);
   if (!group) planError("TRAINING_SEASON_NOT_FOUND");
-  const { catalog } = await organizationMaterials(
-    ctx,
-    group.organizationId,
-    group.hiddenMaterials,
-  );
   for (const event of input) {
     if (!validEvent(event) || event.title.length > 255)
       planError("INVALID_EVENT");
@@ -687,7 +663,6 @@ async function saveEvents(
       if (
         !s.id ||
         s.id.length > 64 ||
-        s.targets ||
         !Number.isInteger(s.weekday) ||
         s.weekday < 1 ||
         s.weekday > 7 ||
@@ -697,15 +672,6 @@ async function saveEvents(
           .some((other) => other.weekday === s.weekday && overlaps(other, s))
       )
         planError("INVALID_EVENT");
-      verifyIds(
-        stockIds(s.materials),
-        catalog.available,
-        stockIds(
-          season.events
-            ?.flatMap((e) => e.week ?? [])
-            .find((old) => old.id === s.id)?.materials,
-        ),
-      );
       await verifyResources(
         ctx,
         group,
@@ -751,8 +717,6 @@ export const clearSeasonPeriodization = mutation({
   args: { ...planRevision, events: extraEvents },
   handler: async (ctx, input) => {
     const { season, descendants } = await loadSeasonForUpdate(ctx, input);
-    if (descendants.some((n) => n.maxZone || n.maxMeters))
-      planError("FIXED_LIMIT");
     for (const node of descendants)
       await ctx.db.delete("trainingPlans", node._id);
     await ctx.db.patch("trainingPlans", season._id, {
@@ -937,7 +901,6 @@ export const saveSeasonPeriodization = mutation({
     }
     for (const node of descendants)
       if (!retained.has(node._id)) {
-        if (node.maxZone || node.maxMeters) planError("FIXED_LIMIT");
         await ctx.db.delete("trainingPlans", node._id);
       }
     return { macroCount, mesoCount, microCount, seasonEnd: generated.data.end };

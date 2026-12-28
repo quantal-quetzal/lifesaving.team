@@ -44,12 +44,8 @@ export type PlanNode = Pick<
   events?: AdditionalEvent[];
   holidayState?: HolidayState;
   publicHolidayState?: HolidayState;
-  maxMeters?: number;
-  maxZone?: number;
 };
 export type PlanDraft = {
-  maxMeters?: number | null;
-  maxZone?: number | null;
   nodeId?: Id<"trainingPlans">;
   expectedUpdatedAt?: number;
   parentId: Id<"trainingPlans"> | null;

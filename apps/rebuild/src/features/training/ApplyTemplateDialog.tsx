@@ -245,7 +245,6 @@ export function ApplyTemplateDialog({
                   <p role="alert">Normalwoche geändert. Bitte erneut öffnen.</p>
                 ) : (
                   <TemplateChanges
-                    names={context?.catalog.all}
                     venues={context?.venues ?? []}
                     rows={differences.rows}
                     selected={selected}

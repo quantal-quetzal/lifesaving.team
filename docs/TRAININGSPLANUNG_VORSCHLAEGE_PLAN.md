@@ -1,5 +1,7 @@
 # Trainingsvorschläge und Feedback · Umsetzung im Rebuild
 
+> Historischer Stand. Seit [TP-STREAMLINE-01](TP-STREAMLINE-01.md) sind Vorschläge und Archivimport außer Betrieb. Die früheren Quellpfade beziehen sich auf den Stand vor der Umstellung.
+
 ## Ausgangslage und Grenze
 
 Der ursprüngliche Editor in `src/client/coach` zerlegt Text mit `markdown.ts`, `series.ts` und `interpretation.ts` in Lesarten, Strecken, Pausen und Abgänge. Der Rebuild nutzt diesen lokalen Interpreter direkt für Vorschau, Lesen und die Gegenprüfung generierter Entwürfe. Der strukturierte Import bleibt getrennt. Aus Freitext werden keine Lernsignale erzeugt.

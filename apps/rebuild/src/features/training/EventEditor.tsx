@@ -62,8 +62,6 @@ function SpecialWeek({
         <SessionDialog
           trainers={context.trainers}
           template
-          special
-          catalog={context.catalog}
           venues={context.venues}
           initial={
             editing === "new"
