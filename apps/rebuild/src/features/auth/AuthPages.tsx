@@ -29,10 +29,21 @@ function finishLogin() {
 }
 
 type Mode = "link" | "password" | "reset";
+const mailApi = !import.meta.env.DEV
+  ? api.auth
+  : window.location.hostname === "localhost"
+    ? {
+        sendEmailMagicLink: api.auth.sendLocalMagicLink,
+        startPasswordRecovery: api.auth.startLocalRecovery,
+      }
+    : {
+        sendEmailMagicLink: api.auth.sendLanMagicLink,
+        startPasswordRecovery: api.auth.startLanRecovery,
+      };
 export function SignInPage() {
   const [mode, setMode] = useState<Mode>("link");
   const login = useSignInWithEmailPassword(api.auth);
-  const reset = useStartPasswordRecovery(api.auth);
+  const reset = useStartPasswordRecovery(mailApi);
   function switchMode(next: Mode) {
     setError(null);
     setSentTo(null);
@@ -42,7 +53,7 @@ export function SignInPage() {
   const [email, setEmail] = useState("");
   const [sentTo, setSentTo] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
-  const { sendMagicLink, pending: sending } = useSendEmailMagicLink(api.auth);
+  const { sendMagicLink, pending: sending } = useSendEmailMagicLink(mailApi);
   const pending = sending || login.pending || reset.pending;
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();

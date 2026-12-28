@@ -11,6 +11,7 @@ export default defineConfig({
     tailwindcss(),
   ],
   resolve: {
+    dedupe: ["markdown-it"],
     alias: {
       "@": fileURLToPath(new URL("./src", import.meta.url)),
     },

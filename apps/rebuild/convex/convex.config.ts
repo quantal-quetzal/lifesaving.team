@@ -15,6 +15,7 @@ const app = defineApp({
     EMAIL_SERVER_USER: v.optional(v.string()),
     EMAIL_SERVER_PASSWORD: v.optional(v.string()),
     SITE_URL: v.optional(v.string()),
+    LAN_SITE_URL: v.optional(v.string()),
   },
 });
 
