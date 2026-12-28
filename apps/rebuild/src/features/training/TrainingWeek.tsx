@@ -55,7 +55,7 @@ const defaults: Timing = {
 type Action =
   | { kind: "edit" | "copy"; row?: Row }
   | { kind: "delete"; row: Row }
-  | { kind: "apply" | "clear" };
+  | { kind: "apply"; update?: boolean };
 export function TrainingWeek({
   groupId,
   monday,
@@ -137,8 +137,7 @@ export function TrainingWeek({
     if (!dialog || busy) return;
     setBusy(true);
     try {
-      if (dialog.kind === "clear") await saveSlots([]);
-      else if (item) {
+      if (item) {
         if (isSession(item))
           await remove({ groupId, id: item._id, revision: item.revision });
         else await saveSlots(dialog.slots.filter((s) => s.id !== item.id));
@@ -151,15 +150,10 @@ export function TrainingWeek({
     }
   }
   const total = rows.reduce((sum, row) => sum + row.minutes, 0);
-  const confirmTitle =
-    dialog?.kind === "clear"
-      ? "Normalwoche leeren?"
-      : template
-        ? "Zeitfenster löschen?"
-        : "Training löschen?";
+  const confirmTitle = template ? "Zeitfenster löschen?" : "Training löschen?";
   const applyButton = (
-    <Button size="sm" variant="outline" onClick={() => open({ kind: "apply" })}>
-      Normalwoche anwenden
+    <Button size="sm" onClick={() => open({ kind: "apply" })}>
+      {template ? "Termine anlegen" : "Normalwoche übernehmen"}
     </Button>
   );
   return (
@@ -234,38 +228,42 @@ export function TrainingWeek({
         id="week"
         title={template ? "Normalwoche" : isoWeekLabel(monday)}
         actions={
-          <>
-            {template && rows.length > 0 && (
-              <RowActionsMenu label="Aktionen für Normalwoche">
-                <DropdownMenuItem
-                  variant="destructive"
-                  onSelect={() => open({ kind: "clear" })}
-                >
-                  <Trash2 />
-                  Normalwoche leeren
-                </DropdownMenuItem>
-              </RowActionsMenu>
-            )}
-            <Button size="sm" onClick={() => open({ kind: "edit" })}>
+          (!template || !!rows.length) && (
+            <Button
+              size="sm"
+              variant={template ? "outline" : "default"}
+              onClick={() => open({ kind: "edit" })}
+            >
               <Plus aria-hidden />
               {template ? "Zeitfenster" : "Training"}
             </Button>
-          </>
+          )
         }
       >
+        {template && (
+          <p className="text-sm text-ink-soft">
+            {rows.length
+              ? "Die Vorlage gilt für die ganze Gruppe. Änderungen lassen bestehende Termine unverändert."
+              : "In der Normalwoche legst du fest, wann die Gruppe regelmäßig trainiert. Danach wählst du, für welche Wochen Termine entstehen."}
+          </p>
+        )}
         <ContentPanel padded={false}>
-          <div className="flex flex-wrap justify-between gap-1 border-b border-ink/15 bg-paper/60 px-4 py-3 text-sm font-bold">
-            <span>
-              {template
-                ? "Wöchentlich"
-                : dateLabel(monday) + " – " + dateLabel(offsetDate(monday, 6))}
-            </span>
-            <span>
-              {rows.length === 1 ? "1 Einheit" : rows.length + " Einheiten"} ·{" "}
-              {Math.floor(total / 60)}:{String(total % 60).padStart(2, "0")}{" "}
-              Std.
-            </span>
-          </div>
+          {(!template || !!rows.length) && (
+            <div className="flex flex-wrap justify-between gap-1 border-b border-ink/15 bg-paper/60 px-4 py-3 text-sm font-bold">
+              <span>
+                {template
+                  ? "Wöchentlich"
+                  : dateLabel(monday) +
+                    " – " +
+                    dateLabel(offsetDate(monday, 6))}
+              </span>
+              <span>
+                {rows.length === 1 ? "1 Einheit" : rows.length + " Einheiten"} ·{" "}
+                {Math.floor(total / 60)}:{String(total % 60).padStart(2, "0")}{" "}
+                Std.
+              </span>
+            </div>
+          )}
           {!template && (
             <>
               <EventList events={data.events} />
@@ -274,26 +272,34 @@ export function TrainingWeek({
           )}
           {rows.length === 0 && (
             <div className="space-y-3 p-5 text-sm text-ink-soft">
-              <p>
-                {template
-                  ? "Noch keine regelmäßigen Zeiten."
-                  : data.protectedWeek
-                    ? "Diese Woche bleibt bei der Übernahme frei."
-                    : "Noch keine Trainings geplant."}
-              </p>
-              {!template &&
-                (data.slots.length ||
-                data.events.some((e) => e.week?.length) ? (
-                  !data.protectedWeek && monday >= current && applyButton
-                ) : (
-                  <Button
-                    size="sm"
-                    variant="outline"
-                    onClick={() => change(monday, true)}
-                  >
-                    Normalwoche einrichten
-                  </Button>
-                ))}
+              {template ? (
+                <Button size="sm" onClick={() => open({ kind: "edit" })}>
+                  <Plus aria-hidden />
+                  Erstes Zeitfenster
+                </Button>
+              ) : (
+                <>
+                  <p>
+                    {data.protectedWeek
+                      ? "Diese Woche bleibt bei der Übernahme frei."
+                      : "Noch keine Trainings geplant."}
+                  </p>
+                  {!data.protectedWeek &&
+                    monday >= current &&
+                    (data.slots.length ||
+                    data.events.some((e) => e.week?.length) ? (
+                      applyButton
+                    ) : (
+                      <Button
+                        size="sm"
+                        variant="outline"
+                        onClick={() => change(monday, true)}
+                      >
+                        Normalwoche einrichten
+                      </Button>
+                    ))}
+                </>
+              )}
             </div>
           )}
           <ul className="divide-y divide-ink/15">
@@ -348,15 +354,27 @@ export function TrainingWeek({
                     </div>
                   </div>
                   <div className="col-start-2 row-start-1 ml-auto flex items-center gap-1 sm:col-start-3">
+                    {template && (
+                      <Button
+                        size="icon-sm"
+                        variant="ghost"
+                        aria-label={day + " " + row.time + " bearbeiten"}
+                        onClick={() => open({ kind: "edit", row })}
+                      >
+                        <Pencil aria-hidden />
+                      </Button>
+                    )}
                     <RowActionsMenu
                       label={"Aktionen für " + day + " " + row.time}
                     >
-                      <DropdownMenuItem
-                        onSelect={() => open({ kind: "edit", row })}
-                      >
-                        <Pencil />
-                        Bearbeiten
-                      </DropdownMenuItem>
+                      {!template && (
+                        <DropdownMenuItem
+                          onSelect={() => open({ kind: "edit", row })}
+                        >
+                          <Pencil />
+                          Bearbeiten
+                        </DropdownMenuItem>
+                      )}
                       <DropdownMenuItem
                         onSelect={() => open({ kind: "copy", row })}
                       >
@@ -392,16 +410,34 @@ export function TrainingWeek({
           </ul>
         </ContentPanel>
       </PageSection>
-      {rows.length > 0 &&
-        (data.slots.length > 0 || data.events.some((e) => e.week?.length)) &&
-        (template || monday >= current) && (
-          <div className="flex justify-end">{applyButton}</div>
-        )}
+      {template && rows.length > 0 && (
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <Button
+            size="sm"
+            variant="ghost"
+            onClick={() => open({ kind: "apply", update: true })}
+          >
+            Termine aktualisieren
+          </Button>
+          {applyButton}
+        </div>
+      )}
       {dialog && (dialog.kind === "edit" || dialog.kind === "copy") && (
         <SessionDialog
           trainers={context.trainers}
           venues={context.venues}
           template={template}
+          templateSlots={
+            template
+              ? dialog.slots.filter(
+                  (s) =>
+                    dialog.kind !== "edit" ||
+                    !item ||
+                    isSession(item) ||
+                    item.id !== s.id,
+                )
+              : undefined
+          }
           initial={{
             activity: item?.activity ?? defaults.activity,
             location: item?.location ?? defaults.location,
@@ -416,15 +452,19 @@ export function TrainingWeek({
           }}
           editing={!!item && dialog.kind === "edit"}
           close={close}
-          save={async ({ day, ...timing }) => {
+          save={async ({ day, ...timing }, days) => {
             if (template) {
-              const id =
+              const edited =
                 item && !isSession(item) && dialog.kind === "edit"
                   ? item.id
-                  : nanoid();
+                  : undefined;
               await saveSlots([
-                ...dialog.slots.filter((s) => s.id !== id),
-                { ...timing, id, weekday: Number(day) },
+                ...dialog.slots.filter((s) => s.id !== edited),
+                ...days.map((weekday) => ({
+                  ...timing,
+                  id: edited ?? nanoid(),
+                  weekday,
+                })),
               ]);
             } else {
               const existing =
@@ -441,7 +481,9 @@ export function TrainingWeek({
         <ApplyTemplateDialog
           groupId={groupId}
           monday={monday < current ? current : monday}
-          initialUpdate={!template && data.sessions.length > 0}
+          update={dialog.update ?? false}
+          singleWeek={!template}
+          slots={dialog.slots}
           revision={dialog.revision}
           close={close}
           done={(start) => {
@@ -464,7 +506,7 @@ export function TrainingWeek({
               <AlertDialogHeader>
                 <AlertDialogTitle>{confirmTitle}</AlertDialogTitle>
                 <AlertDialogDescription>
-                  {dialog.kind === "clear" || template
+                  {template
                     ? "Bestehende Trainingstermine bleiben erhalten."
                     : "Der Termin und sein Trainingsplan werden gelöscht."}
                 </AlertDialogDescription>

@@ -19,6 +19,8 @@ import {
   scheduleError,
   validTiming,
   type Timing,
+  type Slot,
+  overlaps,
 } from "./weekModel";
 
 type Draft = Timing & { day: string };
@@ -28,6 +30,7 @@ export function SessionDialog({
   venues,
   template,
   editing,
+  templateSlots,
   close,
   save,
 }: {
@@ -36,11 +39,18 @@ export function SessionDialog({
   venues: Venue[];
   template: boolean;
   editing: boolean;
+  templateSlots?: Slot[];
   close: () => void;
-  save: (value: Draft) => Promise<void>;
+  save: (value: Draft, days: number[]) => Promise<void>;
 }) {
+  const [days, selectDays] = useState<number[]>([]);
   const [draft, set] = useState(initial);
 
+  const multiple = !!templateSlots && !editing;
+  const chosen = multiple ? days : template ? [Number(draft.day)] : [];
+  const conflict = templateSlots?.find(
+    (s) => chosen.includes(s.weekday) && overlaps(draft, s),
+  );
   const venue = venues.find((v) => v._id === draft.venueId);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
@@ -65,14 +75,18 @@ export function SessionDialog({
           className="grid gap-4 text-sm font-bold"
           onSubmit={async (e) => {
             e.preventDefault();
+            if (busy || conflict || (multiple && !days.length)) return;
             setBusy(true);
             try {
-              await save({
-                ...scheduleFields(draft),
-                day: draft.day,
-                objective: draft.objective?.trim() || undefined,
-                location: draft.venueId ? "" : draft.location.trim(),
-              });
+              await save(
+                {
+                  ...scheduleFields(draft),
+                  day: draft.day,
+                  objective: draft.objective?.trim() || undefined,
+                  location: draft.venueId ? "" : draft.location.trim(),
+                },
+                chosen,
+              );
               close();
             } catch (err) {
               setError(scheduleError(err));
@@ -82,7 +96,40 @@ export function SessionDialog({
         >
           <fieldset className="grid gap-3 min-w-0">
             <legend className="sr-only">Termin</legend>
-            {template ? (
+            {multiple ? (
+              <fieldset className="min-w-0">
+                <legend className="mb-1">An welchen Tagen?</legend>
+                <div className="grid grid-cols-7 gap-1">
+                  {weekdays.map((name, index) => {
+                    const day = index + 1;
+                    const active = days.includes(day);
+                    return (
+                      <Button
+                        key={name}
+                        type="button"
+                        className="min-w-0 px-0 h-10"
+                        variant={active ? "default" : "outline"}
+                        aria-label={name}
+                        aria-pressed={active}
+                        onClick={() => {
+                          setError("");
+                          selectDays(
+                            active
+                              ? days.filter((d) => d !== day)
+                              : [...days, day].sort((a, b) => a - b),
+                          );
+                        }}
+                      >
+                        {name.slice(0, 2)}
+                      </Button>
+                    );
+                  })}
+                </div>
+                <p className="mt-1 text-xs font-normal text-ink-soft">
+                  Gleiche Uhrzeit? Mehrere Tage zusammen auswählen.
+                </p>
+              </fieldset>
+            ) : template ? (
               <PickOne
                 label="Wochentag"
                 value={draft.day}
@@ -228,7 +275,14 @@ export function SessionDialog({
           {!validTiming(draft) && draft.minutes > 0 && (
             <p role="alert">Das Training muss am selben Tag enden.</p>
           )}
-          {error && <p role="alert">{error}</p>}
+          {conflict ? (
+            <p role="alert" className="text-destructive">
+              {weekdays[conflict.weekday - 1]} um {conflict.time} Uhr ist
+              bereits Training.
+            </p>
+          ) : (
+            error && <p role="alert">{error}</p>
+          )}
           <DialogFooter className="grid grid-cols-2 gap-2 sm:flex">
             <Button
               type="button"
@@ -238,7 +292,18 @@ export function SessionDialog({
             >
               Abbrechen
             </Button>
-            <Button disabled={busy || !validTiming(draft)}>Speichern</Button>
+            <Button
+              disabled={
+                busy ||
+                !!conflict ||
+                !validTiming(draft) ||
+                (multiple && !days.length)
+              }
+            >
+              {multiple && days.length > 1
+                ? days.length + " Zeiten speichern"
+                : "Speichern"}
+            </Button>
           </DialogFooter>
         </form>
       </DialogContent>

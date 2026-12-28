@@ -270,8 +270,6 @@ export function TrainingGroupsPage({
             />
           ) : (
             <TrainingPlanning
-              hasNormalWeek={group.hasNormalWeek}
-              onOpenTemplate={(date) => onWeekChange(group.id, date, true)}
               onOpenWeek={(date) => onWeekChange(group.id, date, false)}
               groupId={group.id}
               filterYear={year}

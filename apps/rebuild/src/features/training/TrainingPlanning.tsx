@@ -1,6 +1,5 @@
 import { PickOne } from "./ResourceFields";
 import { SeasonPrint } from "./SeasonPrint";
-import { ApplyTemplateDialog } from "./ApplyTemplateDialog";
 import { berlinNow } from "./weekModel";
 import { RowActionsMenu } from "@/components/layout/row-actions-menu";
 import { DropdownMenuItem } from "@/components/ui/dropdown-menu";
@@ -61,8 +60,6 @@ export function TrainingPlanning({
   groupName,
   selectedPlanId,
   onOpenWeek,
-  onOpenTemplate,
-  hasNormalWeek,
   onSelectionChange,
   planningWizard,
   onPlanningWizardChange,
@@ -71,8 +68,6 @@ export function TrainingPlanning({
   filterYear: number;
   groupName: string;
   selectedPlanId: string | undefined;
-  hasNormalWeek?: boolean;
-  onOpenTemplate?: (date: string) => void;
   onOpenWeek?: (date: string) => void;
   onSelectionChange: (planId: string | undefined, year?: number) => void;
   planningWizard: "periodization" | undefined;
@@ -86,15 +81,7 @@ export function TrainingPlanning({
   const nodes = useQuery(api.training.listPlanNodes, {
     groupId: groupId as Id<"trainingGroups">,
   });
-  const [target, setTarget] = useState<PlanNode | null>(null);
   const [today] = useState(() => berlinNow(Date.now()).date);
-  const monday = weekMonday(
-    target && target.startDate > today ? target.startDate : today,
-  );
-  const week = useQuery(
-    api.schedule.week,
-    target ? { groupId: groupId as Id<"trainingGroups">, monday } : "skip",
-  );
   const [exporting, setExporting] = useState(false);
   const savePlanNode = useMutation(api.training.savePlanNode);
   const deletePlanNode = useMutation(api.training.deletePlanNode);
@@ -235,19 +222,6 @@ export function TrainingPlanning({
             }}
           >
             {exporting ? "PDF wird erstellt …" : "Saison als PDF"}
-          </DropdownMenuItem>
-        )}
-        {node.endDate >= today && onOpenWeek && (
-          <DropdownMenuItem
-            onSelect={() =>
-              hasNormalWeek
-                ? setTarget(node)
-                : onOpenTemplate?.(
-                    weekMonday(node.startDate > today ? node.startDate : today),
-                  )
-            }
-          >
-            {hasNormalWeek ? "Normalwoche anwenden" : "Normalwoche einrichten"}
           </DropdownMenuItem>
         )}
         <DropdownMenuItem
@@ -503,19 +477,6 @@ export function TrainingPlanning({
       )}
       {season && (
         <SeasonPrint groupName={groupName} season={season} nodes={ordered} />
-      )}
-      {target && week && (
-        <ApplyTemplateDialog
-          groupId={groupId as Id<"trainingGroups">}
-          monday={monday}
-          phase={target.kind === "MICRO" ? undefined : target.id}
-          revision={week.revision}
-          close={() => setTarget(null)}
-          done={(start) => {
-            setTarget(null);
-            onOpenWeek?.(start);
-          }}
-        />
       )}
       <PlanningDialogs
         draft={draft}

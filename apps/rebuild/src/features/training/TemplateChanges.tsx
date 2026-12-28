@@ -14,9 +14,9 @@ function display(
   value: TransferRow["changes"][number]["value"],
   venues: Venue[],
 ) {
-  if (field === "venueId")
-    return venues.find((v) => v._id === value)?.name ?? "–";
   if (value === "") return "–";
+  if (field === "venueId" || field === "location")
+    return venues.find((v) => v._id === value)?.name ?? value;
   if (field === "lanes") return String(value);
   return typeof value === "number" ? value + " m" : value;
 }
@@ -62,17 +62,22 @@ export function TemplateChanges({
         if (!items.length) return null;
         return (
           <fieldset key={field}>
-            <label className="flex items-center gap-2 font-bold py-1">
-              {check(items.map((i) => i.id))}
-              {transferable[field]} ({items.length})
-            </label>
+            {items.length > 1 && (
+              <label className="flex items-center gap-2 font-bold py-1">
+                {check(items.map((i) => i.id))}
+                {transferable[field]} ({items.length})
+              </label>
+            )}
             {items.map(({ row, change, id }) => (
               <label
                 key={id}
-                className="flex gap-2 items-center py-1 pl-4 [overflow-wrap:anywhere]"
+                className="flex gap-2 items-center py-1 [overflow-wrap:anywhere]"
               >
                 {check([id])}
                 <span>
+                  {items.length === 1 && (
+                    <strong className="block">{transferable[field]}</strong>
+                  )}{" "}
                   {dateLabel(row.date)} · {row.time} ·{" "}
                   {display(field, change.previous, venues)} →{" "}
                   <strong>{display(field, change.value, venues)}</strong>

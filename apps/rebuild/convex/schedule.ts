@@ -246,14 +246,7 @@ async function batch(
   for (let i = 0; i < count; i++) {
     const start = offsetDate(monday, i * 7);
     validateMonday(start);
-    const actual = calendar.events.length
-      ? Array.from({ length: 7 }, (_, i) =>
-          forDate(calendar, offsetDate(start, i)).filter(
-            (s) => s.weekday === i + 1,
-          ),
-        ).flat()
-      : slots;
-    const rows = candidates(actual, start, now).filter(
+    const rows = candidates(slots, start, now, calendar.events).filter(
       (row) => row.date >= from && row.date <= to,
     );
 

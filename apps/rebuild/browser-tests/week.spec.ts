@@ -77,7 +77,11 @@ for (const width of [375, 768, 1440])
       await button("Training").click();
       await page.getByLabel("Woche wählen").fill("2099-01-05");
       await button("Normalwoche").click();
-      await button("Zeitfenster").click();
+      await button("Erstes Zeitfenster").click();
+      await button("Montag").press("Space");
+      await button("Mittwoch").click();
+      await expect(button("2 Zeiten speichern")).toBeEnabled();
+      await button("Mittwoch").click();
 
       await choose("Trainingsleitung", "Kim Seidel");
       await choose("Trainingsstätte", "Stadtbad");
@@ -91,9 +95,9 @@ for (const width of [375, 768, 1440])
       ).toBeVisible();
       await expect(page.getByText("Technik")).toBeVisible();
       await check("normal");
-      await button("Normalwoche anwenden").click();
-      await page.getByRole("combobox", { name: "Zeitraum" }).click();
-      await page.getByRole("option", { name: "Eigener Zeitraum" }).click();
+      await button("Termine anlegen").click();
+      await button("4 Wochen").click();
+      await expect(page.getByText("4 neue Termine")).toBeVisible();
       await page.getByLabel("Bis", { exact: true }).fill("2099-01-18");
       await expect(page.getByText("2 neue Termine")).toBeVisible();
       await check("apply");
@@ -188,8 +192,12 @@ for (const width of [375, 768, 1440])
       await page.reload();
       await button("Training").click();
       await page.getByLabel("Woche wählen").fill("2099-01-05");
-      await button("Normalwoche anwenden").click();
-      await page.getByRole("checkbox", { name: "Schwerpunkt (1)" }).click();
+      await button("Normalwoche").click();
+      await button("Termine aktualisieren").click();
+      await expect(
+        page.getByRole("checkbox", { name: /Stadtbad → Freibad/ }),
+      ).toBeVisible();
+      await page.getByRole("checkbox", { name: /^Schwerpunkt/ }).click();
       await check("changes");
       await button("1 Termin ändern").click();
       await expect(page.getByRole("alertdialog")).toHaveCount(0);
@@ -217,27 +225,33 @@ for (const width of [375, 768, 1440])
       ).toBeVisible();
       await button("Nächste Woche").click();
       await expect(button("Plan schreiben")).toBeVisible();
+      await button("Normalwoche").click();
+      await button("Zeitfenster").click();
+      await button("Montag").click();
+      await expect(page.getByRole("alert")).toContainText("Montag um 18:00");
+      await expect(button("Speichern")).toBeDisabled();
+      await button("Montag").click();
+      await button("Dienstag").click();
+      await button("Freitag").click();
+      await button("2 Zeiten speichern").click();
+      await expect(
+        page.getByText("3 Einheiten", { exact: false }),
+      ).toBeVisible();
+      await button("Termine anlegen").click();
+      await button("4 Wochen").click();
+      await expect(page.getByText("9 neue Termine")).toBeVisible();
+      await button("Abbrechen").click();
+      await button("Training").click();
+      await button("Nächste Woche").click();
+      await button("Normalwoche übernehmen").click();
+      await expect(page.getByText("Dienstag · 18:00")).toBeVisible();
+      await check("quick");
+      await button("3 Termine anlegen").click();
+      await expect(button("Plan schreiben")).toHaveCount(3);
       await button("Saison").click();
-      for (const [menu, label] of [
-        ["Saison 2027", "Saison 2027"],
-        ["Makrozyklus 1", "Makrozyklus 1"],
-        ["GZ1", "Meso · GZ1"],
-      ]) {
-        if (menu === "Makrozyklus 1")
-          await page.getByRole("button", { name: /^Makro 1/ }).click();
-        if (menu === "GZ1")
-          await page.getByRole("button", { name: /GZ1 · Grundlagen/ }).click();
-        await button("Aktionen für " + menu)
-          .first()
-          .click();
-        await page
-          .getByRole("menuitem", { name: "Normalwoche anwenden" })
-          .click();
-        await expect(
-          page.getByRole("combobox", { name: "Zeitraum" }),
-        ).toContainText(label);
-        if (menu === "GZ1") await check("meso");
-        await button("Abbrechen").click();
-      }
+      await button("Aktionen für Saison 2027").first().click();
+      await expect(
+        page.getByRole("menuitem", { name: /Normalwoche/ }),
+      ).toHaveCount(0);
     },
   );

@@ -1,3 +1,4 @@
+import { TemplateChanges } from "./TemplateChanges";
 import { EventList, EventNotices } from "./EventStrip";
 import { useState } from "react";
 import { useMutation, useQuery } from "convex/react";
@@ -15,94 +16,94 @@ import {
   AlertDialogAction,
 } from "@/components/ui/alert-dialog";
 import { Input } from "@/components/ui/input";
-import {
-  Select,
-  SelectTrigger,
-  SelectValue,
-  SelectItem,
-  SelectContent,
-} from "@/components/ui/select";
-import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
-import { TemplateChanges } from "./TemplateChanges";
+import { Button } from "@/components/ui/button";
 import { dateLabel, isoWeekLabel, plainDay, weekMonday } from "./planningDates";
-import { labelPlanNode } from "./planningModel";
+
 import {
   offsetDate,
   berlinNow,
   scheduleError,
   selectedChanges,
+  candidates,
+  weekdays,
+  type Slot,
 } from "./weekModel";
 
 export function ApplyTemplateDialog({
   groupId,
   monday,
-  initialUpdate = false,
-  phase,
+  update,
+  singleWeek,
+  slots,
   revision,
   close,
   done,
 }: {
   groupId: Id<"trainingGroups">;
   monday: string;
-  initialUpdate?: boolean;
-  phase?: string;
+  update: boolean;
+  singleWeek: boolean;
+  slots: Slot[];
   revision: number;
   close: () => void;
   done: (start: string) => void;
 }) {
-  const context = useQuery(api.schedule.context, { groupId });
-  const nodes = useQuery(api.training.listPlanNodes, { groupId }) ?? [];
-  const [today] = useState(() => berlinNow(Date.now()).date);
-  const [choice, setChoice] = useState(phase ?? "week");
-  const [custom, setCustom] = useState({
+  const context = useQuery(api.schedule.context, update ? { groupId } : "skip");
+  const [now] = useState(() => berlinNow(Date.now()));
+  const today = now.date;
+  const [range, setRange] = useState({
     from: monday,
     to: offsetDate(monday, 6),
   });
-  const options = [
-    {
-      id: "week",
-      title: isoWeekLabel(monday),
-      from: monday,
-      to: offsetDate(monday, 6),
-    },
-    ...nodes
-      .filter((n) => n.kind !== "MICRO" && n.endDate >= today)
-      .sort(
-        (a, b) =>
-          a.startDate.localeCompare(b.startDate) ||
-          b.endDate.localeCompare(a.endDate),
-      )
-      .map((n) => ({
-        id: n.id,
-        title:
-          (n.kind === "MESO" && n.mesocycleType ? "Meso · " : "") +
-          labelPlanNode(n, nodes),
-        from: n.startDate,
-        to: n.endDate,
-      })),
-  ];
-  const range =
-    choice === "custom" ? custom : options.find((o) => o.id === choice);
-  const from = range?.from ?? "",
-    to = range?.to ?? "";
-  const start = from ? weekMonday(from) : monday;
-  const count = to ? (plainDay(weekMonday(to)) - plainDay(start)) / 7 + 1 : 0;
+  const { from, to } = range;
+  const start = Number.isFinite(plainDay(from)) ? weekMonday(from) : monday;
+  const count = Number.isFinite(plainDay(to))
+    ? (plainDay(weekMonday(to)) - plainDay(start)) / 7 + 1
+    : 0;
   const validRange =
-    !!from &&
+    Number.isFinite(plainDay(from)) &&
     from <= to &&
     to >= today &&
+    count >= 1 &&
     count <= 104 &&
     to <= "2202-12-31" &&
     start >= "1899-01-01";
+  function choose(next: typeof range) {
+    setRange(next);
+    setSelected([]);
+    setError("");
+  }
+  const presets = [
+    {
+      label: isoWeekLabel(monday).split(" ·")[0],
+      from: monday,
+      to: offsetDate(monday, 6),
+    },
+    {
+      label: isoWeekLabel(offsetDate(monday, 7)).split(" ·")[0],
+      from: offsetDate(monday, 7),
+      to: offsetDate(monday, 13),
+    },
+    { label: "4 Wochen", from: monday, to: offsetDate(monday, 27) },
+  ];
   const args = { groupId, monday: start, count, from, to };
   const [selected, setSelected] = useState<string[]>([]);
-  const [update, setUpdate] = useState(initialUpdate);
+
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   const preview = useQuery(
     api.schedule.previewTemplate,
     validRange && !update ? args : "skip",
   );
+  const upcoming =
+    count === 1 && preview?.sessions
+      ? candidates(slots, start, now, preview.effects)
+          .filter((row) => row.date >= from && row.date <= to)
+          .sort(
+            (a, b) =>
+              a.date.localeCompare(b.date) || a.time.localeCompare(b.time),
+          )
+      : [];
   const differences = useQuery(
     api.schedule.previewChanges,
     validRange && update ? args : "skip",
@@ -114,8 +115,13 @@ export function ApplyTemplateDialog({
   async function confirm() {
     if (busy || !validRange || !total) return;
     setBusy(true);
+    let destination = start;
     try {
       if (update) {
+        const first = differences?.rows.find((r) =>
+          changes.some((c) => c.id === r.id),
+        );
+        if (first) destination = weekMonday(first.date);
         await applyChanges({
           groupId,
           revision,
@@ -131,15 +137,21 @@ export function ApplyTemplateDialog({
           ...args,
           revision,
         });
+        destination =
+          Array.from({ length: count }, (_, i) =>
+            offsetDate(start, i * 7),
+          ).find((day) => !preview?.skipped.includes(day)) ?? start;
+        if (!result.sessions) {
+          setError("Keine freien Wochen mehr. Bitte den Zeitraum prüfen.");
+          return;
+        }
         toast.success(
-          result.sessions +
-            " Termine angelegt · " +
-            result.skipped +
-            " Wochen übersprungen",
+          result.sessions === 1
+            ? "1 Termin angelegt"
+            : result.sessions + " Termine angelegt",
         );
       }
-
-      done(start < weekMonday(today) ? weekMonday(today) : start);
+      done(destination);
     } catch (err) {
       setError(scheduleError(err));
     } finally {
@@ -155,88 +167,81 @@ export function ApplyTemplateDialog({
     >
       <AlertDialogContent className="max-h-[92dvh] overflow-y-auto">
         <AlertDialogHeader>
-          <AlertDialogTitle>Normalwoche anwenden</AlertDialogTitle>
+          <AlertDialogTitle>
+            {update
+              ? "Termine aktualisieren"
+              : singleWeek
+                ? "Normalwoche übernehmen"
+                : "Termine aus Normalwoche"}
+          </AlertDialogTitle>
           <AlertDialogDescription>
             {update
-              ? "Nur ausgewählte Angaben ändern sich. Zeiten und Trainingspläne bleiben erhalten."
-              : "Nur freie Wochen werden befüllt. Vergangene Termine bleiben frei."}
+              ? "Wähle die Angaben aus der Vorlage. Uhrzeiten und Trainingspläne bleiben erhalten."
+              : "Nur künftige Termine in freien Wochen werden angelegt. Bereits geplante oder bewusst geleerte Wochen bleiben unverändert."}
           </AlertDialogDescription>
         </AlertDialogHeader>
         <div className="grid min-w-0 gap-3 text-sm">
-          <div className="grid min-w-0 gap-1">
-            <span className="font-bold">Zeitraum</span>
-            <Select
-              value={choice}
-              onValueChange={(v) => {
-                if (v === "custom" && range) setCustom({ from, to });
-                setChoice(v);
-                setSelected([]);
-                setError("");
-              }}
-            >
-              <SelectTrigger aria-label="Zeitraum" className="w-full">
-                <SelectValue />
-              </SelectTrigger>
-              <SelectContent>
-                {options.map((o) => (
-                  <SelectItem key={o.id} value={o.id}>
-                    {o.title}
-                    {o.id !== "week" && " · " + dateLabel(o.from)}
-                  </SelectItem>
-                ))}
-                <SelectItem value="custom">Eigener Zeitraum</SelectItem>
-              </SelectContent>
-            </Select>
-          </div>
-          {choice === "custom" && (
-            <div className="grid grid-cols-2 gap-2">
-              {(["from", "to"] as const).map((field) => (
-                <label key={field} className="grid min-w-0 gap-1 font-bold">
-                  {field === "from" ? "Von" : "Bis"}
-                  <Input
-                    type="date"
-                    min="1899-01-01"
-                    max="2202-12-31"
-                    value={custom[field]}
-                    onChange={(e) => {
-                      setCustom({ ...custom, [field]: e.target.value });
-                      setSelected([]);
-                    }}
-                  />
-                </label>
-              ))}
-            </div>
-          )}
-          {validRange ? (
-            <p>
-              {dateLabel(from)} – {dateLabel(to)} ·{" "}
-              {count === 1 ? "1 Woche" : count + " Wochen"}
-            </p>
+          {singleWeek ? (
+            <strong>
+              {dateLabel(from)} – {dateLabel(to)}
+            </strong>
           ) : (
+            <>
+              <div className="grid grid-cols-2 gap-2">
+                {(["from", "to"] as const).map((field) => (
+                  <label key={field} className="grid min-w-0 gap-1 font-bold">
+                    {field === "from" ? "Von" : "Bis"}
+                    <Input
+                      required
+                      type="date"
+                      min="1899-01-01"
+                      max="2202-12-31"
+                      value={range[field]}
+                      onChange={(e) => {
+                        const value = e.target.value;
+                        choose(
+                          field === "from" &&
+                            value > to &&
+                            Number.isFinite(plainDay(value))
+                            ? {
+                                from: value,
+                                to: offsetDate(weekMonday(value), 6),
+                              }
+                            : { ...range, [field]: value },
+                        );
+                      }}
+                    />
+                  </label>
+                ))}
+              </div>
+              <div className="grid grid-cols-3 gap-1">
+                {presets.map((p) => (
+                  <Button
+                    key={p.label}
+                    size="sm"
+                    variant="outline"
+                    aria-pressed={from === p.from && to === p.to}
+                    className="px-1 aria-pressed:bg-lime"
+                    onClick={() => choose({ from: p.from, to: p.to })}
+                  >
+                    {p.label}
+                  </Button>
+                ))}
+              </div>
+            </>
+          )}
+          {!validRange && (
             <p role="alert">
-              Zeitraum mit künftigem oder heutigem Ende und maximal 104 Wochen
-              wählen.
+              {from > to
+                ? "Das Ende liegt vor dem Beginn."
+                : to && to < today
+                  ? "Der Zeitraum liegt in der Vergangenheit."
+                  : "Bitte einen gültigen Zeitraum bis 104 Wochen wählen."}
             </p>
           )}
-          <RadioGroup
-            aria-label="Aktion"
-            value={update ? "update" : "create"}
-            onValueChange={(v) => {
-              setUpdate(v === "update");
-              setSelected([]);
-              setError("");
-            }}
-          >
-            <label className="flex items-center gap-2">
-              <RadioGroupItem value="create" />
-              Termine anlegen
-            </label>
-            <label className="flex items-center gap-2">
-              <RadioGroupItem value="update" />
-              Bestehende Termine ändern
-            </label>
-          </RadioGroup>
-
+          {validRange && !(update ? differences : preview) && (
+            <p role="status">Termine werden geprüft …</p>
+          )}
           {validRange && (
             <div aria-live="polite">
               {update &&
@@ -258,14 +263,46 @@ export function ApplyTemplateDialog({
                   <>
                     <EventList events={preview.effects ?? []} />
                     <EventNotices feedback={preview.feedback ?? []} />
-                    <strong>
-                      {preview.sessions === 1
-                        ? "1 neuer Termin"
-                        : preview.sessions + " neue Termine"}
-                    </strong>
+                    {upcoming.length > 0 &&
+                      upcoming.length === preview.sessions && (
+                        <ul className="mb-2 divide-y divide-ink/15">
+                          {upcoming.map((row) => (
+                            <li
+                              key={row.date + row.time}
+                              className="flex items-baseline justify-between gap-2 py-1.5"
+                            >
+                              <strong>
+                                {weekdays[plainDay(row.date) - plainDay(start)]}{" "}
+                                · {row.time}
+                              </strong>
+                              <span>
+                                {row.activity} · {row.minutes} Min.
+                              </span>
+                            </li>
+                          ))}
+                        </ul>
+                      )}
+                    <div className="rounded-md bg-paper px-3 py-2">
+                      <strong>
+                        {preview.sessions === 0
+                          ? "Keine neuen Termine"
+                          : preview.sessions === 1
+                            ? "1 neuer Termin"
+                            : preview.sessions + " neue Termine"}
+                      </strong>
+                      {count > 1 && !!preview.sessions && (
+                        <span>
+                          {" "}
+                          ·{" "}
+                          {count - preview.skipped.length === 1
+                            ? "1 freie Woche"
+                            : count - preview.skipped.length + " freie Wochen"}
+                        </span>
+                      )}
+                    </div>
                     {preview.skipped.length > 0 && (
                       <p className="max-h-24 overflow-y-auto">
-                        Übersprungen ·{" "}
+                        Unverändert ·{" "}
                         {preview.skipped.map(isoWeekLabel).join(", ")}
                       </p>
                     )}
@@ -289,8 +326,12 @@ export function ApplyTemplateDialog({
               void confirm();
             }}
           >
-            {total === 1 ? "1 Termin" : total + " Termine"}{" "}
-            {update ? "ändern" : "anlegen"}
+            {total
+              ? (total === 1 ? "1 Termin" : total + " Termine") +
+                (update ? " ändern" : " anlegen")
+              : update
+                ? "Auswahl übernehmen"
+                : "Termine anlegen"}
           </AlertDialogAction>
         </AlertDialogFooter>
       </AlertDialogContent>

@@ -1,3 +1,4 @@
+import { dayEffects, type SeasonEvent } from "./seasonEvents";
 import { plainDay, plainDate, weekMonday } from "./planningDates";
 import type { Doc } from "../../../convex/_generated/dataModel";
 
@@ -50,9 +51,17 @@ export function candidates(
   slots: Slot[],
   monday: string,
   now: ReturnType<typeof berlinNow>,
+  events: SeasonEvent[] = [],
 ) {
   if (monday < weekMonday(now.date)) return [];
-  return slots.flatMap(({ weekday, id, ...timing }) => {
+  const actual = events.length
+    ? Array.from({ length: 7 }, (_, i) =>
+        (dayEffects(events, offsetDate(monday, i)).week ?? slots).filter(
+          (s) => s.weekday === i + 1,
+        ),
+      ).flat()
+    : slots;
+  return actual.flatMap(({ weekday, id, ...timing }) => {
     const date = offsetDate(monday, weekday - 1);
     return date > now.date || (date === now.date && timing.time > now.time)
       ? [{ ...scheduleFields(timing), date, sourceSlot: id }]
@@ -116,7 +125,11 @@ export function templateDifferences(
       value === ""
     )
       return [];
-    return [{ field, value, previous: row[field] ?? "" }];
+    const previous =
+      field === "location" || field === "venueId"
+        ? (row.venueId ?? row.location)
+        : (row[field] ?? "");
+    return [{ field, value, previous }];
   });
 }
 export type TransferRow = {
