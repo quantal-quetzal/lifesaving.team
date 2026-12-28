@@ -43,6 +43,9 @@ import {
 import { trainerName } from "../organizations/trainers";
 import { SessionDialog } from "./SessionDialog";
 
+const WorkoutPreview = lazy(() =>
+  import("./WorkoutPreview").then((m) => ({ default: m.WorkoutPreview })),
+);
 const WorkoutDialog = lazy(() => import("./WorkoutDialog"));
 type Row = Session | Slot;
 const isSession = (row: Row): row is Session => "date" in row;
@@ -400,10 +403,19 @@ export function TrainingWeek({
                           })
                         }
                       >
-                        {session.plan ? "Plan lesen" : "Plan schreiben"}
+                        {session.plan ? "Plan bearbeiten" : "Plan schreiben"}
                       </Button>
                     )}
                   </div>
+                  {session?.plan && (
+                    <div className="col-span-full min-w-0 mt-2 border-t border-ink/15 pt-2">
+                      <Suspense
+                        fallback={<p role="status">Plan wird geladen …</p>}
+                      >
+                        <WorkoutPreview text={session.plan} />
+                      </Suspense>
+                    </div>
+                  )}
                 </li>
               );
             })}

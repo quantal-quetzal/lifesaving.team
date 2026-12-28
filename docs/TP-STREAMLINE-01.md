@@ -9,6 +9,7 @@ Stand 28.12.2026 · Umgesetzt. Der bisherige Entwurf für Zielkataloge, Präfere
 - Normalwoche, abweichende Wochen und Termine verwenden dieselbe Maske für Zeitpunkt, Einheit und Ort. Die Leitung wird vorbelegt. Bei Wassertraining kommen Bahnen und Bahnlänge hinzu. Die Länge folgt der Trainingsstätte, sofern kein eigener Wert gesetzt ist.
 - Ein optionaler Schwerpunkt mit bis zu 120 Zeichen gilt für jede Trainingsart. Neue Termine übernehmen ihn aus der Vorlage. Bei vorhandenen Terminen lässt er sich einzeln auswählen. Leere Vorlagenwerte löschen keine individuellen Angaben. Vergangene Termine bleiben geschützt.
 - Der Schwerpunkt steht in der Wochenliste und im Kopf des Editors. Der Plantext bleibt separat. Vorschau, Interpreter, Pausen, Abgänge, Zonen und Streckenberechnung bleiben erhalten.
+- Die Trainingswoche zeigt gespeicherte Pläne direkt am Termin. „Plan bearbeiten“ öffnet den Markdown-Editor. Ab 64 rem steht die laufend aktualisierte Vorschau rechts daneben. Auf schmaleren Bildschirmen wechseln „Vorschau“ und „Schreiben“ die Ansicht.
 
 ## Normalwoche · vier häufige Aufgaben
 

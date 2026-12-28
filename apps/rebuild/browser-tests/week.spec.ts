@@ -159,7 +159,18 @@ for (const width of [375, 768, 1440])
       await text.fill(
         "## Technik\n\n- **4 × 50 m** Kraul, BZ3, P. 15 s\n- 2 × 100 m Rücken, Abgang 120 s\n\n4–6 × 25 m Sprint",
       );
-      await button("Vorschau").click();
+      if (width >= 1024) {
+        await expect(button("Vorschau")).toHaveCount(0);
+        const live = page.getByRole("article", { name: "Trainingsplan" });
+        await expect(live).toContainText("400 m");
+        expect((await live.boundingBox())!.x).toBeGreaterThan(
+          (await text.boundingBox())!.x + (await text.boundingBox())!.width,
+        );
+        const draft = await text.inputValue();
+        await text.fill("## Sprint\n\n8 × 100 m Kraul");
+        await expect(live).toContainText("800 m");
+        await text.fill(draft);
+      } else await button("Vorschau").click();
       await expect(
         page.getByRole("heading", { name: "Technik" }),
       ).toBeVisible();
@@ -172,8 +183,11 @@ for (const width of [375, 768, 1440])
       await expect(page.getByText("Zeile 6 ·", { exact: false })).toBeVisible();
       await check("workout");
       await button("Speichern").click();
-      await button("Plan lesen").click();
-      await button("Bearbeiten").click();
+      await expect(
+        page.getByRole("article", { name: "Trainingsplan" }),
+      ).toContainText("400 m");
+      await check("inline");
+      await button("Plan bearbeiten").click();
       await text.fill("## Abschluss");
       await text.press("Control+Enter");
       await expect(page.getByRole("dialog")).toHaveCount(0);
@@ -205,10 +219,11 @@ for (const width of [375, 768, 1440])
         .sessions[0];
       expect(updated.objective).toBe("Sprint");
       expect(updated.venueId).toBe(snapshot.slots[0].venueId);
-      await button("Plan lesen").click();
+
       await expect(
         page.getByRole("heading", { name: "Abschluss" }),
       ).toBeVisible();
+      await button("Plan bearbeiten").click();
       await button("Plan löschen").click();
       await button("Löschen").click();
       await expect(button("Plan schreiben")).toBeVisible();

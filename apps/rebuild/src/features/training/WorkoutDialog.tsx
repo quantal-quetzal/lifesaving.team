@@ -1,6 +1,12 @@
 import { Heading2, Bold, List } from "lucide-react";
 import getCaretCoordinates from "textarea-caret";
-import { useLayoutEffect, useState, useRef } from "react";
+import {
+  useLayoutEffect,
+  useState,
+  useRef,
+  useDeferredValue,
+  useSyncExternalStore,
+} from "react";
 import { useMutation } from "convex/react";
 import { WorkoutPreview } from "./WorkoutPreview";
 import { toast } from "sonner";
@@ -29,6 +35,11 @@ import { scheduleError, type Session } from "./weekModel";
 import { dateLabel } from "./planningDates";
 import { applyMarkdownEdit, continueMarkdownLine } from "./markdownEditing";
 
+const wide = window.matchMedia("(min-width: 64rem)");
+function subscribe(onChange: () => void) {
+  wide.addEventListener("change", onChange);
+  return () => wide.removeEventListener("change", onChange);
+}
 export default function WorkoutDialog({
   details,
   session,
@@ -39,9 +50,11 @@ export default function WorkoutDialog({
   close: () => void;
 }) {
   const save = useMutation(api.schedule.savePlan);
-  const [editing, setEditing] = useState(!session.plan);
-  const [preview, setPreview] = useState(false);
+  const split = useSyncExternalStore(subscribe, () => wide.matches);
+  const [showPreview, setPreview] = useState(false);
+  const preview = !split && showPreview;
   const [text, setText] = useState(session.plan);
+  const liveText = useDeferredValue(text);
   const [confirm, setConfirm] = useState<"delete" | "discard" | null>(null);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
@@ -84,7 +97,7 @@ export default function WorkoutDialog({
     });
     resize.observe(input);
     return () => resize.disconnect();
-  }, [editing, preview]);
+  }, [preview]);
   function cancel() {
     if (busy) return;
     if (text !== session.plan) setConfirm("discard");
@@ -132,8 +145,8 @@ export default function WorkoutDialog({
     >
       <DialogContent
         ref={dialog}
-        data-writing={editing && !preview}
-        className="workout-dialog max-h-[92dvh] overflow-y-auto p-4 sm:max-w-2xl sm:p-6"
+        data-writing={!preview}
+        className="workout-dialog max-h-[92dvh] overflow-y-auto p-4 sm:max-w-2xl sm:p-6 lg:w-[95vw] lg:max-w-7xl"
       >
         <DialogHeader>
           <DialogTitle>
@@ -152,36 +165,41 @@ export default function WorkoutDialog({
             )}
           </DialogDescription>
         </DialogHeader>
-        {editing && (
-          <div className="workout-tools flex flex-wrap gap-1">
-            {!preview && (
-              <>
-                <Button
-                  size="xs"
-                  variant="outline"
-                  onClick={() => insert("## ", "Abschnitt")}
-                >
-                  <span className="workout-format">Überschrift</span>
-                  <Heading2 aria-hidden className="workout-format-icon" />
-                </Button>
-                <Button
-                  size="xs"
-                  variant="outline"
-                  onClick={() => insert("**", "Text", "**")}
-                >
-                  <span className="workout-format">Fett</span>
-                  <Bold aria-hidden className="workout-format-icon" />
-                </Button>
-                <Button
-                  size="xs"
-                  variant="outline"
-                  onClick={() => insert("- ", "Übung")}
-                >
-                  <span className="workout-format">Liste</span>
-                  <List aria-hidden className="workout-format-icon" />
-                </Button>
-              </>
-            )}
+        <div className="workout-tools flex flex-wrap gap-1 lg:grid lg:grid-cols-[minmax(0,4fr)_minmax(0,5fr)] lg:gap-5 lg:items-center">
+          {!preview && (
+            <div className="flex items-center gap-1">
+              <span className="mr-auto hidden lg:inline text-sm font-bold">
+                Markdown
+              </span>
+              <Button
+                size="xs"
+                variant="outline"
+                onClick={() => insert("## ", "Abschnitt")}
+              >
+                <span className="workout-format">Überschrift</span>
+                <Heading2 aria-hidden className="workout-format-icon" />
+              </Button>
+              <Button
+                size="xs"
+                variant="outline"
+                onClick={() => insert("**", "Text", "**")}
+              >
+                <span className="workout-format">Fett</span>
+                <Bold aria-hidden className="workout-format-icon" />
+              </Button>
+              <Button
+                size="xs"
+                variant="outline"
+                onClick={() => insert("- ", "Übung")}
+              >
+                <span className="workout-format">Liste</span>
+                <List aria-hidden className="workout-format-icon" />
+              </Button>
+            </div>
+          )}
+          {split ? (
+            <span className="text-sm font-bold">Vorschau</span>
+          ) : (
             <Button
               size="xs"
               className="ml-auto"
@@ -190,72 +208,80 @@ export default function WorkoutDialog({
             >
               {preview ? "Schreiben" : "Vorschau"}
             </Button>
-          </div>
-        )}
-        {editing && !preview ? (
-          <Textarea
-            ref={field}
-            aria-label="Trainingsplan"
-            autoFocus
-            maxLength={20000}
-            className="min-h-64 resize-y leading-relaxed"
-            value={text}
-            onChange={(e) => setText(e.target.value)}
-            onKeyDown={(event) => {
-              if (event.key !== "Enter" || event.nativeEvent.isComposing)
-                return;
-              if (event.ctrlKey || event.metaKey) {
-                event.preventDefault();
-                if (!busy && text.trim()) void submit(text);
-                return;
-              }
-              if (event.shiftKey || event.altKey) return;
-              const el = event.currentTarget;
-              const change = continueMarkdownLine(
-                text,
-                el.selectionStart,
-                el.selectionEnd,
-              );
-              if (change) {
-                event.preventDefault();
-                applyMarkdownEdit(el, change, setText);
-              }
-            }}
-          />
-        ) : (
-          <WorkoutPreview text={text} />
-        )}
-        {error && <p role="alert">{error}</p>}
-        <DialogFooter className="flex-row flex-wrap">
-          {editing ? (
-            <>
-              <Button
-                className="px-2"
-                variant="outline"
-                disabled={busy}
-                onClick={cancel}
-              >
-                Abbrechen
-              </Button>
-              <Button
-                disabled={busy || !text.trim() || text === session.plan}
-                onClick={() => void submit(text)}
-              >
-                Speichern
-              </Button>
-            </>
-          ) : (
-            <>
-              <Button
-                variant="ghost"
-                className="mr-auto text-destructive"
-                onClick={() => setConfirm("delete")}
-              >
-                Plan löschen
-              </Button>
-              <Button onClick={() => setEditing(true)}>Bearbeiten</Button>
-            </>
           )}
+        </div>
+        <div className="grid min-w-0 min-h-0 grid-rows-[minmax(0,1fr)] grid-cols-[minmax(0,1fr)] lg:grid-cols-[minmax(0,4fr)_minmax(0,5fr)] lg:gap-5">
+          {!preview && (
+            <Textarea
+              ref={field}
+              aria-label="Trainingsplan"
+              autoFocus
+              maxLength={20000}
+              className="min-h-64 resize-y leading-relaxed"
+              value={text}
+              onChange={(e) => setText(e.target.value)}
+              onKeyDown={(event) => {
+                if (event.key !== "Enter" || event.nativeEvent.isComposing)
+                  return;
+                if (event.ctrlKey || event.metaKey) {
+                  event.preventDefault();
+                  if (!busy && text.trim()) void submit(text);
+                  return;
+                }
+                if (event.shiftKey || event.altKey) return;
+                const el = event.currentTarget;
+                const change = continueMarkdownLine(
+                  text,
+                  el.selectionStart,
+                  el.selectionEnd,
+                );
+                if (change) {
+                  event.preventDefault();
+                  applyMarkdownEdit(el, change, setText);
+                }
+              }}
+            />
+          )}
+          {(split || preview) && (
+            <div className="min-w-0 lg:overflow-y-auto lg:overscroll-contain lg:rounded-md lg:bg-paper lg:p-4">
+              {liveText.trim() ? (
+                <WorkoutPreview text={liveText} />
+              ) : (
+                <p className="text-sm text-ink-soft">Noch kein Plantext.</p>
+              )}
+            </div>
+          )}
+        </div>
+        <DialogFooter className="flex-row flex-wrap">
+          {error && (
+            <p className="w-full" role="alert">
+              {error}
+            </p>
+          )}
+          {session.plan && (
+            <Button
+              variant="ghost"
+              className="mr-auto px-2 text-destructive"
+              disabled={busy}
+              onClick={() => setConfirm("delete")}
+            >
+              Plan löschen
+            </Button>
+          )}
+          <Button
+            className="px-2"
+            variant="outline"
+            disabled={busy}
+            onClick={cancel}
+          >
+            Abbrechen
+          </Button>
+          <Button
+            disabled={busy || !text.trim() || text === session.plan}
+            onClick={() => void submit(text)}
+          >
+            Speichern
+          </Button>
         </DialogFooter>
         <AlertDialog
           open={!!confirm}

@@ -298,7 +298,7 @@ table[data-layout] tbody td:last-child {
  margin-right:34px;flex-wrap:nowrap;overflow-x:auto;
 }
 .workout-dialog[data-compact="true"] .workout-tools button {flex-shrink:0}
-.workout-dialog[data-compact="true"] .workout-tools button:last-child {order:-1;margin-left:0}
+.workout-dialog[data-compact="true"] .workout-tools > button:last-child {order:-1;margin-left:0}
 
 .workout-tools .workout-format-icon{display:none}
 .workout-dialog[data-compact="true"] .workout-format-icon{display:block}

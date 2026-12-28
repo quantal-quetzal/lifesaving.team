@@ -1,7 +1,11 @@
-import { useMemo } from "react";
+import { memo, useMemo } from "react";
 import { previewTrainingText } from "../../../../../src/client/coach/markdown.ts";
 
-export function WorkoutPreview({ text }: { text: string }) {
+export const WorkoutPreview = memo(function WorkoutPreview({
+  text,
+}: {
+  text: string;
+}) {
   const { html, questions } = useMemo(() => previewTrainingText(text), [text]);
   return (
     <div className="min-w-0">
@@ -29,4 +33,4 @@ export function WorkoutPreview({ text }: { text: string }) {
       )}
     </div>
   );
-}
+});
