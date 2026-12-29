@@ -53,8 +53,8 @@ for (const width of [375, 768, 1440]) {
     await help.press("Enter");
     const popup = page.getByRole("dialog", { name: "Saisonprofil erklärt" });
     await expect(popup).toContainText("Wochen bleiben unverändert");
-    await expect(popup.getByRole("listitem")).toHaveCount(8);
-    await expect(popup).toContainText("200–400 m");
+    await expect(popup.getByRole("listitem")).toHaveCount(4);
+    await expect(popup).toContainText("Rettungssport (Sprint)");
     await check("profile");
     await page.keyboard.press("Escape");
     await expect(help).toBeFocused();
@@ -105,7 +105,9 @@ test("Eine neue Saison benötigt nur Beginn und Wettkampfdatum", async ({
   await page.getByRole("button", { name: "Saison anlegen" }).click();
   await expect(page.getByLabel("Ende", { exact: true })).toHaveCount(0);
   await expect(page.getByLabel("Saisonbeginn")).toHaveValue("2027-01-04");
-  await expect(page.getByText("Saisonprofil")).toHaveCount(0);
+  await expect(
+    page.getByRole("combobox", { name: "Trainingsetappe" }),
+  ).toContainText("Offen");
   const save = page.getByRole("button", { name: "Saison speichern" });
   await expect(save).toBeDisabled();
   await page.getByLabel("Datum").fill("2027-04-10");

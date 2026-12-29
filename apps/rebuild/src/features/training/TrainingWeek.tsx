@@ -1,3 +1,4 @@
+import { Proposal } from "./load/Proposal";
 import { loadEnabled } from "./load/LoadCurve";
 import { WeekLoad } from "./load/WeekLoad";
 import { availableSlots, distribute } from "./load/week";
@@ -65,11 +66,13 @@ type Action =
   | { kind: "delete"; row: Row }
   | { kind: "apply"; update?: boolean };
 export function TrainingWeek({
+  groupName,
   groupId,
   monday,
   template,
   change,
 }: {
+  groupName: string;
   groupId: Id<"trainingGroups">;
   monday: string;
   template: boolean;
@@ -295,6 +298,8 @@ export function TrainingWeek({
             <>
               {week && profile && (
                 <WeekLoad
+                  groupName={groupName}
+                  monday={monday}
                   profile={profile}
                   week={week}
                   provisional={available.provisional}
@@ -399,16 +404,7 @@ export function TrainingWeek({
                           .filter(Boolean)
                           .join(" · ")}
                       </p>
-                      {rec && (
-                        <p className="text-xs text-ink-soft">
-                          {rec.primary ? "Schwerpunkt" : "Ergänzung"} ·{" "}
-                          {rec.label}
-                          {rec.meters !== undefined &&
-                            " · " +
-                              (rec.slot.goalMeters ? "Ziel " : "ca. ") +
-                              meters(rec.meters)}
-                        </p>
-                      )}
+                      {rec && <Proposal rec={rec} />}
                       {!rec &&
                         loadEnabled &&
                         session?.activity === "Wasser" &&

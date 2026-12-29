@@ -114,6 +114,11 @@ for (const width of [375, 768, 1440])
       await expect(button("Plan schreiben")).toBeVisible();
       await check("week");
       await expect(page.getByText(/Kim Seidel/).first()).toBeVisible();
+      const download = page.waitForEvent("download");
+      await button("Wochen-PDF").click();
+      const pdf = await download;
+      await pdf.saveAs(info.outputPath("week.pdf"));
+      expect(await pdf.failure()).toBeNull();
       await button("Plan schreiben").click();
       await expect(
         page.getByRole("dialog").getByText("Technik", { exact: true }),
@@ -199,7 +204,12 @@ for (const width of [375, 768, 1440])
         ),
       ).toHaveCount(0);
       await expect(page.getByPlaceholder("s / 100 m")).toHaveCount(0);
-      await expect(page.getByText(/TS .*P\. .*BZ/)).toBeVisible();
+      await expect(
+        page
+          .getByRole("dialog")
+          .getByText(/× .*P\. .*BZ/)
+          .first(),
+      ).toBeVisible();
       await check("workout");
       await button("Speichern").click();
       await expect(

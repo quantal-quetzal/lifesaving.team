@@ -263,6 +263,7 @@ export function TrainingGroupsPage({
           </nav>
           {week ? (
             <TrainingWeek
+              groupName={group.name}
               key={group.id}
               groupId={group.id as Id<"trainingGroups">}
               monday={week}

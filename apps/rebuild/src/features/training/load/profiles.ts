@@ -10,7 +10,7 @@ type Point = [
   rest: Range,
   zone: Range,
 ];
-export const version = "2026.12-v2";
+export const version = "2026.12-v4";
 const profiles: Record<MesocycleType, Point[]> = {
   INTRODUCTION: [
     [0, 60, 25, [50, 100], [20, 30], [1, 2]],
@@ -71,77 +71,99 @@ const variants: Record<
   },
 };
 
-type Character =
-  | "Technik"
-  | "Erholung"
-  | "Wettkampftempo"
-  | "Aerobe Ausdauer"
-  | "Schnelligkeit";
 export const activation = { daysBefore: 2, maxReps: 4 };
-type Sprint = { from: number; reps: number; fast: number; rest: Range };
-type PhaseRule = {
-  sprints?: Sprint[];
-  points?: [Point, Point, ...Point[]];
-  character?: Character;
+export type Pattern = "pyramidal" | "polarized" | "threshold" | "recovery";
+type Sprint = { reps: number; fast: number; rest: Range };
+type Step = {
+  from: number;
+  pattern: Pattern;
   parameters?: Partial<Parameters>;
+  sprint?: Sprint;
+  cap?: number;
 };
-type Rulebook = Partial<
-  Record<
-    NonNullable<Config["trainingStage"]>,
-    Partial<
-      Record<
-        NonNullable<Config["distanceProfile"]>,
-        Partial<Record<MesocycleType, PhaseRule>>
-      >
-    >
-  >
->;
-
-// A custom curve replaces the complete phase, including inherited parameter overrides.
-const rules: Rulebook = {
-  GLT: {
-    SPRINT: {
-      INTRODUCTION: {
-        character: "Aerobe Ausdauer",
-        parameters: { distance: [25, 100] },
-      },
-      BASE: {
-        character: "Aerobe Ausdauer",
-        parameters: { distance: [50, 100] },
-      },
-      PREPARATION: {
-        character: "Aerobe Ausdauer",
-        parameters: {
-          distance: [25, 50],
-          rest: [30, 60],
-          zone: [3, 4],
-          share: 0.25,
-        },
-        sprints: [
-          { from: 1 / 3, reps: 8, fast: 12.5, rest: [60, 90] },
-          { from: 2 / 3, reps: 8, fast: 12.5, rest: [75, 120] },
-        ],
-      },
-      COMPETITION: {
-        character: "Schnelligkeit",
-        sprints: [
-          { from: 0, reps: 8, fast: 12.5, rest: [90, 120] },
-          { from: 0.5, reps: 6, fast: 12.5, rest: [90, 120] },
-          { from: 1, reps: 4, fast: 12.5, rest: [90, 120] },
-        ],
-      },
-      TRANSITION: { character: "Erholung" },
-    },
+type Phase = { points?: [Point, Point, ...Point[]]; steps: Step[] };
+type Schedule = Partial<Record<MesocycleType, Phase>>;
+type Stage = NonNullable<Config["trainingStage"]>;
+const speed = (from: number, reps: number, rest: Range = [90, 120]): Step => ({
+  from,
+  pattern: "polarized",
+  sprint: { reps, fast: 12.5, rest },
+  parameters: { share: 0.4 },
+});
+const aerobic = (distance: Range): Phase => ({
+  steps: [{ from: 0, pattern: "pyramidal", parameters: { distance } }],
+});
+const anaerobic = (from: number, bz: 6 | 7, cap: number): Step => ({
+  from,
+  pattern: "polarized",
+  cap,
+  parameters: {
+    zone: [bz, bz],
+    distance: bz === 6 ? [50, 100] : [25, 50],
+    rest: bz === 6 ? [45, 90] : [90, 150],
+    share: 0.4,
   },
+});
+const threshold: Step = {
+  from: 0,
+  pattern: "threshold",
+  parameters: { zone: [4, 5] },
 };
-
+const advanced: Schedule = {
+  PREPARATION: {
+    steps: [threshold, anaerobic(1 / 3, 6, 400), anaerobic(2 / 3, 7, 250)],
+  },
+  COMPETITION: { steps: [anaerobic(0, 7, 200), speed(0.5, 6), speed(1, 4)] },
+};
+const sprintProfiles: Record<Stage, Schedule> = {
+  GLT: {
+    INTRODUCTION: aerobic([25, 100]),
+    BASE: aerobic([50, 100]),
+    PREPARATION: {
+      steps: [
+        {
+          from: 0,
+          pattern: "pyramidal",
+          parameters: {
+            distance: [25, 50],
+            rest: [30, 60],
+            zone: [3, 4],
+            share: 0.25,
+          },
+        },
+        speed(1 / 3, 8, [60, 90]),
+        speed(2 / 3, 8, [75, 120]),
+      ],
+    },
+    COMPETITION: { steps: [speed(0, 8), speed(0.5, 6), speed(1, 4)] },
+  },
+  ABT: {
+    PREPARATION: {
+      steps: [
+        threshold,
+        anaerobic(1 / 3, 6, 200),
+        anaerobic(2 / 3, 7, 150),
+        speed(1, 8),
+      ],
+    },
+    COMPETITION: { steps: [anaerobic(0, 7, 100), speed(0.5, 6), speed(1, 4)] },
+  },
+  AST: advanced,
+  HLT: advanced,
+};
 export function resolvePhase(
   type: MesocycleType,
   config: Config,
   position: number,
 ) {
   const { trainingStage: stage, distanceProfile: distance } = config;
-  const rule = stage && distance ? rules[stage]?.[distance]?.[type] : undefined;
+  const schedule =
+    distance === "SPRINT" && stage ? sprintProfiles[stage] : undefined;
+  const phase = schedule?.[type];
+  const step = phase?.steps
+    .slice()
+    .reverse()
+    .find((s) => position >= s.from);
   const beginner = !stage || stage === "GLT";
   const specific = type === "PREPARATION" || type === "COMPETITION";
   const inherited =
@@ -149,13 +171,15 @@ export function resolvePhase(
       ? technical
       : variants[beginner ? "ALLROUND" : (distance ?? "ALLROUND")][type];
   return {
-    sprint: rule?.sprints
-      ?.slice()
-      .reverse()
-      .find((s) => position >= s.from),
-    points: rule?.points ?? profiles[type],
-    override: { ...(rule?.points ? {} : inherited), ...rule?.parameters },
-    character: rule?.character,
-    fallback: !rule && (stage !== "ABT" || distance !== "SPRINT"),
+    points: phase?.points ?? profiles[type],
+    override: step?.parameters ?? inherited,
+    sprint: step?.sprint,
+    cap: step?.cap,
+    pattern:
+      step?.pattern ??
+      (schedule && type !== "TRANSITION"
+        ? "pyramidal"
+        : ("recovery" as Pattern)),
+    fallback: !schedule,
   };
 }

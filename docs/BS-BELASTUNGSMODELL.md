@@ -1,31 +1,29 @@
-# Belastungsempfehlung · 2026.12-v2
+# Konfiguration der Hauptserien
 
-Die Kurve zeigt den relativen **Umfang** einer Wassereinheit, keine gemessene Beanspruchung. 100 % entsprechen einer üblichen Grundlageneinheit inklusive Pausen, Ein- und Ausschwimmen. Optional bei der Gruppe Meter und Minuten eintragen. Beide Felder leeren entfernt den Wert. Beispiel mit 2.000 m in 45 min und 90 % für 60 min ergibt 2.400 m. Die Zeit skaliert linear, gerundet auf 50 m oder eine passende Bahnlänge. Die Formel sagt keine Schwimmgeschwindigkeit voraus.
+Die fachlichen Regeln und Rechenbeispiele stehen im [Trainerhandbuch](TRAININGSPLANUNG_REGELWERK.md). Alle Module liegen unter [training/load](../apps/rebuild/src/features/training/load/). Das Modell arbeitet ohne zusätzliche Benutzereingaben. Die Anwendung berechnet Empfehlungen beim Anzeigen und speichert nur die vom Trainer bearbeiteten Pläne.
 
-Das [Trainerhandbuch](TRAININGSPLANUNG_REGELWERK.md) erklärt die Entscheidungen. Die Stützpunkte aus Abschnitt 8 des Konzepts stehen in apps/rebuild/src/features/training/load/profiles.ts. Das Modell ist eine **Heuristik**, keine individuelle physiologische Leistungsdiagnostik. Jeder Mesozyklus beginnt eine eigene Kurve. Drittel werden exakt angesetzt, numerische Werte linear interpoliert, Zonen vom nächsten Stützpunkt übernommen, bei Gleichstand vom früheren. Einzelwochen liegen in der Mitte, im Wettkampf am Ende, im Übergang am Anfang.
+## Konfiguration
 
-ABT/Sprint und GLT/Sprint besitzen eigene Regeln. Die anderen Kombinationen sind vorläufige Varianten. Details und Entscheidungshistorie stehen im Trainerhandbuch. Änderungen der Tabellen erfordern eine neue Profilversion. Bestehende Plantexte werden nicht verändert.
+| Aufgabe | Ort | Bedeutung |
+|---|---|---|
+| Saison und Zyklen | [seasonPeriodization.ts](../apps/rebuild/src/features/training/seasonPeriodization.ts) | PERIODIZATION_DEFAULTS und Wochenverteilung |
+| Umfang und Serienbudget | profiles.ts · profiles | Pro Stützpunkt Position 0–1, Umfang und Serienanteil in Prozent, Teilstrecke in Metern, Pause in Sekunden und Zone |
+| Etappe × Phase | profiles.ts · sprintProfiles | Eigene points ersetzen die Kurve einer Phase. steps nach from aufsteigend sortieren. Die letzte erreichte Stufe bestimmt die Charakteristik und die Parameter. share ist hier ein Anteil von 0 bis 1. |
+| Intensiver Schwerpunkt | profiles.ts · speed, anaerobic, activation | Wiederholungen und schnelle Meter je Bahn, Obergrenzen in Metern für BZ 6 und 7, Mindestabstand in Kalendertagen und Aktivierungslimit |
+| Wochenverteilung | week.ts · distribute | Verfügbare Termine, Schlüsseltermin, Ersatz durch Technik, manuelle Zielmeter |
+| Kombination | series.ts · combinations | focus ist der Schwerpunkt, easy die lockere, medium die intensive Grundlage und speed ein ergänzender Sprintblock. Jede Kombination enthält genau einmal focus. |
+| Auswahl | series.ts · rules | Dauergrenzen in Minuten, Gewichte je Serienzahl, Pausen, Strecken, Zonen, Toleranz und Wiederholungsgrenzen |
+| Ausgabe | series.ts · proposal | Gemeinsame Texte und Summen für Wochenansicht, Editor und Wochen-PDF |
 
-## Rücknahme
+## Entscheidungsregeln
 
-VITE_LOAD_PLANNING=off beim Frontend-Build blendet die Funktion aus. Der Ausgangsstand ist d9eeb23. Code in umgekehrter Commit-Reihenfolge zurücknehmen. Bei bereits gespeicherten Werten die optionalen Schemafelder samt Validatoren beibehalten, bis die Daten separat gesichert und migriert sind. Keine bestehende Einheit wird durch die Berechnung geändert.
+1. **Profil.** Die Etappe ist optional. Bei offener Etappe oder einem Bestandsprofil außerhalb Sprint greift eine einzelne Basisserie. GLT ohne Sprintprofil und offene Etappen verwenden in VZ und WZ Technik mit 25 % Anteil, 50–100 m, 20–30 s und BZ 1–3. Im ÜZ entfällt die Hauptserie.
+2. **Termin.** Der Schlüsseltermin erhält bei ungeeigneter Bahnlänge −2.000 Punkte, bei passendem Ziel +1.000, ohne benachbartes Krafttraining +300 sowie fünf je Bahn. Bei Gleichstand entscheiden Datum, Uhrzeit und ID. Die Bahnlängenstrafe gilt nicht für Teilbahnsprints. Bei fehlender Bahnangabe wird für Serien 25 m angenommen.
+3. **Aufteilung.** Die höchste zulässige Serienzahl zuerst versuchen. Die Zielmeter jeder Serie ergeben sich aus Gesamtmetern × Phasenanteil × Gewicht. Für anteilige Serien ganze Bahnen der Streckenliste im Intervall suchen. Pro Länge von der nächsten passenden Wiederholungszahl abwärts bis zur Untergrenze prüfen. Es gelten 2–40 Wiederholungen. Bei anaeroben Serien ist die Meterobergrenze verbindlich, die Untergrenze sind zwei Wiederholungen. Bei Sprints hat die Wiederholungsvorgabe Vorrang vor Prozentanteilen. Der optionale Sprintblock ist zusätzlich durch sein Teilbudget plus Toleranz begrenzt.
+4. **Auswahl.** Kandidaten nach Abstand zum Teilziel und dann nach weniger Pausen sortieren. Bei Sprints mehr Wiederholungen zuerst. Schwerpunkt vor Ergänzungen prüfen. Bei einer festen Sprinthauptserie zuerst die Ergänzung streichen, bevor die Wiederholungszahl sinkt. Die Summe aller Serien darf das Einheitsziel nicht übersteigen. Freie Meter sind die Differenz zwischen Ziel und tatsächlich vorgeschlagenen ganzen Bahnen.
+5. **Dauer.** Bei gegebenem Meterziel bestimmt die Dauer ausschließlich die maximale Serienzahl. Manuelle Meterziele genügen auch ohne Gruppenreferenz. Pausen sind reine Trainingsvorgaben.
+6. **Ausgabe.** Die Wochen-PDF enthält ausschließlich Vorschläge für Wassertermine. Die Saison-PDF bleibt eine Kalenderübersicht. Die Vorschau der Normalwoche ist gekennzeichnet. Die Anzeige lässt sich über VITE_LOAD_PLANNING=off beim Frontend-Build deaktivieren.
 
-## Wochenverteilung
+## Prüfen
 
-Die konkrete Woche hat Vorrang, auch bei bewusst gelöschten Terminen. Nur in offenen Wochen dienen noch verfügbare Zeitfenster als Vorschau. Die bestehende Terminlogik respektiert abweichende Wochen und Sperren. Kein Nachholen entfallener Meter und keine automatische Verschiebung von Zyklen (BS-2). Nur Wassertermine mit verfügbarer Bahn zählen. Das Wochenziel summiert die einzelnen Ziele. Beim Termin lässt sich ein eigener Meterwert setzen und durch Leeren zurücksetzen.
-
-Die Rangfolge in load/week.ts ist eine konservative Heuristik. Passender Schwerpunkt, Abstand zu Kraftterminen, Bahnen und Dauer vor Datum, Uhrzeit und ID. Die Schlüsselwörter Sprint und Schnelligkeit werden als Präferenz erkannt. Ab BZ6 höchstens ein intensiver Schwerpunkt, bei Wettkampf in der Woche nur eine ausdrücklich konfigurierte Sprintaktivierung mit mindestens zwei Kalendertagen Vorlauf und höchstens vier Wiederholungen. Mindestdauer dafür 30 Minuten. Weitere intensive Termine werden als Technik/locker mit BZ 1–3 und 25 % Hauptserienanteil dargestellt. Die App interpretiert keine Übungen und schätzt keine Bahnbelegung aus der Teilnehmerzahl.
-
-## Hauptserien und Zeitprüfung
-
-Die Empfehlung im Editor aufklappen. Einheiten bleiben frei beschreibbar. Die Anzeige vergleicht den vom Interpreter lesbaren Plan mit dem Ziel. Unvollständige Summen erlauben keinen zuverlässigen Vergleich. Der Editor zeigt keine Zeitprüfung und fragt keine Tempi ab. Damit wird vorerst höchstens eine Hauptserie empfohlen. Die folgenden Regeln für Zeitprüfung und zweite Serie bleiben intern verfügbar.
-
-In load/series.ts stehen die veränderbaren Regeln. Hauptserienanteile beziehen sich auf Meter. Innerhalb von ±10 % werden ganze Kombinationen mit mindestens zwei Wiederholungen und praktikablen Teilstrecken geprüft. Bei GLT-Sprinthauptserien ersetzen feste Wiederholungen den Anteil und die Toleranz. Je Bahn sind 12,5 m schnell, der Rest locker. Die Zeitprüfung zählt diese lockeren Meter zum übrigen Umfang. Ohne Bahnlänge ist die Orientierung vorläufig auf 25 m bezogen. Der Übergang bleibt ohne Hauptserie.
-
-Ab 45 Minuten kann eine aerobe Schlüsseleinheit im Grundlagenzyklus um Schnelligkeit ergänzt werden. Der zweite Reiz muss ausdrücklich gewünscht sein (Schwerpunkt Sprint/Schnelligkeit am Termin). 65/35 ist der erste Ansatz, der kurze Reiz bleibt auf 150 m begrenzt. Ohne gesicherte Zeit bleibt eine Hauptserie. BZ8 steht hier für kurze Schnelligkeit mit Erholung, keine zweite umfangreiche anaerobe Serie.
-
-Die Prüfung rechnet mit den eingegebenen Sekunden je 100 m, auch für die restlichen Meter. Für jede Wiederholung außer der letzten gilt die obere Pausengrenze. 12 % Organisationsreserve plus 90 Sekunden für den Serienwechsel sind vorläufige Annahmen. Die zweite Serie entfällt zuerst. Danach werden passende Distanzen innerhalb des Korridors geprüft. Bleibt ein Konflikt, ist der Zielumfang zu prüfen. Niemals Pausen verkürzen oder einen geschriebenen Plan überschreiben. „Zeit rechnerisch möglich“ gilt für mindestens eine Kombination, nicht für den eingegebenen Plan. Bei fehlenden Geschwindigkeiten keine Bestätigung.
-
-## Prüfung vom 29.12.2026
-
-Lint, Produktionsbuild, Convex-Typprüfung und 27 Logik-Testdateien erfolgreich. 27 Browser-Tests mit Fixtures, darunter Wochen- und Editorabläufe bei 375, 768 und 1440 px. Lokaler Convex-Push und Testabfrage erfolgreich. Kein angemeldeter Cloud-End-to-End-Test.
+Im Ordner apps/rebuild prüfen pnpm test:logic, pnpm lint, pnpm build und pnpm test:browser die Anwendung. Bei Profiländerungen version in profiles.ts, die Sollwerte in tests/load.test.ts, tests/weekLoad.test.ts und tests/seriesAdvice.test.ts sowie die Beispiele im Handbuch gemeinsam prüfen.

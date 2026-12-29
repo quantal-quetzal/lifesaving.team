@@ -51,7 +51,7 @@ test("AK 12: fourth foundation week and current GLT competition rule", () => {
   const base = profile("BASE", 3, 6, config);
   assert.equal(target(reference, 45, base.volume), 1250);
   assert.deepEqual(base.zone, [3, 4]);
-  assert.equal(base.character, "Aerobe Ausdauer");
+  assert.equal(base.pattern, "pyramidal");
   const race = profile("COMPETITION", 1, 2, config);
   assert.equal(target(reference, 45, race.volume), 900);
   assert.deepEqual(race.zone, [8, 8]);
@@ -59,6 +59,6 @@ test("AK 12: fourth foundation week and current GLT competition rule", () => {
   assert.deepEqual(race.distance, [12.5, 12.5]);
   assert.deepEqual(
     profile("COMPETITION", 1, 2, { ...config, trainingStage: "ABT" }).zone,
-    [7, 8],
+    [8, 8],
   );
 });

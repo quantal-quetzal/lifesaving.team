@@ -52,7 +52,11 @@ const sprint = /sprint|schnelligkeit/i;
 const easy = /regeneration|locker|erholung|technik/i;
 const aerobic = /ausdauer|grundlage|aerob/i;
 function goal(p: Profile) {
-  if (p.character) return p.character;
+  if (p.sprint) return "Schnelligkeit";
+  if (p.cap)
+    return p.zone[0] === 6 ? "Anaerobe Ausdauer" : "Schnelligkeitsausdauer";
+  if (p.pattern === "threshold") return "Schwelle";
+  if (p.pattern === "pyramidal") return "Aerobe Ausdauer";
   if (p.type === "TRANSITION") return "Erholung";
   if (
     p.type === "INTRODUCTION" ||
@@ -91,23 +95,22 @@ export function distribute(
       (!p.sprint && s.poolMeters && p.distance[1] < s.poolMeters ? -2000 : 0) +
       (match ? 1000 : 0) +
       (adjacent(s) ? 0 : 300) +
-      (s.lanes ?? 1) * 5 +
-      Math.min(s.minutes, 180)
+      (s.lanes ?? 1) * 5
     );
   };
   const eligible = water.filter((s) => {
-    if (p.type === "TRANSITION" || dayEffects(events, s.date).races.length)
+    if (
+      p.type === "TRANSITION" ||
+      easy.test(s.objective ?? "") ||
+      dayEffects(events, s.date).races.length
+    )
       return false;
     const raceBlocks = races.some(
       (e) =>
         !p.sprint ||
         plainDay(e.date) - plainDay(s.date) < activation.daysBefore,
     );
-    if (
-      intensive &&
-      (raceBlocks || easy.test(s.objective ?? "") || s.minutes < 30)
-    )
-      return false;
+    if (intensive && raceBlocks) return false;
     return true;
   });
   const key = eligible.sort(
@@ -124,7 +127,13 @@ export function distribute(
       p.type !== "TRANSITION" &&
       (intensive || p.zone[1] > 4 || easy.test(s.objective ?? ""));
     const params = useSupport
-      ? { ...p, ...support, sprint: undefined, character: undefined }
+      ? {
+          ...p,
+          ...support,
+          sprint: undefined,
+          cap: undefined,
+          pattern: "recovery" as const,
+        }
       : p.sprint && races.length
         ? {
             ...p,
@@ -146,10 +155,11 @@ export function distribute(
     return {
       slot: s,
       primary,
+      allowExtras: primary && !races.length && !easy.test(s.objective ?? ""),
+      allowSpeed: !adjacent(s),
       label,
       params,
       feedback,
-      reference,
       calculated,
       meters: s.goalMeters ?? calculated,
     };

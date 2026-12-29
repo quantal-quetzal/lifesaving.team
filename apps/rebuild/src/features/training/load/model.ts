@@ -3,19 +3,12 @@ import type { PlanNode } from "../planningModel";
 import { plainDay } from "../planningDates";
 export type Reference = { distanceMeters: number; durationMinutes: number };
 export type Range = [number, number];
-import { resolvePhase } from "./profiles";
-import { version } from "./profiles";
+import { resolvePhase, version } from "./profiles";
 export { version };
 export const messages = {
   MISSING_REFERENCE_VOLUME: "Referenzumfang fehlt",
   FALLBACK_LOAD_PROFILE: "Basisprofil",
-  MISSING_PACE_DATA: "Tempo fehlt",
-  TIME_ESTIMATE_UNVERIFIED: "Zeit ungeprüft",
-  INSUFFICIENT_SESSION_TIME: "Zeit reicht nicht",
   MAIN_SET_NOT_FEASIBLE: "Keine passende Hauptserie",
-  SECONDARY_SET_SKIPPED: "Zweite Serie entfällt",
-  VOLUME_ADJUSTED: "Umfang angepasst",
-  INCOMPATIBLE_POOL_LENGTH: "Teilstrecken passen nicht zur Bahnlänge",
   MANUAL_OVERRIDE: "Manuelle Vorgabe",
   RECOVERY_REVIEW_REQUIRED: "Erholung prüfen",
   CONFLICTING_TRAINING_OBJECTIVES: "Schwerpunkt prüfen",
@@ -49,7 +42,7 @@ export function profile(
         : type === "TRANSITION"
           ? 0
           : 0.5;
-  const { points, override, character, fallback, sprint } = resolvePhase(
+  const { points, override, pattern, cap, fallback, sprint } = resolvePhase(
     type,
     config,
     position,
@@ -65,7 +58,8 @@ export function profile(
   ];
   return {
     sprint,
-    character: sprint ? "Schnelligkeit" : character,
+    pattern,
+    cap,
     version,
     type,
     index,
@@ -83,7 +77,6 @@ export function profile(
           zone: [8, 8] as Range,
           distance: [sprint.fast, sprint.fast] as Range,
           rest: sprint.rest,
-          share: 0,
         }
       : {}),
     feedback: fallback ? [notice("FALLBACK_LOAD_PROFILE")] : [],

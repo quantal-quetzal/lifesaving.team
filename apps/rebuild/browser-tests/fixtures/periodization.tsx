@@ -25,6 +25,9 @@ const nodes = [
     holidayState: location.search.includes("calendar") ? "NW" : undefined,
     publicHolidayState: location.search.includes("calendar") ? "NW" : undefined,
     id: "season",
+    ...(location.search.includes("load")
+      ? { distanceProfile: "SPRINT", trainingStage: "GLT" }
+      : {}),
     kind: "SEASON",
     parentId: null,
     startDate: season.start,
