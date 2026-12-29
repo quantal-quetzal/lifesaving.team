@@ -8,6 +8,12 @@ for (const width of [375, 768, 1440])
     "Normalwoche, Training und Plan bei " + width + "px",
     async ({ page }, info) => {
       const { coach, groupId, organizationId } = await trainingFixture("ADMIN");
+      await coach.mutation(api.training.saveGroup, {
+        groupId,
+        organizationId,
+        name: "A",
+        referenceVolume: { distanceMeters: 2000, durationMinutes: 45 },
+      });
       await page.exposeFunction(
         "scheduleCall",
         async (name: string, args: Record<string, unknown>) => {
@@ -60,7 +66,7 @@ for (const width of [375, 768, 1440])
       await button("Speichern").click();
       await expect(page.getByText("Stadtbad")).toBeVisible();
       await check("organization");
-      await page.goto("/browser-tests/fixtures/periodization.html");
+      await page.goto("/browser-tests/fixtures/periodization.html?load");
       await button("Aktionen für Wettkampfteam").click();
       await page
         .getByRole("menuitem", { name: "Bearbeiten", exact: true })
@@ -71,6 +77,9 @@ for (const width of [375, 768, 1440])
       await expect(
         page.getByRole("combobox", { name: "Gruppenleitung" }),
       ).toContainText("Kim Seidel");
+      await page.getByText("Referenzumfang", { exact: true }).click();
+      await page.getByLabel("Meter", { exact: true }).fill("2000");
+      await page.getByLabel("Minuten", { exact: true }).fill("45");
       await check("team");
       await page.keyboard.press("Escape");
       await expect(page.getByRole("dialog")).toHaveCount(0);
@@ -181,6 +190,10 @@ for (const width of [375, 768, 1440])
       await expect(page.getByText("Zwischensumme · 400 m")).toBeVisible();
       await page.getByText("1 offene Strecke").click();
       await expect(page.getByText("Zeile 6 ·", { exact: false })).toBeVisible();
+      const advice = page.locator("summary").filter({ hasText: "Empfehlung" });
+      await advice.click();
+      await expect(page.getByText(/Geplant · 400 m/)).toBeVisible();
+      await expect(page.getByText(/Zeit ungeprüft/)).toBeVisible();
       await check("workout");
       await button("Speichern").click();
       await expect(
@@ -230,8 +243,10 @@ for (const width of [375, 768, 1440])
       await page.getByRole("button", { name: /Aktionen für Montag/ }).click();
       await page.getByRole("menuitem", { name: "Bearbeiten" }).click();
       await page.getByLabel("Beginn").fill("17:30");
+      await page.getByLabel("Zielumfang (m)").fill("1450");
       await button("Speichern").click();
       await expect(page.getByText("17:30 Uhr", { exact: false })).toBeVisible();
+      await expect(page.getByText(/Ziel 1.450 m/)).toBeVisible();
       await page.getByRole("button", { name: /Aktionen für Montag/ }).click();
       await page.getByRole("menuitem", { name: "Löschen" }).click();
       await button("Löschen").click();
@@ -264,7 +279,7 @@ for (const width of [375, 768, 1440])
       await button("3 Termine anlegen").click();
       await expect(button("Plan schreiben")).toHaveCount(3);
       await button("Saison").click();
-      await button("Aktionen für Saison 2027").first().click();
+      await button("Aktionen für Saison 2099").first().click();
       await expect(
         page.getByRole("menuitem", { name: /Normalwoche/ }),
       ).toHaveCount(0);

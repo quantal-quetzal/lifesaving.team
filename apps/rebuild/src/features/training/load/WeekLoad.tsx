@@ -22,7 +22,8 @@ export function WeekLoad({
         {week.minutes} Min. Wasser
       </span>
       <span>
-        Empfohlen · {Math.round(profile.volume * 100)} %
+        {week.sessions.some((s) => s.slot.goalMeters) ? "Ziel" : "Empfohlen"} ·{" "}
+        {Math.round(profile.volume * 100)} %
         {week.total !== undefined && " · ca. " + meters(week.total)}
       </span>
     </div>

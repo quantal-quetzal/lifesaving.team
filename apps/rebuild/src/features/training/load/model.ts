@@ -150,7 +150,7 @@ export function profile(
     feedback: fallback ? [notice("FALLBACK_LOAD_PROFILE")] : [],
   };
 }
-export type Profile = ReturnType<typeof profile>;
+export type Profile = ReturnType<typeof profile> & { occurrence?: number };
 export function profileAt(nodes: PlanNode[], monday: string) {
   const phase = nodes.find(
     (n) => n.kind === "MESO" && n.startDate <= monday && n.endDate >= monday,

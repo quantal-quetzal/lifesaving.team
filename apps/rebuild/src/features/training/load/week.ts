@@ -86,6 +86,7 @@ export function distribute(
     const objective = s.objective ?? "";
     const match = intensive ? sprint.test(objective) : aerobic.test(objective);
     return (
+      (s.poolMeters && p.distance[1] < s.poolMeters ? -2000 : 0) +
       (match ? 1000 : 0) +
       (adjacent(s) ? 0 : 300) +
       (s.lanes ?? 1) * 5 +
@@ -97,7 +98,7 @@ export function distribute(
       return false;
     if (intensive && (race || easy.test(s.objective ?? "") || s.minutes < 30))
       return false;
-    return !s.poolMeters || p.distance[1] >= s.poolMeters;
+    return true;
   });
   const key = eligible.sort(
     (a, b) =>

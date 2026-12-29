@@ -1,3 +1,5 @@
+import { Advice } from "./load/Advice";
+import type { Recommendation } from "./load/week";
 import { Heading2, Bold, List } from "lucide-react";
 import getCaretCoordinates from "textarea-caret";
 import {
@@ -41,10 +43,12 @@ function subscribe(onChange: () => void) {
   return () => wide.removeEventListener("change", onChange);
 }
 export default function WorkoutDialog({
+  recommendation,
   details,
   session,
   close,
 }: {
+  recommendation?: Recommendation;
   session: Session;
   details?: string;
   close: () => void;
@@ -164,6 +168,7 @@ export default function WorkoutDialog({
               <span className="block [overflow-wrap:anywhere]">{details}</span>
             )}
           </DialogDescription>
+          {recommendation && <Advice rec={recommendation} text={liveText} />}
         </DialogHeader>
         <div className="workout-tools flex flex-wrap gap-1 lg:grid lg:grid-cols-[minmax(0,4fr)_minmax(0,5fr)] lg:gap-5 lg:items-center">
           {!preview && (

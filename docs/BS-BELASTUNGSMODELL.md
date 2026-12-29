@@ -15,3 +15,17 @@ VITE_LOAD_PLANNING=off beim Frontend-Build blendet die Funktion aus. Der Ausgang
 Die konkrete Woche hat Vorrang, auch bei bewusst gelöschten Terminen. Nur in offenen Wochen dienen noch verfügbare Zeitfenster als Vorschau. Die bestehende Terminlogik respektiert abweichende Wochen und Sperren. Kein Nachholen entfallener Meter und keine automatische Verschiebung von Zyklen (BS-2). Nur Wassertermine mit verfügbarer Bahn zählen. Das Wochenziel summiert die einzelnen Ziele. Beim Termin lässt sich ein eigener Meterwert setzen und durch Leeren zurücksetzen.
 
 Die Rangfolge in load/week.ts ist eine konservative Heuristik. Passender Schwerpunkt, Abstand zu Kraftterminen, Bahnen und Dauer vor Datum, Uhrzeit und ID. Die Schlüsselwörter Sprint und Schnelligkeit werden als Präferenz erkannt. Ab BZ6 höchstens ein intensiver Schwerpunkt, bei Wettkampf in der Woche keiner. Mindestdauer dafür 30 Minuten. Weitere intensive Termine werden als Technik/locker mit BZ 1–3 und 25 % Hauptserienanteil dargestellt. Die App interpretiert keine Übungen und schätzt keine Bahnbelegung aus der Teilnehmerzahl.
+
+## Hauptserien und Zeitprüfung
+
+Die Empfehlung im Editor aufklappen. Einheiten bleiben frei beschreibbar. Die Anzeige vergleicht den vom Interpreter lesbaren Plan mit dem Ziel. Unvollständige Summen erlauben keinen zuverlässigen Vergleich. Die Angaben zur Machbarkeit gelten nur für die aktuelle Vorschau und verändern keine Vorgaben.
+
+In load/series.ts stehen die veränderbaren Regeln. Hauptserienanteile beziehen sich auf Meter. Innerhalb von ±10 % werden ganze Kombinationen mit mindestens zwei Wiederholungen und praktikablen Teilstrecken geprüft. Unterhalb einer Bahn nur nach ausdrücklicher Freigabe. Ohne Bahnlänge ist die Orientierung vorläufig auf 25 m bezogen. Der Übergang bleibt ohne Hauptserie.
+
+Ab 45 Minuten kann eine aerobe Schlüsseleinheit im Grundlagenzyklus um Schnelligkeit ergänzt werden. Der zweite Reiz muss ausdrücklich gewünscht sein (Schwerpunkt Sprint/Schnelligkeit oder Häkchen). 65/35 ist der erste Ansatz, der kurze Reiz bleibt auf 150 m begrenzt. Ohne gesicherte Zeit bleibt eine Hauptserie. BZ8 steht hier für kurze Schnelligkeit mit Erholung, keine zweite umfangreiche anaerobe Serie.
+
+Die Prüfung rechnet mit den eingegebenen Sekunden je 100 m, auch für die restlichen Meter. Für jede Wiederholung außer der letzten gilt die obere Pausengrenze. 12 % Organisationsreserve plus 90 Sekunden für den Serienwechsel sind vorläufige Annahmen. Die zweite Serie entfällt zuerst. Danach werden passende Distanzen innerhalb des Korridors geprüft. Bleibt ein Konflikt, ist der Zielumfang zu prüfen. Niemals Pausen verkürzen oder einen geschriebenen Plan überschreiben. „Zeit rechnerisch möglich“ gilt für mindestens eine Kombination, nicht für den eingegebenen Plan. Bei fehlenden Geschwindigkeiten keine Bestätigung.
+
+## Prüfung vom 29.12.2026
+
+Lint, Produktionsbuild, Convex-Typprüfung und 27 Logik-Testdateien erfolgreich. 27 Browser-Tests mit Fixtures, darunter Wochen- und Editorabläufe bei 375, 768 und 1440 px. Lokaler Convex-Push und Testabfrage erfolgreich. Kein angemeldeter Cloud-End-to-End-Test.

@@ -291,7 +291,7 @@ table[data-layout] tbody td:last-child {
 .workout-dialog[data-compact="true"][data-writing="true"] {
  padding:8px;gap:6px;grid-template-rows:auto minmax(0,1fr) auto;
 }
-.workout-dialog[data-compact="true"][data-writing="true"] [data-slot="dialog-header"] {
+.workout-dialog[data-compact="true"][data-writing="true"] [data-slot="dialog-header"]:not(:focus-within) {
  position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden;
 }
 .workout-dialog[data-compact="true"] .workout-tools {

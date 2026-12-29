@@ -50,6 +50,7 @@ import { SessionDialog } from "./SessionDialog";
 const WorkoutPreview = lazy(() =>
   import("./WorkoutPreview").then((m) => ({ default: m.WorkoutPreview })),
 );
+const Planned = lazy(() => import("./load/Planned"));
 const WorkoutDialog = lazy(() => import("./WorkoutDialog"));
 type Row = Session | Slot;
 const isSession = (row: Row): row is Session => "date" in row;
@@ -299,6 +300,20 @@ export function TrainingWeek({
                   provisional={available.provisional}
                 />
               )}
+              {week &&
+                data.sessions.some(
+                  (s) => s.activity === "Wasser" && s.plan,
+                ) && (
+                  <Suspense fallback={null}>
+                    <div className="text-sm px-4 py-1">
+                      <Planned
+                        plans={data.sessions
+                          .filter((s) => s.activity === "Wasser")
+                          .map((s) => s.plan)}
+                      />
+                    </div>
+                  </Suspense>
+                )}
               <EventList events={data.events} />
               <EventNotices feedback={data.feedback} />
             </>
@@ -394,7 +409,15 @@ export function TrainingWeek({
                               meters(rec.meters)}
                         </p>
                       )}
-                      {row.objective && (
+                      {!rec &&
+                        loadEnabled &&
+                        session?.activity === "Wasser" &&
+                        session.goalMeters && (
+                          <p className="text-xs">
+                            Ziel {meters(session.goalMeters)}
+                          </p>
+                        )}
+                      {row.objective && row.objective !== rec?.label && (
                         <p className="font-medium">{row.objective}</p>
                       )}
                     </div>
@@ -605,6 +628,7 @@ export function TrainingWeek({
             ]
               .filter(Boolean)
               .join(" · ")}
+            recommendation={week?.sessions.find((s) => s.slot.id === plan._id)}
             session={plan}
             close={() => setPlan(null)}
           />
