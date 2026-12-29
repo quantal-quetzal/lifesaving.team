@@ -232,6 +232,7 @@ export const savePlanNode = mutation({
     const group = await ctx.db.get(input.groupId);
     if (!group) planError("TRAINING_GROUP_NOT_FOUND");
     await requireMembership(ctx, group.organizationId);
+    if (input.kind === "MACRO") planError("GENERATED_MACRO_ONLY");
     if (!isValidPlainDate(input.startDate) || !isValidPlainDate(input.endDate))
       planError("INVALID_PLAN_DATE");
     if (input.startDate > input.endDate) planError("INVALID_PLAN_RANGE");
@@ -285,17 +286,16 @@ export const savePlanNode = mutation({
         childKind(parent.kind) !== input.kind
       )
         planError("INVALID_PLAN_PARENT");
-      // Macrocycles deliberately may extend beyond the season date range.
+
       if (
-        input.kind !== "MACRO" &&
-        (!parent.startDate ||
-          !parent.endDate ||
-          !containsRange(
-            parent.startDate,
-            parent.endDate,
-            input.startDate,
-            input.endDate,
-          ))
+        !parent.startDate ||
+        !parent.endDate ||
+        !containsRange(
+          parent.startDate,
+          parent.endDate,
+          input.startDate,
+          input.endDate,
+        )
       )
         planError("PLAN_OUTSIDE_PARENT_RANGE");
 
@@ -373,206 +373,6 @@ export const savePlanNode = mutation({
       createdAt: now,
       updatedAt: now,
     });
-  },
-});
-
-export const saveMacroPlan = mutation({
-  args: {
-    groupId: v.id("trainingGroups"),
-    seasonId: v.id("trainingPlans"),
-    expectedUpdatedAt: v.number(),
-    highlights: v.array(
-      v.object({
-        title: v.string(),
-        date: v.string(),
-      }),
-    ),
-    macros: v.array(
-      v.object({
-        id: v.optional(v.id("trainingPlans")),
-        expectedUpdatedAt: v.optional(v.number()),
-        startDate: v.string(),
-        endDate: v.string(),
-      }),
-    ),
-  },
-  handler: async (ctx, input) => {
-    const group = await ctx.db.get(input.groupId);
-    const season = await ctx.db.get(input.seasonId);
-    if (
-      !group ||
-      !season ||
-      season.groupId !== input.groupId ||
-      season.organizationId !== group.organizationId ||
-      season.kind !== "SEASON" ||
-      season.parentId !== null
-    )
-      planError("TRAINING_SEASON_NOT_FOUND");
-    await requireMembership(ctx, group.organizationId);
-    if (season.updatedAt !== input.expectedUpdatedAt)
-      planError("PLAN_CHANGED_SINCE_OPEN");
-
-    const seasonStart = season.startDate;
-    const seasonEnd = season.endDate;
-    if (!isValidPlainDate(seasonStart) || !isValidPlainDate(seasonEnd))
-      planError("INVALID_SEASON_RANGE");
-
-    const rawHighlights = input.highlights.map(({ title, date }) => ({
-      title: normalizeRequiredName(title),
-      date,
-    }));
-    if (
-      seasonStart > seasonEnd ||
-      rawHighlights.some(
-        (item) =>
-          !item.title ||
-          !isValidPlainDate(item.date) ||
-          item.date < seasonStart ||
-          item.date > seasonEnd,
-      )
-    )
-      planError("INVALID_SEASON_HIGHLIGHT");
-    const highlights = rawHighlights.map((item) => {
-      if (!item.title) planError("INVALID_SEASON_HIGHLIGHT");
-      return {
-        title: item.title,
-        date: item.date,
-      };
-    });
-    const sortedHighlights = [...highlights].sort((a, b) =>
-      a.date.localeCompare(b.date),
-    );
-    if (
-      sortedHighlights.some(
-        (highlight, index) =>
-          index > 0 && sortedHighlights[index - 1]!.date === highlight.date,
-      )
-    )
-      planError("DUPLICATE_SEASON_HIGHLIGHT_DATE");
-
-    const macros = [...input.macros].sort((a, b) =>
-      a.startDate.localeCompare(b.startDate),
-    );
-    if (
-      macros.some(
-        (macro, index) =>
-          !isValidPlainDate(macro.startDate) ||
-          !isValidPlainDate(macro.endDate) ||
-          macro.startDate > macro.endDate ||
-          (index > 0 && macros[index - 1]!.endDate >= macro.startDate),
-      )
-    )
-      planError("INVALID_MACRO_SEQUENCE");
-    if (
-      sortedHighlights.some(
-        (highlight) =>
-          !macros.some((macro) =>
-            containsRange(
-              macro.startDate,
-              macro.endDate,
-              highlight.date,
-              highlight.date,
-            ),
-          ),
-      )
-    )
-      planError("HIGHLIGHT_NOT_COVERED_BY_MACRO");
-
-    const existing = await ctx.db
-      .query("trainingPlans")
-      .withIndex("by_group_and_parent", (q) =>
-        q.eq("groupId", input.groupId).eq("parentId", season._id),
-      )
-      .collect();
-    const existingById = new Map(existing.map((node) => [node._id, node]));
-    const receivedIds = input.macros.flatMap((macro) =>
-      macro.id ? [macro.id] : [],
-    );
-    if (
-      new Set(receivedIds).size !== receivedIds.length ||
-      receivedIds.some((id) => !existingById.has(id))
-    )
-      planError("PLAN_NODE_NOT_FOUND");
-    for (const macro of macros) {
-      if (!macro.id) continue;
-      const current = existingById.get(macro.id);
-      if (
-        !current ||
-        current.kind !== "MACRO" ||
-        (macro.expectedUpdatedAt !== undefined &&
-          current.updatedAt !== macro.expectedUpdatedAt)
-      )
-        planError("PLAN_CHANGED_SINCE_OPEN");
-    }
-
-    const keptIds = new Set(receivedIds);
-    for (const macro of macros) {
-      if (!macro.id) continue;
-      const children = await ctx.db
-        .query("trainingPlans")
-        .withIndex("by_group_and_parent", (q) =>
-          q.eq("groupId", input.groupId).eq("parentId", macro.id!),
-        )
-        .collect();
-      if (
-        children.some(
-          (child) =>
-            !child.startDate ||
-            !child.endDate ||
-            !containsRange(
-              macro.startDate,
-              macro.endDate,
-              child.startDate,
-              child.endDate,
-            ),
-        )
-      )
-        planError("MACRO_HAS_CHILD_OUTSIDE_RANGE");
-    }
-    for (const macro of existing) {
-      if (keptIds.has(macro._id)) continue;
-      const children = await ctx.db
-        .query("trainingPlans")
-        .withIndex("by_group_and_parent", (q) =>
-          q.eq("groupId", input.groupId).eq("parentId", macro._id),
-        )
-        .collect();
-      if (children.length) planError("MACRO_HAS_CHILD_PLANS");
-    }
-
-    const now = Date.now();
-    await ctx.db.patch("trainingPlans", season._id, {
-      highlights: sortedHighlights,
-      updatedAt: now,
-    });
-    const result = [];
-    for (const macro of macros) {
-      if (macro.id) {
-        await ctx.db.patch("trainingPlans", macro.id, {
-          startDate: macro.startDate,
-          endDate: macro.endDate,
-          updatedAt: now,
-        });
-        result.push(macro.id);
-      } else {
-        result.push(
-          await ctx.db.insert("trainingPlans", {
-            organizationId: group.organizationId,
-            groupId: input.groupId,
-            parentId: season._id,
-            kind: "MACRO",
-            startDate: macro.startDate,
-            endDate: macro.endDate,
-            createdAt: now,
-            updatedAt: now,
-          }),
-        );
-      }
-    }
-    for (const macro of existing)
-      if (!keptIds.has(macro._id))
-        await ctx.db.delete("trainingPlans", macro._id);
-    return result;
   },
 });
 
@@ -740,6 +540,7 @@ export const saveSeasonPeriodization = mutation({
   args: {
     ...seasonOptions,
     ...planRevision,
+    seasonId: v.optional(v.id("trainingPlans")),
     startDate: v.string(),
     events: extraEvents,
     highlights: v.array(
@@ -752,7 +553,34 @@ export const saveSeasonPeriodization = mutation({
     replaceExisting: v.boolean(),
   },
   handler: async (ctx, input) => {
-    const { season, descendants } = await loadSeasonForUpdate(ctx, input);
+    let seasonId = input.seasonId;
+    if (!seasonId) {
+      const group = await ctx.db.get(input.groupId);
+      if (!group) planError("TRAINING_GROUP_NOT_FOUND");
+      await requireMembership(ctx, group.organizationId);
+      if (
+        input.expectedUpdatedAt !== 0 ||
+        input.expectedNodes.length ||
+        input.replaceExisting
+      )
+        planError("PLAN_CHANGED_SINCE_OPEN");
+      // This row and the generated tree commit together, after all checks pass.
+      seasonId = await ctx.db.insert("trainingPlans", {
+        groupId: group._id,
+        organizationId: group.organizationId,
+        parentId: null,
+        kind: "SEASON",
+        origin: "periodization",
+        startDate: input.startDate,
+        endDate: input.startDate,
+        createdAt: Date.now(),
+        updatedAt: 0,
+      });
+    }
+    const { season, descendants } = await loadSeasonForUpdate(ctx, {
+      ...input,
+      seasonId,
+    });
     const all = seasonEvents({
       highlights: input.highlights,
       events: input.events ?? season.events,
@@ -817,6 +645,7 @@ export const saveSeasonPeriodization = mutation({
     });
     if (manual)
       return {
+        seasonId,
         macroCount: descendants.filter((n) => n.kind === "MACRO").length,
         mesoCount: descendants.filter((n) => n.kind === "MESO").length,
         microCount: descendants.filter((n) => n.kind === "MICRO").length,
@@ -903,7 +732,13 @@ export const saveSeasonPeriodization = mutation({
       if (!retained.has(node._id)) {
         await ctx.db.delete("trainingPlans", node._id);
       }
-    return { macroCount, mesoCount, microCount, seasonEnd: generated.data.end };
+    return {
+      seasonId,
+      macroCount,
+      mesoCount,
+      microCount,
+      seasonEnd: generated.data.end,
+    };
   },
 });
 
@@ -916,6 +751,7 @@ export const deletePlanNode = mutation({
     const node = await ctx.db.get(nodeId);
     if (!node) return;
     await requireMembership(ctx, node.organizationId);
+    if (node.kind === "MACRO") planError("GENERATED_MACRO_ONLY");
     if (expectedUpdatedAt !== undefined && node.updatedAt !== expectedUpdatedAt)
       planError("PLAN_CHANGED_SINCE_OPEN");
     if (node.kind === "SEASON" && node.events?.length) {
@@ -937,22 +773,6 @@ export const deletePlanNode = mutation({
         )
         .collect();
       pending.push(...children);
-    }
-    if (node.kind === "MACRO" && node.parentId && node.highlightDate) {
-      const season = await ctx.db.get("trainingPlans", node.parentId);
-      if (
-        !season ||
-        season.kind !== "SEASON" ||
-        season.groupId !== node.groupId ||
-        season.organizationId !== node.organizationId
-      )
-        planError("INVALID_PLAN_PARENT");
-      await ctx.db.patch("trainingPlans", season._id, {
-        highlights: season.highlights?.filter(
-          (h) => h.date !== node.highlightDate,
-        ),
-        updatedAt: Date.now(),
-      });
     }
     for (const descendant of descendants.reverse())
       await ctx.db.delete(descendant._id);

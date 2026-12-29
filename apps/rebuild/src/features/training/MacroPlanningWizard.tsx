@@ -156,10 +156,15 @@ export function MacroPlanningWizard({
   season,
   existingNodes,
 
+  onCreated,
   onClose,
 }: {
   groupId: string;
-  season: PlanNode;
+  season: Omit<PlanNode, "id"> & Partial<Pick<PlanNode, "id">>;
+  onCreated?: (
+    id: string,
+    range: { startDate: string; endDate: string },
+  ) => void;
   existingNodes: PlanNode[];
 
   onClose: () => void;
@@ -215,6 +220,7 @@ export function MacroPlanningWizard({
     publicHolidayState,
   );
   const onlyEvents =
+    !!season.id &&
     Boolean(
       holidayChanged ||
         holidayState ||
@@ -272,7 +278,7 @@ export function MacroPlanningWizard({
     setSaving(true);
     setError(null);
     try {
-      if (onlyEvents) {
+      if (onlyEvents && season.id) {
         const calendarOnly =
           holidayChanged &&
           JSON.stringify(extras) === JSON.stringify(season.events ?? []);
@@ -292,7 +298,7 @@ export function MacroPlanningWizard({
         onClose();
         return;
       }
-      if (clearing) {
+      if (clearing && season.id) {
         await clearPeriodization({
           groupId: season.groupId,
           seasonId: season.id,
@@ -305,7 +311,7 @@ export function MacroPlanningWizard({
         onClose();
         return;
       }
-      await savePeriodization({
+      const saved = await savePeriodization({
         groupId: groupId as Id<"trainingGroups">,
         seasonId: season.id,
         ...revision,
@@ -322,7 +328,12 @@ export function MacroPlanningWizard({
         replaceExisting: confirmed,
       });
       toast.success("Saison gespeichert");
-      onClose();
+      if (onCreated && preview)
+        onCreated(saved.seasonId, {
+          startDate: preview.start,
+          endDate: saved.seasonEnd,
+        });
+      else onClose();
     } catch (saveError) {
       const code = saveError instanceof Error ? saveError.message : "";
       setError(
@@ -365,6 +376,7 @@ export function MacroPlanningWizard({
             />
           </label>
           <EventEditor
+            highlightsOnly={!season.id}
             groupId={season.groupId}
             events={events}
             change={(rows) => {
@@ -372,78 +384,85 @@ export function MacroPlanningWizard({
               invalidatePreview();
             }}
           />
-          <div className="relative border-t border-ink/15 pt-4">
-            <div className="relative">
-              <h2 className="text-sm font-bold leading-8">Saisonprofil</h2>
-              <SeasonProfileHelp />
-            </div>
-            <div className="grid gap-3 text-sm sm:grid-cols-2">
-              {(["trainingStage", "distanceProfile"] as const).map((field) => (
-                <PickOne
-                  key={field}
-                  label={options[field].label}
-                  value={profile[field] ?? "none"}
-                  options={{
-                    none: "Offen",
-                    ...Object.fromEntries(
-                      Object.entries(options[field].values).map(([k, item]) => [
-                        k,
-                        item.label,
-                      ]),
+          {season.id && (
+            <>
+              <div className="relative border-t border-ink/15 pt-4">
+                <div className="relative">
+                  <h2 className="text-sm font-bold leading-8">Saisonprofil</h2>
+                  <SeasonProfileHelp />
+                </div>
+                <div className="grid gap-3 text-sm sm:grid-cols-2">
+                  {(["trainingStage", "distanceProfile"] as const).map(
+                    (field) => (
+                      <PickOne
+                        key={field}
+                        label={options[field].label}
+                        value={profile[field] ?? "none"}
+                        options={{
+                          none: "Offen",
+                          ...Object.fromEntries(
+                            Object.entries(options[field].values).map(
+                              ([k, item]) => [k, item.label],
+                            ),
+                          ),
+                        }}
+                        change={(v) => {
+                          setProfile((prev) => ({
+                            ...prev,
+                            [field]: v === "none" ? undefined : v,
+                          }));
+                          invalidatePreview();
+                        }}
+                      />
                     ),
-                  }}
+                  )}
+                </div>
+              </div>
+              <div className="grid gap-3 border-t border-ink/15 pt-4 text-sm sm:grid-cols-2">
+                <PickOne
+                  label="Schulferien anzeigen"
+                  options={{ off: "Aus", ...holidayStates }}
+                  value={holidayState ?? "off"}
                   change={(v) => {
-                    setProfile((prev) => ({
-                      ...prev,
-                      [field]: v === "none" ? undefined : v,
-                    }));
+                    setHolidayState(
+                      v === "off" ? undefined : (v as HolidayState),
+                    );
                     invalidatePreview();
                   }}
                 />
-              ))}
-            </div>
-          </div>
-          <div className="grid gap-3 border-t border-ink/15 pt-4 text-sm sm:grid-cols-2">
-            <PickOne
-              label="Schulferien anzeigen"
-              options={{ off: "Aus", ...holidayStates }}
-              value={holidayState ?? "off"}
-              change={(v) => {
-                setHolidayState(v === "off" ? undefined : (v as HolidayState));
-                invalidatePreview();
-              }}
-            />
-            <PickOne
-              label="Feiertage anzeigen"
-              options={{ off: "Aus", ...holidayStates }}
-              value={publicHolidayState ?? "off"}
-              change={(v) => {
-                setPublicHolidayState(
-                  v === "off" ? undefined : (v as HolidayState),
-                );
-                invalidatePreview();
-              }}
-            />
-            {publicHolidayState && (
-              <p className="col-span-full text-xs text-ink-soft">
-                Landesweite Feiertage · nur Anzeige.
-              </p>
-            )}
-            {holidayState && (
-              <p className="col-span-full text-xs text-ink-soft">
-                Nur Anzeige · keine Trainingsänderung.{" "}
-                <a
-                  className="underline"
-                  href="https://www.openholidaysapi.org/"
-                  target="_blank"
-                  rel="noreferrer"
-                >
-                  OpenHolidays
-                </a>{" "}
-                (ODbL) · ab Herbst 2030 lückenhaft.
-              </p>
-            )}
-          </div>
+                <PickOne
+                  label="Feiertage anzeigen"
+                  options={{ off: "Aus", ...holidayStates }}
+                  value={publicHolidayState ?? "off"}
+                  change={(v) => {
+                    setPublicHolidayState(
+                      v === "off" ? undefined : (v as HolidayState),
+                    );
+                    invalidatePreview();
+                  }}
+                />
+                {publicHolidayState && (
+                  <p className="col-span-full text-xs text-ink-soft">
+                    Landesweite Feiertage · nur Anzeige.
+                  </p>
+                )}
+                {holidayState && (
+                  <p className="col-span-full text-xs text-ink-soft">
+                    Nur Anzeige · keine Trainingsänderung.{" "}
+                    <a
+                      className="underline"
+                      href="https://www.openholidaysapi.org/"
+                      target="_blank"
+                      rel="noreferrer"
+                    >
+                      OpenHolidays
+                    </a>{" "}
+                    (ODbL) · ab Herbst 2030 lückenhaft.
+                  </p>
+                )}
+              </div>
+            </>
+          )}
         </ContentPanel>
         <section
           className="min-w-0 space-y-3"

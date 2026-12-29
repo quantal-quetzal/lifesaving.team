@@ -105,17 +105,21 @@ const categories = Object.fromEntries(
   Object.entries(competitions).map(([id, name]) => [id, id + " · " + name]),
 );
 export function EventEditor({
+  highlightsOnly = false,
   events,
   change,
   groupId,
 }: {
+  highlightsOnly?: boolean;
   events: SeasonEvent[];
   change: (events: SeasonEvent[]) => void;
   groupId: Id<"trainingGroups">;
 }) {
   return (
     <fieldset className="min-w-0 space-y-2">
-      <legend className="font-bold text-sm">Saisonereignisse</legend>
+      <legend className="font-bold text-sm">
+        {highlightsOnly ? "Saisonhighlights" : "Saisonereignisse"}
+      </legend>
       <ol className="space-y-2">
         {events.map((e, i) => {
           const period = e.kind in periods;
@@ -131,40 +135,50 @@ export function EventEditor({
             >
               <div className="flex gap-2 items-center">
                 <div className="min-w-0 flex-1">
-                  <PickOne
-                    label={period ? "Vorlage" : "Kategorie"}
-                    options={period ? periods : categories}
-                    value={e.kind}
-                    change={(kind) => {
-                      const type = kind as SeasonEvent["kind"];
-                      update({
-                        kind: type,
-                        load:
-                          type === "B" ? "reduce" : period ? e.load : undefined,
-                        ...(period
-                          ? {
-                              availability:
-                                type === "break" ? "none" : undefined,
-                            }
-                          : {}),
-                      });
-                    }}
-                  />
+                  {highlightsOnly ? (
+                    <strong>Hauptwettkampf {i + 1}</strong>
+                  ) : (
+                    <PickOne
+                      label={period ? "Vorlage" : "Kategorie"}
+                      options={period ? periods : categories}
+                      value={e.kind}
+                      change={(kind) => {
+                        const type = kind as SeasonEvent["kind"];
+                        update({
+                          kind: type,
+                          load:
+                            type === "B"
+                              ? "reduce"
+                              : period
+                                ? e.load
+                                : undefined,
+                          ...(period
+                            ? {
+                                availability:
+                                  type === "break" ? "none" : undefined,
+                              }
+                            : {}),
+                        });
+                      }}
+                    />
+                  )}
                 </div>
-                <Button
-                  type="button"
-                  size="icon"
-                  variant="ghost"
-                  aria-label={
-                    (e.title ||
-                      (e.kind === "A"
-                        ? "Hauptwettkampf " + (i + 1)
-                        : eventLabels[e.kind])) + " entfernen"
-                  }
-                  onClick={() => change(events.filter((_, k) => k !== i))}
-                >
-                  <Trash2 />
-                </Button>
+                {(!highlightsOnly || events.length > 1) && (
+                  <Button
+                    type="button"
+                    size="icon"
+                    variant="ghost"
+                    aria-label={
+                      (e.title ||
+                        (e.kind === "A"
+                          ? "Hauptwettkampf " + (i + 1)
+                          : eventLabels[e.kind])) + " entfernen"
+                    }
+                    onClick={() => change(events.filter((_, k) => k !== i))}
+                  >
+                    <Trash2 />
+                  </Button>
+                )}
               </div>
               <div className="grid grid-cols-2 gap-2">
                 <label className="min-w-0">
@@ -187,106 +201,118 @@ export function EventEditor({
                   />
                 </label>
               </div>
-              <details>
-                <summary className="cursor-pointer font-bold">
-                  {e.endDate
-                    ? "Bis " + e.endDate.split("-").reverse().join(".") + " · "
-                    : ""}
-                  {eventEffect(e)} · Details
-                </summary>
-                <div className="grid gap-2 pt-2">
-                  <label>
-                    Bis (optional)
-                    <Input
-                      type="date"
-                      min={e.date}
-                      value={e.endDate ?? ""}
-                      onChange={(ev) =>
-                        update({ endDate: ev.target.value || undefined })
-                      }
-                    />
-                  </label>
-                  {e.kind === "B" && (
-                    <label className="flex items-center gap-2">
-                      <Checkbox
-                        checked={e.load === "reduce"}
-                        onCheckedChange={(v) =>
-                          update({ load: v ? "reduce" : undefined })
+              {!highlightsOnly && (
+                <details>
+                  <summary className="cursor-pointer font-bold">
+                    {e.endDate
+                      ? "Bis " +
+                        e.endDate.split("-").reverse().join(".") +
+                        " · "
+                      : ""}
+                    {eventEffect(e)} · Details
+                  </summary>
+                  <div className="grid gap-2 pt-2">
+                    <label>
+                      Bis (optional)
+                      <Input
+                        type="date"
+                        min={e.date}
+                        value={e.endDate ?? ""}
+                        onChange={(ev) =>
+                          update({ endDate: ev.target.value || undefined })
                         }
                       />
-                      Belastung reduzieren
                     </label>
-                  )}
-                  {period && (
-                    <>
-                      <PickOne
-                        label="Verfügbarkeit"
-                        options={{
-                          normal: "Wie üblich",
-                          ...availabilityLabels,
-                        }}
-                        value={e.availability ?? "normal"}
-                        change={(v) =>
-                          update({
-                            availability:
-                              v === "normal"
-                                ? undefined
-                                : (v as SeasonEvent["availability"]),
-                          })
-                        }
-                      />
-                      <PickOne
-                        label="Belastung"
-                        options={{ normal: "Wie geplant", ...loadLabels }}
-                        value={e.load ?? "normal"}
-                        change={(v) =>
-                          update({
-                            load:
-                              v === "normal"
-                                ? undefined
-                                : (v as SeasonEvent["load"]),
-                          })
-                        }
-                      />
-                      <label className="flex gap-2 items-center">
+                    {e.kind === "B" && (
+                      <label className="flex items-center gap-2">
                         <Checkbox
-                          checked={!!e.week}
+                          checked={e.load === "reduce"}
                           onCheckedChange={(v) =>
-                            update({ week: v ? [] : undefined })
+                            update({ load: v ? "reduce" : undefined })
                           }
                         />
-                        Abweichende Normalwoche
+                        Belastung reduzieren
                       </label>
-                      {e.week && (
-                        <>
-                          <p>Ersetzt im Zeitraum alle regulären Zeitfenster.</p>
-                          <SpecialWeek
-                            week={e.week}
-                            change={(week) => update({ week })}
-                            groupId={groupId}
+                    )}
+                    {period && (
+                      <>
+                        <PickOne
+                          label="Verfügbarkeit"
+                          options={{
+                            normal: "Wie üblich",
+                            ...availabilityLabels,
+                          }}
+                          value={e.availability ?? "normal"}
+                          change={(v) =>
+                            update({
+                              availability:
+                                v === "normal"
+                                  ? undefined
+                                  : (v as SeasonEvent["availability"]),
+                            })
+                          }
+                        />
+                        <PickOne
+                          label="Belastung"
+                          options={{ normal: "Wie geplant", ...loadLabels }}
+                          value={e.load ?? "normal"}
+                          change={(v) =>
+                            update({
+                              load:
+                                v === "normal"
+                                  ? undefined
+                                  : (v as SeasonEvent["load"]),
+                            })
+                          }
+                        />
+                        <label className="flex gap-2 items-center">
+                          <Checkbox
+                            checked={!!e.week}
+                            onCheckedChange={(v) =>
+                              update({ week: v ? [] : undefined })
+                            }
                           />
-                        </>
-                      )}
-                    </>
-                  )}
-                </div>
-              </details>
+                          Abweichende Normalwoche
+                        </label>
+                        {e.week && (
+                          <>
+                            <p>
+                              Ersetzt im Zeitraum alle regulären Zeitfenster.
+                            </p>
+                            <SpecialWeek
+                              week={e.week}
+                              change={(week) => update({ week })}
+                              groupId={groupId}
+                            />
+                          </>
+                        )}
+                      </>
+                    )}
+                  </div>
+                </details>
+              )}
             </li>
           );
         })}
       </ol>
       <div className="flex gap-1 flex-wrap">
-        {(["A", "holidays"] as const).map((kind) => (
-          <Button
-            key={kind}
-            size="sm"
-            variant="outline"
-            onClick={() => change([...events, { kind, date: "", title: "" }])}
-          >
-            <Plus />
-            {kind === "A" ? "Wettkampf" : "Zeitraum"}
-          </Button>
-        ))}
+        {(["A", "holidays"] as const)
+          .filter((k) => !highlightsOnly || k === "A")
+          .map((kind) => (
+            <Button
+              key={kind}
+              size="sm"
+              variant="outline"
+              onClick={() => change([...events, { kind, date: "", title: "" }])}
+            >
+              <Plus />
+              {highlightsOnly
+                ? "Highlight hinzufügen"
+                : kind === "A"
+                  ? "Wettkampf"
+                  : "Zeitraum"}
+            </Button>
+          ))}
       </div>
     </fieldset>
   );

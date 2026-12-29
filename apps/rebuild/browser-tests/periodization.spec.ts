@@ -102,7 +102,10 @@ test("Eine neue Saison benötigt nur Beginn und Wettkampfdatum", async ({
   page,
 }) => {
   await page.goto("/browser-tests/fixtures/periodization.html?empty");
-  await page.getByRole("button", { name: "Saison planen" }).click();
+  await page.getByRole("button", { name: "Saison anlegen" }).click();
+  await expect(page.getByLabel("Ende", { exact: true })).toHaveCount(0);
+  await expect(page.getByLabel("Saisonbeginn")).toHaveValue("2027-01-04");
+  await expect(page.getByText("Saisonprofil")).toHaveCount(0);
   const save = page.getByRole("button", { name: "Saison speichern" });
   await expect(save).toBeDisabled();
   await page.getByLabel("Datum").fill("2027-04-10");
@@ -112,23 +115,18 @@ test("Eine neue Saison benötigt nur Beginn und Wettkampfdatum", async ({
   await save.click();
   await expect(page.locator("output")).toContainText('"replaceExisting":false');
 });
-test("Löschen eines Makros ist abbrechbar und bleibt auf der Saison", async ({
-  page,
-}) => {
+test("Makrozyklen sind nur über die Saison planbar", async ({ page }) => {
   await page.goto("/browser-tests/fixtures/periodization.html");
-  for (const action of ["Abbrechen", "Löschen"]) {
-    await page
-      .getByRole("button", { name: "Aktionen für Makrozyklus 1" })
-      .click();
-    await page.getByRole("menuitem", { name: "Makrozyklus löschen" }).click();
-    await expect(page.getByRole("alertdialog")).toContainText("Hauptwettkampf");
-    await page.getByRole("button", { name: action, exact: true }).click();
-    if (action === "Abbrechen")
-      await expect(page.locator("output")).toBeEmpty();
-  }
-  await expect(page.locator("output")).toContainText('"nodeId":"m0"');
+  await page.getByRole("button", { name: "Aktionen für Saison 2027" }).click();
+  await expect(
+    page.getByRole("menuitem", { name: /Makrozyklus|Zeitraum bearbeiten/ }),
+  ).toHaveCount(0);
+  await page.keyboard.press("Escape");
+  await page.getByRole("button", { name: /^Makro 1/ }).click();
+  await expect(
+    page.getByRole("button", { name: /Aktionen für Makrozyklus|^Bearbeiten$/ }),
+  ).toHaveCount(0);
 });
-
 test("Saison als A4-Querformat", async ({ page }, info) => {
   await page.goto("/browser-tests/fixtures/periodization.html?events");
   await page.getByRole("button", { name: "Aktionen für Saison 2027" }).click();

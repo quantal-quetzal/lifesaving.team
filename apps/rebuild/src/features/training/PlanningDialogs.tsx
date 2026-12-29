@@ -28,7 +28,7 @@ export function PlanningDialogs({
   onDraftChange,
   onSave,
   descendants,
-  removesHighlight,
+
   onDeleteCancel,
   onDelete,
 }: {
@@ -36,7 +36,7 @@ export function PlanningDialogs({
   onDraftChange: (draft: PlanDraft | null) => void;
   onSave: (event: FormEvent<HTMLFormElement>) => void;
   descendants: number;
-  removesHighlight: boolean;
+
   onDeleteCancel: () => void;
   onDelete: () => void;
 }) {
@@ -128,11 +128,9 @@ export function PlanningDialogs({
                 : "Planung löschen?"}
             </AlertDialogTitle>
             <AlertDialogDescription>
-              {removesHighlight
-                ? "Der Hauptwettkampf und alle untergeordneten Zyklen werden ebenfalls gelöscht."
-                : descendants > 1
-                  ? `Diese Aktion entfernt ${descendants} Planungsebenen einschließlich aller darunterliegenden Zyklen.`
-                  : "Diese Planungsebene wird dauerhaft entfernt."}
+              {descendants > 1
+                ? `Diese Aktion entfernt ${descendants} Planungsebenen einschließlich aller darunterliegenden Zyklen.`
+                : "Diese Planungsebene wird dauerhaft entfernt."}
             </AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>

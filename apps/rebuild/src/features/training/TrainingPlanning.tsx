@@ -35,7 +35,6 @@ import type { Id } from "../../../convex/_generated/dataModel";
 const day = plainDay;
 const asDate = plainDate;
 const nextKind: Partial<Record<PlanKind, PlanKind>> = {
-  SEASON: "MACRO",
   MACRO: "MESO",
   MESO: "MICRO",
 };
@@ -122,16 +121,12 @@ export function TrainingPlanning({
       end = Number(range.endDate.slice(0, 4));
     onSelectionChange(id, Math.min(end, Math.max(start, filterYear)));
   }
+  const [newStart, setNewStart] = useState<string>();
   function newSeason() {
     const end = seasons.at(-1)?.endDate;
     const first = filterYear + "-01-01";
-    const startDate = end && end >= first ? asDate(day(end) + 1) : first;
-    setDraft({
-      kind: "SEASON",
-      parentId: null,
-      startDate,
-      endDate: startDate.slice(0, 4) + "-12-31",
-    });
+    const earliest = end && end >= first ? asDate(day(end) + 1) : first;
+    setNewStart(weekMonday(asDate(day(earliest) + 6)));
   }
   const selected = ordered.find((node) => node.id === selectedPlanId) ?? season;
   const children = selected
@@ -160,8 +155,7 @@ export function TrainingPlanning({
       }
       const limit = Math.min(last, child ? day(child.startDate) - 1 : last);
       if (limit - start >= (childKind === "MICRO" ? 6 : 0)) {
-        const length =
-          childKind === "MICRO" ? 7 : childKind === "MESO" ? 28 : 84;
+        const length = childKind === "MICRO" ? 7 : 28;
         return {
           parentId: selected.id,
           kind: childKind,
@@ -185,6 +179,7 @@ export function TrainingPlanning({
     });
   }
   function menu(node: PlanNode) {
+    if (node.kind === "MACRO") return null;
     return (
       <RowActionsMenu label={"Aktionen für " + labelPlanNode(node, ordered)}>
         {node.kind === "SEASON" && (
@@ -193,16 +188,12 @@ export function TrainingPlanning({
             Saison anlegen
           </DropdownMenuItem>
         )}
-        <DropdownMenuItem onSelect={() => edit(node)}>
-          <Pencil aria-hidden />
-          Zeitraum bearbeiten
-        </DropdownMenuItem>
-        {node.kind === "SEASON" && available?.kind === "MACRO" && (
-          <DropdownMenuItem onSelect={() => setDraft(available)}>
-            <Plus aria-hidden />
-            Makrozyklus anlegen
+        {node.kind !== "SEASON" && (
+          <DropdownMenuItem onSelect={() => edit(node)}>
+            <Pencil aria-hidden />
+            Zeitraum bearbeiten
           </DropdownMenuItem>
-        )}
+        )}{" "}
         {node.id === selected?.id && (
           <DropdownMenuItem
             disabled={exporting}
@@ -275,6 +266,26 @@ export function TrainingPlanning({
     }
   }
 
+  if (newStart)
+    return (
+      <MacroPlanningWizard
+        groupId={groupId}
+        season={{
+          kind: "SEASON",
+          groupId: groupId as Id<"trainingGroups">,
+          parentId: null,
+          startDate: newStart,
+          endDate: newStart,
+          updatedAt: 0,
+        }}
+        existingNodes={[]}
+        onClose={() => setNewStart(undefined)}
+        onCreated={(id, range) => {
+          setNewStart(undefined);
+          selectSeason(id, range);
+        }}
+      />
+    );
   if (planningWizard === "periodization") {
     if (!nodes)
       return (
@@ -411,7 +422,7 @@ export function TrainingPlanning({
                     <Plus aria-hidden />
                     {labels[available.kind]}
                   </Button>
-                ) : (
+                ) : selected.kind === "MACRO" ? null : (
                   <Button
                     size="sm"
                     variant="outline"
@@ -482,7 +493,6 @@ export function TrainingPlanning({
         draft={draft}
         onDraftChange={setDraft}
         onSave={saveDraft}
-        removesHighlight={Boolean(deleteTarget?.highlightDate)}
         descendants={
           deleteTarget ? descendantsOf(ordered, deleteTarget.id).size : 0
         }

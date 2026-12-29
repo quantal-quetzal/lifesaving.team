@@ -66,12 +66,23 @@ test("periodization checks revisions, ownership and replacement, and preserves c
     ),
   );
   const lastMacro = reduced.find((n) => n.kind === "MACRO")!;
-  await coach.mutation(api.training.deletePlanNode, {
-    nodeId: lastMacro.id,
-    expectedUpdatedAt: lastMacro.updatedAt,
-  });
-  assert.equal((await list()).length, 1);
-  assert.deepEqual((await list())[0]?.highlights, []);
+  await assert.rejects(
+    coach.mutation(api.training.deletePlanNode, { nodeId: lastMacro.id }),
+    /GENERATED_MACRO_ONLY/,
+  );
+  for (const nodeId of [undefined, lastMacro.id])
+    await assert.rejects(
+      coach.mutation(api.training.savePlanNode, {
+        groupId,
+        nodeId,
+        parentId: lastMacro.parentId,
+        kind: "MACRO",
+        startDate: lastMacro.startDate,
+        endDate: lastMacro.endDate,
+      }),
+      /GENERATED_MACRO_ONLY/,
+    );
+  assert.deepEqual(await list(), reduced);
   await coach.mutation(save, await snapshot());
   const {
     groupId: group,
@@ -92,4 +103,32 @@ test("periodization checks revisions, ownership and replacement, and preserves c
   assert.deepEqual((await list())[0]?.highlights, []);
   await coach.mutation(api.training.deletePlanNode, { nodeId: seasonId });
   assert.deepEqual(await list(), []);
+});
+
+test("new season and generated cycles commit together without an end date", async () => {
+  const { coach, groupId } = await trainingFixture();
+  const list = () => coach.query(api.training.listPlanNodes, { groupId });
+  const create = {
+    groupId,
+    startDate: "2028-01-03",
+    highlights: [{ date: "2028-04-15", title: "" }],
+    expectedUpdatedAt: 0,
+    expectedNodes: [],
+    replaceExisting: false,
+  };
+  const save = api.training.saveSeasonPeriodization;
+  await assert.rejects(
+    coach.mutation(save, { ...create, highlights: [] }),
+    /INVALID_PERIODIZATION/,
+  );
+  assert.equal((await list())!.length, 1);
+  const result = await coach.mutation(save, create);
+  const nodes = (await list())!;
+  assert.equal(
+    nodes.find((n) => n.id === result.seasonId)?.endDate,
+    result.seasonEnd,
+  );
+  assert.equal(nodes.filter((n) => n.parentId === result.seasonId).length, 1);
+  await assert.rejects(coach.mutation(save, create), /SEASON_OVERLAP/);
+  assert.deepEqual(await list(), nodes);
 });

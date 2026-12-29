@@ -1,11 +1,11 @@
 # TP-STREAMLINE-01 · Manuelle Trainingsplanung
 
-Stand 28.12.2026 · Umgesetzt. Der bisherige Entwurf für Zielkataloge, Präferenzpflege und KI-Vorbereitung ist zurückgestellt.
+Stand 29.12.2026 · Umgesetzt. Der bisherige Entwurf für Zielkataloge, Präferenzpflege und KI-Vorbereitung ist zurückgestellt.
 
 ## Arbeitsablauf
 
 - In der Organisation werden Trainer und Trainingsstätten gepflegt. Bei der Auswahl des ersten Teammitglieds schlägt die Gruppe diese Person als Leitung vor. Die Auswahl ist änderbar, auch auf „Offen“. Bei einer leeren Gruppe ist die Mitgliederverwaltung direkt zugänglich.
-- Die Saisonmaske führt von Beginn und Ereignissen über das optionale Profil zur Kalenderanzeige. Die Vorschau und die Bestätigung vor dem Ersetzen bleiben erhalten. Frühere Vorschlagsgrenzen blockieren keine Zyklusänderungen mehr.
+- „Saison anlegen“ fragt nur nach Beginn und Hauptwettkämpfen. Die Periodisierung berechnet Saisonende und Makrozyklen. Erst beim Speichern entstehen Saison und Zyklen in einer Transaktion. Makrozyklen lassen sich nur über die Saisonplanung ändern. „Saison bearbeiten“ bietet weitere Ereignisse, Profil und Kalenderanzeige. Manuelle Mesozyklen und Wochen bleiben geschützt.
 - Normalwoche, abweichende Wochen und Termine verwenden dieselbe Maske für Zeitpunkt, Einheit und Ort. Die Leitung wird vorbelegt. Bei Wassertraining kommen Bahnen und Bahnlänge hinzu. Die Länge folgt der Trainingsstätte, sofern kein eigener Wert gesetzt ist.
 - Ein optionaler Schwerpunkt mit bis zu 120 Zeichen gilt für jede Trainingsart. Neue Termine übernehmen ihn aus der Vorlage. Bei vorhandenen Terminen lässt er sich einzeln auswählen. Leere Vorlagenwerte löschen keine individuellen Angaben. Vergangene Termine bleiben geschützt.
 - Der Schwerpunkt steht in der Wochenliste und im Kopf des Editors. Der Plantext bleibt separat. Vorschau, Interpreter, Pausen, Abgänge, Zonen und Streckenberechnung bleiben erhalten.
@@ -29,3 +29,5 @@ Das bestehende Textfeld `objective` nimmt den Schwerpunkt auf. Strukturierte Zie
 ## Prüfung
 
 Lint, Build, Convex-Typprüfung und 24 Logik-Testdateien. Browser-Fixtures bei 375, 768 und 1440 Pixeln einschließlich Tastatur, selektiver Übernahme und manueller Planbearbeitung. Lokaler Convex-Push mit Logprüfung. Kein End-to-End-Test mit echter Anmeldung.
+
+Prüfung 29.12.2026 · Saisonanlage und Makros: Lint, Build, Convex-Typprüfung, 24 Logiktestsuiten und 27 Browser-Tests bestanden. Browser-Fixtures bei 375, 768 und 1440 px visuell geprüft. Persistenz mit convex-test, lokaler Convex-Push und Testabfrage erfolgreich. Kein angemeldeter Cloud-Test.

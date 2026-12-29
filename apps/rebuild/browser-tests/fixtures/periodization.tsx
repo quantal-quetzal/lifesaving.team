@@ -93,7 +93,7 @@ const data = {
   ],
   "training:listYears": [2027],
   "training:listPlanNodes": location.search.includes("empty")
-    ? [{ ...nodes[0], highlights: [] }]
+    ? []
     : location.search.includes("multi")
       ? [
           ...nodes,
@@ -147,6 +147,7 @@ client.mutation = async (ref, args) => {
     return result;
   }
   document.querySelector("output")!.textContent = JSON.stringify(args);
+  return { seasonId: "created", seasonEnd: "2027-04-25" };
 };
 export function Fixture() {
   const [wizard, setWizard] = useState<"periodization" | undefined>();
