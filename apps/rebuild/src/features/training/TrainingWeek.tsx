@@ -1,3 +1,7 @@
+import { loadEnabled } from "./load/LoadCurve";
+import { WeekLoad } from "./load/WeekLoad";
+import { availableSlots, distribute } from "./load/week";
+import { profileAt, meters } from "./load/model";
 import { nanoid } from "nanoid";
 import { EventList, EventNotices } from "./EventStrip";
 
@@ -76,6 +80,10 @@ export function TrainingWeek({
     return () => clearInterval(timer);
   }, []);
   const context = useQuery(api.schedule.context, { groupId });
+  const nodes = useQuery(
+    api.training.listPlanNodes,
+    loadEnabled && !template ? { groupId } : "skip",
+  );
   const data = useQuery(api.schedule.week, { groupId, monday });
   const next = useQuery(
     api.schedule.upcoming,
@@ -94,6 +102,21 @@ export function TrainingWeek({
   const [error, setError] = useState("");
   const current = weekMonday(now.date);
   if (!data || !context) return <p role="status">Woche wird geladen …</p>;
+  const profile = nodes && profileAt(nodes, monday);
+  const available = availableSlots(data, monday, now);
+  const week = profile
+    ? distribute(
+        profile,
+        available.slots.map((s) => ({
+          ...s,
+          poolMeters:
+            s.poolMeters ??
+            context.venues.find((v) => v._id === s.venueId)?.poolMeters,
+        })),
+        data.events,
+        data.referenceVolume,
+      )
+    : undefined;
   const trainer = (id?: Session["trainerId"]) => {
     const p = context.trainers.find((t) => t._id === id);
     return p && trainerName(p);
@@ -269,6 +292,13 @@ export function TrainingWeek({
           )}
           {!template && (
             <>
+              {week && profile && (
+                <WeekLoad
+                  profile={profile}
+                  week={week}
+                  provisional={available.provisional}
+                />
+              )}
               <EventList events={data.events} />
               <EventNotices feedback={data.feedback} />
             </>
@@ -308,6 +338,9 @@ export function TrainingWeek({
           <ul className="divide-y divide-ink/15">
             {rows.map((row) => {
               const session = isSession(row) ? row : null;
+              const rec =
+                session &&
+                week?.sessions.find((s) => s.slot.id === session._id);
               const index = isSession(row)
                 ? plainDay(row.date) - plainDay(monday)
                 : row.weekday - 1;
@@ -351,6 +384,16 @@ export function TrainingWeek({
                           .filter(Boolean)
                           .join(" · ")}
                       </p>
+                      {rec && (
+                        <p className="text-xs text-ink-soft">
+                          {rec.primary ? "Schwerpunkt" : "Ergänzung"} ·{" "}
+                          {rec.label}
+                          {rec.meters !== undefined &&
+                            " · " +
+                              (rec.slot.goalMeters ? "Ziel " : "ca. ") +
+                              meters(rec.meters)}
+                        </p>
+                      )}
                       {row.objective && (
                         <p className="font-medium">{row.objective}</p>
                       )}
@@ -460,11 +503,15 @@ export function TrainingWeek({
             lanes: item?.lanes,
             poolMeters: item?.poolMeters,
             objective: item?.objective,
+            goalMeters:
+              item && isSession(item) && dialog.kind === "edit"
+                ? item.goalMeters
+                : undefined,
             day: initialDay,
           }}
           editing={!!item && dialog.kind === "edit"}
           close={close}
-          save={async ({ day, ...timing }, days) => {
+          save={async ({ day, goalMeters, ...timing }, days) => {
             if (template) {
               const edited =
                 item && !isSession(item) && dialog.kind === "edit"
@@ -483,7 +530,13 @@ export function TrainingWeek({
                 item && isSession(item) && dialog.kind === "edit"
                   ? { id: item._id, revision: item.revision }
                   : undefined;
-              await saveSession({ groupId, existing, date: day, ...timing });
+              await saveSession({
+                groupId,
+                existing,
+                date: day,
+                goalMeters,
+                ...timing,
+              });
               change(weekMonday(day), false);
             }
           }}

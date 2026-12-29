@@ -1,3 +1,4 @@
+import { loadEnabled } from "./load/LoadCurve";
 import type { Trainer } from "../organizations/trainers";
 import { PickOne, Lanes } from "./ResourceFields";
 import type { Venue } from "./trainingContext";
@@ -23,7 +24,7 @@ import {
   overlaps,
 } from "./weekModel";
 
-type Draft = Timing & { day: string };
+type Draft = Timing & { day: string; goalMeters?: number | null };
 export function SessionDialog({
   trainers,
   initial,
@@ -82,6 +83,10 @@ export function SessionDialog({
                 {
                   ...scheduleFields(draft),
                   day: draft.day,
+                  goalMeters:
+                    !template && loadEnabled && draft.activity === "Wasser"
+                      ? (draft.goalMeters ?? null)
+                      : undefined,
                   objective: draft.objective?.trim() || undefined,
                   location: draft.venueId ? "" : draft.location.trim(),
                 },
@@ -272,6 +277,24 @@ export function SessionDialog({
               </div>
             )}
           </fieldset>
+          {!template && loadEnabled && draft.activity === "Wasser" && (
+            <label>
+              Zielumfang (m)
+              <Input
+                type="number"
+                min={1}
+                max={100000}
+                placeholder="Automatisch"
+                value={draft.goalMeters ?? ""}
+                onChange={(e) =>
+                  set({
+                    ...draft,
+                    goalMeters: e.target.value ? Number(e.target.value) : null,
+                  })
+                }
+              />
+            </label>
+          )}
           {!validTiming(draft) && draft.minutes > 0 && (
             <p role="alert">Das Training muss am selben Tag enden.</p>
           )}

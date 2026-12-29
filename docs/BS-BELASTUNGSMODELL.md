@@ -9,3 +9,9 @@ Nur ABT/Sprint hat vorgegebene Tabellen. Die übrigen Kombinationen sind vorläu
 ## Rücknahme
 
 VITE_LOAD_PLANNING=off beim Frontend-Build blendet die Funktion aus. Der Ausgangsstand ist d9eeb23. Code in umgekehrter Commit-Reihenfolge zurücknehmen. Bei bereits gespeicherten Werten die optionalen Schemafelder samt Validatoren beibehalten, bis die Daten separat gesichert und migriert sind. Keine bestehende Einheit wird durch die Berechnung geändert.
+
+## Wochenverteilung
+
+Die konkrete Woche hat Vorrang, auch bei bewusst gelöschten Terminen. Nur in offenen Wochen dienen noch verfügbare Zeitfenster als Vorschau. Die bestehende Terminlogik respektiert abweichende Wochen und Sperren. Kein Nachholen entfallener Meter und keine automatische Verschiebung von Zyklen (BS-2). Nur Wassertermine mit verfügbarer Bahn zählen. Das Wochenziel summiert die einzelnen Ziele. Beim Termin lässt sich ein eigener Meterwert setzen und durch Leeren zurücksetzen.
+
+Die Rangfolge in load/week.ts ist eine konservative Heuristik. Passender Schwerpunkt, Abstand zu Kraftterminen, Bahnen und Dauer vor Datum, Uhrzeit und ID. Die Schlüsselwörter Sprint und Schnelligkeit werden als Präferenz erkannt. Ab BZ6 höchstens ein intensiver Schwerpunkt, bei Wettkampf in der Woche keiner. Mindestdauer dafür 30 Minuten. Weitere intensive Termine werden als Technik/locker mit BZ 1–3 und 25 % Hauptserienanteil dargestellt. Die App interpretiert keine Übungen und schätzt keine Bahnbelegung aus der Teilnehmerzahl.

@@ -120,6 +120,7 @@ export const week = query({
     }
     return {
       sessions,
+      referenceVolume: group.referenceVolume,
       events,
       feedback,
       slots: (group.normalWeek ?? []).map(cleanSlot),
@@ -336,15 +337,26 @@ async function current(
 }
 export const saveSession = mutation({
   args: {
+    goalMeters: v.optional(v.union(v.number(), v.null())),
     groupId,
     existing: v.optional(v.object({ id: identity.id, revision: v.number() })),
     date: v.string(),
     ...timing,
   },
-  handler: async (ctx, { groupId, existing, date, ...fields }) => {
+  handler: async (ctx, { groupId, existing, date, goalMeters, ...fields }) => {
     const group = await authorize(ctx, groupId);
 
     validateDate(date);
+    if (
+      goalMeters != null &&
+      (!Number.isSafeInteger(goalMeters) ||
+        goalMeters <= 0 ||
+        goalMeters > 100000 ||
+        fields.activity !== "Wasser")
+    )
+      fail("INVALID_SLOT");
+    const goal =
+      goalMeters === undefined ? {} : { goalMeters: goalMeters ?? undefined };
     fields.objective = fields.objective?.trim() || undefined;
     if (!validTiming(fields)) fail("INVALID_SLOT");
     const row = existing ? await current(ctx, { groupId, ...existing }) : null;
@@ -363,6 +375,7 @@ export const saveSession = mutation({
     if (row) {
       await ctx.db.patch("trainingSessions", row._id, {
         date,
+        ...goal,
         ...fields,
         poolMeters: fields.poolMeters,
         trainerId: fields.trainerId,
@@ -377,6 +390,7 @@ export const saveSession = mutation({
       groupId,
       date,
       ...fields,
+      ...goal,
       plan: "",
       revision: 1,
     });

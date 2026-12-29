@@ -211,6 +211,7 @@ export default defineSchema({
     revision: v.number(),
   }).index("by_org", ["organizationId"]),
   trainingSessions: defineTable({
+    goalMeters: v.optional(v.number()),
     planAuthorId: v.optional(v.id("users")),
     planEditorId: v.optional(v.id("users")),
     groupId: v.id("trainingGroups"),
