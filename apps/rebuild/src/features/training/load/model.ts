@@ -10,8 +10,6 @@ export const messages = {
   FALLBACK_LOAD_PROFILE: "Basisprofil",
   MAIN_SET_NOT_FEASIBLE: "Keine passende Hauptserie",
   MANUAL_OVERRIDE: "Manuelle Vorgabe",
-  RECOVERY_REVIEW_REQUIRED: "Erholung prüfen",
-  CONFLICTING_TRAINING_OBJECTIVES: "Schwerpunkt prüfen",
 };
 export type LoadCode = keyof typeof messages;
 export function notice(

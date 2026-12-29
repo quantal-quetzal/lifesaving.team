@@ -22,7 +22,7 @@ const p = profile("PREPARATION", 2, 4, {
   distanceProfile: "SPRINT",
 });
 const ref = { distanceMeters: 2000, durationMinutes: 45 };
-test("one high intensity day, priorities, overrides and no redistribution", () => {
+test("independent water sessions, overrides and no redistribution", () => {
   const slots: WaterSlot[] = [
     w,
     { ...w, id: "b", time: "18:00", objective: "Sprint", goalMeters: 1000 },
@@ -32,18 +32,21 @@ test("one high intensity day, priorities, overrides and no redistribution", () =
   for (const input of [slots, slots.toReversed()]) {
     const week = distribute(p, input, [], ref);
     assert.equal(week.sessions.length, 3);
-    assert.deepEqual(
-      week.sessions.filter((s) => s.params.zone[1] >= 6).map((s) => s.slot.id),
-      ["b"],
-    );
+    for (const session of week.sessions) {
+      assert.deepEqual(
+        session,
+        distribute(p, [session.slot], [], ref).sessions[0],
+      );
+      assert.deepEqual(session.params, p);
+    }
     assert.equal(week.total, 2250 + 1000 + 2850);
   }
   assert.equal(distribute(p, [w], [], ref).total, 2250);
   assert.equal(distribute(p, [w], []).total, undefined);
   assert.equal(
     distribute(p, [w], [{ kind: "A", date: w.date, title: "" }]).sessions[0]
-      .primary,
-    false,
+      .params.pattern,
+    "recovery",
   );
   assert.equal(
     distribute(

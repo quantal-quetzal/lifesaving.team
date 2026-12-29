@@ -1,6 +1,6 @@
 # Vom Saisonhöhepunkt zur Hauptserie
 
-Trainerhandbuch Rettungssport (Sprint) · Belastungsmodell 2026.12-v4
+Trainerhandbuch Rettungssport (Sprint) · Belastungsmodell 2026.12-v5
 
 **Leitfrage für den Lehrgang**
 
@@ -109,13 +109,15 @@ Im Grundlagentraining (GLT) sind die Teilstrecken im EZ auf 25–100 m und im GZ
 
 ## 4 · Von der Woche zur Hauptserie
 
-**Termine auswählen.** Eine gespeicherte Woche hat Vorrang, auch eine bewusst geleerte Woche. Sonst zeigt die App verfügbare Termine der Normalwoche als Vorschau. Sonderwochen und Sperren gelten vor der Serienplanung. Nur Wassertermine mit positiver Dauer und nutzbaren Bahnen zählen.
+**Termine auswählen.** Eine gespeicherte Woche hat Vorrang, auch eine bewusst geleerte Woche. Sonst zeigt die App verfügbare Termine der Normalwoche als Vorschau. Sonderwochen und Sperren gelten vor der Serienplanung. Nur Wassertermine mit positiver Dauer zählen.
 
-Die App wählt höchstens einen Schwerpunkt. Sie bevorzugt passende Trainingsziele und Bahnlängen, Abstand zu Krafttraining sowie mehr Platz. An Wettkampftagen und bei ausdrücklich lockerem oder technischem Ziel gibt es keinen Schlüsselreiz. Weitere Termine erhalten bei intensiver Ausrichtung Technik mit 25 % Anteil, 50–100 m, 20–30 s und BZ 1–3.
+Jeder Wassertermin erhält unabhängig von den übrigen Einheiten Vorschläge aus Etappe, Phase, Phasenposition und Charakteristik. Die Bahnanzahl hat keinen Einfluss. Auch intensive Hauptserien können mehrfach in einer Woche vorkommen. Die Verteilung der Belastungs- und Erholungstage prüft der Trainer.
 
-**Wettkampfwochen.** BZ 6 und 7 entfallen. Bei einer vorgesehenen Sprintaktivierung sind höchstens vier Wiederholungen möglich, wenn alle Wettkämpfe der Kalenderwoche mindestens zwei Kalendertage später beginnen. In Wettkampfwochen entfällt jede Zusatzserie. Bei Krafttraining am selben oder einem benachbarten Tag entfällt die optionale dritte Sprintserie. Bei intensivem Hauptreiz erscheint ein Erholungshinweis. Termine jenseits der betrachteten Woche bitte selbst berücksichtigen.
+**Trainingsziel je Termin.** Bei „Technik“, „locker“, „Regeneration“ oder „Erholung“ schlägt die App außerhalb der Übergangsphase eine lockere Serie vor (25 % Anteil, 50–100 m, 20–30 s Pause, BZ 1–3). Bei „Sprint“ oder „Schnelligkeit“ ergänzt in einer pyramidalen Kombination aus zwei Serien ein Sprintblock die aerobe Grundlage. Bei drei Serien ist der Sprint bereits enthalten.
 
-**Serien kombinieren.** Nur der Schwerpunkt erhält zusätzliche Serien. Die Nummerierung gibt keine Reihenfolge vor. Für maximale Schnelligkeit die schnelle Serie nach dem Aufwärmen in ausgeruhtem Zustand einplanen.
+**Wettkampfwochen.** BZ 6 und 7 entfallen. Bei einer vorgesehenen Sprintaktivierung sind höchstens vier Wiederholungen möglich, wenn alle Wettkämpfe der Kalenderwoche mindestens zwei Kalendertage später beginnen. In Wettkampfwochen entfällt jede Zusatzserie. Termine jenseits der betrachteten Woche bitte selbst berücksichtigen.
+
+**Serien kombinieren.** Die Dauer legt für jeden Termin die maximale Serienzahl fest. Die Nummerierung gibt keine Reihenfolge vor. Für maximale Schnelligkeit die schnelle Serie nach dem Aufwärmen in ausgeruhtem Zustand einplanen.
 
 | Dauer | Höchstens | Richtwerte für die Aufteilung |
 |---|---:|---|

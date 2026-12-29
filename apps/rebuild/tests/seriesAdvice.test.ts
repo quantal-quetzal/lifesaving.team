@@ -158,7 +158,7 @@ test("AK 12 sprint is the main set, with easy metres counted once", () => {
     [],
     reference,
   );
-  assert.equal(prep.sessions.filter((s) => s.params.sprint).length, 1);
+  assert.equal(prep.sessions.filter((s) => s.params.sprint).length, 2);
   const sets = seriesAdvice(prep.sessions[0]).sets;
   assert.equal(sets.length, 2);
   assert.equal(sets[1].fastMeters, 100);
@@ -212,7 +212,7 @@ test("third set stays optional and every whole length counts against the target"
     [],
     reference,
   ).sessions[0];
-  assert.equal(seriesAdvice(adjacent).sets.length, 2);
+  assert.deepEqual(seriesAdvice(adjacent).sets, sets);
 });
 
 test("manual metres alone support multiple sets regardless of rest or reference pace", () => {
@@ -227,4 +227,36 @@ test("manual metres alone support multiple sets regardless of rest or reference 
     sets([180, 240], { distanceMeters: 500, durationMinutes: 60 }),
     expected,
   );
+});
+
+test("Schwarz GZ uses each session's duration independently of lane count", () => {
+  const reference = { distanceMeters: 1900, durationMinutes: 60 };
+  for (const lanes of [0, 1, 8]) {
+    const slots = [45, 60, 90].map((minutes, i) => ({
+      ...water,
+      id: String(i),
+      minutes,
+      lanes,
+      date: ["2027-01-13", "2027-01-15", "2027-01-16"][i],
+      objective: i === 1 ? "Schnelligkeit, Puppe" : undefined,
+    }));
+    for (let i = 0; i < 4; i++) {
+      const week = distribute(
+        profile("BASE", i, 4, config),
+        slots,
+        [],
+        reference,
+      );
+      assert.deepEqual(
+        week.sessions.map((s) =>
+          seriesAdvice(s).sets.map((set) => set.zone[1]),
+        ),
+        [
+          [3, 5],
+          [3, 8],
+          [3, 5, 8],
+        ],
+      );
+    }
+  }
 });

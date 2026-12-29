@@ -48,9 +48,7 @@ const support = {
   rest: [20, 30] as Range,
   zone: [1, 3] as Range,
 };
-const sprint = /sprint|schnelligkeit/i;
 const easy = /regeneration|locker|erholung|technik/i;
-const aerobic = /ausdauer|grundlage|aerob/i;
 function goal(p: Profile) {
   if (p.sprint) return "Schnelligkeit";
   if (p.cap)
@@ -77,55 +75,20 @@ export function distribute(
     (s) =>
       s.activity === "Wasser" &&
       s.minutes > 0 &&
-      s.lanes !== 0 &&
       !dayEffects(events, s.date).blocked,
   );
   const intensive = p.zone[1] >= 6;
   const races = events.filter((e) => ["A", "B", "C", "D"].includes(e.kind));
-  const adjacent = (s: WaterSlot) =>
-    slots.some(
-      (other) =>
-        other.activity === "Kraft" &&
-        Math.abs(plainDay(s.date) - plainDay(other.date)) <= 1,
-    );
-  const quality = (s: WaterSlot) => {
-    const objective = s.objective ?? "";
-    const match = intensive ? sprint.test(objective) : aerobic.test(objective);
-    return (
-      (!p.sprint && s.poolMeters && p.distance[1] < s.poolMeters ? -2000 : 0) +
-      (match ? 1000 : 0) +
-      (adjacent(s) ? 0 : 300) +
-      (s.lanes ?? 1) * 5
-    );
-  };
-  const eligible = water.filter((s) => {
-    if (
-      p.type === "TRANSITION" ||
-      easy.test(s.objective ?? "") ||
-      dayEffects(events, s.date).races.length
-    )
-      return false;
-    const raceBlocks = races.some(
-      (e) =>
-        !p.sprint ||
-        plainDay(e.date) - plainDay(s.date) < activation.daysBefore,
-    );
-    if (intensive && raceBlocks) return false;
-    return true;
-  });
-  const key = eligible.sort(
-    (a, b) =>
-      quality(b) - quality(a) ||
-      a.date.localeCompare(b.date) ||
-      a.time.localeCompare(b.time) ||
-      a.id.localeCompare(b.id),
-  )[0];
   const sessions = water.map((s) => {
-    const primary = s === key;
+    const raceBlocks =
+      intensive &&
+      races.some(
+        (e) =>
+          !p.sprint ||
+          plainDay(e.date) - plainDay(s.date) < activation.daysBefore,
+      );
     const useSupport =
-      !primary &&
-      p.type !== "TRANSITION" &&
-      (intensive || p.zone[1] > 4 || easy.test(s.objective ?? ""));
+      p.type !== "TRANSITION" && (raceBlocks || easy.test(s.objective ?? ""));
     const params = useSupport
       ? {
           ...p,
@@ -148,15 +111,9 @@ export function distribute(
     const feedback = [...p.feedback];
     if (!reference) feedback.push(notice("MISSING_REFERENCE_VOLUME"));
     if (s.goalMeters !== undefined) feedback.push(notice("MANUAL_OVERRIDE"));
-    if (intensive && primary && adjacent(s))
-      feedback.push(notice("RECOVERY_REVIEW_REQUIRED", "warning"));
-    if (!primary && intensive && sprint.test(s.objective ?? ""))
-      feedback.push(notice("CONFLICTING_TRAINING_OBJECTIVES", "warning"));
     return {
       slot: s,
-      primary,
-      allowExtras: primary && !races.length && !easy.test(s.objective ?? ""),
-      allowSpeed: !adjacent(s),
+      allowExtras: !races.length,
       label,
       params,
       feedback,

@@ -10,7 +10,7 @@ type Point = [
   rest: Range,
   zone: Range,
 ];
-export const version = "2026.12-v4";
+export const version = "2026.12-v5";
 const profiles: Record<MesocycleType, Point[]> = {
   INTRODUCTION: [
     [0, 60, 25, [50, 100], [20, 30], [1, 2]],

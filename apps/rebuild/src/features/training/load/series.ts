@@ -131,7 +131,12 @@ export function seriesAdvice(r: Recommendation) {
   const budget = meters * p.share;
   for (let count = max; count >= 1; count--) {
     const selected: Role[] = count === 1 ? ["focus"] : roles.slice(0, count);
-    if (selected.includes("speed") && !r.allowSpeed) continue;
+    if (
+      count === 2 &&
+      p.pattern === "pyramidal" &&
+      /sprint|schnelligkeit/i.test(slot.objective ?? "")
+    )
+      selected[1] = "speed";
     const specs = selected.map((role): Spec => {
       if (role === "focus") {
         if (count > 1 && p.pattern === "pyramidal")

@@ -23,14 +23,7 @@ export function Proposal({
       }
     >
       <summary className="cursor-pointer py-1.5 font-semibold">
-        {editor
-          ? rec.slot.goalMeters
-            ? "Ziel"
-            : "Empfehlung"
-          : rec.primary
-            ? "Schwerpunkt"
-            : "Ergänzung"}{" "}
-        · {!editor && rec.slot.goalMeters ? "Ziel " : ""}
+        {rec.slot.goalMeters ? "Ziel " : editor ? "Empfehlung " : ""}
         {result.target} · {rec.label}
         {result.rows.length > 1 && (
           <span className="ml-1 text-ink-soft"> · {result.rows.length} HS</span>
