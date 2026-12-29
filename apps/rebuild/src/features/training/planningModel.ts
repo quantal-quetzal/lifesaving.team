@@ -2,7 +2,7 @@ import type { HolidayState } from "./holidayStates";
 import type { AdditionalEvent, Highlight } from "./seasonEvents";
 import type { MesocycleType, SeasonConfig } from "./seasonPeriodization";
 import type { Id } from "../../../convex/_generated/dataModel";
-import { isoWeekLabel } from "@/features/training/planningDates";
+import { isoWeekLabel } from "./planningDates";
 
 export const planLabels = {
   SEASON: "Saison",

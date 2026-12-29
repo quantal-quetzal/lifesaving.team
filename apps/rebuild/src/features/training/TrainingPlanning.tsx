@@ -1,3 +1,4 @@
+import { LoadCurve } from "./load/LoadCurve";
 import { PickOne } from "./ResourceFields";
 import { SeasonPrint } from "./SeasonPrint";
 import { berlinNow } from "./weekModel";
@@ -460,6 +461,7 @@ export function TrainingPlanning({
                   </span>
                 )}
               </div>
+              <LoadCurve selected={selected} nodes={ordered} />
               {children.length ||
               selected.kind === "MICRO" ||
               (selected.kind === "SEASON" &&

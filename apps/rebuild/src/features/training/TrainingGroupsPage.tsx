@@ -1,3 +1,5 @@
+import { loadEnabled } from "./load/LoadCurve";
+import { validReference, type Reference } from "./load/model";
 import { TrainingWeek } from "./TrainingWeek";
 import { entryWeek } from "./weekModel";
 import { useState, type FormEvent } from "react";
@@ -54,6 +56,7 @@ import { api } from "../../../convex/_generated/api";
 import type { Id } from "../../../convex/_generated/dataModel";
 
 type Group = {
+  referenceVolume?: Reference;
   trainerIds?: TrainerId[];
   leadTrainerId?: TrainerId;
   id: string;
@@ -462,8 +465,9 @@ export function TrainingGroupsPage({
           group={editing}
           onClose={() => setGroupFormOpen(false)}
           people={people ?? []}
-          onSave={async (name, trainerIds, leadTrainerId) => {
+          onSave={async (name, trainerIds, leadTrainerId, referenceVolume) => {
             const id = await saveGroup({
+              referenceVolume,
               trainerIds,
               leadTrainerId,
               organizationId: organizationId as Id<"organizations">,
@@ -529,8 +533,15 @@ function GroupDialog({
     name: string,
     trainerIds: TrainerId[],
     leadTrainerId?: TrainerId,
+    referenceVolume?: Reference | null,
   ) => Promise<void>;
 }) {
+  const [distance, setDistance] = useState(
+    String(group?.referenceVolume?.distanceMeters ?? ""),
+  );
+  const [duration, setDuration] = useState(
+    String(group?.referenceVolume?.durationMinutes ?? ""),
+  );
   const [name, setName] = useState(group?.name ?? "");
   const [ids, select] = useState(group?.trainerIds ?? []);
   const [lead, setLead] = useState(group?.leadTrainerId);
@@ -544,7 +555,18 @@ function GroupDialog({
     if (saving) return;
     setSaving(true);
     try {
-      await onSave(name.trim(), ids, lead);
+      const ref =
+        distance || duration
+          ? {
+              distanceMeters: Number(distance),
+              durationMinutes: Number(duration),
+            }
+          : null;
+      if (ref && !validReference(ref))
+        return setError(
+          "Meter und Minuten gemeinsam angeben oder beide Felder leeren.",
+        );
+      await onSave(name.trim(), ids, lead, loadEnabled ? ref : undefined);
     } catch (err) {
       setError(
         String(err).includes("TRAINING_GROUP_EXISTS")
@@ -584,6 +606,41 @@ function GroupDialog({
               }}
             />
           </label>
+          {loadEnabled && (
+            <details open={!!group?.referenceVolume} className="text-sm">
+              <summary className="cursor-pointer font-bold">
+                Referenzumfang
+              </summary>
+              <p className="my-2 text-ink-soft">
+                Wie viele Meter schwimmt die Gruppe üblicherweise in einer
+                Grundlageneinheit inklusive Ein- und Ausschwimmen?
+              </p>
+              <div className="grid grid-cols-2 gap-3">
+                <label>
+                  Meter
+                  <Input
+                    type="number"
+                    min={1}
+                    max={100000}
+                    placeholder="z. B. 2000"
+                    value={distance}
+                    onChange={(e) => setDistance(e.target.value)}
+                  />
+                </label>
+                <label>
+                  Minuten
+                  <Input
+                    type="number"
+                    min={1}
+                    max={1440}
+                    placeholder="z. B. 45"
+                    value={duration}
+                    onChange={(e) => setDuration(e.target.value)}
+                  />
+                </label>
+              </div>
+            </details>
+          )}
           {people.some((p) => !p.archived) && (
             <fieldset>
               <legend className="text-sm font-bold">Trainerteam</legend>

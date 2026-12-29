@@ -16,6 +16,7 @@ import type * as files from "../files.js";
 import type * as http from "../http.js";
 import type * as lib_authorization from "../lib/authorization.js";
 import type * as lib_holidayState from "../lib/holidayState.js";
+import type * as lib_referenceVolume from "../lib/referenceVolume.js";
 import type * as lib_schedule from "../lib/schedule.js";
 import type * as lib_seasonEvents from "../lib/seasonEvents.js";
 import type * as lib_seasonOptions from "../lib/seasonOptions.js";
@@ -47,6 +48,7 @@ declare const fullApi: ApiFromModules<{
   http: typeof http;
   "lib/authorization": typeof lib_authorization;
   "lib/holidayState": typeof lib_holidayState;
+  "lib/referenceVolume": typeof lib_referenceVolume;
   "lib/schedule": typeof lib_schedule;
   "lib/seasonEvents": typeof lib_seasonEvents;
   "lib/seasonOptions": typeof lib_seasonOptions;

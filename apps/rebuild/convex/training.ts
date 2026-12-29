@@ -1,3 +1,5 @@
+import { referenceVolume } from "./lib/referenceVolume";
+import { validReference } from "../src/features/training/load/model";
 import { holidayState } from "./lib/holidayState";
 import { seasonOptions } from "./lib/seasonOptions";
 import { ConvexError, v, type ObjectType } from "convex/values";
@@ -105,6 +107,7 @@ export const listGroups = query({
           years,
           trainerIds: group.trainerIds,
           leadTrainerId: group.leadTrainerId,
+          referenceVolume: group.referenceVolume,
           hasNormalWeek: Boolean(group.normalWeek?.length),
           memberIds: (
             await ctx.db
@@ -782,6 +785,7 @@ export const deletePlanNode = mutation({
 
 export const saveGroup = mutation({
   args: {
+    referenceVolume: v.optional(v.union(referenceVolume, v.null())),
     trainerIds: v.optional(v.array(v.id("trainers"))),
     leadTrainerId: v.optional(v.id("trainers")),
     organizationId: v.id("organizations"),
@@ -796,6 +800,12 @@ export const saveGroup = mutation({
       (g) =>
         g.name.toLocaleLowerCase("de-DE") === name.toLocaleLowerCase("de-DE"),
     );
+    if (input.referenceVolume && !validReference(input.referenceVolume))
+      throw new ConvexError("INVALID_REFERENCE_VOLUME");
+    const ref =
+      input.referenceVolume === undefined
+        ? {}
+        : { referenceVolume: input.referenceVolume ?? undefined };
     const { trainerIds, leadTrainerId } = input;
     if (leadTrainerId && !trainerIds?.includes(leadTrainerId))
       throw new ConvexError("INVALID_TRAINER");
@@ -811,11 +821,17 @@ export const saveGroup = mutation({
       const group = await ctx.db.get(input.groupId);
       if (!group || group.organizationId !== input.organizationId)
         throw new ConvexError("TRAINING_GROUP_NOT_FOUND");
-      await ctx.db.patch(input.groupId, { name, ...team, updatedAt: now });
+      await ctx.db.patch(input.groupId, {
+        name,
+        ...ref,
+        ...team,
+        updatedAt: now,
+      });
       return input.groupId;
     }
     return ctx.db.insert("trainingGroups", {
       ...team,
+      ...ref,
       name,
       organizationId: input.organizationId,
       createdAt: now,

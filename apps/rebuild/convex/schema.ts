@@ -1,3 +1,4 @@
+import { referenceVolume } from "./lib/referenceVolume";
 import { holidayState } from "./lib/holidayState";
 import { storedEvents as extraEvents } from "./lib/seasonEvents";
 import {
@@ -228,6 +229,7 @@ export default defineSchema({
     monday: v.string(),
   }).index("by_group_week", ["groupId", "monday"]),
   trainingGroups: defineTable({
+    referenceVolume: v.optional(referenceVolume),
     trainerIds: v.optional(v.array(v.id("trainers"))),
     leadTrainerId: v.optional(v.id("trainers")),
     hiddenMaterials: v.optional(v.array(v.string())),
