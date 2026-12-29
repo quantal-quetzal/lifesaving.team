@@ -1,10 +1,9 @@
 import { useMemo, useState } from "react";
-import { Input } from "@/components/ui/input";
 import { checkTrainingText } from "../../../../../../src/client/coach/markdown.ts";
 import { phaseLabel } from "../planningModel";
 import { meters, messages, type Range } from "./model";
 import type { Recommendation } from "./week";
-import { seriesAdvice, canAddSpeed, type TimingCheck } from "./series";
+import { seriesAdvice } from "./series";
 
 function range([a, b]: Range) {
   return a === b
@@ -12,30 +11,13 @@ function range([a, b]: Range) {
     : a.toLocaleString("de-DE") + "–" + b.toLocaleString("de-DE");
 }
 export function Advice({ rec, text }: { rec: Recommendation; text: string }) {
-  const [timing, setTiming] = useState<TimingCheck>({});
   const [expanded, expand] = useState(false);
-  const result = seriesAdvice(rec, timing);
+  const result = seriesAdvice(rec);
   const planned = useMemo(
     () => (expanded && text.trim() ? checkTrainingText(text) : null),
     [text, expanded],
   );
   const { params: p, reference, slot } = rec;
-  const pace = (key: "primary" | "other" | "speed", label: string) => (
-    <label>
-      {label}
-      <Input
-        className="h-8 bg-white"
-        type="number"
-        min={1}
-        max={3600}
-        placeholder="s / 100 m"
-        value={timing[key] ?? ""}
-        onChange={(e) =>
-          setTiming({ ...timing, [key]: Number(e.target.value) || undefined })
-        }
-      />
-    </label>
-  );
   return (
     <details
       onToggle={(e) => expand(e.currentTarget.open)}
@@ -88,33 +70,10 @@ export function Advice({ rec, text }: { rec: Recommendation; text: string }) {
         ))}
         {!p.share && <p>Keine Hauptserie vorgesehen.</p>}
         {result.feedback
-          .filter(
-            (f) =>
-              f.severity === "warning" ||
-              f.code === "SECONDARY_SET_SKIPPED" ||
-              f.code === "VOLUME_ADJUSTED",
-          )
+          .filter((f) => f.severity === "warning")
           .map((f) => (
             <p key={f.code}>{messages[f.code]}</p>
           ))}
-        {rec.meters !== undefined && (
-          <details>
-            <summary className="cursor-pointer font-semibold">
-              {result.status === "FEASIBLE"
-                ? "Zeit rechnerisch möglich"
-                : result.status === "CONFLICT"
-                  ? "Machbarkeit prüfen"
-                  : "Zeit ungeprüft"}{" "}
-              · Angaben für diese Vorschau
-            </summary>
-            <div className="mt-2 grid gap-2 sm:grid-cols-3">
-              {!!p.share && pace("primary", "Hauptserie")}
-              {pace("other", "Übrige Strecken")}
-              {canAddSpeed(rec) && pace("speed", "Schnelligkeit")}
-            </div>
-            {!slot.poolMeters && <p>Bahnlänge am Termin ergänzen.</p>}
-          </details>
-        )}
       </div>
     </details>
   );

@@ -18,7 +18,7 @@ Die Rangfolge in load/week.ts ist eine konservative Heuristik. Passender Schwerp
 
 ## Hauptserien und Zeitprüfung
 
-Die Empfehlung im Editor aufklappen. Einheiten bleiben frei beschreibbar. Die Anzeige vergleicht den vom Interpreter lesbaren Plan mit dem Ziel. Unvollständige Summen erlauben keinen zuverlässigen Vergleich. Die Angaben zur Machbarkeit gelten nur für die aktuelle Vorschau und verändern keine Vorgaben.
+Die Empfehlung im Editor aufklappen. Einheiten bleiben frei beschreibbar. Die Anzeige vergleicht den vom Interpreter lesbaren Plan mit dem Ziel. Unvollständige Summen erlauben keinen zuverlässigen Vergleich. Der Editor zeigt keine Zeitprüfung und fragt keine Tempi ab. Damit wird vorerst höchstens eine Hauptserie empfohlen. Die folgenden Regeln für Zeitprüfung und zweite Serie bleiben intern verfügbar.
 
 In load/series.ts stehen die veränderbaren Regeln. Hauptserienanteile beziehen sich auf Meter. Innerhalb von ±10 % werden ganze Kombinationen mit mindestens zwei Wiederholungen und praktikablen Teilstrecken geprüft. Teilstrecken sind immer ganze Bahnen. Ohne Bahnlänge ist die Orientierung vorläufig auf 25 m bezogen. Der Übergang bleibt ohne Hauptserie.
 

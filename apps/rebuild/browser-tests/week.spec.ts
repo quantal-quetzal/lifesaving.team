@@ -193,7 +193,13 @@ for (const width of [375, 768, 1440])
       const advice = page.locator("summary").filter({ hasText: "Empfehlung" });
       await advice.click();
       await expect(page.getByText(/Geplant · 400 m/)).toBeVisible();
-      await expect(page.getByText(/Zeit ungeprüft/)).toBeVisible();
+      await expect(
+        page.getByText(
+          /Zeit ungeprüft|Machbarkeit prüfen|Zeit rechnerisch möglich/,
+        ),
+      ).toHaveCount(0);
+      await expect(page.getByPlaceholder("s / 100 m")).toHaveCount(0);
+      await expect(page.getByText(/TS .*P\. .*BZ/)).toBeVisible();
       await check("workout");
       await button("Speichern").click();
       await expect(
