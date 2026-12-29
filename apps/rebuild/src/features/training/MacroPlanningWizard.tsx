@@ -1,3 +1,4 @@
+import { distanceLabel } from "./seasonPeriodization";
 import { displayEvents } from "./holidayDisplay";
 import { PickOne } from "./ResourceFields";
 import { holidayStates, type HolidayState } from "./holidayStates";
@@ -78,21 +79,6 @@ const options = {
       },
     },
   },
-  distanceProfile: {
-    label: "Distanzprofil",
-    values: {
-      SPRINT: { label: "Sprint", hint: "50–100 m · Schnelligkeit und Kraft" },
-      MIDDLE: {
-        label: "Mittelstrecke",
-        hint: "200–400 m · Tempo und Ausdauer",
-      },
-      LONG: { label: "Langstrecke", hint: "ab 800 m · aerobe Ausdauer" },
-      ALLROUND: {
-        label: "Allround",
-        hint: "verschiedene Strecken · Vielseitigkeit",
-      },
-    },
-  },
 } as const;
 
 function SeasonProfileHelp() {
@@ -126,7 +112,8 @@ function SeasonProfileHelp() {
             </Popover.Close>
           </div>
           <p className="mt-1">
-            Beide Angaben sind optional. Sie werden für die Saison gespeichert.
+            Die Trainingsetappe ist optional. Neue Saisons verwenden
+            Rettungssport (Sprint). Bestehende Profile bleiben erhalten.
             Termine, Phasen und Wochen bleiben unverändert.
           </p>
           {Object.values(options).map((group) => (
@@ -171,7 +158,7 @@ export function MacroPlanningWizard({
 }) {
   const [profile, setProfile] = useState(() => ({
     trainingStage: season.trainingStage,
-    distanceProfile: season.distanceProfile,
+    distanceProfile: season.id ? season.distanceProfile : ("SPRINT" as const),
   }));
   const [revision] = useState(() => ({
     expectedUpdatedAt: season.updatedAt,
@@ -223,10 +210,10 @@ export function MacroPlanningWizard({
     !!season.id &&
     Boolean(
       holidayChanged ||
-        holidayState ||
-        publicHolidayState ||
-        extras.length ||
-        season.events?.length,
+      holidayState ||
+      publicHolidayState ||
+      extras.length ||
+      season.events?.length,
     ) &&
     startDate === season.startDate &&
     profile.trainingStage === season.trainingStage &&
@@ -392,30 +379,35 @@ export function MacroPlanningWizard({
                   <SeasonProfileHelp />
                 </div>
                 <div className="grid gap-3 text-sm sm:grid-cols-2">
-                  {(["trainingStage", "distanceProfile"] as const).map(
-                    (field) => (
-                      <PickOne
-                        key={field}
-                        label={options[field].label}
-                        value={profile[field] ?? "none"}
-                        options={{
-                          none: "Offen",
-                          ...Object.fromEntries(
-                            Object.entries(options[field].values).map(
-                              ([k, item]) => [k, item.label],
-                            ),
-                          ),
-                        }}
-                        change={(v) => {
-                          setProfile((prev) => ({
-                            ...prev,
-                            [field]: v === "none" ? undefined : v,
-                          }));
-                          invalidatePreview();
-                        }}
-                      />
-                    ),
-                  )}
+                  <PickOne
+                    label={options.trainingStage.label}
+                    value={profile.trainingStage ?? "none"}
+                    options={{
+                      none: "Offen",
+                      ...Object.fromEntries(
+                        Object.entries(options.trainingStage.values).map(
+                          ([k, item]) => [k, item.label],
+                        ),
+                      ),
+                    }}
+                    change={(v) => {
+                      setProfile((prev) => ({
+                        ...prev,
+                        trainingStage:
+                          v === "none"
+                            ? undefined
+                            : (v as typeof prev.trainingStage),
+                      }));
+                      invalidatePreview();
+                    }}
+                  />
+                  <div>
+                    Distanzprofil
+                    <p className="font-bold">
+                      {distanceLabel(profile.distanceProfile) ??
+                        "Offen (Bestand)"}
+                    </p>
+                  </div>
                 </div>
               </div>
               <div className="grid gap-3 border-t border-ink/15 pt-4 text-sm sm:grid-cols-2">

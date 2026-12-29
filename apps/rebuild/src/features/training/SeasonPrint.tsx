@@ -1,3 +1,4 @@
+import { distanceLabel } from "./seasonPeriodization";
 import { displayEvents } from "./holidayDisplay";
 import { monthStarts } from "./planningDates";
 import { EventStrip } from "./EventStrip";
@@ -108,7 +109,7 @@ export function SeasonPrint({
               <p>
                 {[
                   season.trainingStage,
-                  season.distanceProfile,
+                  distanceLabel(season.distanceProfile),
                   Math.ceil(span(season) / 7) + " Wochen",
                   macros.length + " Makrozyklen",
                 ]

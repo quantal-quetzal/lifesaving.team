@@ -59,16 +59,37 @@ export function Advice({ rec, text }: { rec: Recommendation; text: string }) {
                 : ""}
           </p>
         )}
-        {result.sets.map((s, i) => (
-          <div key={s.label} className="font-medium">
-            <b>
-              HS{result.sets.length > 1 ? i + 1 : ""} · {s.label}
-            </b>
-            {s.volume ? " · " + range(s.volume) + " m" : ""} · TS{" "}
-            {range(s.distance)} m · P. {range(s.rest)} s · BZ {range(s.zone)}
-          </div>
-        ))}
-        {!p.share && <p>Keine Hauptserie vorgesehen.</p>}
+        {result.sets.map((s, i) =>
+          s.sprint ? (
+            <div key={s.label}>
+              <b>
+                HS · Schnelligkeit · {s.sprint.reps} × {meters(s.sprint.lane)}
+              </b>
+              <p>
+                Je {meters(s.sprint.fast)} schnell (BZ 8)
+                {s.sprint.lane > s.sprint.fast &&
+                  " + " +
+                    meters(s.sprint.lane - s.sprint.fast) +
+                    " locker"}{" "}
+                · Pause {range(s.rest)} s
+              </p>
+              <p>
+                {meters(s.sprint.reps * s.sprint.lane)} gesamt, davon{" "}
+                {meters(s.sprint.reps * s.sprint.fast)} schnell. Vollständig
+                erholen. Bei Technikverlust abbrechen.
+              </p>
+            </div>
+          ) : (
+            <div key={s.label} className="font-medium">
+              <b>
+                HS{result.sets.length > 1 ? i + 1 : ""} · {s.label}
+              </b>
+              {s.volume ? " · " + range(s.volume) + " m" : ""} · TS{" "}
+              {range(s.distance)} m · P. {range(s.rest)} s · BZ {range(s.zone)}
+            </div>
+          ),
+        )}
+        {!p.share && !p.sprint && <p>Keine Hauptserie vorgesehen.</p>}
         {result.feedback
           .filter((f) => f.severity === "warning")
           .map((f) => (

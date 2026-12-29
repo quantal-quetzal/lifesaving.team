@@ -1,3 +1,4 @@
+import { distanceLabel } from "./seasonPeriodization";
 import { LoadCurve } from "./load/LoadCurve";
 import { PickOne } from "./ResourceFields";
 import { SeasonPrint } from "./SeasonPrint";
@@ -341,7 +342,10 @@ export function TrainingPlanning({
                 label="Saison wechseln"
                 value={season.id}
                 change={(id) =>
-                  selectSeason(id, seasons.find((s) => s.id === id)!)
+                  selectSeason(
+                    id,
+                    seasons.find((s) => s.id === id)!,
+                  )
                 }
                 options={Object.fromEntries(
                   seasons.map((s) => [
@@ -450,7 +454,10 @@ export function TrainingPlanning({
                 {selected.kind === "SEASON" &&
                   (season.trainingStage || season.distanceProfile) && (
                     <span>
-                      {[season.trainingStage, season.distanceProfile]
+                      {[
+                        season.trainingStage,
+                        distanceLabel(season.distanceProfile),
+                      ]
                         .filter(Boolean)
                         .join(" · ")}
                     </span>

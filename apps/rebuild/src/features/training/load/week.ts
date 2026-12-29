@@ -6,6 +6,7 @@ import {
   type berlinNow,
 } from "../weekModel";
 import { dayEffects, type SeasonEvent } from "../seasonEvents";
+import { activation } from "./profiles";
 import { plainDay } from "../planningDates";
 import {
   notice,
@@ -51,6 +52,7 @@ const sprint = /sprint|schnelligkeit/i;
 const easy = /regeneration|locker|erholung|technik/i;
 const aerobic = /ausdauer|grundlage|aerob/i;
 function goal(p: Profile) {
+  if (p.character) return p.character;
   if (p.type === "TRANSITION") return "Erholung";
   if (
     p.type === "INTRODUCTION" ||
@@ -75,7 +77,7 @@ export function distribute(
       !dayEffects(events, s.date).blocked,
   );
   const intensive = p.zone[1] >= 6;
-  const race = events.some((e) => ["A", "B", "C", "D"].includes(e.kind));
+  const races = events.filter((e) => ["A", "B", "C", "D"].includes(e.kind));
   const adjacent = (s: WaterSlot) =>
     slots.some(
       (other) =>
@@ -86,7 +88,7 @@ export function distribute(
     const objective = s.objective ?? "";
     const match = intensive ? sprint.test(objective) : aerobic.test(objective);
     return (
-      (s.poolMeters && p.distance[1] < s.poolMeters ? -2000 : 0) +
+      (!p.sprint && s.poolMeters && p.distance[1] < s.poolMeters ? -2000 : 0) +
       (match ? 1000 : 0) +
       (adjacent(s) ? 0 : 300) +
       (s.lanes ?? 1) * 5 +
@@ -96,7 +98,15 @@ export function distribute(
   const eligible = water.filter((s) => {
     if (p.type === "TRANSITION" || dayEffects(events, s.date).races.length)
       return false;
-    if (intensive && (race || easy.test(s.objective ?? "") || s.minutes < 30))
+    const raceBlocks = races.some(
+      (e) =>
+        !p.sprint ||
+        plainDay(e.date) - plainDay(s.date) < activation.daysBefore,
+    );
+    if (
+      intensive &&
+      (raceBlocks || easy.test(s.objective ?? "") || s.minutes < 30)
+    )
       return false;
     return true;
   });
@@ -113,7 +123,17 @@ export function distribute(
       !primary &&
       p.type !== "TRANSITION" &&
       (intensive || p.zone[1] > 4 || easy.test(s.objective ?? ""));
-    const params = useSupport ? { ...p, ...support } : p;
+    const params = useSupport
+      ? { ...p, ...support, sprint: undefined, character: undefined }
+      : p.sprint && races.length
+        ? {
+            ...p,
+            sprint: {
+              ...p.sprint,
+              reps: Math.min(p.sprint.reps, activation.maxReps),
+            },
+          }
+        : p;
     const label = useSupport ? "Technik / locker" : goal(p);
     const calculated = target(reference, s.minutes, p.volume, s.poolMeters);
     const feedback = [...p.feedback];

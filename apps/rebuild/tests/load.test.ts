@@ -12,8 +12,8 @@ test("profile interpolation and volumes", () => {
       assert.ok(p.volume >= 0.8 && p.volume <= 1.05);
       assert.ok(p.zone.every(Number.isInteger));
     }
-  assert.equal(profile("COMPETITION", 0, 1).volume, 0.55);
-  assert.equal(profile("TRANSITION", 0, 1).volume, 0.3);
+  assert.equal(profile("COMPETITION", 0, 1).volume, 0.75);
+  assert.equal(profile("TRANSITION", 0, 1).volume, 0.6);
   assert.equal(profile("BASE", 1, 4).volume, 0.95);
   assert.deepEqual(profile("BASE", 1, 3).zone, [3, 3]);
   assert.throws(() => profile("BASE", 1, 1));
@@ -43,4 +43,22 @@ test("group reference can be saved, preserved, rejected and cleared", async () =
   );
   await save(null);
   assert.equal(await read(), undefined);
+});
+
+test("AK 12: fourth foundation week and current GLT competition rule", () => {
+  const config = { trainingStage: "GLT", distanceProfile: "SPRINT" } as const;
+  const reference = { distanceMeters: 1200, durationMinutes: 45 };
+  const base = profile("BASE", 3, 6, config);
+  assert.equal(target(reference, 45, base.volume), 1250);
+  assert.deepEqual(base.zone, [3, 4]);
+  assert.equal(base.character, "Aerobe Ausdauer");
+  const race = profile("COMPETITION", 1, 2, config);
+  assert.equal(target(reference, 45, race.volume), 900);
+  assert.deepEqual(race.zone, [8, 8]);
+  assert.equal(race.sprint?.reps, 4);
+  assert.deepEqual(race.distance, [12.5, 12.5]);
+  assert.deepEqual(
+    profile("COMPETITION", 1, 2, { ...config, trainingStage: "ABT" }).zone,
+    [7, 8],
+  );
 });

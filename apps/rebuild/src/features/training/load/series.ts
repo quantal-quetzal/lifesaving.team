@@ -23,7 +23,11 @@ export type TimingCheck = {
   speed?: number;
 };
 type SetSpec = { label: string; distance: Range; rest: Range; zone: Range };
-export type Corridor = SetSpec & { volume?: Range; target?: number };
+export type Corridor = SetSpec & {
+  volume?: Range;
+  target?: number;
+  sprint?: { reps: number; lane: number; fast: number };
+};
 type Status = "FEASIBLE" | "UNVERIFIED" | "CONFLICT";
 const roundRest = (seconds: number) => {
   const step = seconds > 90 ? 15 : 5;
@@ -103,6 +107,53 @@ export function seriesAdvice(r: Recommendation, t: TimingCheck = {}) {
   const finish = (status: Status) => ({ status, sets, feedback });
   const seconds = slot.minutes * 60;
   const budget = seconds * (1 - rules.reserve);
+  if (params.sprint) {
+    const { fast, reps } = params.sprint;
+    const lane = slot.poolMeters ?? 25;
+    const count = Math.min(
+      reps,
+      meters === undefined ? reps : Math.floor(meters / lane),
+    );
+    if (lane < fast || count < 2) {
+      feedback.push(
+        notice(
+          lane < fast ? "INCOMPATIBLE_POOL_LENGTH" : "MAIN_SET_NOT_FEASIBLE",
+          "warning",
+        ),
+      );
+      return finish("CONFLICT");
+    }
+    const verified =
+      valid(t.primary) &&
+      valid(t.other) &&
+      !!slot.poolMeters &&
+      meters !== undefined;
+    for (let n = count; n >= 2; n--) {
+      const size = n * fast;
+      // The easy finish of each length is already included in the other metres.
+      if (
+        verified &&
+        (size * t.primary! + (meters - size) * t.other!) / 100 +
+          (n - 1) * params.rest[1] >
+          budget
+      )
+        continue;
+      if (n < reps) feedback.push(notice("VOLUME_ADJUSTED"));
+      sets.push({
+        label: r.label,
+        rest: params.rest,
+        zone: params.zone,
+        distance: [fast, fast],
+        target: size,
+        volume: [size, size],
+        sprint: { reps: n, lane, fast },
+      });
+      if (!verified) feedback.push(notice("TIME_ESTIMATE_UNVERIFIED"));
+      return finish(verified ? "FEASIBLE" : "UNVERIFIED");
+    }
+    feedback.push(notice("INSUFFICIENT_SESSION_TIME", "warning"));
+    return finish("CONFLICT");
+  }
   if (!params.share) {
     if (!valid(t.other) || meters === undefined) return finish("UNVERIFIED");
     if ((meters * t.other) / 100 > budget) {

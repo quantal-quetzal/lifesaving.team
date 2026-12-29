@@ -3,11 +3,7 @@ import { plainDate as toDate, plainDay as toDay } from "./planningDates";
 export type LocalDate = string;
 export type DateRange = { start: LocalDate; end: LocalDate };
 export type MesocycleType =
-  | "INTRODUCTION"
-  | "BASE"
-  | "PREPARATION"
-  | "COMPETITION"
-  | "TRANSITION";
+  "INTRODUCTION" | "BASE" | "PREPARATION" | "COMPETITION" | "TRANSITION";
 
 export type PeriodizationConfig = {
   start: LocalDate;
@@ -448,4 +444,18 @@ export function planSeason(
     adjustments: adjusted.segments,
     feedback: [...base.feedback, ...adjusted.feedback],
   };
+}
+
+export function distanceLabel(
+  distance: PeriodizationConfig["distanceProfile"],
+) {
+  return (
+    distance &&
+    {
+      SPRINT: "Rettungssport (Sprint)",
+      MIDDLE: "Mittelstrecke",
+      LONG: "Langstrecke",
+      ALLROUND: "Allround",
+    }[distance]
+  );
 }

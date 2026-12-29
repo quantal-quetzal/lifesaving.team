@@ -36,9 +36,9 @@ test("one high intensity day, priorities, overrides and no redistribution", () =
       week.sessions.filter((s) => s.params.zone[1] >= 6).map((s) => s.slot.id),
       ["b"],
     );
-    assert.equal(week.total, 2150 + 1000 + 2650);
+    assert.equal(week.total, 2250 + 1000 + 2850);
   }
-  assert.equal(distribute(p, [w], [], ref).total, 2150);
+  assert.equal(distribute(p, [w], [], ref).total, 2250);
   assert.equal(distribute(p, [w], []).total, undefined);
   assert.equal(
     distribute(p, [w], [{ kind: "A", date: w.date, title: "" }]).sessions[0]
