@@ -13,13 +13,7 @@ import {
 } from "./planningModel";
 import "./seasonPrint.css";
 
-const colors = {
-  INTRODUCTION: "#d5ecff",
-  BASE: "#def6a2",
-  PREPARATION: "#aff23f",
-  COMPETITION: "#ff997d",
-  TRANSITION: "#e0e3e8",
-};
+import { colors } from "./phaseColors";
 const short = (date: string) => date.slice(8) + "." + date.slice(5, 7) + ".";
 const span = (n: PlanNode) => plainDay(n.endDate) - plainDay(n.startDate) + 1;
 const offset = (parent: PlanNode, date: string, center = false) =>
@@ -252,7 +246,9 @@ export function SeasonPrint({
               lifesaving.team - Felix Gehring, 2027
             </span>
             <b>
-              {i + 1} / {pages}
+              <span data-page-number>
+                {i + 1} / {pages}
+              </span>
             </b>
           </footer>
         </article>

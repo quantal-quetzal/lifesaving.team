@@ -33,3 +33,11 @@ Das manuelle Meterziel hat Vorrang. Sonst skaliert die App die Gruppenreferenz m
 **Beispiel** · ABT, 1.900 m pro Stunde, GZ 4/4, 60 Minuten, 25-m-Bahn ohne Sonderziel. 80 % Umfang ergeben 1.500 m gerundet. Davon sind 35 % für Serien vorgesehen. Die App wählt 2 × 200 m BZ 2 und 2 × 75 m BZ 3. Es bleiben 950 m frei.
 
 [Etappen und Pausen](TRAININGSPLANUNG_REGELWERK.md#welche-vorgaben-gelten-je-belastungszone) · [Konfiguration](BS-BELASTUNGSMODELL.md) · [Prüfbericht](HS-PRUEFUNG.md)
+
+## Arbeitsbogen für die Saisonbesprechung
+
+Über **Saison als PDF** lassen sich Saisonübersicht und einzelne Makrozyklen kombinieren. Im Makrozyklus öffnet **PDF** den Dialog mit diesem Zyklus als Vorauswahl. [Beispiel mit zehn Wochen und drei Wasserterminen](Arbeitsbogen-Beispiel.pdf)
+
+Jede Spalte steht für eine Woche. Grün zeigt den Umfang relativ zur Gruppenreferenz, Blau den geplanten Hauptserienanteil am jeweiligen Einheitsziel. Die Zahlen im farbigen Band nennen alle vorgeschlagenen Belastungszonen der Woche. Sie zeigen keine Meterverteilung. Bei BZ 8 stehen nur die schnellen Meter im Feld. Den Rest der Bahn locker schwimmen.
+
+Die Kurven zeigen das Phasenprofil. Die Terminzeilen berücksichtigen zusätzlich Trainingsziele, Wettkämpfe, Sonderwochen und Sperren. Grundlage ist die aktuelle Normalwoche, auch für vergangene Wochen. Für bereits bearbeitete Termine und manuelle Meterziele gilt die Wochen-PDF. Bei fehlender Referenz stehen Streckenbereiche anstelle der Wiederholungszahlen. „Offen“ bezeichnet Wochen ohne nutzbares Phasenprofil.

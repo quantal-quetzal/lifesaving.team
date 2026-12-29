@@ -1,0 +1,185 @@
+import { useState } from "react";
+import { useQuery } from "convex/react";
+import { toast } from "sonner";
+import { api } from "../../../convex/_generated/api";
+import { Button } from "@/components/ui/button";
+import {
+  Dialog,
+  DialogContent,
+  DialogHeader,
+  DialogTitle,
+  DialogDescription,
+  DialogFooter,
+} from "@/components/ui/dialog";
+import { labelPlanNode, type PlanNode } from "./planningModel";
+import { dateLabel, weekMonday } from "./planningDates";
+import { loadEnabled } from "./load/LoadCurve";
+import { macroSheets } from "./load/macroSheets";
+
+export function SeasonExport({
+  season,
+  nodes,
+  group,
+  selected,
+  close,
+}: {
+  season: PlanNode;
+  nodes: PlanNode[];
+  group: string;
+  selected: PlanNode;
+  close: () => void;
+}) {
+  const macros = loadEnabled ? nodes.filter((n) => n.kind === "MACRO") : [];
+  const [overview, setOverview] = useState(
+    !loadEnabled || selected.kind !== "MACRO",
+  );
+  const [ids, setIds] = useState<string[]>(
+    loadEnabled && selected.kind === "MACRO" ? [selected.id] : [],
+  );
+  const [busy, setBusy] = useState(false);
+  const data = useQuery(
+    api.schedule.week,
+    ids.length
+      ? { groupId: season.groupId, monday: weekMonday(season.startDate) }
+      : "skip",
+  );
+  const sheets = data
+    ? macros
+        .filter((m) => ids.includes(m.id))
+        .flatMap((m) => macroSheets(season, nodes, m, data))
+    : [];
+  const pages =
+    (overview
+      ? Math.max(
+          1,
+          Math.ceil(nodes.filter((n) => n.kind === "MACRO").length / 4),
+        )
+      : 0) + sheets.length;
+  const loading = ids.length > 0 && !data;
+  async function save() {
+    setBusy(true);
+    try {
+      const { downloadSeason } = await import("./seasonPdf");
+      await downloadSeason(
+        group + " - " + labelPlanNode(season, nodes),
+        overview,
+        group,
+        sheets,
+      );
+      close();
+    } catch {
+      toast.error("PDF konnte nicht erstellt werden.");
+      setBusy(false);
+    }
+  }
+  return (
+    <Dialog
+      open
+      onOpenChange={(open) => {
+        if (!open && !busy) close();
+      }}
+    >
+      <DialogContent showCloseButton={!busy}>
+        <DialogHeader>
+          <DialogTitle>PDF zusammenstellen</DialogTitle>
+          <DialogDescription>
+            {group} · {labelPlanNode(season, nodes)} · A4 quer
+          </DialogDescription>
+        </DialogHeader>
+        <fieldset disabled={busy} className="space-y-3 text-sm">
+          <label className="flex items-center gap-3 rounded-lg border border-ink/15 p-3 font-semibold">
+            <input
+              type="checkbox"
+              className="size-4"
+              checked={overview}
+              onChange={(e) => setOverview(e.target.checked)}
+            />
+            Saisonübersicht
+          </label>
+          {!!macros.length && (
+            <div>
+              <div className="flex items-center justify-between">
+                <b>Arbeitsbögen</b>
+                <Button
+                  type="button"
+                  size="sm"
+                  variant="ghost"
+                  onClick={() =>
+                    setIds(
+                      ids.length === macros.length
+                        ? []
+                        : macros.map((m) => m.id),
+                    )
+                  }
+                >
+                  {ids.length === macros.length
+                    ? "Keine auswählen"
+                    : "Alle auswählen"}
+                </Button>
+              </div>
+              <p className="mb-2 text-xs text-ink-soft">
+                Belastungsverlauf und Hauptserien der Normalwoche mit
+                Sonderwochen und Sperren. Individuelle Änderungen einzelner
+                Termine bleiben außen vor.
+              </p>
+              <div className="divide-y divide-ink/10 rounded-lg border border-ink/15">
+                {macros.map((m, i) => (
+                  <label
+                    key={m.id}
+                    className="flex cursor-pointer items-center gap-3 p-3"
+                  >
+                    <input
+                      type="checkbox"
+                      className="size-4"
+                      checked={ids.includes(m.id)}
+                      onChange={(e) =>
+                        setIds(
+                          e.target.checked
+                            ? [...ids, m.id]
+                            : ids.filter((id) => id !== m.id),
+                        )
+                      }
+                    />
+                    <span className="flex flex-1 flex-wrap items-baseline justify-between gap-x-2">
+                      <strong>Makrozyklus {i + 1}</strong>
+                      <span className="text-xs text-ink-soft">
+                        {dateLabel(m.startDate)} – {dateLabel(m.endDate)}
+                      </span>
+                    </span>
+                  </label>
+                ))}
+              </div>
+            </div>
+          )}
+        </fieldset>
+        {data && !data.slots.some((s) => s.activity === "Wasser") && (
+          <p className="text-sm">
+            Die Normalwoche enthält keine Wassertermine. Der Belastungsverlauf
+            bleibt sichtbar.
+          </p>
+        )}
+        {data && !data.referenceVolume && (
+          <p className="text-sm">
+            Ohne Referenzumfang erscheinen Streckenbereiche statt
+            Wiederholungszahlen.
+          </p>
+        )}
+        <DialogFooter>
+          <Button variant="outline" disabled={busy} onClick={close}>
+            Abbrechen
+          </Button>
+          <Button disabled={busy || loading || !pages} onClick={save}>
+            {busy
+              ? "PDF wird erstellt …"
+              : loading
+                ? "Lade Normalwoche …"
+                : "PDF erstellen" +
+                  (pages
+                    ? " · " + pages + (pages === 1 ? " Seite" : " Seiten")
+                    : "")}
+          </Button>
+        </DialogFooter>
+      </DialogContent>
+    </Dialog>
+  );
+}

@@ -336,6 +336,7 @@ test("Saison-PDF vom Hochformat aus herunterladen", async ({ page }, info) => {
   const download = page.waitForEvent("download", { timeout: 15000 });
   await expect(page.getByRole("menuitem", { name: /drucken/i })).toHaveCount(0);
   await page.getByRole("menuitem", { name: "Saison als PDF" }).click();
+  await page.getByRole("button", { name: /PDF erstellen/ }).click();
   const file = info.outputPath("mobile.pdf");
   await (await download).saveAs(file);
   const { readFile } = await import("node:fs/promises");
@@ -345,4 +346,46 @@ test("Saison-PDF vom Hochformat aus herunterladen", async ({ page }, info) => {
   expect(doc.getAuthor()).toBe("lifesaving.team - Felix Gehring, 2027");
   for (const sheet of doc.getPages())
     expect(sheet.getWidth()).toBeGreaterThan(sheet.getHeight());
+});
+
+test("Saison und ausgewählten Arbeitsbogen kombinieren", async ({
+  page,
+}, info) => {
+  await page.exposeFunction("scheduleCall", () => ({
+    slots: [
+      {
+        id: "w",
+        weekday: 3,
+        time: "17:00",
+        activity: "Wasser",
+        location: "Bad",
+        minutes: 60,
+        poolMeters: 25,
+      },
+    ],
+    referenceVolume: { distanceMeters: 1800, durationMinutes: 60 },
+  }));
+  await page.goto("/browser-tests/fixtures/periodization.html?longSeason");
+  await page.getByRole("button", { name: "Aktionen für Saison 2027" }).click();
+  await page.getByRole("menuitem", { name: "Saison als PDF" }).click();
+  const dialog = page.getByRole("dialog");
+  await dialog.getByLabel("Saisonübersicht").uncheck();
+  await expect(
+    dialog.getByRole("button", { name: "PDF erstellen" }),
+  ).toBeDisabled();
+  await dialog.getByLabel(/Makrozyklus 1/).check();
+  await expect(
+    dialog.getByRole("button", { name: /PDF erstellen · 1 Seite$/ }),
+  ).toBeEnabled();
+  await dialog.getByLabel("Saisonübersicht").check();
+  const download = page.waitForEvent("download");
+  await dialog
+    .getByRole("button", { name: /PDF erstellen · 3 Seiten/ })
+    .click();
+  const file = info.outputPath("kombiniert.pdf");
+  await (await download).saveAs(file);
+  const { readFile } = await import("node:fs/promises");
+  const { PDFDocument } = await import("pdf-lib");
+  const doc = await PDFDocument.load(await readFile(file));
+  expect(doc.getPageCount()).toBe(3);
 });

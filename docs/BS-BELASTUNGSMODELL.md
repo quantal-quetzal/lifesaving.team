@@ -15,6 +15,7 @@ Die fachlichen Regeln und Rechenbeispiele stehen im [Trainerhandbuch](TRAININGSP
 | Belastungszonen | series.ts · zones | Arbeitsstrecke, optionale Metergrenze und Wiederholungen je Etappe und BZ. Standard 2–40, bei Sprints 2–8. Die engere Grenze aus Phase und Etappe gilt. |
 | Pausen | series.ts · pauses, restFor | Je BZ gilt die letzte erreichte Streckenstufe in Metern. null kennzeichnet eine wettkampfspezifische Pause. |
 | Auswahl | series.ts · rules | Mindestteilziel für BZ 5, Dauergrenzen in Minuten, Gewichte je Serienzahl, Strecken, Zonen, Toleranz und Wiederholungsgrenzen |
+| Arbeitsbogen | macroSheets.ts und macroPdf.ts | Bis zu zehn Wochen und vier Terminzeilen pro Seite. Die aktuelle Normalwoche wird mit den Ereignissen der jeweiligen Planwoche kombiniert. |
 | Ausgabe | series.ts · proposal | Gemeinsame Texte und Summen für Wochenansicht, Editor und Wochen-PDF |
 
 ## Entscheidungsregeln
@@ -24,7 +25,7 @@ Die fachlichen Regeln und Rechenbeispiele stehen im [Trainerhandbuch](TRAININGSP
 3. **Aufteilung.** Die höchste zulässige Serienzahl zuerst versuchen. Die Zielmeter jeder Serie ergeben sich aus Gesamtmetern × Phasenanteil × Gewicht. Für anteilige Serien ganze Bahnen der Streckenliste im Intervall suchen. Pro Länge von der nächsten passenden Wiederholungszahl abwärts bis zur Untergrenze prüfen. Es gelten 2–40 Wiederholungen. Ohne passende Intervalle ist in BZ 1 und 2 eine durchgehende Strecke möglich. Bei anaeroben Serien ist die Meterobergrenze verbindlich, die Untergrenze sind zwei Wiederholungen. Bei Sprints hat die Wiederholungsvorgabe Vorrang vor Prozentanteilen. Der optionale Sprintblock ist zusätzlich durch sein Teilbudget plus Toleranz begrenzt.
 4. **Auswahl.** Kandidaten nach Abstand zum Teilziel und dann nach weniger Pausen sortieren. Bei Sprints mehr Wiederholungen zuerst. Schwerpunkt vor Ergänzungen prüfen. Bei einer festen Sprinthauptserie zuerst die Ergänzung streichen, bevor die Wiederholungszahl sinkt. Die Summe aller Serien darf das Einheitsziel nicht übersteigen. Freie Meter sind die Differenz zwischen Ziel und tatsächlich vorgeschlagenen ganzen Bahnen.
 5. **Dauer.** Bei gegebenem Meterziel bestimmt die Dauer ausschließlich die maximale Serienzahl. Manuelle Meterziele genügen auch ohne Gruppenreferenz. Pausen sind reine Trainingsvorgaben.
-6. **Ausgabe.** Die Ausgabe setzt Sprintblöcke an die erste Stelle. Die Wochen-PDF enthält ausschließlich Vorschläge für Wassertermine. Die Saison-PDF bleibt eine Kalenderübersicht. Die Vorschau der Normalwoche ist gekennzeichnet. Die Anzeige lässt sich über VITE_LOAD_PLANNING=off beim Frontend-Build deaktivieren.
+6. **Ausgabe.** Die Ausgabe setzt Sprintblöcke an die erste Stelle. Die Wochen-PDF enthält ausschließlich Vorschläge für Wassertermine. Der Saisonexport kombiniert auf Wunsch die Kalenderübersicht mit Arbeitsbögen je Makrozyklus. Die Vorschau der Normalwoche ist gekennzeichnet. Die Anzeige lässt sich über VITE_LOAD_PLANNING=off beim Frontend-Build deaktivieren.
 
 ## Prüfen
 

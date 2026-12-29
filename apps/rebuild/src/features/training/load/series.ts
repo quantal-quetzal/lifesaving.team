@@ -346,6 +346,10 @@ export function describeSet(s: SetProposal) {
   );
 }
 
+export function orderedSets(sets: SetProposal[]) {
+  return sets.slice().sort((a, b) => Number(!!b.sprint) - Number(!!a.sprint));
+}
+
 export function proposal(rec: Recommendation) {
   const { sets, feedback } = seriesAdvice(rec);
   const total = sets.reduce((sum, s) => sum + (s.total ?? 0), 0);
@@ -367,13 +371,11 @@ export function proposal(rec: Recommendation) {
   return {
     target,
     notes,
-    rows: sets
-      .sort((a, b) => Number(!!b.sprint) - Number(!!a.sprint))
-      .map((s, i) => ({
-        title: "HS " + (i + 1) + " · " + s.label,
-        detail: describeSet(s),
-        volume: s.total ? format(s.total) : "",
-      })),
+    rows: orderedSets(sets).map((s, i) => ({
+      title: "HS " + (i + 1) + " · " + s.label,
+      detail: describeSet(s),
+      volume: s.total ? format(s.total) : "",
+    })),
     balance:
       total && rec.meters !== undefined
         ? format(total) +

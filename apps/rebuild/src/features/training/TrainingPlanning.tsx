@@ -1,6 +1,7 @@
 import { distanceLabel } from "./seasonPeriodization";
 import { LoadCurve } from "./load/LoadCurve";
 import { PickOne } from "./ResourceFields";
+import { SeasonExport } from "./SeasonExport";
 import { SeasonPrint } from "./SeasonPrint";
 import { berlinNow } from "./weekModel";
 import { RowActionsMenu } from "@/components/layout/row-actions-menu";
@@ -83,7 +84,7 @@ export function TrainingPlanning({
     groupId: groupId as Id<"trainingGroups">,
   });
   const [today] = useState(() => berlinNow(Date.now()).date);
-  const [exporting, setExporting] = useState(false);
+  const [exportOpen, setExportOpen] = useState(false);
   const savePlanNode = useMutation(api.training.savePlanNode);
   const deletePlanNode = useMutation(api.training.deletePlanNode);
   const [draft, setDraft] = useState<PlanDraft | null>(null);
@@ -181,7 +182,12 @@ export function TrainingPlanning({
     });
   }
   function menu(node: PlanNode) {
-    if (node.kind === "MACRO") return null;
+    if (node.kind === "MACRO")
+      return (
+        <Button variant="outline" size="sm" onClick={() => setExportOpen(true)}>
+          PDF
+        </Button>
+      );
     return (
       <RowActionsMenu label={"Aktionen für " + labelPlanNode(node, ordered)}>
         {node.kind === "SEASON" && (
@@ -197,24 +203,8 @@ export function TrainingPlanning({
           </DropdownMenuItem>
         )}{" "}
         {node.id === selected?.id && (
-          <DropdownMenuItem
-            disabled={exporting}
-            onSelect={async () => {
-              if (!season) return;
-              setExporting(true);
-              try {
-                const { downloadSeason } = await import("./seasonPdf");
-                await downloadSeason(
-                  groupName + " - " + labelPlanNode(season, ordered),
-                );
-              } catch {
-                toast.error("PDF konnte nicht erstellt werden.");
-              } finally {
-                setExporting(false);
-              }
-            }}
-          >
-            {exporting ? "PDF wird erstellt …" : "Saison als PDF"}
+          <DropdownMenuItem onSelect={() => setExportOpen(true)}>
+            Saison als PDF
           </DropdownMenuItem>
         )}
         <DropdownMenuItem
@@ -497,6 +487,15 @@ export function TrainingPlanning({
       )}
       {season && (
         <SeasonPrint groupName={groupName} season={season} nodes={ordered} />
+      )}
+      {exportOpen && selected && season && (
+        <SeasonExport
+          season={season}
+          nodes={ordered}
+          group={groupName}
+          selected={selected}
+          close={() => setExportOpen(false)}
+        />
       )}
       <PlanningDialogs
         draft={draft}
