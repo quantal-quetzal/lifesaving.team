@@ -120,7 +120,13 @@ test("all phase lengths and profiles yield finite bounded corridors", () => {
                 session.meters!,
             );
             for (const c of advice.sets) {
-              const bounds = zones[c.zone];
+              const bounds = zones[trainingStage][c.zone];
+              assert.ok(bounds);
+              assert.ok(
+                c.reps! >= bounds.repetitions[0] &&
+                  c.reps! <= bounds.repetitions[1],
+              );
+              assert.ok(c.total! <= (bounds.cap ?? Infinity));
               const work = c.sprint?.fast ?? c.length!;
               assert.ok(
                 work >= bounds.distance[0] && work <= bounds.distance[1],

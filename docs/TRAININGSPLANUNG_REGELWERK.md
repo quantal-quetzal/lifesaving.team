@@ -1,6 +1,6 @@
 # Vom Saisonhöhepunkt zur Hauptserie
 
-Trainerhandbuch Rettungssport (Sprint) · Belastungsmodell 2026.12-v6
+Trainerhandbuch Rettungssport (Sprint) · Belastungsmodell 2026.12-v7
 
 **Leitfrage für den Lehrgang**
 
@@ -83,16 +83,18 @@ Die Charakteristik steuert die Vorschläge. Eine gemessene Intensitätsverteilun
 
 Jede Hauptserie hat genau eine BZ. Die Tabelle gilt für den Arbeitsabschnitt einer Wiederholung. Die Pausen stehen in Sekunden. Bei BZ 6 legt der Trainer die Pause passend zur Wettkampfstrecke und zur Aufteilung der Serie fest.
 
-| BZ | Ziel | Teilstrecke in m | Pause in s |
-|---|---|---:|---:|
-| 1 | Regeneration | 50–400 | 0–10 |
-| 2 | Extensive Grundlage | 100–400 | 10–20 |
-| 3 | Intensive aerobe Grundlage | 50–200 | 10–20 |
-| 4 | Aerob-anaerober Übergang | 50–200 | 30–60 |
-| 5 | VO₂max-Entwicklung | 50–100 | 60–90 |
-| 6 | Wettkampfspezifische Ausdauer | 50–200 | wettkampfspezifisch |
-| 7 | Schnelligkeitsausdauer | 25–75 | 60–180 |
-| 8 | Maximale Schnelligkeit | 10–25 | 90–240, vollständig erholen |
+Teilstrecken in Metern. Die Etappenwerte sind sportfachlich noch zu prüfende Richtwerte des Projekts. Ein Strich schließt die Zone aus. Ohne Etappe gilt GLT.
+
+| BZ | Ziel | GLT | ABT | AST | HLT | Pause in s |
+|---|---|---|---|---|---|---|
+| 1 | Regeneration | 50–100 | 50–200 | 100–400 | 100–400 | 0–10 |
+| 2 | Extensive Grundlage | 50–100 | 100–200 | 100–400 | 100–400 | 10–20 |
+| 3 | Intensive aerobe Grundlage | 50–100 | 50–150 | 100–200 | 100–200 | 10–20 |
+| 4 | Aerob-anaerober Übergang | 50 | 50–100 | 50–150 | 50–200 | 30–60 |
+| 5 | VO₂max | – | 50 | 50–100 | 50–100 | 60–90 |
+| 6 | Wettkampfspezifische Ausdauer | – | 50–100 | 50–150 | 50–200 | wettkampfspezifisch |
+| 7 | Schnelligkeitsausdauer | – | 25–50 | 25–75 | 25–75 | 60–180 |
+| 8 | Schnelligkeit | 10–12,5 | 10–15 | 12,5–25 | 12,5–25 | 90–240, vollständig erholen |
 
 Die App nutzt die obere Zone des Phasenkorridors. Bei mehreren pyramidalen Serien bleibt die erste Serie höchstens in BZ 3. Die bevorzugten Teilstrecken der Phase werden auf den Bereich der gewählten BZ begrenzt. Ohne Überschneidung gilt der Bereich der BZ. Die Rahmenwerte sind eine Ableitung für den Rettungssprint aus der Zonensystematik [4].
 
@@ -153,7 +155,7 @@ Referenz 1.200 m in 45 Minuten, GLT, Rettungssport (Sprint), Mittwochstraining. 
 
 | Training | Gesamt | Hauptserien | Frei |
 |---|---:|---|---:|
-| 27.01.2027, GZ 4/6 | 1.250 m | 6 × 75 m BZ 3 und 2 × 100 m BZ 4 | 600 m |
+| 27.01.2027, GZ 4/6 | 1.250 m | 6 × 75 m BZ 3 und 4 × 50 m BZ 4 | 600 m |
 | 24.02., VZ 2/2 | 1.000 m | 3 × 100 m BZ 2 und 8 × 25 m mit je 12,5 m schnell | 500 m |
 | 10.03., zwei Tage vor dem Höhepunkt | 900 m | 4 × 25 m mit je 12,5 m schnell | 800 m |
 | 17.03., ÜZ | 700 m | keine feste Serie | 700 m |

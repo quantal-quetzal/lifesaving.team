@@ -12,7 +12,7 @@ Die fachlichen Regeln und Rechenbeispiele stehen im [Trainerhandbuch](TRAININGSP
 | Intensiver Schwerpunkt | profiles.ts · speed, anaerobic, activation | Wiederholungen und schnelle Meter je Bahn, Obergrenzen in Metern für BZ 6 und 7, Mindestabstand in Kalendertagen und Aktivierungslimit |
 | Terminplanung | week.ts · distribute | Verfügbare Termine, Trainingsziel, Wettkampfnähe, manuelle Zielmeter |
 | Kombination | series.ts · combinations | focus ist der Schwerpunkt, easy die lockere, medium die intensive Grundlage und speed ein ergänzender Sprintblock. Jede Kombination enthält genau einmal focus. |
-| Belastungszonen | series.ts · zones | Arbeitsstrecke und Pause je BZ. null kennzeichnet eine wettkampfspezifische Pause. |
+| Belastungszonen | series.ts · zones | Arbeitsstrecke, Pause, optionale Metergrenze und Wiederholungen je Etappe und BZ. Standard 2–40, bei Sprints 2–8. Die engere Grenze aus Phase und Etappe gilt. null kennzeichnet eine wettkampfspezifische Pause. |
 | Auswahl | series.ts · rules | Dauergrenzen in Minuten, Gewichte je Serienzahl, Strecken, Zonen, Toleranz und Wiederholungsgrenzen |
 | Ausgabe | series.ts · proposal | Gemeinsame Texte und Summen für Wochenansicht, Editor und Wochen-PDF |
 

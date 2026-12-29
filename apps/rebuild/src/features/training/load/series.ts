@@ -9,6 +9,7 @@ type Spec = {
   zone: number;
   rest: Range | null;
   cap?: number;
+  repetitions: Range;
   sprint?: { fast: number; reps: number };
 };
 export type SetProposal = Spec & {
@@ -34,22 +35,53 @@ export const rules = {
   tolerance: 0.25,
   speed: { fast: 12.5, reps: 8 },
 };
-export const zones: Record<number, { distance: Range; rest: Range | null }> = {
-  1: { distance: [50, 400], rest: [0, 10] },
-  2: { distance: [100, 400], rest: [10, 20] },
-  3: { distance: [50, 200], rest: [10, 20] },
-  4: { distance: [50, 200], rest: [30, 60] },
-  5: { distance: [50, 100], rest: [60, 90] },
-  6: { distance: [50, 200], rest: null },
-  7: { distance: [25, 75], rest: [60, 180] },
-  8: { distance: [10, 25], rest: [90, 240] },
-};
-function prescription(zone: number, label: string, preferred?: Range): Spec {
-  const { distance, rest } = zones[zone];
-  const low = Math.max(distance[0], preferred?.[0] ?? 0);
-  const high = Math.min(distance[1], preferred?.[1] ?? Infinity);
-  return { label, zone, rest, distance: low <= high ? [low, high] : distance };
+type Stage = NonNullable<Recommendation["params"]["trainingStage"]>;
+function frame(
+  distance: Range,
+  rest: Range | null,
+  cap?: number,
+  repetitions: Range = [rules.minimumReps, rules.maximumReps],
+) {
+  return { distance, rest, cap, repetitions };
 }
+const advanced = {
+  1: frame([100, 400], [0, 10]),
+  2: frame([100, 400], [10, 20]),
+  3: frame([100, 200], [10, 20]),
+  4: frame([50, 150], [30, 60]),
+  5: frame([50, 100], [60, 90]),
+  6: frame([50, 150], null, 400),
+  7: frame([25, 75], [60, 180], 250),
+  8: frame([12.5, 25], [90, 240], undefined, [2, 8]),
+};
+export const zones: Record<
+  Stage,
+  Partial<Record<number, ReturnType<typeof frame>>>
+> = {
+  GLT: {
+    1: frame([50, 100], [0, 10]),
+    2: frame([50, 100], [10, 20]),
+    3: frame([50, 100], [10, 20]),
+    4: frame([50, 50], [30, 60]),
+    8: frame([10, 12.5], [90, 240], undefined, [2, 8]),
+  },
+  ABT: {
+    1: frame([50, 200], [0, 10]),
+    2: frame([100, 200], [10, 20]),
+    3: frame([50, 150], [10, 20]),
+    4: frame([50, 100], [30, 60]),
+    5: frame([50, 50], [60, 90]),
+    6: frame([50, 100], null, 200),
+    7: frame([25, 50], [60, 180], 150),
+    8: frame([10, 15], [90, 240], undefined, [2, 8]),
+  },
+  AST: advanced,
+  HLT: {
+    ...advanced,
+    4: frame([50, 200], [30, 60]),
+    6: frame([50, 200], null, 400),
+  },
+};
 function choices(
   spec: Spec,
   target: number,
@@ -71,16 +103,16 @@ function choices(
   const desired = Math.min(target, cap ?? Infinity);
   for (const length of lengths) {
     const max = Math.min(
-      rules.maximumReps,
+      spec.repetitions[1],
       Math.floor(limit / length),
       Math.floor((cap ?? Infinity) / length),
       sprint?.reps ?? Math.floor((desired * (1 + rules.tolerance)) / length),
     );
     const min =
-      sprint || cap
-        ? rules.minimumReps
+      sprint || (cap && spec.zone >= 6)
+        ? spec.repetitions[0]
         : Math.max(
-            rules.minimumReps,
+            spec.repetitions[0],
             Math.ceil((desired * (1 - rules.tolerance)) / length),
           );
     const ideal = sprint
@@ -109,12 +141,30 @@ export function seriesAdvice(r: Recommendation) {
   const feedback = [...r.feedback];
   const finish = (sets: SetProposal[] = []) => ({ sets, feedback });
   const pool = slot.poolMeters ?? 25;
+  if (!p.share) return finish();
+  const frames = zones[p.trainingStage ?? "GLT"];
+  function prescription(zone: number, label: string, preferred?: Range): Spec {
+    const bounds = frames[zone]!;
+    const { distance } = bounds;
+    const low = Math.max(distance[0], preferred?.[0] ?? 0);
+    const high = Math.min(distance[1], preferred?.[1] ?? Infinity);
+    return {
+      ...bounds,
+      label,
+      zone,
+      distance: low <= high ? [low, high] : distance,
+    };
+  }
+  if (!frames[p.zone[1]]) {
+    feedback.push(notice("MAIN_SET_NOT_FEASIBLE", "warning"));
+    return finish();
+  }
+  const main = prescription(p.zone[1], r.label, p.distance);
   const focus: Spec = {
-    ...prescription(p.zone[1], r.label, p.distance),
-    cap: p.cap,
+    ...main,
+    cap: p.cap === undefined ? main.cap : Math.min(p.cap, main.cap ?? Infinity),
     sprint: p.sprint,
   };
-  if (!p.share) return finish();
   if (meters === undefined) {
     feedback.push(notice("MISSING_REFERENCE_VOLUME", "warning"));
     return finish([focus]);
