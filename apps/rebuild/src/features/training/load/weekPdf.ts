@@ -67,7 +67,7 @@ export async function weekPdf(
       { x: 36, y: height - 97, font: normal, size: 11, color: soft },
     );
     page.drawText(
-      "Vorschläge für Hauptserien   ·   Reihenfolge frei   ·   P. = Pause   ·   BZ = Belastungszone",
+      "Vorschläge für Hauptserien   ·   Reihenfolge empfohlen   ·   P. = Pause   ·   BZ = Belastungszone",
       { x: 36, y: 30, font: normal, size: 9, color: soft },
     );
     page.drawText(String(doc.getPageCount()), {

@@ -30,56 +30,95 @@ export const rules = {
   weights: [[1], [0.7, 0.3], [0.6, 0.3, 0.1]],
   minimumReps: 2,
   maximumReps: 40,
-  aerobicCeiling: 3,
-  mediumCeiling: { GLT: 4, ABT: 5, AST: 5, HLT: 5 },
+  minimumZoneFiveMeters: 200,
+  zoneFivePreference: { length: 100, tolerance: 0.1 },
   tolerance: 0.25,
   speed: { fast: 12.5, reps: 8 },
 };
 type Stage = NonNullable<Recommendation["params"]["trainingStage"]>;
+// Each row starts at the indicated working distance in metres.
+const pauses: Record<number, [from: number, seconds: Range][]> = {
+  1: [[0, [0, 0]]],
+  2: [
+    [0, [10, 10]],
+    [100, [10, 15]],
+    [200, [15, 20]],
+  ],
+  3: [
+    [0, [10, 15]],
+    [100, [15, 20]],
+    [200, [20, 30]],
+  ],
+  4: [
+    [0, [15, 20]],
+    [100, [20, 30]],
+    [150, [25, 35]],
+    [200, [30, 45]],
+  ],
+  5: [
+    [0, [20, 30]],
+    [75, [25, 35]],
+    [100, [30, 40]],
+  ],
+  6: [],
+  7: [
+    [0, [60, 90]],
+    [50, [90, 120]],
+    [75, [120, 180]],
+  ],
+  8: [[0, [90, 240]]],
+};
+export function restFor(zone: number, length: number): Range | null {
+  let rest: Range | null = null;
+  for (const [from, seconds] of pauses[zone]) {
+    if (length < from) break;
+    rest = seconds;
+  }
+  return rest;
+}
 function frame(
   distance: Range,
-  rest: Range | null,
   cap?: number,
   repetitions: Range = [rules.minimumReps, rules.maximumReps],
 ) {
-  return { distance, rest, cap, repetitions };
+  return { distance, cap, repetitions };
 }
 const advanced = {
-  1: frame([100, 400], [0, 10]),
-  2: frame([100, 400], [10, 20]),
-  3: frame([100, 200], [10, 20]),
-  4: frame([50, 150], [30, 60]),
-  5: frame([50, 100], [60, 90]),
-  6: frame([50, 150], null, 400),
-  7: frame([25, 75], [60, 180], 250),
-  8: frame([12.5, 25], [90, 240], undefined, [2, 8]),
+  1: frame([100, 400]),
+  2: frame([100, 400]),
+  3: frame([100, 200]),
+  4: frame([50, 150]),
+  5: frame([50, 100]),
+  6: frame([50, 150], 400),
+  7: frame([25, 75], 250),
+  8: frame([12.5, 25], undefined, [2, 8]),
 };
 export const zones: Record<
   Stage,
   Partial<Record<number, ReturnType<typeof frame>>>
 > = {
   GLT: {
-    1: frame([50, 100], [0, 10]),
-    2: frame([50, 100], [10, 20]),
-    3: frame([50, 100], [10, 20]),
-    4: frame([50, 50], [30, 60]),
-    8: frame([10, 12.5], [90, 240], undefined, [2, 8]),
+    1: frame([50, 100]),
+    2: frame([50, 100]),
+    3: frame([50, 100]),
+    4: frame([50, 50]),
+    8: frame([10, 12.5], undefined, [2, 8]),
   },
   ABT: {
-    1: frame([50, 200], [0, 10]),
-    2: frame([100, 200], [10, 20]),
-    3: frame([50, 150], [10, 20]),
-    4: frame([50, 100], [30, 60]),
-    5: frame([50, 50], [60, 90]),
-    6: frame([50, 100], null, 200),
-    7: frame([25, 50], [60, 180], 150),
-    8: frame([10, 15], [90, 240], undefined, [2, 8]),
+    1: frame([50, 200]),
+    2: frame([100, 200]),
+    3: frame([50, 150]),
+    4: frame([50, 100]),
+    5: frame([50, 50]),
+    6: frame([50, 100], 200),
+    7: frame([25, 50], 150),
+    8: frame([10, 15], undefined, [2, 8]),
   },
   AST: advanced,
   HLT: {
     ...advanced,
-    4: frame([50, 200], [30, 60]),
-    6: frame([50, 200], null, 400),
+    4: frame([50, 200]),
+    6: frame([50, 200], 400),
   },
 };
 function choices(
@@ -121,6 +160,7 @@ function choices(
     for (let reps = ideal; reps >= min; reps--) {
       result.push({
         ...spec,
+        rest: restFor(spec.zone, sprint?.fast ?? length),
         length,
         reps,
         total: length * reps,
@@ -128,10 +168,25 @@ function choices(
       });
     }
   }
+  if (!result.length && spec.zone <= 2) {
+    for (const length of lengths) {
+      if (
+        length <= limit &&
+        Math.abs(length - desired) <= desired * rules.tolerance
+      )
+        result.push({ ...spec, rest: [0, 0], length, reps: 1, total: length });
+    }
+  }
+  const preference = rules.zoneFivePreference;
+  const preferred = (set: SetProposal) =>
+    spec.zone === 5 &&
+    set.length === preference.length &&
+    Math.abs(set.total! - desired) <= desired * preference.tolerance;
   return result.sort((a, b) =>
     sprint
       ? b.reps! - a.reps!
-      : Math.abs(a.total! - desired) - Math.abs(b.total! - desired) ||
+      : Number(preferred(b)) - Number(preferred(a)) ||
+        Math.abs(a.total! - desired) - Math.abs(b.total! - desired) ||
         a.reps! - b.reps!,
   );
 }
@@ -148,11 +203,15 @@ export function seriesAdvice(r: Recommendation) {
     const { distance } = bounds;
     const low = Math.max(distance[0], preferred?.[0] ?? 0);
     const high = Math.min(distance[1], preferred?.[1] ?? Infinity);
+    const allowed: Range = low <= high ? [low, high] : distance;
+    const min = restFor(zone, allowed[0]);
+    const max = restFor(zone, allowed[1]);
     return {
       ...bounds,
+      rest: min && max ? [min[0], max[1]] : null,
       label,
       zone,
-      distance: low <= high ? [low, high] : distance,
+      distance: allowed,
     };
   }
   if (!frames[p.zone[1]]) {
@@ -185,28 +244,38 @@ export function seriesAdvice(r: Recommendation) {
       /sprint|schnelligkeit/i.test(slot.objective ?? "")
     )
       selected[1] = "speed";
-    const specs = selected.map((role): Spec => {
+    const weights = rules.weights[count - 1];
+    const specs = selected.map((role, i): Spec => {
       if (role === "focus") {
         if (count > 1 && p.pattern === "pyramidal")
           return prescription(
-            Math.min(rules.aerobicCeiling, focus.zone),
-            r.label,
+            p.pyramid[0],
+            p.pyramid[0] === 2 ? "Extensive Grundlage" : r.label,
             p.distance,
           );
         return focus;
       }
       if (role === "medium") {
-        const zone = rules.mediumCeiling[p.trainingStage ?? "GLT"];
+        const requested = p.pyramid[1];
+        const zone =
+          requested === 5 &&
+          (!frames[5] || budget * weights[i] < rules.minimumZoneFiveMeters)
+            ? 4
+            : requested;
         return prescription(
           zone,
-          zone === 4 ? "Intensive Grundlage" : "VO2max",
+          {
+            3: "Intensive aerobe Grundlage",
+            4: "Intensive Grundlage",
+            5: "Hohe aerobe Intensität",
+          }[zone],
         );
       }
       if (role === "easy") return prescription(2, "Grundlage");
       return { ...prescription(8, "Schnelligkeit"), sprint: rules.speed };
     });
     const options = specs.map((spec, i) => {
-      const goal = budget * rules.weights[count - 1][i];
+      const goal = budget * weights[i];
       const candidates = choices(
         spec,
         goal,
@@ -254,7 +323,9 @@ export function range([a, b]: Range) {
 export function describeSet(s: SetProposal) {
   const work =
     s.reps && s.length
-      ? s.reps + " × " + format(s.length)
+      ? s.reps === 1
+        ? format(s.length) + " am Stück"
+        : s.reps + " × " + format(s.length)
       : "TS " + range(s.distance) + " m";
   const detail =
     s.sprint && s.length
@@ -266,7 +337,13 @@ export function describeSet(s: SetProposal) {
           : "")
       : "";
   const pause = s.rest ? range(s.rest) + " s" : "wettkampfspezifisch";
-  return work + detail + " · P. " + pause + " · BZ " + s.zone;
+  return (
+    work +
+    detail +
+    (s.reps === 1 ? "" : s.zone === 1 ? " · ohne Pause" : " · P. " + pause) +
+    " · BZ " +
+    s.zone
+  );
 }
 
 export function proposal(rec: Recommendation) {
@@ -281,16 +358,22 @@ export function proposal(rec: Recommendation) {
     .map((f) => messages[f.code]);
   if (!rec.slot.poolMeters && sets.length) notes.push("25-m-Bahn angenommen");
   if (sets.some((s) => s.sprint))
-    notes.push("Sprints ausgeruht schwimmen, vollständig erholen.");
+    notes.push(
+      "Sprints nach dem Einschwimmen zuerst. Vollständig erholen, bei Tempoverlust beenden.",
+    );
+  if (sets.some((s) => s.zone === 6))
+    notes.push("Zieltempo und Pause vorab für die Wettkampfstrecke festlegen.");
   if (!rec.params.share) notes.push("Erholung ohne feste Hauptserie");
   return {
     target,
     notes,
-    rows: sets.map((s, i) => ({
-      title: "HS " + (i + 1) + " · " + s.label,
-      detail: describeSet(s),
-      volume: s.total ? format(s.total) : "",
-    })),
+    rows: sets
+      .sort((a, b) => Number(!!b.sprint) - Number(!!a.sprint))
+      .map((s, i) => ({
+        title: "HS " + (i + 1) + " · " + s.label,
+        detail: describeSet(s),
+        volume: s.total ? format(s.total) : "",
+      })),
     balance:
       total && rec.meters !== undefined
         ? format(total) +

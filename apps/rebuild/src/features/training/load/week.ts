@@ -82,12 +82,11 @@ export function distribute(
   const races = events.filter((e) => ["A", "B", "C", "D"].includes(e.kind));
   const sessions = water.map((s) => {
     const raceBlocks =
-      intensive &&
-      races.some(
-        (e) =>
-          !p.sprint ||
-          plainDay(e.date) - plainDay(s.date) < activation.daysBefore,
-      );
+      (intensive && !p.sprint && races.length > 0) ||
+      (p.zone[1] >= 4 &&
+        races.some(
+          (e) => plainDay(e.date) - plainDay(s.date) < activation.daysBefore,
+        ));
     const useSupport =
       p.type !== "TRANSITION" && (raceBlocks || easy.test(s.objective ?? ""));
     const params = useSupport

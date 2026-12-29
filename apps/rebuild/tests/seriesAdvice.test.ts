@@ -4,6 +4,7 @@ import {
   seriesAdvice,
   zones,
   describeSet,
+  restFor,
 } from "../src/features/training/load/series";
 import { profile } from "../src/features/training/load/model";
 import { distribute, type WaterSlot } from "../src/features/training/load/week";
@@ -39,7 +40,7 @@ test("duration gates and automatic composition without an objective", () => {
     assert.equal(advice.sets.length, count);
     assert.deepEqual(
       advice.sets.map((s) => s.zone),
-      [3, 5, 8].slice(0, count),
+      [3, 4, 8].slice(0, count),
     );
   }
   assert.deepEqual(rec, original);
@@ -131,7 +132,10 @@ test("all phase lengths and profiles yield finite bounded corridors", () => {
               assert.ok(
                 work >= bounds.distance[0] && work <= bounds.distance[1],
               );
-              assert.deepEqual(c.rest, bounds.rest);
+              assert.deepEqual(
+                c.rest,
+                c.reps === 1 ? [0, 0] : restFor(c.zone, work),
+              );
               assert.ok(describeSet(c).endsWith("BZ " + c.zone));
             }
           }
@@ -255,9 +259,9 @@ test("Schwarz GZ uses each session's duration independently of lane count", () =
       assert.deepEqual(
         week.sessions.map((s) => seriesAdvice(s).sets.map((set) => set.zone)),
         [
-          [3, 5],
-          [3, 8],
-          [3, 5, 8],
+          [i === 3 ? 2 : 3, [4, 4, 5, 3][i]],
+          [i === 3 ? 2 : 3, 8],
+          [i === 3 ? 2 : 3, [4, 4, 5, 3][i], 8],
         ],
       );
     }
@@ -276,7 +280,90 @@ test("375 m intensive work uses at least 50 m repeats and exports to PDF", async
     const set = seriesAdvice(week.sessions[0]).sets[1];
     assert.equal(set.zone, trainingStage === "GLT" ? 4 : 5);
     assert.ok(set.length! >= 50);
-    assert.deepEqual(set.rest, trainingStage === "GLT" ? [30, 60] : [60, 90]);
+    assert.deepEqual(set.rest, trainingStage === "GLT" ? [15, 20] : [20, 30]);
     await weekPdf("Schwarz", water.date, week, false);
+  }
+});
+
+test("BZ 5 prefers 100 m from AST within ten percent of target", () => {
+  for (const trainingStage of ["AST", "HLT"] as const) {
+    const p = profile("BASE", 2, 4, { ...config, trainingStage });
+    for (const [goalMeters, length] of [
+      [2500, 100],
+      [1650, 50],
+    ]) {
+      const r = distribute(
+        p,
+        [{ ...water, objective: undefined, goalMeters }],
+        [],
+      ).sessions[0];
+      const set = seriesAdvice(r).sets[1];
+      assert.equal(set.zone, 5);
+      assert.equal(set.length, length);
+    }
+  }
+});
+
+test("rest intervals follow actual working distance", () => {
+  for (const [zone, length, rest] of [
+    [1, 100, [0, 0]],
+    [2, 50, [10, 10]],
+    [2, 100, [10, 15]],
+    [2, 200, [15, 20]],
+    [3, 50, [10, 15]],
+    [3, 100, [15, 20]],
+    [3, 200, [20, 30]],
+    [4, 50, [15, 20]],
+    [4, 100, [20, 30]],
+    [4, 150, [25, 35]],
+    [4, 200, [30, 45]],
+    [5, 50, [20, 30]],
+    [5, 75, [25, 35]],
+    [5, 100, [30, 40]],
+    [6, 100, null],
+    [7, 25, [60, 90]],
+    [7, 50, [90, 120]],
+    [7, 75, [120, 180]],
+    [8, 12.5, [90, 240]],
+  ] as const)
+    assert.deepEqual(restFor(zone, length), rest);
+});
+
+test("recovery progresses with work distance and aerobic zone in each stage", () => {
+  for (const [stage, frames] of Object.entries(zones)) {
+    const distances = [10, 12.5, 15, 25, 50, 75, 100, 150, 200, 300, 400];
+    const previousByDistance = new Map<number, number[]>();
+    for (const [id, bounds] of Object.entries(frames)) {
+      const zone = Number(id);
+      let previous = [0, 0];
+      for (const length of distances) {
+        if (
+          !bounds ||
+          length < bounds.distance[0] ||
+          length > bounds.distance[1]
+        )
+          continue;
+        const pause = restFor(zone, length);
+        const key = [stage, zone, length].join("/");
+        if (zone === 6) {
+          assert.equal(pause, null, key);
+          continue;
+        }
+        assert.ok(pause && pause[0] <= pause[1], key);
+        assert.ok(
+          pause.every((v, i) => v >= previous[i]),
+          key,
+        );
+        previous = pause;
+        if (zone <= 5) {
+          const lower = previousByDistance.get(length) ?? [0, 0];
+          assert.ok(
+            pause.every((v, i) => v >= lower[i]),
+            key,
+          );
+          previousByDistance.set(length, pause);
+        }
+      }
+    }
   }
 });

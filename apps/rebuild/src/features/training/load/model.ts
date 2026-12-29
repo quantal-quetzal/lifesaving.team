@@ -50,6 +50,7 @@ export function profile(
     b = points[i];
   const t = (position - a[0]) / (b[0] - a[0]);
   const mix = (l: number, r: number) => l + (r - l) * t;
+  const nearest = t <= 0.5 + Number.EPSILON ? a : b;
   return {
     sprint,
     pattern,
@@ -63,7 +64,8 @@ export function profile(
     volume: mix(a[1], b[1]) / 100,
     share: mix(a[2], b[2]) / 100,
     distance: [mix(a[3][0], b[3][0]), mix(a[3][1], b[3][1])] as Range,
-    zone: [...(t <= 0.5 + Number.EPSILON ? a : b)[4]] as Range,
+    zone: [...nearest[4]] as Range,
+    pyramid: nearest[5] ?? ([3, 4] as const),
     ...override,
     ...(sprint
       ? {

@@ -207,7 +207,7 @@ for (const width of [375, 768, 1440])
       await expect(
         page
           .getByRole("dialog")
-          .getByText(/× .*P\. .*BZ/)
+          .getByText(/× .*(?:P\. |ohne Pause).*BZ/)
           .first(),
       ).toBeVisible();
       await check("workout");
