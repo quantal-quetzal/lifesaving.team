@@ -21,7 +21,6 @@ export type TimingCheck = {
   primary?: number;
   other?: number;
   speed?: number;
-  allowShort?: boolean;
 };
 type SetSpec = { label: string; distance: Range; rest: Range; zone: Range };
 export type Corridor = SetSpec & { volume?: Range; target?: number };
@@ -36,12 +35,9 @@ function options(
   spec: SetSpec,
   meters: number | undefined,
   pool: number,
-  short: boolean,
   cap: number,
 ) {
-  const usable = rules.distances.filter(
-    (d) => d % pool === 0 || (short && d < pool && pool % d === 0),
-  );
+  const usable = rules.distances.filter((d) => d % pool === 0);
   const lengths = usable.filter(
     (d) => d >= spec.distance[0] && d <= spec.distance[1],
   );
@@ -92,6 +88,7 @@ function options(
 export function canAddSpeed(r: Recommendation) {
   return (
     r.primary &&
+    (r.slot.poolMeters ?? 25) <= rules.speed.distance[1] &&
     /sprint|schnelligkeit/i.test(r.slot.objective ?? "") &&
     r.params.type === "BASE" &&
     r.params.zone[1] <= 4 &&
@@ -117,8 +114,7 @@ export function seriesAdvice(r: Recommendation, t: TimingCheck = {}) {
   const pool = slot.poolMeters ?? 25;
   const main = meters === undefined ? undefined : meters * params.share;
   const spec = { ...params, label: r.label };
-  const primary = (size = main) =>
-    options(spec, size, pool, !!t.allowShort, meters ?? 0);
+  const primary = (size = main) => options(spec, size, pool, meters ?? 0);
   const one = primary();
   if (!one.compatible || (main !== undefined && !one.candidates.length)) {
     feedback.push(
@@ -158,7 +154,6 @@ export function seriesAdvice(r: Recommendation, t: TimingCheck = {}) {
         { ...rules.speed, label: "Schnelligkeit" },
         Math.min(rules.secondaryCap, main * (1 - rules.primaryShare)),
         pool,
-        !!t.allowShort,
         rules.secondaryCap,
       );
       for (const a of first.candidates) {

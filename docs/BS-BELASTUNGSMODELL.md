@@ -20,7 +20,7 @@ Die Rangfolge in load/week.ts ist eine konservative Heuristik. Passender Schwerp
 
 Die Empfehlung im Editor aufklappen. Einheiten bleiben frei beschreibbar. Die Anzeige vergleicht den vom Interpreter lesbaren Plan mit dem Ziel. Unvollständige Summen erlauben keinen zuverlässigen Vergleich. Die Angaben zur Machbarkeit gelten nur für die aktuelle Vorschau und verändern keine Vorgaben.
 
-In load/series.ts stehen die veränderbaren Regeln. Hauptserienanteile beziehen sich auf Meter. Innerhalb von ±10 % werden ganze Kombinationen mit mindestens zwei Wiederholungen und praktikablen Teilstrecken geprüft. Unterhalb einer Bahn nur nach ausdrücklicher Freigabe. Ohne Bahnlänge ist die Orientierung vorläufig auf 25 m bezogen. Der Übergang bleibt ohne Hauptserie.
+In load/series.ts stehen die veränderbaren Regeln. Hauptserienanteile beziehen sich auf Meter. Innerhalb von ±10 % werden ganze Kombinationen mit mindestens zwei Wiederholungen und praktikablen Teilstrecken geprüft. Teilstrecken sind immer ganze Bahnen. Ohne Bahnlänge ist die Orientierung vorläufig auf 25 m bezogen. Der Übergang bleibt ohne Hauptserie.
 
 Ab 45 Minuten kann eine aerobe Schlüsseleinheit im Grundlagenzyklus um Schnelligkeit ergänzt werden. Der zweite Reiz muss ausdrücklich gewünscht sein (Schwerpunkt Sprint/Schnelligkeit am Termin). 65/35 ist der erste Ansatz, der kurze Reiz bleibt auf 150 m begrenzt. Ohne gesicherte Zeit bleibt eine Hauptserie. BZ8 steht hier für kurze Schnelligkeit mit Erholung, keine zweite umfangreiche anaerobe Serie.
 

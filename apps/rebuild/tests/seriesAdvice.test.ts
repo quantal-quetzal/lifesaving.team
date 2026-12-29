@@ -39,9 +39,13 @@ test("double sets require distinct objectives, lane compatibility and time", () 
   );
   const long = { ...rec, slot: { ...water, poolMeters: 50 as const } };
   assert.equal(seriesAdvice(long, fast).sets.length, 1);
-  assert.equal(
-    seriesAdvice(long, { ...fast, allowShort: true }).sets.length,
-    2,
+  assert.deepEqual(two.sets[1].distance, [25, 25]);
+  assert.deepEqual(
+    seriesAdvice(
+      { ...long, params: { ...long.params, distance: [25, 75] } },
+      fast,
+    ).sets[0].distance,
+    [50, 50],
   );
   assert.equal(seriesAdvice(rec, { ...fast, other: 240 }).status, "CONFLICT");
   assert.deepEqual(rec, original);

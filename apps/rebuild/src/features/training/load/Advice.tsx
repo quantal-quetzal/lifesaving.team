@@ -112,20 +112,7 @@ export function Advice({ rec, text }: { rec: Recommendation; text: string }) {
               {pace("other", "Übrige Strecken")}
               {canAddSpeed(rec) && pace("speed", "Schnelligkeit")}
             </div>
-            {slot.poolMeters ? (
-              <label className="block mt-2">
-                <input
-                  type="checkbox"
-                  checked={!!timing.allowShort}
-                  onChange={(e) =>
-                    setTiming({ ...timing, allowShort: e.target.checked })
-                  }
-                />{" "}
-                Pausen innerhalb der Bahn möglich
-              </label>
-            ) : (
-              <p>Bahnlänge am Termin ergänzen.</p>
-            )}
+            {!slot.poolMeters && <p>Bahnlänge am Termin ergänzen.</p>}
           </details>
         )}
       </div>
