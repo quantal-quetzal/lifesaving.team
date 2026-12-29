@@ -1,6 +1,6 @@
 # Vom Saisonhöhepunkt zur Hauptserie
 
-Trainerhandbuch Rettungssport (Sprint) · Belastungsmodell 2026.12-v5
+Trainerhandbuch Rettungssport (Sprint) · Belastungsmodell 2026.12-v6
 
 **Leitfrage für den Lehrgang**
 
@@ -72,29 +72,46 @@ Position = (Wochennummer − 1) / (Phasenlänge − 1). Zwischen zwei Stützpunk
 
 | Charakteristik | Leitidee | Kombination bei ausreichend Zeit |
 |---|---|---|
-| Pyramidal | Viel lockere Arbeit, weniger mittlere, wenig hohe Intensität | Aerobe Serie bis BZ 3, intensive Grundlage BZ 4–5 (GLT nur 4), kurze Sprints BZ 8 |
-| Polarisiert | Lockeres Schwimmen und ein klar abgegrenzter schneller Reiz | Grundlage BZ 2–3 und **eine** Serie BZ 6, 7 oder 8 |
-| Schwellenorientiert | Schwerpunkt im mittleren Bereich | BZ 4–5, Grundlage BZ 2–3, kurze Sprints BZ 8 |
-| Regenerativ | Erholung | Im ÜZ keine feste Hauptserie, bei einem Entlastungstermin Technik BZ 1–3 |
+| Pyramidal | Viel lockere Arbeit, weniger mittlere, wenig hohe Intensität | Aerobe Serie bis BZ 3, BZ 4 im GLT oder BZ 5 ab ABT, kurze Sprints BZ 8 |
+| Polarisiert | Lockeres Schwimmen und ein klar abgegrenzter schneller Reiz | Grundlage BZ 2 und **eine** Serie BZ 6, 7 oder 8 |
+| Schwellenorientiert | Schwerpunkt im mittleren Bereich | BZ 4, Grundlage BZ 2, kurze Sprints BZ 8 |
+| Regenerativ | Erholung | Im ÜZ keine feste Hauptserie, bei einem Entlastungstermin Technik BZ 1 |
 
 Die Charakteristik steuert die Vorschläge. Eine gemessene Intensitätsverteilung der Woche lässt sich daraus nicht ableiten. Die übrigen Meter und die tatsächliche Durchführung sind frei.
+
+### Welche Vorgaben gelten je Belastungszone?
+
+Jede Hauptserie hat genau eine BZ. Die Tabelle gilt für den Arbeitsabschnitt einer Wiederholung. Die Pausen stehen in Sekunden. Bei BZ 6 legt der Trainer die Pause passend zur Wettkampfstrecke und zur Aufteilung der Serie fest.
+
+| BZ | Ziel | Teilstrecke in m | Pause in s |
+|---|---|---:|---:|
+| 1 | Regeneration | 50–400 | 0–10 |
+| 2 | Extensive Grundlage | 100–400 | 10–20 |
+| 3 | Intensive aerobe Grundlage | 50–200 | 10–20 |
+| 4 | Aerob-anaerober Übergang | 50–200 | 30–60 |
+| 5 | VO₂max-Entwicklung | 50–100 | 60–90 |
+| 6 | Wettkampfspezifische Ausdauer | 50–200 | wettkampfspezifisch |
+| 7 | Schnelligkeitsausdauer | 25–75 | 60–180 |
+| 8 | Maximale Schnelligkeit | 10–25 | 90–240, vollständig erholen |
+
+Die App nutzt die obere Zone des Phasenkorridors. Bei mehreren pyramidalen Serien bleibt die erste Serie höchstens in BZ 3. Die bevorzugten Teilstrecken der Phase werden auf den Bereich der gewählten BZ begrenzt. Ohne Überschneidung gilt der Bereich der BZ. Die Rahmenwerte sind eine Ableitung für den Rettungssprint aus der Zonensystematik [4].
 
 ### Wie unterscheiden sich die Etappen im Sprint?
 
 **Einleitung und Grundlage** sind pyramidal. Die folgenden Werte gelten für den Schwerpunkt. Der Anteil bezieht sich auf das gesamte Budget der Hauptserien. Die Werte folgen der Reihenfolge der belegten Stützpunkte aus der oberen Tabelle.
 
-| Phase | Anteil in % | BZ bei einer Serie | Teilstrecken in m | Pausen in s |
-|---|---|---|---|---|
-| EZ | 25 / 30 / 35 | 1–2 / 2–3 / 2–3 | 50–100 / 50–150 / 100–200 | 20–30 / 15–25 / 15–25 |
-| GZ | 40 / 45 / 50 / 35 | 2–3 / 3 / 3–4 / 2–3 | 100–200 | 15–25 / 15–20 / 10–20 / 20–30 |
+| Phase | Anteil in % | BZ bei einer Serie | Bevorzugte Teilstrecken in m |
+|---|---|---|---|
+| EZ | 25 / 30 / 35 | 2 / 3 / 3 | 50–100 / 50–150 / 100–200 |
+| GZ | 40 / 45 / 50 / 35 | 3 / 3 / 4 / 3 | 100–200 |
 
-Im Grundlagentraining (GLT) sind die Teilstrecken im EZ auf 25–100 m und im GZ auf 50–100 m ausgelegt. Zonen folgen dem nächsten Stützpunkt, bei Gleichstand dem früheren. Pausengrenzen werden auf fünf Sekunden gerundet.
+Im Grundlagentraining (GLT) sind die Teilstrecken im EZ auf 25–100 m und im GZ auf 50–100 m ausgelegt. Zonen folgen dem nächsten Stützpunkt, bei Gleichstand dem früheren.
 
 **Vorbereitung und Wettkampf** wechseln an festen Positionen den Schwerpunkt. Jede Stufe gilt bis zur nächsten. ABT steht für Aufbautraining, AST für Anschlusstraining. Hochleistungstraining verwendet die AST-Vorgaben.
 
 | Position | GLT | ABT | AST |
 |---|---|---|---|
-| VZ Beginn | Pyramidal, BZ 3–4 | Schwelle | Schwelle |
+| VZ Beginn | Pyramidal, BZ 4 einzeln | Schwelle | Schwelle |
 | VZ ab ⅓ | 8 Sprints | BZ 6 bis 200 m | BZ 6 bis 400 m |
 | VZ ab ⅔ | 8 Sprints | BZ 7 bis 150 m | BZ 7 bis 250 m |
 | VZ Ende | 8 Sprints | 8 Sprints | BZ 7 bis 250 m |
@@ -102,10 +119,9 @@ Im Grundlagentraining (GLT) sind die Teilstrecken im EZ auf 25–100 m und im GZ
 | WZ ab ½ | 6 Sprints | 6 Sprints | 6 Sprints |
 | WZ Ende | 4 Sprints | 4 Sprints | 4 Sprints |
 
-- Am VZ-Anfang im GLT gelten 25 % Anteil, 25–50 m und 30–60 s Pause. Im Schwellenabschnitt der weiteren Etappen sinkt der Anteil von 35 auf 30 % bei 50–100 m, die Pausen steigen von 30–60 auf 45–90 s.
+- Am VZ-Anfang im GLT gelten 25 % Anteil, 50 m je Wiederholung. Im Schwellenabschnitt der weiteren Etappen sinkt der Anteil von 35 auf 30 % bei 50–100 m in BZ 4.
 - BZ 6, 7 und 8 bilden jeweils den schnellen Teil einer polarisierten Einheit mit 40 % Gesamtbudget. Die Obergrenzen in der Tabelle sind keine Mindestziele.
-- BZ 6 umfasst 50–100 m je Wiederholung und 45–90 s Pause. BZ 7 umfasst 25–50 m und 90–150 s Pause.
-- BZ 8 umfasst je Bahn 12,5 m schnell und den Rest locker. Zwischen den Wiederholungen vollständig erholen. Bei nachlassender Geschwindigkeit oder Technik beenden. Im GLT-VZ gelten 60–90 s, ab zwei Dritteln 75–120 s. Sonst gelten 90–120 s. Eine optionale dritte Sprintserie hat höchstens acht Wiederholungen mit 60–90 s Pause.
+- BZ 8 umfasst je Bahn 12,5 m schnell und den Rest locker. Zwischen den Wiederholungen vollständig erholen. Bei nachlassender Geschwindigkeit oder Technik beenden. Ein ergänzender Sprintblock hat höchstens acht Wiederholungen.
 
 ## 4 · Von der Woche zur Hauptserie
 
@@ -113,7 +129,7 @@ Im Grundlagentraining (GLT) sind die Teilstrecken im EZ auf 25–100 m und im GZ
 
 Jeder Wassertermin erhält unabhängig von den übrigen Einheiten Vorschläge aus Etappe, Phase, Phasenposition und Charakteristik. Die Bahnanzahl hat keinen Einfluss. Auch intensive Hauptserien können mehrfach in einer Woche vorkommen. Die Verteilung der Belastungs- und Erholungstage prüft der Trainer.
 
-**Trainingsziel je Termin.** Bei „Technik“, „locker“, „Regeneration“ oder „Erholung“ schlägt die App außerhalb der Übergangsphase eine lockere Serie vor (25 % Anteil, 50–100 m, 20–30 s Pause, BZ 1–3). Bei „Sprint“ oder „Schnelligkeit“ ergänzt in einer pyramidalen Kombination aus zwei Serien ein Sprintblock die aerobe Grundlage. Bei drei Serien ist der Sprint bereits enthalten.
+**Trainingsziel je Termin.** Bei „Technik“, „locker“, „Regeneration“ oder „Erholung“ schlägt die App außerhalb der Übergangsphase eine lockere Serie vor (25 % Anteil, 50–100 m, 0–10 s Pause, BZ 1). Bei „Sprint“ oder „Schnelligkeit“ ergänzt in einer pyramidalen Kombination aus zwei Serien ein Sprintblock die aerobe Grundlage. Bei drei Serien ist der Sprint bereits enthalten.
 
 **Wettkampfwochen.** BZ 6 und 7 entfallen. Bei einer vorgesehenen Sprintaktivierung sind höchstens vier Wiederholungen möglich, wenn alle Wettkämpfe der Kalenderwoche mindestens zwei Kalendertage später beginnen. In Wettkampfwochen entfällt jede Zusatzserie. Termine jenseits der betrachteten Woche bitte selbst berücksichtigen.
 
@@ -125,7 +141,7 @@ Jeder Wassertermin erhält unabhängig von den übrigen Einheiten Vorschläge au
 | 45–74 Minuten | 2 HS | 70 / 30 % |
 | ab 75 Minuten | 3 HS | 60 / 30 / 10 % |
 
-Die Kombination der Charakteristik kann die Anzahl weiter begrenzen. Eine ergänzende Grundlage besteht aus 50–100 m mit 15–25 s Pause, intensive Grundlage aus 25–50 m mit 25–40 s Pause. Die Anwendung sucht passende ganze Bahnen mit mindestens zwei Wiederholungen. Bei anteiligen Serien sind bis zu 25 % Abweichung vom Teilziel möglich. Bei anaeroben Serien und Sprints gelten zusätzlich die festen Grenzen. Bei Sprintserien zählt jede Bahn einmal zum Gesamtumfang, auch der lockere Teil.
+Die Kombination der Charakteristik kann die Anzahl weiter begrenzen. Die Anwendung sucht passende ganze Bahnen mit mindestens zwei Wiederholungen. Bei anteiligen Serien sind bis zu 25 % Abweichung vom Teilziel möglich. Bei anaeroben Serien und Sprints gelten zusätzlich die festen Grenzen. Bei Sprintserien zählt jede Bahn einmal zum Gesamtumfang, auch der lockere Teil.
 
 **Zeitplanung.** Bei festem Meterziel begrenzt die Trainingsdauer nur die Anzahl der Hauptserien. Ein manuelles Meterziel reicht auch ohne Referenz. Der Trainer beurteilt, ob die vorgeschlagenen Serien mit Pausen, Erklärungen und den übrigen Metern in die Einheit passen.
 
@@ -137,12 +153,12 @@ Referenz 1.200 m in 45 Minuten, GLT, Rettungssport (Sprint), Mittwochstraining. 
 
 | Training | Gesamt | Hauptserien | Frei |
 |---|---:|---|---:|
-| 27.01.2027, GZ 4/6 | 1.250 m | 6 × 75 m BZ 3 und 7 × 25 m BZ 4 | 625 m |
-| 24.02., VZ 2/2 | 1.000 m | 3 × 100 m BZ 2–3 und 8 × 25 m mit je 12,5 m schnell | 500 m |
+| 27.01.2027, GZ 4/6 | 1.250 m | 6 × 75 m BZ 3 und 2 × 100 m BZ 4 | 600 m |
+| 24.02., VZ 2/2 | 1.000 m | 3 × 100 m BZ 2 und 8 × 25 m mit je 12,5 m schnell | 500 m |
 | 10.03., zwei Tage vor dem Höhepunkt | 900 m | 4 × 25 m mit je 12,5 m schnell | 800 m |
 | 17.03., ÜZ | 700 m | keine feste Serie | 700 m |
 
-**Zum Nachrechnen.** Am 27.01. liegt die GZ-Position bei 3/5. Daraus folgen 103 % Umfang und 49 % Anteil. Gerundet ergeben sich 1.250 m und ein Serienbudget von 612,5 m. Die Teilziele von rund 429 und 184 m werden mit ganzen Wiederholungen zu 450 und 175 m. Am 24.02. ergeben acht Bahnen 200 m, davon 100 m schnell.
+**Zum Nachrechnen.** Am 27.01. liegt die GZ-Position bei 3/5. Daraus folgen 103 % Umfang und 49 % Anteil. Gerundet ergeben sich 1.250 m und ein Serienbudget von 612,5 m. Die Teilziele von rund 429 und 184 m werden mit ganzen Wiederholungen zu 450 und 200 m. Am 24.02. ergeben acht Bahnen 200 m, davon 100 m schnell.
 
 **Übung.** Plane für den 24.02. die freien 500 m. Wo platzierst du die Sprints? Was änderst du, wenn die Gruppe zwischen den schnellen Abschnitten mehr Erholung benötigt? Prüfe die Gesamtzeit mit den tatsächlichen Schwimmzeiten.
 
@@ -151,5 +167,6 @@ Referenz 1.200 m in 45 Minuten, GLT, Rettungssport (Sprint), Mittwochstraining. 
 1. Kurt Wilke und Ørjan Madsen, *Wege zum Topschwimmer*, Band 2, *Aufbau- und Anschlusstraining*, Hofmann, 2015. Hauptquelle des Projekts für Saison und Zyklen. [Bibliografischer Nachweis beim KIT](https://katalog.bibliothek.kit.edu/bib/980631). Die einzelnen Buchstellen wurden für dieses Handbuch nicht am Original geprüft.
 2. [Fachkonzept Saisonperiodisierung](TRAININGSPLANUNG_KONZEPT.md) und [Kalenderregeln](../apps/rebuild/src/features/training/seasonPeriodization.ts). Die Zeitgrenzen sind Planungsentscheidungen des Projekts.
 3. [Fachliche Grundlagen der Belastungssteuerung, Abschnitt 2](TRAININGSPLANUNG_BELASTUNGSSTEUERUNG.md). Dort ist „Langfristige Ausbildung von Leistungsschwimmern“, Kapitel F3, S. 253–269, Abb. 239–245 als Orientierung genannt. Die Zuordnung zu [1] ist ungeprüft. Für die konkreten Dosierungen und die Kombination mehrerer Hauptserien wird kein Literaturbeleg beansprucht.
+4. [Einteilung der Belastungszonen im Schwimmsport, modifiziert nach Rudolph (2014)](https://rtk.schwimmen.sport-iat.de/fileadmin/user_upload/DSV-Schwimmen/Bilddokumente/Belastungszonen_im_Schwimmsport.pdf). Grundlage für Trainingsziele und Pausenorientierung. Die konkreten Strecken, eingegrenzten Pausen und die Serienauswahl sind Projektentscheidungen.
 
 [Technische Konfiguration](BS-BELASTUNGSMODELL.md)

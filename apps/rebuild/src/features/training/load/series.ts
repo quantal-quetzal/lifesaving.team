@@ -6,8 +6,8 @@ type Role = "focus" | "easy" | "medium" | "speed";
 type Spec = {
   label: string;
   distance: Range;
-  zone: Range;
-  rest: Range;
+  zone: number;
+  rest: Range | null;
   cap?: number;
   sprint?: { fast: number; reps: number };
 };
@@ -32,28 +32,24 @@ export const rules = {
   aerobicCeiling: 3,
   mediumCeiling: { GLT: 4, ABT: 5, AST: 5, HLT: 5 },
   tolerance: 0.25,
-  sets: {
-    easy: {
-      label: "Grundlage",
-      distance: [50, 100],
-      zone: [2, 3],
-      rest: [15, 25],
-    },
-    medium: {
-      label: "Intensive Grundlage",
-      distance: [25, 50],
-      zone: [4, 5],
-      rest: [25, 40],
-    },
-    speed: {
-      label: "Schnelligkeit",
-      distance: [12.5, 12.5],
-      zone: [8, 8],
-      rest: [60, 90],
-      sprint: { fast: 12.5, reps: 8 },
-    },
-  } satisfies Record<Exclude<Role, "focus">, Spec>,
+  speed: { fast: 12.5, reps: 8 },
 };
+export const zones: Record<number, { distance: Range; rest: Range | null }> = {
+  1: { distance: [50, 400], rest: [0, 10] },
+  2: { distance: [100, 400], rest: [10, 20] },
+  3: { distance: [50, 200], rest: [10, 20] },
+  4: { distance: [50, 200], rest: [30, 60] },
+  5: { distance: [50, 100], rest: [60, 90] },
+  6: { distance: [50, 200], rest: null },
+  7: { distance: [25, 75], rest: [60, 180] },
+  8: { distance: [10, 25], rest: [90, 240] },
+};
+function prescription(zone: number, label: string, preferred?: Range): Spec {
+  const { distance, rest } = zones[zone];
+  const low = Math.max(distance[0], preferred?.[0] ?? 0);
+  const high = Math.min(distance[1], preferred?.[1] ?? Infinity);
+  return { label, zone, rest, distance: low <= high ? [low, high] : distance };
+}
 function choices(
   spec: Spec,
   target: number,
@@ -63,7 +59,12 @@ function choices(
   const result: SetProposal[] = [];
   const { sprint, cap, distance } = spec;
   const lengths = sprint
-    ? [pool].filter((l) => l >= sprint.fast)
+    ? [pool].filter(
+        (l) =>
+          l >= sprint.fast &&
+          sprint.fast >= distance[0] &&
+          sprint.fast <= distance[1],
+      )
     : rules.distances.filter(
         (l) => l % pool === 0 && l >= distance[0] && l <= distance[1],
       );
@@ -109,10 +110,7 @@ export function seriesAdvice(r: Recommendation) {
   const finish = (sets: SetProposal[] = []) => ({ sets, feedback });
   const pool = slot.poolMeters ?? 25;
   const focus: Spec = {
-    label: r.label,
-    distance: p.distance,
-    zone: p.zone,
-    rest: p.rest.map((seconds) => Math.round(seconds / 5) * 5) as Range,
+    ...prescription(p.zone[1], r.label, p.distance),
     cap: p.cap,
     sprint: p.sprint,
   };
@@ -140,24 +138,22 @@ export function seriesAdvice(r: Recommendation) {
     const specs = selected.map((role): Spec => {
       if (role === "focus") {
         if (count > 1 && p.pattern === "pyramidal")
-          return {
-            ...focus,
-            zone: [
-              Math.min(rules.aerobicCeiling, focus.zone[0]),
-              Math.min(rules.aerobicCeiling, focus.zone[1]),
-            ],
-          };
+          return prescription(
+            Math.min(rules.aerobicCeiling, focus.zone),
+            r.label,
+            p.distance,
+          );
         return focus;
       }
-      if (role === "medium")
-        return {
-          ...rules.sets.medium,
-          zone: [
-            rules.sets.medium.zone[0],
-            rules.mediumCeiling[p.trainingStage ?? "GLT"],
-          ],
-        };
-      return rules.sets[role];
+      if (role === "medium") {
+        const zone = rules.mediumCeiling[p.trainingStage ?? "GLT"];
+        return prescription(
+          zone,
+          zone === 4 ? "Intensive Grundlage" : "VO2max",
+        );
+      }
+      if (role === "easy") return prescription(2, "Grundlage");
+      return { ...prescription(8, "Schnelligkeit"), sprint: rules.speed };
     });
     const options = specs.map((spec, i) => {
       const goal = budget * rules.weights[count - 1][i];
@@ -219,7 +215,8 @@ export function describeSet(s: SetProposal) {
           ? " + " + format(s.length - s.sprint.fast) + " locker"
           : "")
       : "";
-  return work + detail + " · P. " + range(s.rest) + " s · BZ " + range(s.zone);
+  const pause = s.rest ? range(s.rest) + " s" : "wettkampfspezifisch";
+  return work + detail + " · P. " + pause + " · BZ " + s.zone;
 }
 
 export function proposal(rec: Recommendation) {

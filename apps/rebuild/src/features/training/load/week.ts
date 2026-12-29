@@ -45,14 +45,15 @@ export function availableSlots(
 const support = {
   share: 0.25,
   distance: [50, 100] as Range,
-  rest: [20, 30] as Range,
-  zone: [1, 3] as Range,
+  zone: [1, 1] as Range,
 };
 const easy = /regeneration|locker|erholung|technik/i;
 function goal(p: Profile) {
   if (p.sprint) return "Schnelligkeit";
   if (p.cap)
-    return p.zone[0] === 6 ? "Anaerobe Ausdauer" : "Schnelligkeitsausdauer";
+    return p.zone[0] === 6
+      ? "Wettkampfspezifische Ausdauer"
+      : "Schnelligkeitsausdauer";
   if (p.pattern === "threshold") return "Schwelle";
   if (p.pattern === "pyramidal") return "Aerobe Ausdauer";
   if (p.type === "TRANSITION") return "Erholung";

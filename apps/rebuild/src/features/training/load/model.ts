@@ -50,10 +50,6 @@ export function profile(
     b = points[i];
   const t = (position - a[0]) / (b[0] - a[0]);
   const mix = (l: number, r: number) => l + (r - l) * t;
-  const pair = (k: 3 | 4): Range => [
-    mix(a[k][0], b[k][0]),
-    mix(a[k][1], b[k][1]),
-  ];
   return {
     sprint,
     pattern,
@@ -66,15 +62,13 @@ export function profile(
     distanceProfile: config.distanceProfile,
     volume: mix(a[1], b[1]) / 100,
     share: mix(a[2], b[2]) / 100,
-    distance: pair(3),
-    rest: pair(4),
-    zone: [...(t <= 0.5 + Number.EPSILON ? a : b)[5]] as Range,
+    distance: [mix(a[3][0], b[3][0]), mix(a[3][1], b[3][1])] as Range,
+    zone: [...(t <= 0.5 + Number.EPSILON ? a : b)[4]] as Range,
     ...override,
     ...(sprint
       ? {
           zone: [8, 8] as Range,
           distance: [sprint.fast, sprint.fast] as Range,
-          rest: sprint.rest,
         }
       : {}),
     feedback: fallback ? [notice("FALLBACK_LOAD_PROFILE")] : [],

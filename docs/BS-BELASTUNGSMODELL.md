@@ -7,17 +7,18 @@ Die fachlichen Regeln und Rechenbeispiele stehen im [Trainerhandbuch](TRAININGSP
 | Aufgabe | Ort | Bedeutung |
 |---|---|---|
 | Saison und Zyklen | [seasonPeriodization.ts](../apps/rebuild/src/features/training/seasonPeriodization.ts) | PERIODIZATION_DEFAULTS und Wochenverteilung |
-| Umfang und Serienbudget | profiles.ts · profiles | Pro Stützpunkt Position 0–1, Umfang und Serienanteil in Prozent, Teilstrecke in Metern, Pause in Sekunden und Zone |
+| Umfang und Serienbudget | profiles.ts · profiles | Pro Stützpunkt Position 0–1, Umfang und Serienanteil in Prozent, Teilstrecke in Metern und Zonenkorridor |
 | Etappe × Phase | profiles.ts · sprintProfiles | Eigene points ersetzen die Kurve einer Phase. steps nach from aufsteigend sortieren. Die letzte erreichte Stufe bestimmt die Charakteristik und die Parameter. share ist hier ein Anteil von 0 bis 1. |
 | Intensiver Schwerpunkt | profiles.ts · speed, anaerobic, activation | Wiederholungen und schnelle Meter je Bahn, Obergrenzen in Metern für BZ 6 und 7, Mindestabstand in Kalendertagen und Aktivierungslimit |
 | Terminplanung | week.ts · distribute | Verfügbare Termine, Trainingsziel, Wettkampfnähe, manuelle Zielmeter |
 | Kombination | series.ts · combinations | focus ist der Schwerpunkt, easy die lockere, medium die intensive Grundlage und speed ein ergänzender Sprintblock. Jede Kombination enthält genau einmal focus. |
-| Auswahl | series.ts · rules | Dauergrenzen in Minuten, Gewichte je Serienzahl, Pausen, Strecken, Zonen, Toleranz und Wiederholungsgrenzen |
+| Belastungszonen | series.ts · zones | Arbeitsstrecke und Pause je BZ. null kennzeichnet eine wettkampfspezifische Pause. |
+| Auswahl | series.ts · rules | Dauergrenzen in Minuten, Gewichte je Serienzahl, Strecken, Zonen, Toleranz und Wiederholungsgrenzen |
 | Ausgabe | series.ts · proposal | Gemeinsame Texte und Summen für Wochenansicht, Editor und Wochen-PDF |
 
 ## Entscheidungsregeln
 
-1. **Profil.** Die Etappe ist optional. Bei offener Etappe oder einem Bestandsprofil außerhalb Sprint greift eine einzelne Basisserie. GLT ohne Sprintprofil und offene Etappen verwenden in VZ und WZ Technik mit 25 % Anteil, 50–100 m, 20–30 s und BZ 1–3. Im ÜZ entfällt die Hauptserie.
+1. **Profil.** Die Etappe ist optional. Bei offener Etappe oder einem Bestandsprofil außerhalb Sprint greift eine einzelne Basisserie. GLT ohne Sprintprofil und offene Etappen verwenden in VZ und WZ Technik mit 25 % Anteil, 50–100 m, 10–20 s und BZ 3. Im ÜZ entfällt die Hauptserie.
 2. **Termin.** Jeder verfügbare Wassertermin wird unabhängig anhand von Phasenprofil, Trainingsziel und Wettkämpfen der Kalenderwoche berechnet. Die Bahnanzahl ist rein organisatorisch. Bei fehlender Bahnlänge werden 25 m angenommen.
 3. **Aufteilung.** Die höchste zulässige Serienzahl zuerst versuchen. Die Zielmeter jeder Serie ergeben sich aus Gesamtmetern × Phasenanteil × Gewicht. Für anteilige Serien ganze Bahnen der Streckenliste im Intervall suchen. Pro Länge von der nächsten passenden Wiederholungszahl abwärts bis zur Untergrenze prüfen. Es gelten 2–40 Wiederholungen. Bei anaeroben Serien ist die Meterobergrenze verbindlich, die Untergrenze sind zwei Wiederholungen. Bei Sprints hat die Wiederholungsvorgabe Vorrang vor Prozentanteilen. Der optionale Sprintblock ist zusätzlich durch sein Teilbudget plus Toleranz begrenzt.
 4. **Auswahl.** Kandidaten nach Abstand zum Teilziel und dann nach weniger Pausen sortieren. Bei Sprints mehr Wiederholungen zuerst. Schwerpunkt vor Ergänzungen prüfen. Bei einer festen Sprinthauptserie zuerst die Ergänzung streichen, bevor die Wiederholungszahl sinkt. Die Summe aller Serien darf das Einheitsziel nicht übersteigen. Freie Meter sind die Differenz zwischen Ziel und tatsächlich vorgeschlagenen ganzen Bahnen.

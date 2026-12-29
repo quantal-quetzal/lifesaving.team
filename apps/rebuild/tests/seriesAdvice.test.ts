@@ -1,6 +1,10 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { seriesAdvice } from "../src/features/training/load/series";
+import {
+  seriesAdvice,
+  zones,
+  describeSet,
+} from "../src/features/training/load/series";
 import { profile } from "../src/features/training/load/model";
 import { distribute, type WaterSlot } from "../src/features/training/load/week";
 const water: WaterSlot = {
@@ -34,7 +38,7 @@ test("duration gates and automatic composition without an objective", () => {
     const advice = seriesAdvice(session);
     assert.equal(advice.sets.length, count);
     assert.deepEqual(
-      advice.sets.map((s) => s.zone[1]),
+      advice.sets.map((s) => s.zone),
       [3, 5, 8].slice(0, count),
     );
   }
@@ -52,16 +56,13 @@ test("anaerobic limits and stage-specific steps", () => {
     const sets = seriesAdvice(session).sets;
     assert.deepEqual(
       sets.map((s) => s.zone),
-      [
-        [2, 3],
-        [6, 6],
-      ],
+      [2, 6],
     );
     assert.ok(sets[1].total! <= limit);
     assert.equal(p.cap, limit);
     const single = seriesAdvice({ ...session, allowExtras: false }).sets;
     assert.equal(single.length, 1);
-    assert.equal(single[0].zone[0], 6);
+    assert.equal(single[0].zone, 6);
     assert.ok(single[0].total! <= limit);
     const race = distribute(
       p,
@@ -71,7 +72,7 @@ test("anaerobic limits and stage-specific steps", () => {
     ).sessions[0];
     assert.deepEqual(
       seriesAdvice(race).sets.map((s) => s.zone),
-      [[1, 3]],
+      [1],
     );
   }
 });
@@ -85,8 +86,8 @@ test("transition, uncertainty, invalid distances and unachievable repetitions", 
   assert.equal(
     seriesAdvice({
       ...rec,
-      params: { ...base, distance: [12.5, 25] },
-      slot: { ...water, poolMeters: 50 },
+      params: { ...base, distance: [50, 75] },
+      slot: { ...water, poolMeters: 100 },
     }).sets.length,
     0,
   );
@@ -119,11 +120,13 @@ test("all phase lengths and profiles yield finite bounded corridors", () => {
                 session.meters!,
             );
             for (const c of advice.sets) {
-              for (const [a, b] of [c.distance, c.rest, c.zone])
-                assert.ok(a > 0 && a <= b && Number.isFinite(b));
+              const bounds = zones[c.zone];
+              const work = c.sprint?.fast ?? c.length!;
               assert.ok(
-                c.zone.every((z) => Number.isInteger(z) && z >= 1 && z <= 8),
+                work >= bounds.distance[0] && work <= bounds.distance[1],
               );
+              assert.deepEqual(c.rest, bounds.rest);
+              assert.ok(describeSet(c).endsWith("BZ " + c.zone));
             }
           }
 });
@@ -150,7 +153,7 @@ test("AK 12 sprint is the main set, with easy metres counted once", () => {
     const easy = distribute(p, [{ ...slot, date }], race, reference)
       .sessions[0];
     assert.equal(easy.params.sprint, undefined);
-    assert.deepEqual(easy.params.zone, [1, 3]);
+    assert.deepEqual(easy.params.zone, [1, 1]);
   }
   const prep = distribute(
     profile("PREPARATION", 1, 2, glt),
@@ -195,11 +198,7 @@ test("third set stays optional and every whole length counts against the target"
   const sets = seriesAdvice(session).sets;
   assert.deepEqual(
     sets.map((s) => s.zone),
-    [
-      [3, 3],
-      [4, 4],
-      [8, 8],
-    ],
+    [3, 4, 8],
   );
   assert.deepEqual(
     sets.map((s) => s.total),
@@ -215,16 +214,16 @@ test("third set stays optional and every whole length counts against the target"
   assert.deepEqual(seriesAdvice(adjacent).sets, sets);
 });
 
-test("manual metres alone support multiple sets regardless of rest or reference pace", () => {
+test("manual metres alone support multiple sets regardless of reference pace", () => {
   const slot = { ...water, goalMeters: 2000, minutes: 75 };
-  const sets = (rest: [number, number], reference?: typeof ref) =>
-    seriesAdvice(
-      distribute({ ...base, rest }, [slot], [], reference).sessions[0],
-    ).sets.map((s) => [s.reps, s.length, s.zone]);
-  const expected = sets([10, 20]);
+  const sets = (reference?: typeof ref) =>
+    seriesAdvice(distribute(base, [slot], [], reference).sessions[0]).sets.map(
+      (s) => [s.reps, s.length, s.zone],
+    );
+  const expected = sets();
   assert.equal(expected.length, 3);
   assert.deepEqual(
-    sets([180, 240], { distanceMeters: 500, durationMinutes: 60 }),
+    sets({ distanceMeters: 500, durationMinutes: 60 }),
     expected,
   );
 });
@@ -248,9 +247,7 @@ test("Schwarz GZ uses each session's duration independently of lane count", () =
         reference,
       );
       assert.deepEqual(
-        week.sessions.map((s) =>
-          seriesAdvice(s).sets.map((set) => set.zone[1]),
-        ),
+        week.sessions.map((s) => seriesAdvice(s).sets.map((set) => set.zone)),
         [
           [3, 5],
           [3, 8],
@@ -258,5 +255,22 @@ test("Schwarz GZ uses each session's duration independently of lane count", () =
         ],
       );
     }
+  }
+});
+
+test("375 m intensive work uses at least 50 m repeats and exports to PDF", async () => {
+  const { weekPdf } = await import("../src/features/training/load/weekPdf");
+  for (const trainingStage of ["GLT", "ABT"] as const) {
+    const phase = profile("BASE", 2, 4, { ...config, trainingStage });
+    const week = distribute(
+      phase,
+      [{ ...water, objective: undefined, goalMeters: 2500 }],
+      [],
+    );
+    const set = seriesAdvice(week.sessions[0]).sets[1];
+    assert.equal(set.zone, trainingStage === "GLT" ? 4 : 5);
+    assert.ok(set.length! >= 50);
+    assert.deepEqual(set.rest, trainingStage === "GLT" ? [30, 60] : [60, 90]);
+    await weekPdf("Schwarz", water.date, week, false);
   }
 });
