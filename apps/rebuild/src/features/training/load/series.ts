@@ -21,7 +21,6 @@ export type TimingCheck = {
   primary?: number;
   other?: number;
   speed?: number;
-  secondary?: boolean;
   allowShort?: boolean;
 };
 type SetSpec = { label: string; distance: Range; rest: Range; zone: Range };
@@ -93,6 +92,7 @@ function options(
 export function canAddSpeed(r: Recommendation) {
   return (
     r.primary &&
+    /sprint|schnelligkeit/i.test(r.slot.objective ?? "") &&
     r.params.type === "BASE" &&
     r.params.zone[1] <= 4 &&
     r.slot.minutes >= rules.minDouble &&
@@ -151,9 +151,7 @@ export function seriesAdvice(r: Recommendation, t: TimingCheck = {}) {
         : 0);
     return seconds <= budget;
   };
-  const wantsTwo =
-    t.secondary ?? /sprint|schnelligkeit/i.test(slot.objective ?? "");
-  if (wantsTwo && canAddSpeed(r) && main !== undefined) {
+  if (canAddSpeed(r) && main !== undefined) {
     if (verified && valid(t.speed)) {
       const first = primary(main * rules.primaryShare);
       const second = options(

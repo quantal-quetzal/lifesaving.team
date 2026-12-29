@@ -20,8 +20,6 @@ export function Advice({ rec, text }: { rec: Recommendation; text: string }) {
     [text, expanded],
   );
   const { params: p, reference, slot } = rec;
-  const secondary =
-    timing.secondary ?? /sprint|schnelligkeit/i.test(slot.objective ?? "");
   const pace = (key: "primary" | "other" | "speed", label: string) => (
     <label>
       {label}
@@ -112,20 +110,8 @@ export function Advice({ rec, text }: { rec: Recommendation; text: string }) {
             <div className="mt-2 grid gap-2 sm:grid-cols-3">
               {!!p.share && pace("primary", "Hauptserie")}
               {pace("other", "Übrige Strecken")}
-              {canAddSpeed(rec) && secondary && pace("speed", "Schnelligkeit")}
+              {canAddSpeed(rec) && pace("speed", "Schnelligkeit")}
             </div>
-            {canAddSpeed(rec) && (
-              <label className="block mt-2">
-                <input
-                  type="checkbox"
-                  checked={secondary}
-                  onChange={(e) =>
-                    setTiming({ ...timing, secondary: e.target.checked })
-                  }
-                />{" "}
-                Schnelligkeit ergänzen
-              </label>
-            )}
             {slot.poolMeters ? (
               <label className="block mt-2">
                 <input

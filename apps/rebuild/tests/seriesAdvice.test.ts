@@ -28,7 +28,11 @@ test("double sets require distinct objectives, lane compatibility and time", () 
   assert.equal(two.sets.length, 2);
   assert.equal(two.sets[1].zone[0], 8);
   assert.ok(two.sets[1].volume![1] <= 150);
-  assert.equal(seriesAdvice(rec, { ...fast, secondary: false }).sets.length, 1);
+  assert.equal(
+    seriesAdvice({ ...rec, slot: { ...water, objective: "Ausdauer" } }, fast)
+      .sets.length,
+    1,
+  );
   assert.equal(
     seriesAdvice({ ...rec, slot: { ...water, minutes: 44 } }, fast).sets.length,
     1,
