@@ -1,3 +1,4 @@
+import { support, preferredGoals } from "./rules";
 import {
   candidates,
   type Timing,
@@ -6,15 +7,9 @@ import {
   type berlinNow,
 } from "../weekModel";
 import { dayEffects, type SeasonEvent } from "../seasonEvents";
-import { activation } from "./profiles";
+import { activation, sa } from "./profiles";
 import { plainDay } from "../planningDates";
-import {
-  notice,
-  target,
-  type Profile,
-  type Reference,
-  type Range,
-} from "./model";
+import { notice, target, type Profile, type Reference } from "./model";
 
 export type WaterSlot = Timing & {
   id: string;
@@ -42,12 +37,7 @@ export function availableSlots(
     : data.sessions.map((s) => ({ ...s, id: s._id }));
   return { provisional, slots };
 }
-const support = {
-  share: 0.25,
-  distance: [50, 100] as Range,
-  zone: [1, 1] as Range,
-};
-const easy = /regeneration|locker|erholung|technik/i;
+
 function goal(p: Profile) {
   if (p.sprint) return "Schnelligkeit";
   if (p.cap)
@@ -78,49 +68,13 @@ export function distribute(
       s.minutes > 0 &&
       !dayEffects(events, s.date).blocked,
   );
-  const intensive = p.zone[1] >= 6;
+
   const races = events.filter((e) => ["A", "B", "C", "D"].includes(e.kind));
   const sessions = water.map((s) => {
-    const raceBlocks =
-      (intensive && !p.sprint && races.length > 0) ||
-      (p.zone[1] >= 4 &&
-        races.some(
-          (e) => plainDay(e.date) - plainDay(s.date) < activation.daysBefore,
-        ));
-    const useSupport =
-      p.type !== "TRANSITION" && (raceBlocks || easy.test(s.objective ?? ""));
-    const params = useSupport
-      ? {
-          ...p,
-          ...support,
-          sprint: undefined,
-          cap: undefined,
-          pattern: "recovery" as const,
-        }
-      : p.sprint && races.length
-        ? {
-            ...p,
-            sprint: {
-              ...p.sprint,
-              reps: Math.min(p.sprint.reps, activation.maxReps),
-            },
-          }
-        : p;
-    const label = useSupport ? "Technik / locker" : goal(p);
-    const calculated = target(reference, s.minutes, p.volume, s.poolMeters);
-    const feedback = [...p.feedback];
-    if (!reference) feedback.push(notice("MISSING_REFERENCE_VOLUME"));
-    if (s.goalMeters !== undefined) feedback.push(notice("MANUAL_OVERRIDE"));
-    return {
-      slot: s,
-      allowExtras: !races.length,
-      label,
-      params,
-      feedback,
-      calculated,
-      meters: s.goalMeters ?? calculated,
-    };
+    const plan = sessionProfile(p, s, races.length > 0);
+    return recommend(plan, s, races, reference, plan !== p);
   });
+
   return {
     sessions,
     minutes: sessions.reduce((sum, s) => sum + s.slot.minutes, 0),
@@ -128,6 +82,94 @@ export function distribute(
       sessions.length && sessions.every((s) => s.meters !== undefined)
         ? sessions.reduce((sum, s) => sum + (s.meters ?? 0), 0)
         : undefined,
+  };
+}
+function sessionProfile(
+  p: Profile,
+  slot: WaterSlot,
+  raceWeek: boolean,
+): Profile {
+  const stage = p.trainingStage;
+  if (
+    !stage ||
+    p.distanceProfile !== "SPRINT" ||
+    raceWeek ||
+    !preferredGoals.sa.test(slot.objective ?? "")
+  )
+    return p;
+  if (p.type !== "PREPARATION" && !(p.type === "BASE" && p.index < p.count - 1))
+    return p;
+  const frame = sa[stage];
+  if (frame.distance[1] < (slot.poolMeters ?? 25)) return p;
+  return {
+    ...p,
+    pattern: "polarized",
+    zone: [7, 7],
+    cap: frame.max,
+    distance: frame.distance,
+    sprint: undefined,
+    share: 0.4,
+  };
+}
+
+function recommend(
+  p: Profile,
+  s: WaterSlot,
+  races: SeasonEvent[],
+  reference: Reference | undefined,
+  saSelected: boolean,
+) {
+  const raceBlocks =
+    (p.zone[1] >= 6 && !p.sprint && races.length > 0) ||
+    (p.zone[1] >= 4 &&
+      races.some(
+        (e) => plainDay(e.date) - plainDay(s.date) < activation.daysBefore,
+      ));
+  const useSupport =
+    p.type !== "TRANSITION" &&
+    (raceBlocks || preferredGoals.easy.test(s.objective ?? ""));
+  const params = useSupport
+    ? {
+        ...p,
+        ...support,
+        sprint: undefined,
+        cap: undefined,
+        pattern: "recovery" as const,
+      }
+    : p.sprint && races.length
+      ? {
+          ...p,
+          sprint: {
+            ...p.sprint,
+            reps: Math.min(p.sprint.reps, activation.maxReps),
+          },
+        }
+      : p;
+  const label = useSupport ? "Technik / locker" : goal(p);
+  const calculated = target(reference, s.minutes, p.volume, s.poolMeters);
+  const feedback = [...p.feedback];
+  if (!reference) feedback.push(notice("MISSING_REFERENCE_VOLUME"));
+  if (s.goalMeters !== undefined) feedback.push(notice("MANUAL_OVERRIDE"));
+  return {
+    slot: s,
+    decision:
+      p.type === "TRANSITION"
+        ? "transition"
+        : useSupport
+          ? raceBlocks
+            ? "race"
+            : "easy"
+          : saSelected
+            ? "sa"
+            : p.sprint && races.length
+              ? "activation"
+              : "profile",
+    allowExtras: !races.length,
+    label,
+    params,
+    feedback,
+    calculated,
+    meters: s.goalMeters ?? calculated,
   };
 }
 export type Recommendation = ReturnType<typeof distribute>["sessions"][number];

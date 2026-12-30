@@ -1,6 +1,6 @@
 # Vom Saisonhöhepunkt zur Hauptserie
 
-Trainerhandbuch Rettungssport (Sprint) · Belastungsmodell 2026.12-v9
+Trainerhandbuch Rettungssport (Sprint) · Belastungsmodell 2026.12-v10
 
 [Kurzübersicht der Hauptserien](HAUPTSERIEN.md)
 
@@ -95,7 +95,7 @@ Teilstrecken in Metern. Die Etappenwerte sind sportfachlich noch zu prüfende Ri
 | 4 | Aerob-anaerober Übergang | 50 | 50–100 | 50–150 | 50–200 |
 | 5 | VO₂max | – | 50 | 50–100 | 50–100 |
 | 6 | Wettkampfspezifische Ausdauer | – | 50–100 | 50–150 | 50–200 |
-| 7 | Schnelligkeitsausdauer | – | 25–50 | 25–75 | 25–75 |
+| 7 | Schnelligkeitsausdauer | 25 auf Wunsch | 25–50 | 25–75 | 25–75 |
 | 8 | Schnelligkeit | 10–12,5 | 10–15 | 12,5–25 | 12,5–25 |
 
 **Pausen in Sekunden nach Arbeitsstrecke.** Es gilt die letzte erreichte Distanzstufe. Die Werte sind [Richtwerte mit fachlicher Einordnung je Etappe](HS-PRUEFUNG.md#pausen-je-etappe). Sie weichen insbesondere in BZ 4 und 5 von den allgemeinen Korridoren der Quelle [4] ab. Das vorgegebene Tempo muss über die Wiederholungen haltbar sein.
@@ -108,7 +108,7 @@ Teilstrecken in Metern. Die Etappenwerte sind sportfachlich noch zu prüfende Ri
 | 4 | 15–20 s, ab 100 m 20–30 s, ab 150 m 25–35 s, ab 200 m 30–45 s |
 | 5 | 50 m 20–30 s, 75 m 25–35 s, 100 m 30–40 s |
 | 6 | wettkampfspezifisch |
-| 7 | 25 m 60–90 s, 50 m 90–120 s, 75 m 120–180 s |
+| 7 | 25 m 50–70 s, 50 m 90–150 s, 75 m 120–180 s |
 | 8 | 90–240 s, vollständig erholen |
 
 Bei einer Serie gilt die obere Zone des Phasenkorridors. Für mehrere pyramidale Serien gelten die unten stehenden Zonenpaare. Die bevorzugten Teilstrecken der Phase werden auf den Bereich der gewählten BZ begrenzt. Ohne Überschneidung gilt der Bereich der BZ. Die Rahmenwerte sind eine Ableitung für den Rettungssprint aus der Zonensystematik [4].
@@ -126,21 +126,38 @@ Im EZ gilt BZ 2 + 3. Im GZ folgen die Paare 3 + 4, 3 + 4, 3 + 5 und 2 + 3. BZ 5 
 
 Im Grundlagentraining (GLT) sind die Teilstrecken im EZ auf 25–100 m und im GZ auf 50–100 m ausgelegt. Zonen folgen dem nächsten Stützpunkt, bei Gleichstand dem früheren.
 
-**Vorbereitung und Wettkampf** wechseln an festen Positionen den Schwerpunkt. Jede Stufe gilt bis zur nächsten. ABT steht für Aufbautraining, AST für Anschlusstraining. Hochleistungstraining verwendet die AST-Vorgaben.
+**Vorbereitung und Wettkampf** wechseln an festen Positionen den Schwerpunkt. Jede Stufe gilt bis zur nächsten. ABT steht für Aufbautraining, AST für Anschlusstraining. Im HLT gelten die AST-Vorgaben mit bis zu 500 m SA im VZ.
 
 | Position | GLT | ABT | AST |
 |---|---|---|---|
 | VZ Beginn | Pyramidal, BZ 4 einzeln | Schwelle | Schwelle |
 | VZ ab ⅓ | 8 Sprints | BZ 6 bis 200 m | BZ 6 bis 400 m |
-| VZ ab ⅔ | 8 Sprints | BZ 7 bis 150 m | BZ 7 bis 250 m |
-| VZ Ende | 8 Sprints | 8 Sprints | BZ 7 bis 250 m |
-| WZ Beginn | 8 Sprints | BZ 7 bis 100 m | BZ 7 bis 200 m |
+| VZ ab ⅔ | 8 Sprints | BZ 7 bis 250 m | BZ 7 bis 400 m |
+| VZ Ende | 8 Sprints | BZ 7 bis 250 m | BZ 7 bis 400 m |
+| WZ Beginn | 8 Sprints | BZ 7 bis 150 m | BZ 7 bis 200 m |
 | WZ ab ½ | 6 Sprints | 6 Sprints | 6 Sprints |
 | WZ Ende | 4 Sprints | 4 Sprints | 4 Sprints |
 
 - Am VZ-Anfang im GLT gelten 25 % Anteil, 50 m je Wiederholung. Im Schwellenabschnitt der weiteren Etappen sinkt der Anteil von 35 auf 30 % bei 50–100 m in BZ 4.
 - BZ 6, 7 und 8 bilden jeweils den schnellen Teil einer polarisierten Einheit mit 40 % Gesamtbudget. Die Obergrenzen in der Tabelle sind keine Mindestziele.
 - BZ 8 umfasst je Bahn 12,5 m schnell und den Rest locker. Zwischen den Wiederholungen vollständig erholen. Bei nachlassender Geschwindigkeit oder Technik beenden. Ein ergänzender Sprintblock hat höchstens acht Wiederholungen.
+
+### Schnelligkeitsausdauer im Rettungssprint
+
+Im Trainingsziel aktivieren „SA“, „Schnelligkeitsausdauer“ oder „Sprintausdauer“ eine polarisierte Einheit im GZ vor der letzten Woche oder im VZ. Im GLT ist dies die einzige Möglichkeit für BZ 7. Nur punktuell einsetzen und bei Technik- oder Tempoverlust beenden. Wettkampfwochen und lockere Ziele haben Vorrang. Ein dauerhaft eingetragener Schwerpunkt gilt für jeden passenden Termin.
+
+| Etappe | Schnelle Meter im GZ oder VZ | 25er |
+|---|---:|---|
+| GLT | 100–150 | 4 oder 6 |
+| ABT | 150–250 | 6, 8 oder 10 |
+| AST | 200–400 | 8, 10, 12 oder 16 |
+| HLT | 200–500 | 8, 10, 12, 16 oder 20 |
+
+Die Anwendung wählt die Kombination mit der kleinsten Abweichung vom Teilziel. Bei Gleichstand haben 25 m Vorrang vor 50 und 75 m. Auf der 50-m-Bahn entfallen 25er und 75er. Im GLT bleibt dann das Phasenprofil erhalten. Geräte und Disziplin legt die Trainerin fest. Die Distanz allein garantiert keinen SA-Reiz.
+
+**Beispiel** · 3 × (4 × 25 m) · P. 50–70 s · SP. 3–5 min · BZ 7. Ab zwölf 25ern werden Viererblöcke gebildet. Zwischen den Blöcken ersetzt die Serienpause die normale Pause. Nur 300 schnelle Meter werden abgezogen. Aktive Pausen und Übungen kommen aus den freien Metern. 75 Sekunden Abgang entsprechen bei 15 Sekunden Schwimmzeit 60 Sekunden Pause. Die App gibt reine Pausen an.
+
+Die Streckenpräferenz, Blockstruktur und Dosierung sind Trainerentscheidungen für das Sprintprofil. Sie orientieren sich an der Vereinspraxis und sind keine validierten Altersnormen.
 
 ## 4 · Von der Woche zur Hauptserie
 

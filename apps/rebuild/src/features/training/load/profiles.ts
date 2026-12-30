@@ -10,7 +10,7 @@ type Point = [
   zone: Range,
   pyramid?: [foundation: 2 | 3, addition: 3 | 4 | 5],
 ];
-export const version = "2026.12-v9";
+export const version = "2026.12-v10";
 const profiles: Record<MesocycleType, Point[]> = {
   INTRODUCTION: [
     [0, 60, 25, [50, 150], [1, 2], [2, 3]],
@@ -106,13 +106,29 @@ const threshold: Step = {
   pattern: "threshold",
   parameters: { zone: [4, 4] },
 };
-const advanced: Schedule = {
+// Fast metres only. Block recovery is left to the coach.
+export const sa = {
+  GLT: { min: 100, max: 150, competition: 0, distance: [25, 25] },
+  ABT: { min: 150, max: 250, competition: 150, distance: [25, 50] },
+  AST: { min: 200, max: 400, competition: 200, distance: [25, 75] },
+  HLT: { min: 200, max: 500, competition: 200, distance: [25, 75] },
+} satisfies Record<
+  Stage,
+  { min: number; max: number; competition: number; distance: Range }
+>;
+const specific = (stage: Exclude<Stage, "GLT">): Schedule => ({
   PREPARATION: {
-    steps: [threshold, anaerobic(1 / 3, 6, 400), anaerobic(2 / 3, 7, 250)],
+    steps: [
+      threshold,
+      anaerobic(1 / 3, 6, stage === "ABT" ? 200 : 400),
+      anaerobic(2 / 3, 7, sa[stage].max),
+    ],
   },
-  COMPETITION: { steps: [anaerobic(0, 7, 200), speed(0.5, 6), speed(1, 4)] },
-};
-const sprintProfiles: Record<Stage, Schedule> = {
+  COMPETITION: {
+    steps: [anaerobic(0, 7, sa[stage].competition), speed(0.5, 6), speed(1, 4)],
+  },
+});
+export const sprintProfiles: Record<Stage, Schedule> = {
   GLT: {
     INTRODUCTION: aerobic([25, 100]),
     BASE: aerobic([50, 100]),
@@ -132,19 +148,9 @@ const sprintProfiles: Record<Stage, Schedule> = {
     },
     COMPETITION: { steps: [speed(0, 8), speed(0.5, 6), speed(1, 4)] },
   },
-  ABT: {
-    PREPARATION: {
-      steps: [
-        threshold,
-        anaerobic(1 / 3, 6, 200),
-        anaerobic(2 / 3, 7, 150),
-        speed(1, 8),
-      ],
-    },
-    COMPETITION: { steps: [anaerobic(0, 7, 100), speed(0.5, 6), speed(1, 4)] },
-  },
-  AST: advanced,
-  HLT: advanced,
+  ABT: specific("ABT"),
+  AST: specific("AST"),
+  HLT: specific("HLT"),
 };
 export function resolvePhase(
   type: MesocycleType,

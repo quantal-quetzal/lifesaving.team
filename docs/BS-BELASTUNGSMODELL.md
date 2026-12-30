@@ -9,13 +9,14 @@ Die fachlichen Regeln und Rechenbeispiele stehen im [Trainerhandbuch](TRAININGSP
 | Saison und Zyklen | [seasonPeriodization.ts](../apps/rebuild/src/features/training/seasonPeriodization.ts) | PERIODIZATION_DEFAULTS und Wochenverteilung |
 | Umfang und Serienbudget | profiles.ts · profiles | Pro Stützpunkt Position 0–1, Umfang und Serienanteil in Prozent, Teilstrecke in Metern, Zonenkorridor und optionales BZ-Paar für pyramidale Kombinationen |
 | Etappe × Phase | profiles.ts · sprintProfiles | Eigene points ersetzen die Kurve einer Phase. steps nach from aufsteigend sortieren. Die letzte erreichte Stufe bestimmt die Charakteristik und die Parameter. share ist hier ein Anteil von 0 bis 1. |
+| Schnelligkeitsausdauer | profiles.ts · sa, rules.ts · saSets, blockRest | Schnelle Meter und Strecken je Etappe, zulässige Wiederholungen und Blockpause in Minuten. reps zählt alle Wiederholungen über alle Blöcke. |
 | Intensiver Schwerpunkt | profiles.ts · speed, anaerobic, activation | Wiederholungen und schnelle Meter je Bahn, Obergrenzen in Metern für BZ 6 und 7, Mindestabstand in Kalendertagen und Aktivierungslimit |
 | Terminplanung | week.ts · distribute | Verfügbare Termine, Trainingsziel, Wettkampfnähe, manuelle Zielmeter |
-| Kombination | series.ts · combinations | focus ist der Schwerpunkt, easy die lockere, medium die zweite Zone des Phasenpaares und speed ein ergänzender Sprintblock. Jede Kombination enthält genau einmal focus. |
-| Belastungszonen | series.ts · zones | Arbeitsstrecke, optionale Metergrenze und Wiederholungen je Etappe und BZ. Standard 2–40, bei Sprints 2–8. Die engere Grenze aus Phase und Etappe gilt. |
-| Pausen | series.ts · pauses, restFor | Je BZ gilt die letzte erreichte Streckenstufe in Metern. null kennzeichnet eine wettkampfspezifische Pause. |
-| Auswahl | series.ts · rules | Mindestteilziel für BZ 5, Dauergrenzen in Minuten, Gewichte je Serienzahl, Strecken, Zonen, Toleranz und Wiederholungsgrenzen |
-| Arbeitsbogen | macroSheets.ts und macroPdf.ts | Bis zu zehn Wochen und vier Terminzeilen pro Seite. Die aktuelle Normalwoche wird mit den Ereignissen der jeweiligen Planwoche kombiniert. |
+| Kombination | rules.ts · combinations | focus ist der Schwerpunkt, easy die lockere, medium die zweite Zone des Phasenpaares und speed ein ergänzender Sprintblock. Jede Kombination enthält genau einmal focus. |
+| Belastungszonen | rules.ts · zones | Arbeitsstrecke, optionale Metergrenze und Wiederholungen je Etappe und BZ. Standard 2–40, bei Sprints 2–8. Die engere Grenze aus Phase und Etappe gilt. |
+| Pausen | rules.ts · pauses, restFor | Je BZ gilt die letzte erreichte Streckenstufe in Metern. null kennzeichnet eine wettkampfspezifische Pause. |
+| Auswahl | rules.ts · rules | Mindestteilziel für BZ 5, Dauergrenzen in Minuten, Gewichte je Serienzahl, Strecken, Zonen, Toleranz und Wiederholungsgrenzen |
+| Arbeitsbogen | macroSheets.ts und macroPdf.ts | Bis zu zehn Wochen pro Seite. Die Zahl der Terminzeilen hängt von den benötigten Hauptserien ab. Die aktuelle Normalwoche wird mit den Ereignissen der jeweiligen Planwoche kombiniert. |
 | Ausgabe | series.ts · proposal | Gemeinsame Texte und Summen für Wochenansicht, Editor und Wochen-PDF |
 
 ## Entscheidungsregeln

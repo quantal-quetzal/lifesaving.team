@@ -1,5 +1,7 @@
 # Wie entsteht mein Trainingsvorschlag?
 
+Unter `/trainingsplanung` lassen sich drei Beispieleinheiten ohne Anmeldung oder Gruppendaten durchspielen. „Rechenweg“ zeigt die Auswahl für eine Einheit, „Regelwerk“ die zugrunde liegenden Tabellen. Änderungen bleiben bis zum Neuladen im Browser.
+
 **Die Phase bestimmt das Ziel, die Etappe die geeigneten Strecken.** Jeder Wassertermin wird für sich geplant.
 
 ```mermaid
@@ -26,6 +28,8 @@ flowchart TD
 | Wettkampf | Kurze schnelle Serien, zum Höhepunkt weniger Wiederholungen |
 | Übergang | Freies Erholen |
 
+**SA im Rettungssprint** · Im GZ vor der letzten Woche oder im VZ lässt sich Schnelligkeitsausdauer gezielt über „SA“ im Schwerpunkt wählen. Im GLT nur punktuell einsetzen. [Serien und Blockpausen](TRAININGSPLANUNG_REGELWERK.md#schnelligkeitsausdauer-im-rettungssprint)
+
 **Unter 45 Minuten** höchstens eine HS, **ab 45** zwei, **ab 75** drei. Die Aufteilung beträgt 100 %, 70/30 % oder 60/30/10 %. Bei polarisierten Einheiten bleibt es bei maximal zwei. Zusatzsprints kommen nach dem Einschwimmen zuerst.
 
 Das manuelle Meterziel hat Vorrang. Sonst skaliert die App die Gruppenreferenz mit Termindauer und Wochenfaktor. Fehlen beide Angaben, gibt es nur einen Streckenrahmen. Die restlichen Meter plant der Trainer. In Wettkampfwochen gibt es höchstens eine HS.
@@ -38,6 +42,6 @@ Das manuelle Meterziel hat Vorrang. Sonst skaliert die App die Gruppenreferenz m
 
 Über **Saison als PDF** lassen sich Saisonübersicht und einzelne Makrozyklen kombinieren. Im Makrozyklus öffnet **PDF** den Dialog mit diesem Zyklus als Vorauswahl. [Beispiel mit zehn Wochen und drei Wasserterminen](Arbeitsbogen-Beispiel.pdf)
 
-Jede Spalte steht für eine Woche. Grün zeigt den Umfang relativ zur Gruppenreferenz, Blau den geplanten Hauptserienanteil am jeweiligen Einheitsziel. Die Zahlen im farbigen Band nennen alle vorgeschlagenen Belastungszonen der Woche. Sie zeigen keine Meterverteilung. Bei BZ 8 stehen nur die schnellen Meter im Feld. Den Rest der Bahn locker schwimmen.
+Jede Spalte steht für eine Woche und bleibt auf allen Seiten gleich breit. Bei vielen Terminen stehen Strecke, BZ und Pause in Sekunden in einer Zeile. Nur freie Flächen werden für Notizen genutzt. Die grüne Linie zeigt den Umfang relativ zur Gruppenreferenz auf einer Skala von 50 bis 120 %. Der Hintergrund markiert die Phase. Über der Phase stehen Zeiträume als Linien und Wettkämpfe als Punkte. Die Zahlen im farbigen Band nennen alle vorgeschlagenen Belastungszonen der Woche. Sie zeigen keine Meterverteilung. Bei BZ 8 stehen nur die schnellen Meter im Feld. Den Rest der Bahn locker schwimmen.
 
-Die Kurven zeigen das Phasenprofil. Die Terminzeilen berücksichtigen zusätzlich Trainingsziele, Wettkämpfe, Sonderwochen und Sperren. Grundlage ist die aktuelle Normalwoche, auch für vergangene Wochen. Für bereits bearbeitete Termine und manuelle Meterziele gilt die Wochen-PDF. Bei fehlender Referenz stehen Streckenbereiche anstelle der Wiederholungszahlen. „Offen“ bezeichnet Wochen ohne nutzbares Phasenprofil.
+Die Kurve zeigt das Phasenprofil. Die Terminzeilen berücksichtigen zusätzlich Trainingsziele, Wettkämpfe, Sonderwochen und Sperren. Grundlage ist die aktuelle Normalwoche, auch für vergangene Wochen. Für bereits bearbeitete Termine und manuelle Meterziele gilt die Wochen-PDF. Bei fehlender Referenz stehen Streckenbereiche anstelle der Wiederholungszahlen. „Offen“ bezeichnet Wochen ohne nutzbares Phasenprofil.

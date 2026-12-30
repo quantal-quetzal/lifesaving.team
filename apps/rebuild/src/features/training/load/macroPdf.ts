@@ -1,11 +1,20 @@
 import { PageSizes, StandardFonts, rgb, type PDFDocument } from "pdf-lib";
-import { isoWeekLabel } from "../planningDates";
+import { color, priority } from "../eventStyle";
+import { displayEvents } from "../holidayDisplay";
+import {
+  competitions,
+  endOf,
+  seasonEvents,
+  intersects,
+  eventName,
+} from "../seasonEvents";
+import { isoWeekLabel, plainDay } from "../planningDates";
 import { phaseLabel } from "../planningModel";
 import { colors } from "../phaseColors";
 import { offsetDate, weekdays } from "../weekModel";
 import { meters } from "./model";
-import { orderedSets, range, seriesAdvice, type SetProposal } from "./series";
-import type { MacroSheet } from "./macroSheets";
+import { blockRest, range, type SetProposal } from "./series";
+import { maxWeeks, sessionHeight, type MacroSheet } from "./macroSheets";
 
 const ink = rgb(0.08, 0.15, 0.21),
   muted = rgb(0.31, 0.39, 0.45),
@@ -16,12 +25,10 @@ const ink = rgb(0.08, 0.15, 0.21),
 const short = (d: string) => d.slice(8) + "." + d.slice(5, 7) + ".";
 const full = (d: string) => short(d) + d.slice(0, 4);
 const percent = (v: number) => Math.round(v * 100) + " %";
-const patterns = {
-  pyramidal: "PYR",
-  polarized: "POL",
-  threshold: "SW",
-  recovery: "REG",
-};
+function fromHex(hex: string) {
+  const channel = (i: number) => parseInt(hex.slice(i, i + 2), 16) / 255;
+  return rgb(channel(1), channel(3), channel(5));
+}
 function compact(s: SetProposal) {
   const work = s.sprint?.fast ?? s.length;
   const distance = work ? work.toLocaleString("de-DE") : range(s.distance);
@@ -34,7 +41,10 @@ function compact(s: SetProposal) {
           ? "P. " + range(s.rest) + " s"
           : "ohne Pause";
   return {
-    work: (s.reps && s.reps > 1 ? s.reps + " × " : "") + distance + " m",
+    work:
+      s.blocks && s.reps
+        ? s.blocks + "×" + s.reps / s.blocks + "×" + distance + " m"
+        : (s.reps && s.reps > 1 ? s.reps + " × " : "") + distance + " m",
     rest,
   };
 }
@@ -51,18 +61,19 @@ export async function appendMacroSheets(
   const [h, w] = PageSizes.A4;
   const left = 29,
     right = w - left,
-    grid = 123;
+    grid = 105;
   for (const {
     weeks,
     number,
     reference,
     season,
-    rows,
+    counts,
     offset,
     times,
   } of sheets) {
     const page = doc.addPage([w, h]);
-    const col = (right - grid) / weeks.length;
+    const col = (right - grid) / maxWeeks;
+    const edge = grid + weeks.length * col;
     const center = (i: number) => grid + (i + 0.5) * col;
     function text(
       value: string,
@@ -79,8 +90,8 @@ export async function appendMacroSheets(
         .filter((c) => chars.has(c.charCodeAt(0)))
         .join("");
       const width = () => font.widthOfTextAtSize(str, size);
-      if (width() > max) size = Math.max(7, (size * max) / width());
-      if (width() > max) {
+      if (width() > max) size = Math.max(7, (size * (max - 0.1)) / width());
+      if (width() > max + 0.01) {
         while (str.length && font.widthOfTextAtSize(str + "…", size) > max)
           str = str.slice(0, -1);
         str += "…";
@@ -162,40 +173,26 @@ export async function appendMacroSheets(
     );
     rule(left, 68, right, 68, ink, 1.8);
     text("Wochenbeginn", left, 87, 9, true);
-    text("Phase", left, 107, 9, true);
-    const bottom = 184;
-    const plot = (v: number) => bottom - v * 58;
-    for (const v of [0, 0.5, 1]) {
-      rule(grid, plot(v), right);
-      text(percent(v), grid - 8, plot(v) + 3, 8, false, muted, "right");
-    }
-    text("Umfang", left, 143, 10, true, green);
-    text("HS-Anteil", left, 164, 10, true, blue);
+    text("Termine", left, 102, 9, true);
+    text("Phase", left, 120, 9, true);
+    text("Umfang", left, 156, 10, true, green);
     text("BZ der HS", left + 4, 199, 9, true);
-    box(left, 207, right - left, 18);
-    box(left, 243, right - left, 18);
-    text("Umfang", left + 4, 219, 9, true, green);
-    text("HS-Anteil", left + 4, 237, 9, true, blue);
-    text("Charakter", left + 4, 255, 9, true);
-    text("Wettkampf", left + 4, 273, 9, true);
-    const rowH = Math.min(81, 248 / rows);
-    const rowY = 285;
-    const multi = rows === 4;
-    const step = multi ? 16 : 21;
-    const first = multi ? 20 : 26;
-    const counts = Array.from({ length: rows }, (_, j) =>
-      Math.max(
-        1,
-        ...weeks.map((w) => {
-          const session = w.byTime.get(times[j]);
-          return session ? seriesAdvice(session).sets.length : 0;
-        }),
-      ),
-    );
-
-    for (let j = 0; j < rows; j++) {
-      const y = rowY + j * rowH;
-      box(left, y, right - left, multi ? 12 : 17);
+    const plot = (volume: number) => 183 - (volume - 0.5) * 80;
+    const rowY = 208;
+    const units = counts.reduce((sum, n) => sum + 1 + n, 0);
+    const step = Math.min(22, sessionHeight / units);
+    const multi = step < 20;
+    const dense = step < 16;
+    const first = step + (dense ? step * 0.7 : step * 0.38);
+    let end = rowY;
+    const tops = counts.map((n) => {
+      const y = end;
+      end += (n + 1) * step;
+      return y;
+    });
+    for (let j = 0; j < times.length; j++) {
+      const y = tops[j];
+      box(left, y, edge - left, step - 1);
       text(
         times[j]
           ? weekdays[Number(times[j][0])].slice(0, 2) +
@@ -211,15 +208,15 @@ export async function appendMacroSheets(
         text(
           "HS " + (k + 1),
           left + 4,
-          y + first + k * step + 3,
+          y + first + k * step + (dense ? 0 : 3),
           8.5,
           false,
           muted,
         );
     }
-    weeks.forEach(({ date, p, sessions, races, byTime }, i) => {
+    weeks.forEach(({ date, p, sessions, byTime }, i) => {
       const x = grid + col * i;
-      rule(x, 74, x, rowY + rows * rowH);
+      rule(x, 74, x, end);
       cell(
         isoWeekLabel(date).slice(0, 5) + " · " + short(date),
         i,
@@ -228,23 +225,19 @@ export async function appendMacroSheets(
         true,
       );
       if (!p) {
-        cell("offen", i, 107);
+        cell("offen", i, 120);
         return;
       }
-      const c = colors[p.type];
-      box(
-        x + 0.5,
-        94,
-        col - 1,
-        18,
-        rgb(
-          ...([1, 3, 5].map((j) => parseInt(c.slice(j, j + 2), 16) / 255) as [
-            number,
-            number,
-            number,
-          ]),
-        ),
-      );
+      const c = fromHex(colors[p.type]);
+      box(x + 0.4, 109, col - 0.8, 16, c);
+      page.drawRectangle({
+        x: x + 0.4,
+        y: h - 183,
+        width: col - 0.8,
+        height: 58,
+        color: c,
+        opacity: 0.32,
+      });
       cell(
         phaseLabel(p.type, p.occurrence) +
           " · " +
@@ -252,21 +245,14 @@ export async function appendMacroSheets(
           "/" +
           p.count,
         i,
-        106,
+        120,
         9,
         true,
       );
-      box(
-        x + 1,
-        plot(p.volume),
-        col - 2,
-        bottom - plot(p.volume),
-        rgb(0.84, 0.94, 0.89),
-      );
       const zones = [
         ...new Set(
-          sessions.flatMap((rec) =>
-            seriesAdvice(rec).sets.map((set) => set.zone),
+          Array.from(byTime.values()).flatMap((rec) =>
+            rec.sets.map((set) => set.zone),
           ),
         ),
       ].sort();
@@ -290,25 +276,12 @@ export async function appendMacroSheets(
           "center",
         );
       });
-      cell(percent(p.volume), i, 219, 10, true, green);
-      cell(percent(p.share), i, 237, 10, true, blue);
-      cell(patterns[p.pattern], i, 255, 8, true);
-      cell(
-        races.length
-          ? races.map((e) => e.kind + " " + short(e.date)).join(" / ")
-          : "–",
-        i,
-        273,
-        8,
-        !!races.length,
-        races.length ? rgb(0.7, 0.2, 0.08) : muted,
-      );
       if (!sessions.length && !offset)
-        cell("kein Wasser", i, rowY + 12, 8, false, muted);
+        cell("kein Wasser", i, rowY + (multi ? 9 : 12), 8, false, muted);
       times.forEach((key, j) => {
         const rec = byTime.get(key);
         if (!rec) return;
-        const y = rowY + j * rowH;
+        const y = tops[j];
         const s = rec.slot;
 
         cell(
@@ -320,12 +293,12 @@ export async function appendMacroSheets(
           8.4,
           true,
         );
-        const sets = orderedSets(seriesAdvice(rec).sets);
+        const sets = rec.sets;
         if (!sets.length)
           cell(
             rec.params.share ? "prüfen" : "Erholung",
             i,
-            y + 30,
+            y + first,
             8,
             false,
             muted,
@@ -339,6 +312,20 @@ export async function appendMacroSheets(
               : set.zone >= 5
                 ? rgb(0.69, 0.24, 0.08)
                 : green;
+          if (dense) {
+            const distance = work.replaceAll(" ", "").replace("m", "");
+            const pause =
+              set.reps === 1 ? "" : set.rest ? range(set.rest) : "WK";
+            cell(
+              [distance, "BZ" + set.zone, pause].join(" "),
+              i,
+              base,
+              8,
+              false,
+              accent,
+            );
+            return;
+          }
           cell(work, i, base, multi ? 8 : 9, true);
           cell(
             "BZ " + set.zone + " · " + rest,
@@ -351,32 +338,103 @@ export async function appendMacroSheets(
         });
       });
     });
-    for (const key of ["volume", "share"] as const) {
-      const color = key === "volume" ? green : blue;
-      weeks.forEach(({ p }, i) => {
-        if (!p) return;
-        const y = plot(p[key]);
-        const prev = weeks[i - 1]?.p;
-        if (prev)
-          rule(center(i - 1), plot(prev[key]), center(i), y, color, 1.9);
-        page.drawCircle({ x: center(i), y: h - y, size: 2.9, color });
-      });
+    rule(edge, 74, edge, end);
+    for (const level of [0.5, 0.75, 1, 1.2]) {
+      const y = plot(level);
+      rule(grid, y, edge);
+      text(percent(level), grid - 7, y + 3, 8, false, muted, "right");
     }
-    const end = rowY + rows * rowH;
-    rule(left, end, right);
-    if (end < 480) {
-      text("Notizen", left, end + 16, 9, true, muted);
-      for (let y = end + 24; y < 526; y += 21) rule(left, y, right);
+    weeks.forEach(({ p }, i) => {
+      if (!p) return;
+      const y = plot(p.volume);
+      const prev = weeks[i - 1]?.p;
+      if (prev)
+        rule(center(i - 1), plot(prev.volume), center(i), y, green, 1.7);
+      page.drawCircle({ x: center(i), y: h - y, size: 2.6, color: green });
+      cell(percent(p.volume), i, y - 5, 8.5, true, green);
+    });
+    const period = {
+      start: weeks[0].date,
+      end: offsetDate(weeks[weeks.length - 1].date, 6),
+    };
+    const events = displayEvents(
+      seasonEvents(season),
+      season.holidayState,
+      period,
+      season.publicHolidayState,
+    )
+      .filter((e) => intersects(e, period))
+      .sort((a, b) => priority(b) - priority(a));
+    const at = (d: string) =>
+      grid + ((plainDay(d) - plainDay(period.start)) * col) / 7;
+    // Keep dates exact. Only labels compete for the single caption line.
+    const markers: { x: number; shade: ReturnType<typeof rgb> }[] = [];
+    const occupied: [number, number][] = [];
+    for (const e of events) {
+      const race = e.kind in competitions;
+      const a = Math.max(grid, at(e.date)),
+        b = Math.min(edge, at(endOf(e)) + col / 7);
+      const mid = (a + b) / 2;
+      if (!race) rule(a + 0.5, 104, b - 0.5, 104, fromHex(color(e)), 2.5);
+      else markers.push({ x: mid, shade: fromHex(color(e)) });
+      const prefix = race ? e.kind + " " + short(e.date) : "";
+      const names = race
+        ? [prefix + " " + e.title, prefix, e.kind]
+        : [eventName(e)];
+      for (const name of names) {
+        const label = Array.from(name.trim())
+          .filter((c) => chars.has(c.charCodeAt(0)))
+          .join("");
+        const width = bold.widthOfTextAtSize(label, 7.5);
+        const x = Math.min(
+          edge - width - 2,
+          Math.max(grid + 2, mid - width / 2),
+        );
+        if (
+          !label ||
+          x < grid ||
+          occupied.some(([l, r]) => x < r + 5 && x + width > l - 5)
+        )
+          continue;
+        text(label, x, 99, 7.5, true, fromHex(color(e)));
+        occupied.push([x, x + width]);
+        break;
+      }
+    }
+    for (const { x, shade } of markers.reverse())
+      page.drawCircle({
+        x,
+        y: h - 104,
+        size: 3,
+        color: shade,
+        borderColor: rgb(1, 1, 1),
+        borderWidth: 0.6,
+      });
+    rule(left, end, edge);
+    if (end < 504) {
+      text("Notizen", left, end + 13, 9, true, muted);
+      for (let y = end + 21; y < 530; y += 20) rule(left, y, edge);
+    }
+    if (weeks.length < maxWeeks) {
+      text("Notizen", edge + 10, 86, 9, true, muted);
+      for (let y = 107; y < 530; y += 20) rule(edge + 10, y, right);
     }
     rule(left, 537, right, 537, ink, 1);
     text(
-      "HS = Hauptserie   ·   Strecke in m   ·   BZ = Belastungszone   ·   P. = Pause   ·   WK = wettkampfspezifisch   ·   BZ 8 = schnelle Meter je Bahn, Rest locker, vollständig erholen",
+      "HS = Hauptserie   ·   Strecke in m   ·   BZ = Belastungszone   ·   P. = Pause in s   ·   Blockpause " +
+        range(blockRest) +
+        " min   ·   WK = wettkampfspezifisch   ·   BZ 8 = schnelle Meter je Bahn, Rest locker, vollständig erholen",
       left,
       550,
       8,
     );
     text(
-      "PYR pyramidal    /    POL polarisiert    /    SW Schwelle    /    REG regenerativ     ·     Vorschau mit Sonderwochen und Sperren",
+      "Vorschau mit Sonderwochen und Sperren    ·    Punkte = Wettkämpfe    ·    Linien = Zeiträume" +
+        (season.holidayState
+          ? "    ·    Ferien " +
+            season.holidayState +
+            " / OpenHolidays API (ODbL)"
+          : ""),
       left,
       565,
       8,

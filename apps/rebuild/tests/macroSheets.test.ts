@@ -15,6 +15,20 @@ const season = {
   distanceProfile: "SPRINT",
   startDate: date(0),
   endDate: offsetDate(date(10), -1),
+  events: [
+    {
+      kind: "camp",
+      date: date(2),
+      endDate: offsetDate(date(3), 3),
+      title: "Trainingslager",
+    },
+    {
+      kind: "holidays",
+      date: date(8),
+      endDate: offsetDate(date(9), 6),
+      title: "Ferien",
+    },
+  ],
   highlights: [{ date: offsetDate(date(9), 5), title: "Landesmeisterschaft" }],
 } as PlanNode;
 const macro = {
@@ -70,7 +84,7 @@ test("macro worksheet includes every week, normal slots, phase changes and race 
   if (process.env.MACRO_PDF) writeFileSync(process.env.MACRO_PDF, bytes);
   assert.equal((await PDFDocument.load(bytes)).getPageCount(), 1);
 });
-test("split at phase boundaries, repeat weeks for extra training rows, keep blocked weeks", () => {
+test("fit six mixed sessions per page, split at phase boundaries and keep blocked weeks", () => {
   const extended = { ...macro, endDate: offsetDate(date(12), -1) };
   const sheets = macroSheets(
     {
@@ -97,13 +111,12 @@ test("split at phase boundaries, repeat weeks for extra training rows, keep bloc
     sheets.map((s) => [s.weeks.length, s.offset]),
     [
       [6, 0],
-      [6, 4],
       [6, 0],
-      [6, 4],
     ],
   );
+  assert.equal(sheets[0].times.length, 6);
   assert.equal(sheets[0].weeks[1].sessions.length, 0);
-  assert.equal(sheets[2].weeks[0].date, date(6));
+  assert.equal(sheets[1].weeks[0].date, date(6));
 });
 test("fixed weekday rows survive a closure and an alternate week without reference", async () => {
   const [sheet] = macroSheets(
@@ -136,5 +149,30 @@ test("fixed weekday rows survive a closure and an alternate week without referen
   assert.equal(sheet.weeks[1].sessions[0].meters, undefined);
   const doc = await PDFDocument.create();
   await appendMacroSheets(doc, "Beispielgruppe", [sheet]);
+  assert.equal(doc.getPageCount(), 1);
+});
+test("five weeks with seven long sessions fit on one page", async () => {
+  const packed = macroSheets(
+    season,
+    nodes,
+    { ...macro, endDate: offsetDate(date(5), -1) },
+    {
+      ...template,
+      slots: Array.from({ length: 7 }, (_, i) => ({
+        ...slots[2],
+        id: String(i),
+        weekday: i + 1,
+      })),
+    },
+  );
+  assert.deepEqual(
+    packed.map((s) => s.times.length),
+    [7],
+  );
+  assert.equal(new Set(packed.flatMap((s) => s.times)).size, 7);
+  const doc = await PDFDocument.create();
+  await appendMacroSheets(doc, "Beispielgruppe", packed);
+  if (process.env.MACRO_SHORT_PDF)
+    writeFileSync(process.env.MACRO_SHORT_PDF, await doc.save());
   assert.equal(doc.getPageCount(), 1);
 });

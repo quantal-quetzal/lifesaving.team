@@ -7,11 +7,15 @@ import { Toaster } from "@/components/ui/sonner";
 import { router } from "./router";
 
 export function AppRoot() {
-  const url = import.meta.env.VITE_CONVEX_URL;
+  const publicPlanning = /^\/trainingsplanung\/?$/.test(
+    window.location.pathname,
+  );
+  const url = publicPlanning ? undefined : import.meta.env.VITE_CONVEX_URL;
   const client = useMemo(
     () => (url ? new ConvexReactClient(url) : null),
     [url],
   );
+  if (publicPlanning) return <RouterProvider router={router} />;
   if (!client)
     return (
       <main className="grid min-h-screen place-items-center bg-paper p-6">

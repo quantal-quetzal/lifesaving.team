@@ -19,7 +19,10 @@ export function notice(
   return { scope: "MICROCYCLE", severity, code };
 }
 type Config = Pick<PlanNode, "trainingStage" | "distanceProfile">;
-export function profile(
+export function profile(...args: Parameters<typeof profileSteps>) {
+  return profileSteps(...args).value;
+}
+export function profileSteps(
   type: MesocycleType,
   index: number,
   count: number,
@@ -51,7 +54,7 @@ export function profile(
   const t = (position - a[0]) / (b[0] - a[0]);
   const mix = (l: number, r: number) => l + (r - l) * t;
   const nearest = t <= 0.5 + Number.EPSILON ? a : b;
-  return {
+  const value = {
     sprint,
     pattern,
     cap,
@@ -75,6 +78,7 @@ export function profile(
       : {}),
     feedback: fallback ? [notice("FALLBACK_LOAD_PROFILE")] : [],
   };
+  return { value, position, points, a, b, t, nearest, override };
 }
 export type Profile = ReturnType<typeof profile> & { occurrence?: number };
 export function profileAt(nodes: PlanNode[], monday: string) {
@@ -105,7 +109,10 @@ export function validReference(r: Reference) {
     r.durationMinutes <= 1440
   );
 }
-export function target(
+export function target(...args: Parameters<typeof targetSteps>) {
+  return targetSteps(...args)?.rounded;
+}
+export function targetSteps(
   reference: Reference | undefined,
   minutes: number,
   volume: number,
@@ -126,13 +133,8 @@ export function target(
   )
     return;
   const step = 50 % pool === 0 ? 50 : pool;
-  return (
-    Math.round(
-      ((reference.distanceMeters / reference.durationMinutes) *
-        minutes *
-        volume) /
-        step,
-    ) * step
-  );
+  const raw =
+    (reference.distanceMeters / reference.durationMinutes) * minutes * volume;
+  return { raw, step, rounded: Math.round(raw / step) * step };
 }
 export const meters = (value: number) => value.toLocaleString("de-DE") + " m";

@@ -5,6 +5,7 @@ import { profile } from "../src/features/training/load/model";
 import { distribute, type WaterSlot } from "../src/features/training/load/week";
 import {
   proposal,
+  type Attempt,
   seriesAdvice,
   zones,
 } from "../src/features/training/load/series";
@@ -46,7 +47,11 @@ test("sprint groups across phase lengths, positions, pools and duration boundari
                 distanceMeters: rates[stages.indexOf(trainingStage)],
                 durationMinutes: 60,
               }).sessions[0];
-              const { sets } = seriesAdvice(r);
+              const trace: Attempt[] = [];
+              const result = seriesAdvice(r, trace);
+              assert.deepEqual(result, seriesAdvice(r));
+              const { sets } = result;
+              if (sets.length) assert.deepEqual(trace.at(-1)?.sets, sets);
               sets.sort((a, b) => Number(!!b.sprint) - Number(!!a.sprint));
               const pdf = proposal(r);
               const key = [

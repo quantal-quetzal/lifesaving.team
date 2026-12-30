@@ -1,10 +1,14 @@
 import { plainDay, weekMonday } from "../planningDates";
 import type { PlanNode } from "../planningModel";
-import { competitions, intersects, seasonEvents } from "../seasonEvents";
+import { seriesAdvice, orderedSets } from "./series";
+import { intersects, seasonEvents } from "../seasonEvents";
 import { candidates, offsetDate, type Slot } from "../weekModel";
 import { profileAt, type Reference } from "./model";
 import { distribute } from "./week";
 
+export const maxWeeks = 10;
+export const sessionHeight = 324;
+const minLineHeight = 11.5;
 export type Template = { slots: Slot[]; referenceVolume?: Reference };
 export function macroSheets(
   season: PlanNode,
@@ -27,26 +31,26 @@ export function macroSheets(
     const sessions = p
       ? distribute(p, slots, active, template.referenceVolume).sessions
       : [];
-    const races = active.filter((e) => e.kind in competitions);
+
     const byTime = new Map(
       sessions.map((rec) => [
         String(plainDay(rec.slot.date) - plainDay(date)) + " " + rec.slot.time,
-        rec,
+        { ...rec, sets: orderedSets(seriesAdvice(rec).sets) },
       ]),
     );
-    return { date, p, sessions, races, byTime };
+    return { date, p, sessions, byTime };
   });
   const sheets = [];
   // Keep the minimum page count and prefer a phase boundary near the midpoint.
   for (let start = 0; start < count;) {
     const left = count - start;
-    const pages = Math.ceil(left / 10);
+    const pages = Math.ceil(left / maxWeeks);
     const ideal = Math.round(left / pages);
     let size = ideal;
     if (pages > 1) {
-      const cuts = Array.from({ length: 10 }, (_, i) => i + 1).filter(
+      const cuts = Array.from({ length: maxWeeks }, (_, i) => i + 1).filter(
         (n) =>
-          n >= left - 10 * (pages - 1) &&
+          n >= left - maxWeeks * (pages - 1) &&
           Math.abs(n - ideal) <= 2 &&
           weeks[start + n]?.p?.index === 0,
       );
@@ -58,13 +62,25 @@ export function macroSheets(
     const times = Array.from(
       new Set(block.flatMap((w) => Array.from(w.byTime.keys()))),
     ).sort();
-    const rows = Math.max(1, times.length);
-    for (let offset = 0; offset < rows; offset += 4)
+    if (!times.length) times.push("");
+    const counts = times.map((key) =>
+      Math.max(1, ...block.map((w) => w.byTime.get(key)?.sets.length ?? 0)),
+    );
+    for (let offset = 0; offset < times.length;) {
+      let end = offset,
+        height = 0;
+      // Reserve one line for the time slot and one per HS before allocating notes.
+      while (
+        end < times.length &&
+        height + minLineHeight * (1 + counts[end]) <= sessionHeight
+      ) {
+        height += minLineHeight * (1 + counts[end++]);
+      }
       sheets.push({
         weeks: block,
         offset,
-        rows: Math.min(4, rows - offset),
-        times: times.slice(offset, offset + 4),
+        counts: counts.slice(offset, end),
+        times: times.slice(offset, end),
         season,
         reference: template.referenceVolume,
         number:
@@ -72,6 +88,8 @@ export function macroSheets(
             .filter((n) => n.kind === "MACRO")
             .findIndex((n) => n.id === macro.id) + 1,
       });
+      offset = end;
+    }
     start += size;
   }
   return sheets;

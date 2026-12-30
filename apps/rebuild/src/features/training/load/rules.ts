@@ -1,0 +1,126 @@
+import type { Range } from "./model";
+import { sa, type Pattern } from "./profiles";
+export type Role = "focus" | "easy" | "medium" | "speed";
+export const preferredGoals = {
+  easy: /regeneration|locker|erholung|technik/i,
+  sa: /\bSA\b|schnelligkeitsausdauer|sprintausdauer/i,
+  sprint: /\b(sprint|schnelligkeit)\b/i,
+};
+export const support = {
+  share: 0.25,
+  distance: [50, 100] as Range,
+  zone: [1, 1] as Range,
+};
+export const combinations: Record<Pattern, Role[]> = {
+  pyramidal: ["focus", "medium", "speed"],
+  polarized: ["easy", "focus"],
+  threshold: ["focus", "easy", "speed"],
+  recovery: ["focus"],
+};
+export const rules = {
+  distances: [25, 50, 75, 100, 150, 200, 300, 400, 500, 600, 800, 1000, 1500],
+  minutes: [0, 45, 75],
+  weights: [[1], [0.7, 0.3], [0.6, 0.3, 0.1]],
+  minimumReps: 2,
+  maximumReps: 40,
+  minimumZoneFiveMeters: 200,
+  zoneFivePreference: { length: 100, tolerance: 0.1 },
+  tolerance: 0.25,
+  speed: { fast: 12.5, reps: 8 },
+};
+export type Stage = keyof typeof sa;
+// Each row starts at the indicated working distance in metres.
+export const pauses: Record<number, [from: number, seconds: Range][]> = {
+  1: [[0, [0, 0]]],
+  2: [
+    [0, [10, 10]],
+    [100, [10, 15]],
+    [200, [15, 20]],
+  ],
+  3: [
+    [0, [10, 15]],
+    [100, [15, 20]],
+    [200, [20, 30]],
+  ],
+  4: [
+    [0, [15, 20]],
+    [100, [20, 30]],
+    [150, [25, 35]],
+    [200, [30, 45]],
+  ],
+  5: [
+    [0, [20, 30]],
+    [75, [25, 35]],
+    [100, [30, 40]],
+  ],
+  6: [],
+  7: [
+    [0, [50, 70]],
+    [50, [90, 150]],
+    [75, [120, 180]],
+  ],
+  8: [[0, [90, 240]]],
+};
+export function restFor(zone: number, length: number): Range | null {
+  let rest: Range | null = null;
+  for (const [from, seconds] of pauses[zone]) {
+    if (length < from) break;
+    rest = seconds;
+  }
+  return rest;
+}
+function frame(
+  distance: Range,
+  cap?: number,
+  repetitions: Range = [rules.minimumReps, rules.maximumReps],
+) {
+  return { distance, cap, repetitions };
+}
+const saFrame = (stage: Stage) => frame(sa[stage].distance, sa[stage].max);
+const advanced = {
+  1: frame([100, 400]),
+  2: frame([100, 400]),
+  3: frame([100, 200]),
+  4: frame([50, 150]),
+  5: frame([50, 100]),
+  6: frame([50, 150], 400),
+  7: saFrame("AST"),
+  8: frame([12.5, 25], undefined, [2, 8]),
+};
+export const zones: Record<
+  Stage,
+  Partial<Record<number, ReturnType<typeof frame>>>
+> = {
+  GLT: {
+    1: frame([50, 100]),
+    2: frame([50, 100]),
+    3: frame([50, 100]),
+    4: frame([50, 50]),
+    7: saFrame("GLT"),
+    8: frame([10, 12.5], undefined, [2, 8]),
+  },
+  ABT: {
+    1: frame([50, 200]),
+    2: frame([100, 200]),
+    3: frame([50, 150]),
+    4: frame([50, 100]),
+    5: frame([50, 50]),
+    6: frame([50, 100], 200),
+    7: saFrame("ABT"),
+    8: frame([10, 15], undefined, [2, 8]),
+  },
+  AST: advanced,
+  HLT: {
+    ...advanced,
+    4: frame([50, 200]),
+    6: frame([50, 200], 400),
+    7: saFrame("HLT"),
+  },
+};
+// Total repetitions, in order of distance preference for lifesaving sprint.
+export const saSets = [
+  { length: 25, reps: [4, 6, 8, 10, 12, 16, 20] },
+  { length: 50, reps: [3, 4, 5, 6, 7, 8, 9, 10] },
+  { length: 75, reps: [3, 4, 5, 6] },
+];
+export const blockRest: Range = [3, 5];

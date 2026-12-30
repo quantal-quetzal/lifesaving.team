@@ -138,6 +138,10 @@ test("Saison als A4-Querformat", async ({ page }, info) => {
   await page.keyboard.press("Escape");
   await page.emulateMedia({ media: "print" });
   await expect(page.locator(".sp-cycle")).toHaveCount(2);
+  const single = page
+    .locator(".sp-phases > div")
+    .filter({ has: page.locator(".sp-weeks span:only-child") });
+  await expect(single.first().locator("small")).toHaveText(/^\d{2}\.\d{2}\.$/);
   const cycle = page.locator(".sp-cycle").first();
   await expect(cycle).toContainText("01.02.–13.02. Winterferien");
   const coords = await cycle.evaluate((el) => {

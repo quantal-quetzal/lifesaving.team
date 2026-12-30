@@ -459,6 +459,14 @@ export function TrainingPlanning({
                 )}
               </div>
               <LoadCurve selected={selected} nodes={ordered} />
+              <a
+                href="/trainingsplanung"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="block px-4 py-2 text-xs font-semibold underline underline-offset-4"
+              >
+                Hauptserien im Simulator nachvollziehen ↗
+              </a>
               {children.length ||
               selected.kind === "MICRO" ||
               (selected.kind === "SEASON" &&

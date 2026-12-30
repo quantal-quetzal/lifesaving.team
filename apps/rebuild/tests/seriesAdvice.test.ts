@@ -2,11 +2,12 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import {
   seriesAdvice,
+  proposal,
   zones,
   describeSet,
   restFor,
 } from "../src/features/training/load/series";
-import { profile } from "../src/features/training/load/model";
+import { profile, meters } from "../src/features/training/load/model";
 import { distribute, type WaterSlot } from "../src/features/training/load/week";
 const water: WaterSlot = {
   date: "2027-01-04",
@@ -321,8 +322,8 @@ test("rest intervals follow actual working distance", () => {
     [5, 75, [25, 35]],
     [5, 100, [30, 40]],
     [6, 100, null],
-    [7, 25, [60, 90]],
-    [7, 50, [90, 120]],
+    [7, 25, [50, 70]],
+    [7, 50, [90, 150]],
     [7, 75, [120, 180]],
     [8, 12.5, [90, 240]],
   ] as const)
@@ -366,4 +367,63 @@ test("recovery progresses with work distance and aerobic zone in each stage", ()
       }
     }
   }
+});
+
+test("lifesaving SA uses stage-specific work, recovery and blocks", () => {
+  for (const [trainingStage, goalMeters, poolMeters, expected, work] of [
+    ["GLT", 900, 25, "4 × 25 m", 100],
+    ["GLT", 1500, 25, "6 × 25 m", 150],
+    ["ABT", 2200, 25, "10 × 25 m", 250],
+    ["ABT", 2200, 50, "5 × 50 m", 250],
+    ["AST", 2500, 25, "3 × (4 × 25 m) · P. 50–70 s · SP. 3–5 min", 300],
+    ["AST", 2900, 25, "7 × 50 m", 350],
+    ["AST", 3150, 25, "5 × 75 m", 375],
+    ["HLT", 4500, 25, "5 × (4 × 25 m)", 500],
+  ] as const) {
+    const p = profile("BASE", 2, 4, { ...config, trainingStage });
+    const rec = distribute(
+      p,
+      [{ ...water, objective: "SA", goalMeters, poolMeters }],
+      [],
+    ).sessions[0];
+    const set = seriesAdvice(rec).sets.find((s) => s.zone === 7)!;
+    assert.ok(describeSet(set).startsWith(expected), describeSet(set));
+    assert.equal(set.total, work);
+    assert.equal(set.fastMeters, work);
+    assert.equal(set.total, set.reps! * set.length!);
+    assert.ok(
+      proposal(rec).balance.endsWith(
+        meters(
+          goalMeters - seriesAdvice(rec).sets.reduce((n, s) => n + s.total!, 0),
+        ) + " frei",
+      ),
+    );
+  }
+});
+test("SA stays local and respects GLT, phase, pool, race and distance profile", () => {
+  const glt = { ...config, trainingStage: "GLT" } as const;
+  const slot = { ...water, objective: "Schnelligkeitsausdauer" };
+  const phase = profile("BASE", 2, 4, glt);
+  const hasSA = (p: typeof phase, poolMeters = 25) =>
+    distribute(p, [{ ...slot, poolMeters }], [], ref).sessions[0].params
+      .zone[1] === 7;
+  assert.ok(hasSA(phase));
+  assert.ok(!hasSA(phase, 50));
+  assert.ok(!hasSA(profile("BASE", 3, 4, glt)));
+  assert.ok(!hasSA(profile("INTRODUCTION", 1, 2, glt)));
+  assert.ok(!hasSA(profile("BASE", 2, 4, { ...glt, distanceProfile: "LONG" })));
+  assert.ok(
+    !distribute(
+      phase,
+      [slot],
+      [{ kind: "B", date: slot.date, title: "" }],
+      ref,
+    ).sessions.some((s) => s.params.zone[1] === 7),
+  );
+  assert.deepEqual(
+    distribute(phase, [water, slot], [], ref).sessions.map(
+      (s) => s.params.zone[1],
+    ),
+    [4, 7],
+  );
 });

@@ -184,11 +184,10 @@ export function SeasonPrint({
                           }}
                         >
                           <b>{labelPlanNode(p, nodes)}</b>
-                          {span(p) > 10 && (
-                            <small>
-                              {short(p.startDate)} – {short(p.endDate)}
-                            </small>
-                          )}
+                          <small>
+                            {short(p.startDate)}
+                            {span(p) > 7 && " – " + short(p.endDate)}
+                          </small>
                           <div className="sp-weeks">
                             {weeks.map((w) => (
                               <span key={w.id} style={position(p, w)}>
