@@ -183,7 +183,7 @@ test("AK 12 sprint is the main set, with easy metres counted once", () => {
   assert.equal(profile("PREPARATION", 0, 2, glt).sprint, undefined);
   assert.equal(
     distribute(profile("TRANSITION", 0, 1, glt), [slot], [], reference).total,
-    700,
+    800,
   );
 });
 
@@ -213,7 +213,7 @@ test("third set stays optional and every whole length counts against the target"
   );
   assert.deepEqual(
     sets.map((s) => s.total),
-    [600, 300, 125],
+    [675, 350, 125],
   );
   assert.equal(sets[2].fastMeters, 62.5);
   const adjacent = distribute(

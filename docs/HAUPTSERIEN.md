@@ -34,7 +34,7 @@ flowchart TD
 
 Das manuelle Meterziel hat Vorrang. Sonst skaliert die App die Gruppenreferenz mit Termindauer und Wochenfaktor. Fehlen beide Angaben, gibt es nur einen Streckenrahmen. Die restlichen Meter plant der Trainer. In Wettkampfwochen gibt es höchstens eine HS.
 
-**Beispiel** · ABT, 1.900 m pro Stunde, GZ 4/4, 60 Minuten, 25-m-Bahn ohne Sonderziel. 80 % Umfang ergeben 1.500 m gerundet. Davon sind 35 % für Serien vorgesehen. Die App wählt 2 × 200 m BZ 2 und 2 × 75 m BZ 3. Es bleiben 950 m frei.
+**Beispiel** · ABT, 1.900 m pro Stunde, GZ 4/4, 60 Minuten, 25-m-Bahn ohne Sonderziel. 90 % Umfang ergeben 1.700 m gerundet. Davon sind 35 % für Serien vorgesehen. Die App wählt 2 × 200 m BZ 2 und 2 × 100 m BZ 3. Es bleiben 1.100 m frei.
 
 [Etappen und Pausen](TRAININGSPLANUNG_REGELWERK.md#welche-vorgaben-gelten-je-belastungszone) · [Konfiguration](BS-BELASTUNGSMODELL.md) · [Prüfbericht](HS-PRUEFUNG.md)
 

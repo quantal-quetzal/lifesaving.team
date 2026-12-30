@@ -55,26 +55,35 @@ function Table({ heads, rows }: { heads: string[]; rows: Row[] }) {
   );
 }
 function Points({ phase }: { phase: Phase }) {
+  const { volumes, segment, fraction, start, end } = phase.volumeSteps;
   return (
     <>
       <Table
-        heads={[
-          "Position",
-          "Umfang",
-          "HS-Anteil",
-          "Strecke (m)",
-          "BZ",
-          "Zonenpaar",
-        ]}
+        heads={["Position", "Gesamtumfang"]}
+        rows={volumes.map((v, i) => ({
+          on: i === segment || i === segment + 1,
+          cells: [["Start", "⅓", "⅔", "Ende"][i], v + " %"],
+        }))}
+      />
+      <p>
+        100 % entsprechen einer regulären Einheit gleicher Dauer inklusive Ein-
+        und Ausschwimmen, Technik und Hauptserien.
+      </p>
+      <p>
+        Im markierten Drittel sind {pct(fraction)} erreicht. Umfang = {start} %
+        + {num(fraction)} × ({end} % − {start} %) ={" "}
+        <b>{pct(phase.value.volume)}</b>.
+      </p>
+      <Table
+        heads={["Position", "HS-Anteil", "Strecke (m)", "BZ", "Zonenpaar"]}
         rows={phase.points.map((p) => ({
           on: p === phase.a || p === phase.b,
           cells: [
             pct(p[0]),
             p[1] + " %",
-            p[2] + " %",
+            range(p[2]),
             range(p[3]),
-            range(p[4]),
-            p[5]?.join(" + ") ?? "–",
+            p[4]?.join(" + ") ?? "–",
           ],
         }))}
       />
@@ -295,16 +304,12 @@ export function Trace({
           Die Anzeige ist gerundet. Die Rechnung verwendet die genauen Werte.
         </p>
         <p>
-          Anteil zwischen den beiden Punkten = ({pct(phase.position)} −{" "}
+          HS · Anteil zwischen den beiden Punkten = ({pct(phase.position)} −{" "}
           {pct(a[0])}) ÷ ({pct(b[0])} − {pct(a[0])}) = <b>{pct(t)}</b>.
         </p>
         <p>
-          Umfang = {a[1]} % + {num(t)} × ({b[1]} % − {a[1]} %) ={" "}
-          <b>{pct(v.volume)}</b>.
-        </p>
-        <p>
-          HS-Anteil der Kurve = {a[2]} % + {num(t)} × ({b[2]} % − {a[2]} %) ={" "}
-          {pct((a[2] + t * (b[2] - a[2])) / 100)}. Nach Etappenvorgaben gelten{" "}
+          HS-Anteil der Kurve = {a[1]} % + {num(t)} × ({b[1]} % − {a[1]} %) ={" "}
+          {pct((a[1] + t * (b[1] - a[1])) / 100)}. Nach Etappenvorgaben gelten{" "}
           <b>{pct(v.share)}</b>.
         </p>
         <Steps phase={phase} />

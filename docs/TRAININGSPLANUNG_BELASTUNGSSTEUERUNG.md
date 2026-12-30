@@ -204,7 +204,7 @@ Beispiel:
 Definition:
 
 Der Referenzumfang entspricht dem üblichen Gesamtumfang einer
-umfangsorientierten Grundlageneinheit bei der angegebenen
+regulären Trainingseinheit bei der angegebenen
 Trainingsdauer.
 
 Er beinhaltet:
@@ -225,7 +225,7 @@ erreichbaren Umfang.
 Hilfetext für die Benutzeroberfläche:
 
 „Wie viele Meter schwimmt deine Trainingsgruppe üblicherweise in
-einer umfangsorientierten Grundlageneinheit einschließlich
+einer regulären Trainingseinheit einschließlich
 Einschwimmen, Technik und Ausschwimmen?“
 
 Beispiele:
@@ -433,63 +433,9 @@ und keinen obligatorischen 3:1-Rhythmus.
 
 Dadurch werden doppelte Modulationen vermieden.
 
-### 8.1 Initiale Referenzprofile
+### 8.1 Referenzprofile
 
-Die folgenden Tabellen sind initiale heuristische Referenzwerte
-für ABT mit Sprintprofil.
-
-Die Werte sollen zentral hinterlegt, dokumentiert und einfach
-anpassbar sein.
-
-Legende:
-
-- Position: relative Position im Mesozyklus
-- Umfang: Anteil des Referenzumfangs
-- HS: Anteil der Hauptserien am Gesamtumfang
-- TS: Teilstrecken in Metern
-- Pause: Wiederholungspause in Sekunden
-- BZ: Belastungszonen der primären Hauptserie
-
-### Einleitungszyklus
-
-| Position | Umfang |   HS | TS      | Pause | BZ  |
-| -------: | -----: | ---: | ------- | ----- | --- |
-|      0 % |   60 % | 25 % | 50–100  | 20–30 | 1–2 |
-|     50 % |   75 % | 30 % | 50–150  | 15–25 | 2–3 |
-|    100 % |   85 % | 35 % | 100–200 | 15–25 | 2–3 |
-
-### Grundlagenzyklus
-
-| Position | Umfang |   HS | TS      | Pause | BZ  |
-| -------: | -----: | ---: | ------- | ----- | --- |
-|      0 % |   85 % | 40 % | 100–200 | 15–25 | 2–3 |
-|     33 % |   95 % | 45 % | 100–200 | 15–20 | 3   |
-|     67 % |  105 % | 50 % | 100–200 | 10–20 | 3–4 |
-|    100 % |   80 % | 35 % | 100–200 | 20–30 | 2–3 |
-
-### Vorbereitungszyklus
-
-| Position | Umfang |   HS | TS     | Pause  | BZ  |
-| -------: | -----: | ---: | ------ | ------ | --- |
-|      0 % |   90 % | 35 % | 50–100 | 30–60  | 4–5 |
-|     33 % |   85 % | 30 % | 50–100 | 45–90  | 5–6 |
-|     67 % |   80 % | 20 % | 25–50  | 60–120 | 6–7 |
-|    100 % |   75 % | 15 % | 25–50  | 90–180 | 6–7 |
-
-### Wettkampfzyklus
-
-| Position | Umfang |   HS | TS      | Pause   | BZ  |
-| -------: | -----: | ---: | ------- | ------- | --- |
-|      0 % |   75 % | 20 % | 25–50   | 60–120  | 5–7 |
-|     50 % |   65 % | 15 % | 25–50   | 90–150  | 6–7 |
-|    100 % |   55 % | 10 % | 12,5–25 | 120–180 | 7–8 |
-
-### Übergangszyklus
-
-| Position | Umfang |  HS | TS  | Pause | BZ  |
-| -------: | -----: | --: | --- | ----- | --- |
-|      0 % |   30 % | 0 % | –   | –     | 1   |
-|    100 % |   50 % | 0 % | –   | –     | 1–2 |
+Die [Umfangskurven und Etappenvorgaben](TRAININGSPLANUNG_REGELWERK.md) gelten für die Gruppenreferenz. Gesamtumfang und Hauptserienparameter werden getrennt interpoliert. Die [Hauptserien](HAUPTSERIEN.md) beschreiben die konkrete Auswahl.
 
 Der Übergangszyklus benötigt keine obligatorische Hauptserie.
 
@@ -1175,30 +1121,15 @@ Mesozyklus:
 - Vier Wochen
 - Aktuell Woche 2
 
-Interpoliertes Belastungsprofil:
+In Woche 2 von 4 beträgt der Umfang 110 % der Referenz. Vom gerundeten Gesamtumfang sind 45 % als gemeinsames HS-Budget vorgesehen.
 
-- Umfang: 95 %
-- Hauptserienanteil: 45 %
-- Teilstrecken: 100–200 m
-- Pausen: 15–20 s
-- Belastungszone: BZ3
+| Tag | Dauer | Gesamtumfang | HS-Budget vor Serienauswahl |
+| --- | ----: | -----------: | -------------------------: |
+| Mi | 45 min | 2.200 m | 990 m |
+| Fr | 60 min | 2.950 m | 1.327,5 m |
+| Sa | 75 min | 3.650 m | 1.642,5 m |
 
-Rechnerische Basisempfehlung vor individuellen Anpassungen:
-
-| Tag |  Dauer | Gesamtumfang | Hauptserienumfang |
-| --- | -----: | -----------: | ----------------: |
-| Mi  | 45 min |      1.900 m |         ca. 850 m |
-| Fr  | 60 min |      2.550 m |       ca. 1.150 m |
-| Sa  | 75 min |      3.150 m |       ca. 1.400 m |
-
-Die terminbezogenen Präferenzen und die Verteilung der
-Wochenschwerpunkte können diese Basisempfehlungen verändern.
-
-Beispielsweise kann Freitag bei entsprechendem Wochenziel eine
-zusätzliche Schnelligkeitsserie erhalten.
-
-Die Zeitvalidierung entscheidet anschließend über die tatsächliche
-Realisierbarkeit.
+Die tatsächlichen Serienmeter hängen von den passenden Strecken und Wiederholungen ab. Die Trainerin beurteilt die zeitliche Machbarkeit.
 
 ## 22. Darstellung beim Schreiben des Trainingsplans
 

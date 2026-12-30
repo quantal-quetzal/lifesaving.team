@@ -39,9 +39,9 @@ test("independent water sessions, overrides and no redistribution", () => {
       );
       assert.deepEqual(session.params, p);
     }
-    assert.equal(week.total, 2250 + 1000 + 2850);
+    assert.equal(week.total, 2550 + 1000 + 3150);
   }
-  assert.equal(distribute(p, [w], [], ref).total, 2250);
+  assert.equal(distribute(p, [w], [], ref).total, 2550);
   assert.equal(distribute(p, [w], []).total, undefined);
   assert.equal(
     distribute(p, [w], [{ kind: "A", date: w.date, title: "" }]).sessions[0]

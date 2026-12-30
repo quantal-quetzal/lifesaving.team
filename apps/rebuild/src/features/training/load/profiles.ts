@@ -4,39 +4,46 @@ import type { PeriodizationConfig } from "../seasonPeriodization";
 type Config = Pick<PeriodizationConfig, "trainingStage" | "distanceProfile">;
 type Point = [
   position: number,
-  volume: number,
   share: number,
   distance: Range,
   zone: Range,
   pyramid?: [foundation: 2 | 3, addition: 3 | 4 | 5],
 ];
-export const version = "2026.12-v10";
+export const version = "2026.12-v11";
+// Volume and main-set parameters use independent positions within the phase.
+const volumes: Record<MesocycleType, [number, number, number, number]> = {
+  INTRODUCTION: [80, 90, 95, 100],
+  BASE: [100, 110, 115, 90],
+  PREPARATION: [105, 100, 95, 90],
+  COMPETITION: [95, 90, 85, 80],
+  TRANSITION: [65, 70, 75, 80],
+};
 const profiles: Record<MesocycleType, Point[]> = {
   INTRODUCTION: [
-    [0, 60, 25, [50, 150], [1, 2], [2, 3]],
-    [0.5, 75, 30, [50, 150], [2, 3], [2, 3]],
-    [1, 85, 35, [100, 200], [2, 3], [2, 3]],
+    [0, 25, [50, 150], [1, 2], [2, 3]],
+    [0.5, 30, [50, 150], [2, 3], [2, 3]],
+    [1, 35, [100, 200], [2, 3], [2, 3]],
   ],
   BASE: [
-    [0, 85, 40, [100, 200], [2, 3], [3, 4]],
-    [1 / 3, 95, 45, [100, 200], [3, 3], [3, 4]],
-    [2 / 3, 105, 50, [100, 200], [3, 4], [3, 5]],
-    [1, 80, 35, [100, 200], [2, 2], [2, 3]],
+    [0, 40, [100, 200], [2, 3], [3, 4]],
+    [1 / 3, 45, [100, 200], [3, 3], [3, 4]],
+    [2 / 3, 50, [100, 200], [3, 4], [3, 5]],
+    [1, 35, [100, 200], [2, 2], [2, 3]],
   ],
   PREPARATION: [
-    [0, 95, 35, [50, 100], [4, 5]],
-    [1 / 3, 90, 30, [50, 100], [5, 6]],
-    [2 / 3, 85, 20, [25, 50], [6, 7]],
-    [1, 85, 15, [25, 50], [6, 7]],
+    [0, 35, [50, 100], [4, 5]],
+    [1 / 3, 30, [50, 100], [5, 6]],
+    [2 / 3, 20, [25, 50], [6, 7]],
+    [1, 15, [25, 50], [6, 7]],
   ],
   COMPETITION: [
-    [0, 85, 20, [25, 50], [5, 7]],
-    [0.5, 80, 15, [25, 50], [6, 7]],
-    [1, 75, 10, [12.5, 25], [7, 8]],
+    [0, 20, [25, 50], [5, 7]],
+    [0.5, 15, [25, 50], [6, 7]],
+    [1, 10, [12.5, 25], [7, 8]],
   ],
   TRANSITION: [
-    [0, 60, 0, [0, 0], [1, 1]],
-    [1, 75, 0, [0, 0], [1, 2]],
+    [0, 0, [0, 0], [1, 1]],
+    [1, 0, [0, 0], [1, 2]],
   ],
 };
 type Parameters = { distance: Range; zone: Range; share: number };
@@ -79,7 +86,7 @@ type Step = {
   sprint?: Sprint;
   cap?: number;
 };
-type Phase = { points?: [Point, Point, ...Point[]]; steps: Step[] };
+type Phase = { steps: Step[] };
 type Schedule = Partial<Record<MesocycleType, Phase>>;
 type Stage = NonNullable<Config["trainingStage"]>;
 const speed = (from: number, reps: number): Step => ({
@@ -172,7 +179,8 @@ export function resolvePhase(
       ? technical
       : variants[beginner ? "ALLROUND" : (distance ?? "ALLROUND")][type];
   return {
-    points: phase?.points ?? profiles[type],
+    points: profiles[type],
+    volumes: volumes[type],
     override: step?.parameters ?? inherited,
     sprint: step?.sprint,
     cap: step?.cap,

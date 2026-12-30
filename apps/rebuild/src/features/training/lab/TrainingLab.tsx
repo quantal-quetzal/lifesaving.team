@@ -37,7 +37,7 @@ function Curve({
   select: (i: number) => void;
 }) {
   const x = (i: number) => ((i + 0.5) * 100) / weeks.length;
-  const y = (v: number) => 16 + (1.1 - v) * 106;
+  const y = (v: number) => 20 + (1.15 - v) * 98;
   const current = weeks[index].value;
   return (
     <section className="lab-curve" aria-label="Umfang je Planwoche">
@@ -99,9 +99,7 @@ function Curve({
           ))}
         </div>
       </div>
-      <small>
-        Woche anklicken · Die Linie zeigt den Umfang relativ zur Referenz.
-      </small>
+      <small>Woche anklicken · 100 % = reguläre Einheit gleicher Dauer.</small>
     </section>
   );
 }

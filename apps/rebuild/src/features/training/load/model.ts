@@ -43,17 +43,18 @@ export function profileSteps(
         : type === "TRANSITION"
           ? 0
           : 0.5;
-  const { points, override, pattern, cap, fallback, sprint } = resolvePhase(
-    type,
-    config,
-    position,
-  );
+  const { points, volumes, override, pattern, cap, fallback, sprint } =
+    resolvePhase(type, config, position);
   const i = points.findIndex((p, j) => j > 0 && p[0] >= position);
   const a = points[i - 1],
     b = points[i];
   const t = (position - a[0]) / (b[0] - a[0]);
   const mix = (l: number, r: number) => l + (r - l) * t;
   const nearest = t <= 0.5 + Number.EPSILON ? a : b;
+  const segment = Math.min(2, Math.floor(position * 3));
+  const fraction = position * 3 - segment;
+  const start = volumes[segment],
+    end = volumes[segment + 1];
   const value = {
     sprint,
     pattern,
@@ -64,11 +65,11 @@ export function profileSteps(
     count,
     trainingStage: config.trainingStage,
     distanceProfile: config.distanceProfile,
-    volume: mix(a[1], b[1]) / 100,
-    share: mix(a[2], b[2]) / 100,
-    distance: [mix(a[3][0], b[3][0]), mix(a[3][1], b[3][1])] as Range,
-    zone: [...nearest[4]] as Range,
-    pyramid: nearest[5] ?? ([3, 4] as const),
+    volume: (start + fraction * (end - start)) / 100,
+    share: mix(a[1], b[1]) / 100,
+    distance: [mix(a[2][0], b[2][0]), mix(a[2][1], b[2][1])] as Range,
+    zone: [...nearest[3]] as Range,
+    pyramid: nearest[4] ?? ([3, 4] as const),
     ...override,
     ...(sprint
       ? {
@@ -78,7 +79,17 @@ export function profileSteps(
       : {}),
     feedback: fallback ? [notice("FALLBACK_LOAD_PROFILE")] : [],
   };
-  return { value, position, points, a, b, t, nearest, override };
+  return {
+    value,
+    position,
+    volumeSteps: { volumes, segment, fraction, start, end },
+    points,
+    a,
+    b,
+    t,
+    nearest,
+    override,
+  };
 }
 export type Profile = ReturnType<typeof profile> & { occurrence?: number };
 export function profileAt(nodes: PlanNode[], monday: string) {

@@ -14,7 +14,7 @@ for (const width of [1440, 375]) {
     ).toBeVisible();
     await expect(page.getByRole("article")).toHaveCount(3);
     const friday = page.getByRole("article", { name: "Freitag" });
-    await expect(friday).toContainText("1.950 m");
+    await expect(friday).toContainText("2.150 m");
     await page.getByLabel("Ausbildungsetappe").selectOption("AST");
     await friday.getByLabel("Schwerpunkt").selectOption("SA");
     await friday.getByText("Meterziel anpassen").click();

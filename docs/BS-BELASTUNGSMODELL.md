@@ -7,7 +7,7 @@ Die fachlichen Regeln und Rechenbeispiele stehen im [Trainerhandbuch](TRAININGSP
 | Aufgabe | Ort | Bedeutung |
 |---|---|---|
 | Saison und Zyklen | [seasonPeriodization.ts](../apps/rebuild/src/features/training/seasonPeriodization.ts) | PERIODIZATION_DEFAULTS und Wochenverteilung |
-| Umfang und Serienbudget | profiles.ts · profiles | Pro Stützpunkt Position 0–1, Umfang und Serienanteil in Prozent, Teilstrecke in Metern, Zonenkorridor und optionales BZ-Paar für pyramidale Kombinationen |
+| Umfang und Serienbudget | profiles.ts · volumes und profiles | Umfang je Phasendrittel interpoliert. Separate HS-Stützpunkte mit Position 0–1, Serienanteil in Prozent, Teilstrecke in Metern, Zonenkorridor und optionales BZ-Paar für pyramidale Kombinationen |
 | Etappe × Phase | profiles.ts · sprintProfiles | Eigene points ersetzen die Kurve einer Phase. steps nach from aufsteigend sortieren. Die letzte erreichte Stufe bestimmt die Charakteristik und die Parameter. share ist hier ein Anteil von 0 bis 1. |
 | Schnelligkeitsausdauer | profiles.ts · sa, rules.ts · saSets, blockRest | Schnelle Meter und Strecken je Etappe, zulässige Wiederholungen und Blockpause in Minuten. reps zählt alle Wiederholungen über alle Blöcke. |
 | Intensiver Schwerpunkt | profiles.ts · speed, anaerobic, activation | Wiederholungen und schnelle Meter je Bahn, Obergrenzen in Metern für BZ 6 und 7, Mindestabstand in Kalendertagen und Aktivierungslimit |

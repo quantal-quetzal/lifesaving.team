@@ -56,7 +56,7 @@ export function LoadCurve({
         </svg>
       </summary>
       <p className="my-2">
-        100 % entsprechen einer üblichen Grundlageneinheit gleicher Dauer.
+        100 % entsprechen einer regulären Trainingseinheit gleicher Dauer.
       </p>
       <div className="flex flex-wrap gap-2">
         {data.map((w) => (

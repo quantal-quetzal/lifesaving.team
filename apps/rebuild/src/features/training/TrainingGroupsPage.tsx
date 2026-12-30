@@ -614,7 +614,9 @@ function GroupDialog({
               </summary>
               <p className="my-2 text-ink-soft">
                 Wie viele Meter schwimmt die Gruppe üblicherweise in einer
-                Grundlageneinheit inklusive Ein- und Ausschwimmen?
+                regulären Einheit inklusive Ein- und Ausschwimmen, Technik und
+                Hauptserien? Änderungen gelten auch für automatische Vorschläge
+                früherer Wochen. Manuelle Meterziele bleiben erhalten.
               </p>
               <div className="grid grid-cols-2 gap-3">
                 <label>

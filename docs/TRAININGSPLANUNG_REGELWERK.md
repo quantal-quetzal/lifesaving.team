@@ -1,6 +1,6 @@
 # Vom Saisonhöhepunkt zur Hauptserie
 
-Trainerhandbuch Rettungssport (Sprint) · Belastungsmodell 2026.12-v10
+Trainerhandbuch Rettungssport (Sprint) · Belastungsmodell 2026.12-v11
 
 [Kurzübersicht der Hauptserien](HAUPTSERIEN.md)
 
@@ -56,15 +56,19 @@ Die Kurve und die zunehmende Wettkampfspezifik orientieren sich an [3]. Alle Pro
 
 ### Wie viele Meter schlägt die App vor?
 
-100 % entsprechen einer üblichen Grundlageneinheit inklusive Pausen, Ein- und Ausschwimmen. Die Gruppe hinterlegt dafür Meter und Minuten. Der Umfangsfaktor gilt pro Wassertermin unabhängig von der Trainingshäufigkeit.
+100 % entsprechen dem üblichen Gesamtumfang einer regulären Einheit der Gruppe. Die Meter umfassen Ein- und Ausschwimmen, Technik und Hauptserien. Die Dauer enthält auch die Pausen. Alle Etappen verwenden dieselben Faktoren pro Wassertermin unabhängig von der Trainingshäufigkeit.
 
-| Phase | Start | ⅓ | ½ | ⅔ | Ende |
-|---|---:|---:|---:|---:|---:|
-| EZ | 60 % | | 75 % | | 85 % |
-| GZ | 85 % | 95 % | | 105 % | 80 % |
-| VZ | 95 % | 90 % | | 85 % | 85 % |
-| WZ | 85 % | | 80 % | | 75 % |
-| ÜZ | 60 % | | | | 75 % |
+| Phase | Start | ⅓ | ⅔ | Ende |
+|---|---:|---:|---:|---:|
+| EZ | 80 % | 90 % | 95 % | 100 % |
+| GZ | 100 % | 110 % | 115 % | 90 % |
+| VZ | 105 % | 100 % | 95 % | 90 % |
+| WZ | 95 % | 90 % | 85 % | 80 % |
+| ÜZ | 65 % | 70 % | 75 % | 80 % |
+
+Die Faktoren sind Modellannahmen. Der GZ enthält die Umfangsspitze, VZ und WZ reduzieren den Umfang mit zunehmender Wettkampfnähe. Die HS-Anteile und Zonen folgen eigenen Stützpunkten.
+
+Änderungen der Gruppenreferenz wirken auch auf frühere automatische Vorschläge und neu erzeugte PDFs. Ein manuelles Meterziel fixiert die Meter des Termins gegenüber Referenzänderungen. Gespeicherte Trainingsinhalte bleiben erhalten.
 
 Position = (Wochennummer − 1) / (Phasenlänge − 1). Zwischen zwei Stützpunkten ändern sich die Werte linear. Bei einer einzigen Woche zählt die Mitte, im WZ das Ende und im ÜZ der Beginn. Kurze Phasen können daher einzelne Stufen überspringen.
 
