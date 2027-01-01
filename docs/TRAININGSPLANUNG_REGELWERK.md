@@ -1,6 +1,6 @@
 # Vom Saisonhöhepunkt zur Hauptserie
 
-Trainerhandbuch Rettungssport (Sprint) · Belastungsmodell 2026.12-v11
+Trainerhandbuch Rettungssport (Sprint) · Belastungsmodell 2027.01-v12
 
 [Kurzübersicht der Hauptserien](HAUPTSERIEN.md)
 
@@ -148,7 +148,7 @@ Im Grundlagentraining (GLT) sind die Teilstrecken im EZ auf 25–100 m und im GZ
 
 ### Schnelligkeitsausdauer im Rettungssprint
 
-Im Trainingsziel aktivieren „SA“, „Schnelligkeitsausdauer“ oder „Sprintausdauer“ eine polarisierte Einheit im GZ vor der letzten Woche oder im VZ. Im GLT ist dies die einzige Möglichkeit für BZ 7. Nur punktuell einsetzen und bei Technik- oder Tempoverlust beenden. Wettkampfwochen und lockere Ziele haben Vorrang. Ein dauerhaft eingetragener Schwerpunkt gilt für jeden passenden Termin.
+Bei pyramidalem Sprintprofil ist eine SA-Ergänzung im GZ vor der letzten Woche oder im VZ möglich. Im GLT nur punktuell einsetzen und bei Technik- oder Tempoverlust beenden. Wettkampfwochen haben Vorrang. Ein dauerhaft eingetragener Schwerpunkt gilt für jeden passenden Termin.
 
 | Etappe | Schnelle Meter im GZ oder VZ | 25er |
 |---|---:|---|
@@ -161,6 +161,8 @@ Die Anwendung wählt die Kombination mit der kleinsten Abweichung vom Teilziel. 
 
 **Beispiel** · 3 × (4 × 25 m) · P. 50–70 s · SP. 3–5 min · BZ 7. Ab zwölf 25ern werden Viererblöcke gebildet. Zwischen den Blöcken ersetzt die Serienpause die normale Pause. Nur 300 schnelle Meter werden abgezogen. Aktive Pausen und Übungen kommen aus den freien Metern. 75 Sekunden Abgang entsprechen bei 15 Sekunden Schwimmzeit 60 Sekunden Pause. Die App gibt reine Pausen an.
 
+Die [DSV-Zonentabelle nach Rudolph](https://rtk.schwimmen.sport-iat.de/fileadmin/user_upload/DSV-Schwimmen/Bilddokumente/Belastungszonen_im_Schwimmsport.pdf) nennt für BZ 7 eine Belastungsdauer von 20–120 Sekunden je Teilstrecke und 1–3 Minuten Pause. Schnelle 25er können kürzer ausfallen, und die vorgeschlagenen 50–70 Sekunden Pause liegen teilweise darunter. Bei solchen Serien anhand von Tempoverlauf, Technik und Erholung prüfen, ob der gewünschte Reiz erreicht wird. Bei BZ 8 ist vollständige Erholung entscheidend.
+
 Die Streckenpräferenz, Blockstruktur und Dosierung sind Trainerentscheidungen für das Sprintprofil. Sie orientieren sich an der Vereinspraxis und sind keine validierten Altersnormen.
 
 ## 4 · Von der Woche zur Hauptserie
@@ -169,7 +171,24 @@ Die Streckenpräferenz, Blockstruktur und Dosierung sind Trainerentscheidungen f
 
 Jeder Wassertermin erhält unabhängig von den übrigen Einheiten Vorschläge aus Etappe, Phase, Phasenposition und Charakteristik. Die Bahnanzahl hat keinen Einfluss. Auch intensive Hauptserien können mehrfach in einer Woche vorkommen. Die Verteilung der Belastungs- und Erholungstage prüft der Trainer.
 
-**Trainingsziel je Termin.** Bei „Technik“, „locker“, „Regeneration“ oder „Erholung“ schlägt die App außerhalb der Übergangsphase eine lockere Serie vor (25 % Anteil, 50–100 m, ohne Pause, BZ 1). Bei „Sprint“ oder „Schnelligkeit“ ergänzt in einer pyramidalen Kombination aus zwei Serien ein Sprintblock die aerobe Grundlage. Bei drei Serien ist der Sprint bereits enthalten.
+### Konditionelle Schwerpunkte je Einheit
+
+Die Normalwoche gibt die Auswahl für neue Termine vor. Ein konkreter Termin darf davon abweichen. Mehrfachauswahl ist möglich. Ohne Auswahl gilt das Phasenprofil. Die Marker in den PDFs zeigen die Trainingsabsicht, auch wenn sie in der jeweiligen Woche keine passende Serie ergibt. Die folgenden Präferenzen sind Trainerentscheidungen im Modell.
+
+| Marker | Bedeutung | Wirkung auf Wassertermine |
+|---|---|---|
+| A | Ausdauer | In BZ 2–4 längere Teilstrecken bevorzugen. |
+| KA | Kraftausdauer | In BZ 2–4 kürzere Teilstrecken bevorzugen. Die Trainerin legt Übung und Widerstand fest. |
+| S | Schnelligkeit | Bei zwei pyramidalen Serien den zweiten Platz für BZ 8 nutzen. Bei drei ist der Sprint bereits vorgesehen. |
+| SA | Schnelligkeitsausdauer | Bei passendem Profil ab 45 Minuten BZ 7 als zweite Serie, sofern ihr Teilziel die Mindestmeter erreicht. Eine dritte Serie ist locker, mit S ein Sprint. |
+
+**Fachliche Einordnung.** Die [Übersicht zum Krafttraining im Schwimmen](https://pubmed.ncbi.nlm.nih.gov/35099631/) untersucht Krafttrainingsmethoden. Die [Intervallstudie zu 50 und 100 m](https://pubmed.ncbi.nlm.nih.gov/16293903/) betrachtet Sauerstoffaufnahme und Herzfrequenz. Aus diesen Arbeiten lässt sich weder ein Kraftausdauerreiz allein durch kürzere Teilstrecken noch das konkrete Toleranzfenster ableiten. Die gewählten Schwerpunkte beschreiben die Absicht der Trainerin.
+
+A und KA beeinflussen nur Varianten innerhalb von 10 % des Teilziels. Zusammen heben sie die Längenpräferenz auf. Bei nur einem freien Zusatzplatz hat eine zulässige SA-Serie Vorrang vor S. Etappenrahmen, Wettkampfschutz, Gesamtmeter und die primäre Serie bleiben maßgeblich.
+
+Neue Notizen sind Freitext. Bei älteren Terminen ohne Auswahlfeld bleiben die bisherigen Schlüsselwörter für Technik und Erholung, Sprint sowie SA wirksam, bis die Notiz oder Auswahl im Termin geändert wird.
+
+**Wochen bearbeiten.** „Fehlende Termine ergänzen“ übernimmt künftige freie Zeiten aus der gültigen Vorlage. Verschobene Vorlagentermine und Überschneidungen werden übersprungen. „Auf Normalwoche zurücksetzen“ entfernt nach Bestätigung die konkreten Termine samt Änderungen und gibt die Woche wieder für die Vorschau frei. Begonnene Termine und gespeicherte Pläne sperren das Zurücksetzen.
 
 **Wettkampfwochen.** BZ 6 und 7 entfallen. Ab dem Vortag bis zum Ende der Kalenderwoche ersetzt lockere Arbeit auch BZ 4, 5 und 8. Bei einer vorgesehenen Sprintaktivierung sind höchstens vier Wiederholungen möglich, wenn alle Wettkämpfe der Kalenderwoche mindestens zwei Kalendertage später beginnen. In Wettkampfwochen entfällt jede Zusatzserie. Termine jenseits der betrachteten Woche bitte selbst berücksichtigen.
 

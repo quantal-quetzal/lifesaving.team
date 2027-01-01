@@ -28,6 +28,7 @@ export const roles: Record<Role, string> = {
   focus: "Schwerpunkt",
   medium: "Ergänzung",
   speed: "Sprint",
+  sa: "Schnelligkeitsausdauer",
 };
 export const num = (v: number) =>
   v.toLocaleString("de-DE", { maximumFractionDigits: 2 });

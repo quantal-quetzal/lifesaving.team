@@ -1,3 +1,4 @@
+import { focusLabels } from "../catalog";
 import type { ReactNode } from "react";
 import { activation, sa, sprintProfiles } from "../load/profiles";
 import {
@@ -316,6 +317,13 @@ export function Trace({
       </details>
       <details open>
         <summary>Termin · {rec.label}</summary>
+        {!!rec.slot.focuses?.length && (
+          <p>
+            Gewählt · {rec.slot.focuses.map((k) => focusLabels[k]).join(" · ")}.
+            Maßgeblich bleiben Phase, Etappe, Wettkampfschutz und verfügbare
+            Meter.
+          </p>
+        )}
         <p>
           {decisions[rec.decision]}{" "}
           {!rec.allowExtras && "Wettkampfwoche mit höchstens einer Hauptserie."}
@@ -431,12 +439,12 @@ export function Rulebook({
           gerundet auf 50 m bei 25- und 50-m-Bahnen.
         </p>
         <p>
-          Im ÜZ entfallen feste Serien. Technik und lockere Ziele erhalten BZ 1
-          mit {pct(support.share)} Anteil. In Wettkampfwochen entfällt jede
-          Zusatzserie. BZ 6 und 7 werden durch lockere Arbeit ersetzt. Bei
-          weniger als {activation.daysBefore} Tagen bis zum Wettkampf oder
-          danach gilt das auch für BZ 4, 5 und 8. Sonst bleiben bis zu{" "}
-          {activation.maxReps} Aktivierungssprints.
+          Im ÜZ entfallen feste Serien. Ältere Freitextziele für Technik und
+          Erholung erhalten BZ 1 mit {pct(support.share)} Anteil. In
+          Wettkampfwochen entfällt jede Zusatzserie. BZ 6 und 7 werden durch
+          lockere Arbeit ersetzt. Bei weniger als {activation.daysBefore} Tagen
+          bis zum Wettkampf oder danach gilt das auch für BZ 4, 5 und 8. Sonst
+          bleiben bis zu {activation.maxReps} Aktivierungssprints.
         </p>
       </section>
       <section>
@@ -460,6 +468,12 @@ export function Rulebook({
             cells: [n, i + 1 + " HS", rules.weights[i].map(pct).join(" / ")],
           }))}
         />
+        <p>
+          Ausdauer bevorzugt längere, Kraftausdauer kürzere Teilstrecken in BZ
+          2–4 bei höchstens {pct(rules.focusTolerance)} Abweichung vom Teilziel.
+          Zusammen entfällt die Längenpräferenz. Widerstand und Übung bestimmt
+          die Trainerin.
+        </p>
         <p>
           Bei nur einer Serie zählt der Schwerpunkt. Die Ergänzung im
           pyramidalen Profil folgt dem Zonenpaar der Phase. BZ 5 setzt
@@ -508,10 +522,14 @@ export function Rulebook({
           }))}
         />
         <p>
-          Mit „SA“ im GZ vor der letzten Woche oder im VZ gezielt wählbar. Im
-          GLT nur auf Wunsch und auf der 25-m-Bahn. Bei gleichem Abstand zum
-          Teilziel gewinnt die kürzere Strecke. Ab zwölf 25ern gelten
-          Viererblöcke mit {range(blockRest)} min Blockpause.
+          Ab {rules.minutes[1]} Minuten kann „SA“ bei pyramidalem Profil im GZ
+          vor der letzten Woche oder im VZ die zweite Serie ersetzen, wenn das
+          Teilziel die Mindestmeter erreicht. Die dritte Serie bleibt dann
+          locker, außer bei zusätzlicher Auswahl von Schnelligkeit.
+          Wettkampfwochen haben Vorrang. Im GLT nur auf Wunsch und auf der
+          25-m-Bahn. Bei gleichem Abstand zum Teilziel gewinnt die kürzere
+          Strecke. Ab zwölf 25ern gelten Viererblöcke mit {range(blockRest)} min
+          Blockpause.
         </p>
       </section>
       <section>
@@ -582,6 +600,19 @@ export function Sources() {
           </a>{" "}
           dient zur Einordnung der Sauerstoffaufnahme. Die 200-m-Grenze und die
           Präferenz für 100er in BZ 5 sind Trainerentscheidungen.
+        </p>
+      </section>
+      <section>
+        <h3>Kraftausdauer</h3>
+        <p>
+          Die{" "}
+          <a href="https://pubmed.ncbi.nlm.nih.gov/35099631/">
+            Übersicht zum Krafttraining im Schwimmen
+          </a>{" "}
+          untersucht verschiedene Trainingsmethoden. Die kürzeren Teilstrecken
+          und das Toleranzfenster von {pct(rules.focusTolerance)} sind
+          Modellannahmen. Erst die konkrete Aufgabe, der Widerstand und die
+          Ausführung bestimmen den Kraftreiz.
         </p>
       </section>
       <section>

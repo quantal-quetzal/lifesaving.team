@@ -12,11 +12,12 @@ Die fachlichen Regeln und Rechenbeispiele stehen im [Trainerhandbuch](TRAININGSP
 | Schnelligkeitsausdauer | profiles.ts · sa, rules.ts · saSets, blockRest | Schnelle Meter und Strecken je Etappe, zulässige Wiederholungen und Blockpause in Minuten. reps zählt alle Wiederholungen über alle Blöcke. |
 | Intensiver Schwerpunkt | profiles.ts · speed, anaerobic, activation | Wiederholungen und schnelle Meter je Bahn, Obergrenzen in Metern für BZ 6 und 7, Mindestabstand in Kalendertagen und Aktivierungslimit |
 | Terminplanung | week.ts · distribute | Verfügbare Termine, Trainingsziel, Wettkampfnähe, manuelle Zielmeter |
-| Kombination | rules.ts · combinations | focus ist der Schwerpunkt, easy die lockere, medium die zweite Zone des Phasenpaares und speed ein ergänzender Sprintblock. Jede Kombination enthält genau einmal focus. |
+| Schwerpunkte | catalog.ts · focusLabels, rules.ts · eligibleSA, focusTolerance | Je Termin mehrere Präferenzen. [Wirkung und Kombination](TRAININGSPLANUNG_REGELWERK.md#konditionelle-schwerpunkte-je-einheit) |
+| Kombination | rules.ts · combinations | focus ist der Schwerpunkt, easy die lockere, medium die zweite Zone des Phasenpaares und speed ein ergänzender Sprintblock, sa eine BZ-7-Ergänzung. Jede Kombination enthält genau einmal focus. |
 | Belastungszonen | rules.ts · zones | Arbeitsstrecke, optionale Metergrenze und Wiederholungen je Etappe und BZ. Standard 2–40, bei Sprints 2–8. Die engere Grenze aus Phase und Etappe gilt. |
 | Pausen | rules.ts · pauses, restFor | Je BZ gilt die letzte erreichte Streckenstufe in Metern. null kennzeichnet eine wettkampfspezifische Pause. |
 | Auswahl | rules.ts · rules | Mindestteilziel für BZ 5, Dauergrenzen in Minuten, Gewichte je Serienzahl, Strecken, Zonen, Toleranz und Wiederholungsgrenzen |
-| Arbeitsbogen | macroSheets.ts und macroPdf.ts | Bis zu zehn Wochen pro Seite. Die Zahl der Terminzeilen hängt von den benötigten Hauptserien ab. Die aktuelle Normalwoche wird mit den Ereignissen der jeweiligen Planwoche kombiniert. |
+| Arbeitsbogen | macroSheets.ts und macroPdf.ts | Bis zu zehn Wochen pro Seite. Die Zahl der Terminzeilen hängt von den benötigten Hauptserien ab. Konkrete Termine einschließlich leerer Wochen haben Vorrang. Sonst gilt die Normalwoche. Ereignisse bleiben wirksam. |
 | Ausgabe | series.ts · proposal | Gemeinsame Texte und Summen für Wochenansicht, Editor und Wochen-PDF |
 
 ## Entscheidungsregeln

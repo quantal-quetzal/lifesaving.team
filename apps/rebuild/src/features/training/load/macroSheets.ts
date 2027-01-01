@@ -2,21 +2,27 @@ import { plainDay, weekMonday } from "../planningDates";
 import type { PlanNode } from "../planningModel";
 import { seriesAdvice, orderedSets } from "./series";
 import { intersects, seasonEvents } from "../seasonEvents";
-import { candidates, offsetDate, type Slot } from "../weekModel";
+import { offsetDate, type Slot } from "../weekModel";
 import { profileAt, type Reference } from "./model";
-import { distribute } from "./week";
+import { availableSlots, distribute, type WaterSlot } from "./week";
 
 export const maxWeeks = 10;
 export const sessionHeight = 324;
 const minLineHeight = 11.5;
-export type Template = { slots: Slot[]; referenceVolume?: Reference };
+export type Template = {
+  slots: Slot[];
+  referenceVolume?: Reference;
+  weeks?: Record<string, WaterSlot[]>;
+  events?: ReturnType<typeof seasonEvents>;
+  pools?: Record<string, 25 | 50>;
+};
 export function macroSheets(
   season: PlanNode,
   nodes: PlanNode[],
   macro: PlanNode,
   template: Template,
 ) {
-  const events = seasonEvents(season);
+  const events = template.events ?? seasonEvents(season);
   const first = weekMonday(macro.startDate);
   const count = Math.floor((plainDay(macro.endDate) - plainDay(first)) / 7) + 1;
   const weeks = Array.from({ length: count }, (_, index) => {
@@ -25,8 +31,22 @@ export function macroSheets(
     const active = events.filter((e) =>
       intersects(e, { start: date, end: offsetDate(date, 6) }),
     );
-    const slots = candidates(template.slots, date, { date, time: "" }, active)
-      .map((s) => ({ ...s, id: s.sourceSlot }))
+    const planned = template.weeks?.[date];
+    const slots = availableSlots(
+      {
+        slots: template.slots,
+        sessions: planned ?? [],
+        protectedWeek: planned !== undefined,
+        events: active,
+      },
+      date,
+      { date, time: "" },
+    )
+      .slots.map((s) => ({
+        ...s,
+        poolMeters:
+          s.poolMeters ?? (s.venueId ? template.pools?.[s.venueId] : undefined),
+      }))
       .sort((a, b) => (a.date + a.time).localeCompare(b.date + b.time));
     const sessions = p
       ? distribute(p, slots, active, template.referenceVolume).sessions
@@ -38,7 +58,7 @@ export function macroSheets(
         { ...rec, sets: orderedSets(seriesAdvice(rec).sets) },
       ]),
     );
-    return { date, p, sessions, byTime };
+    return { date, p, sessions, byTime, planned: !!planned };
   });
   const sheets = [];
   // Keep the minimum page count and prefer a phase boundary near the midpoint.

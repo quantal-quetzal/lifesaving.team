@@ -12,6 +12,7 @@ import {
   restFor,
   zones,
   preferredGoals,
+  eligibleSA,
 } from "./rules";
 export { rules, blockRest, restFor, zones } from "./rules";
 type Spec = {
@@ -188,15 +189,30 @@ export function seriesAdvice(r: Recommendation, trace?: Attempt[]) {
       )
     : 1;
   const budget = meters * p.share;
+  const extraSA =
+    slot.focuses?.includes("SA") &&
+    !p.sprint &&
+    !p.cap &&
+    p.pattern === "pyramidal"
+      ? eligibleSA(p, pool)
+      : undefined;
+  const preference =
+    Number(!!slot.focuses?.includes("A")) -
+    Number(!!slot.focuses?.includes("KA"));
   for (let count = max; count >= 1; count--) {
     const selected: Role[] = count === 1 ? ["focus"] : roles.slice(0, count);
     if (
       count === 2 &&
       p.pattern === "pyramidal" &&
-      preferredGoals.sprint.test(slot.objective ?? "")
+      (slot.focuses?.includes("S") ??
+        preferredGoals.sprint.test(slot.objective ?? ""))
     )
       selected[1] = "speed";
     const weights = rules.weights[count - 1];
+    if (count > 1 && extraSA && budget * weights[1] >= extraSA.min) {
+      selected[1] = "sa";
+      if (count === 3 && !slot.focuses?.includes("S")) selected[2] = "easy";
+    }
     const specs = selected.map((role, i): Spec => {
       if (role === "focus") {
         if (count > 1 && p.pattern === "pyramidal")
@@ -207,6 +223,11 @@ export function seriesAdvice(r: Recommendation, trace?: Attempt[]) {
           );
         return focus;
       }
+      if (role === "sa" && extraSA)
+        return {
+          ...prescription(7, "Schnelligkeitsausdauer", extraSA.distance),
+          cap: extraSA.max,
+        };
       if (role === "medium") {
         const requested = p.pyramid[1];
         const zone =
@@ -239,6 +260,16 @@ export function seriesAdvice(r: Recommendation, trace?: Attempt[]) {
       limits.push(Math.min(limit, spec.cap ?? Infinity));
       if (saStage) return saChoices(spec, saStage, goal, pool, limit);
       const candidates = choices(spec, goal, pool, limit);
+      if (preference && spec.zone >= 2 && spec.zone <= 4 && candidates.length) {
+        // Keep the baseline ordering for equal lengths and out-of-band options.
+        const near = (s: SetProposal) =>
+          Math.abs(s.total! - goal) <= goal * rules.focusTolerance;
+        candidates.sort(
+          (a, b) =>
+            Number(near(b)) - Number(near(a)) ||
+            (near(a) ? preference * (b.length! - a.length!) : 0),
+        );
+      }
       // Don't cut a prescribed sprint block just to fit a second set.
       return count > 1 && selected[i] === "focus" && spec.sprint
         ? candidates.filter((c) => c.reps === spec.sprint?.reps)

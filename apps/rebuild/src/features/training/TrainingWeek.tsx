@@ -1,3 +1,4 @@
+import { focusLabels } from "./catalog";
 import { Proposal } from "./load/Proposal";
 import { loadEnabled } from "./load/LoadCurve";
 import { WeekLoad } from "./load/WeekLoad";
@@ -39,6 +40,7 @@ import {
   weekdays,
   offsetDate,
   berlinNow,
+  missingSessions,
   scheduleError,
   type Session,
   cleanSlot,
@@ -63,6 +65,11 @@ const defaults: Timing = {
 };
 type Action =
   | { kind: "edit" | "copy"; row?: Row }
+  | {
+      kind: "reset" | "fill";
+      expected: { id: Session["_id"]; revision: number }[];
+      monday: string;
+    }
   | { kind: "delete"; row: Row }
   | { kind: "apply"; update?: boolean };
 export function TrainingWeek({
@@ -96,6 +103,7 @@ export function TrainingWeek({
   const saveTemplate = useMutation(api.schedule.saveTemplate);
 
   const saveSession = useMutation(api.schedule.saveSession);
+  const revise = useMutation(api.schedule.reviseWeek);
   const remove = useMutation(api.schedule.deleteSession);
 
   const [plan, setPlan] = useState<Session | null>(null);
@@ -107,7 +115,7 @@ export function TrainingWeek({
   const current = weekMonday(now.date);
   if (!data || !context) return <p role="status">Woche wird geladen …</p>;
   const profile = nodes && profileAt(nodes, monday);
-  const available = availableSlots(data, monday, now);
+  const available = availableSlots(data, monday, { date: monday, time: "" });
   const week = profile
     ? distribute(
         profile,
@@ -167,7 +175,15 @@ export function TrainingWeek({
     if (!dialog || busy) return;
     setBusy(true);
     try {
-      if (item) {
+      if (dialog.kind === "reset" || dialog.kind === "fill") {
+        await revise({
+          groupId,
+          monday: dialog.monday,
+          mode: dialog.kind,
+          expected: dialog.expected,
+          revision: dialog.revision,
+        });
+      } else if (item) {
         if (isSession(item))
           await remove({ groupId, id: item._id, revision: item.revision });
         else await saveSlots(dialog.slots.filter((s) => s.id !== item.id));
@@ -180,7 +196,34 @@ export function TrainingWeek({
     }
   }
   const total = rows.reduce((sum, row) => sum + row.minutes, 0);
-  const confirmTitle = template ? "Zeitfenster löschen?" : "Training löschen?";
+  const missing = missingSessions(
+    data.slots,
+    monday,
+    now,
+    data.events,
+    data.sessions,
+  );
+  const locked = data.sessions.some(
+    (s) =>
+      s.plan.trim() ||
+      s.date < now.date ||
+      (s.date === now.date && s.time <= now.time),
+  );
+  const reviseAction = (kind: "reset" | "fill") =>
+    open({
+      kind,
+      monday,
+      expected: data.sessions.map((s) => ({ id: s._id, revision: s.revision })),
+    });
+  const reset = dialog?.kind === "reset",
+    fill = dialog?.kind === "fill";
+  const confirmTitle = reset
+    ? "Auf Normalwoche zurücksetzen?"
+    : fill
+      ? "Fehlende Termine ergänzen?"
+      : template
+        ? "Zeitfenster löschen?"
+        : "Training löschen?";
   const applyButton = (
     <Button size="sm" onClick={() => open({ kind: "apply" })}>
       {template ? "Termine anlegen" : "Normalwoche übernehmen"}
@@ -404,6 +447,18 @@ export function TrainingWeek({
                           .filter(Boolean)
                           .join(" · ")}
                       </p>
+                      {!!row.focuses?.length && (
+                        <div className="my-1 flex flex-wrap gap-1">
+                          {row.focuses.map((k) => (
+                            <span
+                              key={k}
+                              className="rounded-full bg-ink/10 px-2 py-0.5 text-xs"
+                            >
+                              {focusLabels[k]}
+                            </span>
+                          ))}
+                        </div>
+                      )}
                       {rec && <Proposal rec={rec} />}
                       {!rec &&
                         loadEnabled &&
@@ -484,6 +539,35 @@ export function TrainingWeek({
           </ul>
         </ContentPanel>
       </PageSection>
+      {!template &&
+        monday >= current &&
+        (data.protectedWeek || rows.length > 0) && (
+          <div className="flex flex-wrap items-center justify-end gap-2">
+            {locked ? (
+              <span className="text-xs text-ink-soft">
+                Kein Zurücksetzen bei begonnenen Terminen oder gespeicherten
+                Trainingsplänen.
+              </span>
+            ) : (
+              <Button
+                variant="ghost"
+                size="sm"
+                onClick={() => reviseAction("reset")}
+              >
+                Auf Normalwoche zurücksetzen
+              </Button>
+            )}
+            {!!missing.length && (
+              <Button
+                size="sm"
+                variant="outline"
+                onClick={() => reviseAction("fill")}
+              >
+                Fehlende Termine ergänzen ({missing.length})
+              </Button>
+            )}
+          </div>
+        )}
       {template && rows.length > 0 && (
         <div className="flex flex-wrap items-center justify-between gap-2">
           <Button
@@ -522,6 +606,7 @@ export function TrainingWeek({
             lanes: item?.lanes,
             poolMeters: item?.poolMeters,
             objective: item?.objective,
+            focuses: item?.focuses,
             goalMeters:
               item && isSession(item) && dialog.kind === "edit"
                 ? item.goalMeters
@@ -590,9 +675,13 @@ export function TrainingWeek({
               <AlertDialogHeader>
                 <AlertDialogTitle>{confirmTitle}</AlertDialogTitle>
                 <AlertDialogDescription>
-                  {template
-                    ? "Bestehende Trainingstermine bleiben erhalten."
-                    : "Der Termin und sein Trainingsplan werden gelöscht."}
+                  {reset
+                    ? "Alle konkreten Termine dieser Woche samt individuellen Änderungen werden gelöscht. Die Vorschau folgt wieder der Normalwoche einschließlich Sonderwochen und Sperren."
+                    : fill
+                      ? "Nur freie, künftige Termine werden angelegt. Bestehende Termine und Pläne bleiben erhalten. Auch zuvor entfernte Termine können wieder erscheinen."
+                      : template
+                        ? "Bestehende Trainingstermine bleiben erhalten."
+                        : "Der Termin und sein Trainingsplan werden gelöscht."}
                 </AlertDialogDescription>
               </AlertDialogHeader>
               {error && <p role="alert">{error}</p>}
@@ -600,13 +689,13 @@ export function TrainingWeek({
                 <AlertDialogCancel disabled={busy}>Abbrechen</AlertDialogCancel>
                 <AlertDialogAction
                   disabled={busy}
-                  variant="destructive"
+                  variant={fill ? "default" : "destructive"}
                   onClick={(e) => {
                     e.preventDefault();
                     void confirm();
                   }}
                 >
-                  Löschen
+                  {reset ? "Zurücksetzen" : fill ? "Ergänzen" : "Löschen"}
                 </AlertDialogAction>
               </AlertDialogFooter>
             </AlertDialogContent>

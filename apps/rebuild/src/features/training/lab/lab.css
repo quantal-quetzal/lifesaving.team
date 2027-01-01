@@ -279,7 +279,7 @@
 }
 .lab-cards .lab-fields {
   margin: 12px 0;
-  grid-template-columns: 0.75fr 1.3fr;
+  grid-template-columns: 1fr;
 }
 .lab-cards details {
   margin-bottom: 12px;

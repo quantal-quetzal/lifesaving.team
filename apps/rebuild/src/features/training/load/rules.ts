@@ -1,6 +1,6 @@
-import type { Range } from "./model";
+import type { Range, Profile } from "./model";
 import { sa, type Pattern } from "./profiles";
-export type Role = "focus" | "easy" | "medium" | "speed";
+export type Role = "focus" | "easy" | "medium" | "speed" | "sa";
 export const preferredGoals = {
   easy: /regeneration|locker|erholung|technik/i,
   sa: /\bSA\b|schnelligkeitsausdauer|sprintausdauer/i,
@@ -26,6 +26,7 @@ export const rules = {
   minimumZoneFiveMeters: 200,
   zoneFivePreference: { length: 100, tolerance: 0.1 },
   tolerance: 0.25,
+  focusTolerance: 0.1,
   speed: { fast: 12.5, reps: 8 },
 };
 export type Stage = keyof typeof sa;
@@ -124,3 +125,11 @@ export const saSets = [
   { length: 75, reps: [3, 4, 5, 6] },
 ];
 export const blockRest: Range = [3, 5];
+
+export function eligibleSA(p: Profile, pool: number) {
+  if (!p.trainingStage || p.distanceProfile !== "SPRINT") return;
+  if (p.type !== "PREPARATION" && !(p.type === "BASE" && p.index < p.count - 1))
+    return;
+  const frame = sa[p.trainingStage];
+  return frame.distance[1] >= pool ? frame : undefined;
+}

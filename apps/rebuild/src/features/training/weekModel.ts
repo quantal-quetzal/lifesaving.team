@@ -38,6 +38,7 @@ export function validTiming(t: Timing) {
     Number.isInteger(t.minutes) &&
     t.minutes > 0 &&
     minute(t) + t.minutes <= 1440 &&
+    (!t.focuses || new Set(t.focuses).size === t.focuses.length) &&
     (t.objective?.length ?? 0) <= 120 &&
     t.location.length <= 120
   );
@@ -85,6 +86,8 @@ export function scheduleError(error: unknown) {
   if (code.includes("INVALID_TRAINER"))
     return "Bitte eine aktive Trainingsleitung wählen.";
   if (code.includes("INVALID_VENUE")) return "Trainingsstätte prüfen.";
+  if (code.includes("PROTECTED_PLAN"))
+    return "Begonnene Termine und gespeicherte Pläne verhindern das Zurücksetzen.";
   if (code.includes("OVERLAP")) return "Zu dieser Zeit ist bereits Training.";
   if (code.includes("CONFLICT"))
     return "Die Planung hat sich geändert. Bitte erneut öffnen.";
@@ -94,7 +97,8 @@ export function scheduleError(error: unknown) {
 }
 
 export const transferable = {
-  objective: "Schwerpunkt",
+  objective: "Notiz",
+  focuses: "Konditionelle Schwerpunkte",
   location: "Ort",
   poolMeters: "Bahnlänge",
   venueId: "Trainingsstätte",
@@ -166,6 +170,7 @@ export function scheduleFields(t: Timing) {
     venueId,
     trainerId,
     objective,
+    focuses,
     lanes,
     poolMeters,
   } = t;
@@ -177,9 +182,27 @@ export function scheduleFields(t: Timing) {
     venueId,
     trainerId,
     objective,
+    focuses,
     ...(activity === "Wasser" ? { lanes, poolMeters } : {}),
   };
 }
 export function cleanSlot(s: Slot) {
   return { ...scheduleFields(s), id: s.id, weekday: s.weekday };
+}
+
+export function missingSessions(
+  slots: Slot[],
+  monday: string,
+  now: ReturnType<typeof berlinNow>,
+  events: SeasonEvent[],
+  sessions: Session[],
+) {
+  return candidates(slots, monday, now, events).filter(
+    (row) =>
+      !sessions.some(
+        (s) =>
+          s.sourceSlot === row.sourceSlot ||
+          (s.date === row.date && overlaps(s, row)),
+      ),
+  );
 }

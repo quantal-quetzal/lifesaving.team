@@ -1,5 +1,9 @@
 import { v } from "convex/values";
-import { keys, venueTypes } from "../../src/features/training/catalog";
+import {
+  keys,
+  venueTypes,
+  focusLabels,
+} from "../../src/features/training/catalog";
 function ids<T extends Record<string, string>>(catalog: T) {
   return v.union(...keys(catalog).map((id) => v.literal(id)));
 }
@@ -48,6 +52,7 @@ export const timing = {
   lanes,
   venueId: v.optional(v.id("trainingVenues")),
   objective: v.optional(v.string()),
+  focuses: v.optional(v.array(ids(focusLabels))),
 };
 export const slot = v.object({
   ...timing,

@@ -1,3 +1,5 @@
+import { preferredGoals } from "./load/rules";
+import { FocusPicker } from "./FocusPicker";
 import { loadEnabled } from "./load/LoadCurve";
 import type { Trainer } from "../organizations/trainers";
 import { PickOne, Lanes } from "./ResourceFields";
@@ -46,6 +48,10 @@ export function SessionDialog({
 }) {
   const [days, selectDays] = useState<number[]>([]);
   const [draft, set] = useState(initial);
+  const keepLegacy =
+    draft.focuses === undefined &&
+    !!initial.objective &&
+    initial.objective === draft.objective;
 
   const multiple = !!templateSlots && !editing;
   const chosen = multiple ? days : template ? [Number(draft.day)] : [];
@@ -82,6 +88,7 @@ export function SessionDialog({
               await save(
                 {
                   ...scheduleFields(draft),
+                  focuses: keepLegacy ? undefined : (draft.focuses ?? []),
                   day: draft.day,
                   goalMeters:
                     !template && loadEnabled && draft.activity === "Wasser"
@@ -203,8 +210,20 @@ export function SessionDialog({
                 change={(trainerId) => set({ ...draft, trainerId })}
               />
             </div>
+            {loadEnabled && (
+              <FocusPicker
+                legacy={
+                  keepLegacy &&
+                  Object.values(preferredGoals).some((rule) =>
+                    rule.test(initial.objective ?? ""),
+                  )
+                }
+                value={draft.focuses}
+                change={(focuses) => set({ ...draft, focuses })}
+              />
+            )}
             <label>
-              Schwerpunkt
+              Notiz zur Einheit
               <Input
                 placeholder="Optional"
                 maxLength={120}

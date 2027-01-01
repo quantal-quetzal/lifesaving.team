@@ -33,6 +33,7 @@ import {
   candidates,
   templateDifferences,
   cleanSlot,
+  missingSessions,
   transferFields,
 } from "../src/features/training/weekModel";
 
@@ -382,6 +383,7 @@ export const saveSession = mutation({
         venueId: fields.venueId,
         lanes: fields.lanes,
         objective: fields.objective,
+        focuses: fields.focuses,
         revision: row.revision + 1,
       });
       return row._id;
@@ -494,6 +496,13 @@ export const applyChanges = mutation({
           return [field, change.value];
         }),
       );
+      // Never reinterpret a newly transferred note as a legacy training goal.
+      if (
+        input.fields.includes("objective") &&
+        row.focuses === undefined &&
+        !patch.focuses
+      )
+        patch.focuses = [];
       if (input.fields.includes("venueId")) patch.location = "";
       if (input.fields.includes("location")) patch.venueId = undefined;
       await verifyResources(
@@ -815,5 +824,131 @@ export const deleteTrainer = mutation({
       }
     }
     await ctx.db.delete("trainers", id);
+  },
+});
+
+export const printSchedule = query({
+  args: { groupId, monday: v.string(), end: v.string() },
+  handler: async (ctx, { groupId, monday, end }) => {
+    const group = await authorize(ctx, groupId);
+    validateMonday(monday);
+    validateMonday(end);
+    if (end <= monday || plainDay(end) - plainDay(monday) > 7 * 110)
+      fail("INVALID_DATE");
+    const [markers, rows, calendar, venues] = await Promise.all([
+      ctx.db
+        .query("scheduledWeeks")
+        .withIndex("by_group_week", (q) =>
+          q.eq("groupId", groupId).gte("monday", monday).lt("monday", end),
+        )
+        .collect(),
+      ctx.db
+        .query("trainingSessions")
+        .withIndex("by_group_date", (q) =>
+          q.eq("groupId", groupId).gte("date", monday).lt("date", end),
+        )
+        .collect(),
+      calendarFor(ctx, group),
+      ctx.db
+        .query("trainingVenues")
+        .withIndex("by_org", (q) =>
+          q.eq("organizationId", group.organizationId),
+        )
+        .collect(),
+    ]);
+    const weeks: Record<string, ReturnType<typeof printable>[]> = {};
+    function printable(s: Doc<"trainingSessions">) {
+      return {
+        id: s._id,
+        date: s.date,
+        minutes: s.minutes,
+        time: s.time,
+        activity: s.activity,
+        location: s.location,
+        venueId: s.venueId,
+        goalMeters: s.goalMeters,
+        objective: s.objective,
+        focuses: s.focuses,
+        poolMeters: s.poolMeters,
+      };
+    }
+    for (const m of markers) weeks[m.monday] = [];
+    for (const s of rows) (weeks[weekMonday(s.date)] ??= []).push(printable(s));
+    return {
+      weeks,
+      slots: calendar.slots,
+      events: calendar.events,
+      referenceVolume: group.referenceVolume,
+      pools: Object.fromEntries(venues.map((v) => [v._id, v.poolMeters ?? 25])),
+    };
+  },
+});
+
+export const reviseWeek = mutation({
+  args: {
+    groupId,
+    monday: v.string(),
+    revision: v.number(),
+    mode: v.union(v.literal("reset"), v.literal("fill")),
+    expected: v.array(v.object({ id: identity.id, revision: v.number() })),
+  },
+  handler: async (ctx, { groupId, monday, revision, mode, expected }) => {
+    const group = await authorize(ctx, groupId);
+    validateMonday(monday);
+    const now = berlinNow(Date.now());
+    if (monday < weekMonday(now.date)) fail("INVALID_DATE");
+    const rows = await ctx.db
+      .query("trainingSessions")
+      .withIndex("by_group_date", (q) =>
+        q
+          .eq("groupId", groupId)
+          .gte("date", monday)
+          .lt("date", offsetDate(monday, 7)),
+      )
+      .collect();
+    const marker = await marked(ctx, groupId, monday);
+    if (
+      (group.weekRevision ?? 0) !== revision ||
+      (!marker && !rows.length) ||
+      rows.length !== expected.length ||
+      rows.some(
+        (s, i) =>
+          s._id !== expected[i].id || s.revision !== expected[i].revision,
+      )
+    )
+      fail("CONFLICT");
+    if (mode === "reset") {
+      if (
+        rows.some(
+          (s) =>
+            s.plan.trim() ||
+            s.date < now.date ||
+            (s.date === now.date && s.time <= now.time),
+        )
+      )
+        fail("PROTECTED_PLAN");
+      for (const s of rows) await ctx.db.delete("trainingSessions", s._id);
+      if (marker) await ctx.db.delete("scheduledWeeks", marker._id);
+      return 0;
+    }
+    const calendar = await calendarFor(ctx, group);
+    const additions = missingSessions(
+      calendar.slots,
+      monday,
+      now,
+      calendar.events,
+      rows,
+    );
+    for (const s of additions) {
+      await verifyResources(ctx, group, s, s.trainerId);
+      await ctx.db.insert("trainingSessions", {
+        ...s,
+        groupId,
+        revision: 1,
+        plan: "",
+      });
+    }
+    if (additions.length) await mark(ctx, groupId, monday);
+    return additions.length;
   },
 });

@@ -62,7 +62,7 @@ const slots = [45, 60, 90].map(
       time: "18:00",
       id: String(i),
       poolMeters: 25,
-      objective: i === 1 ? "Schnelligkeit" : undefined,
+      focuses: i === 1 ? ["S"] : i === 2 ? ["A", "KA"] : [],
     }) as Slot,
 );
 const template = {
@@ -175,4 +175,22 @@ test("five weeks with seven long sessions fit on one page", async () => {
   if (process.env.MACRO_SHORT_PDF)
     writeFileSync(process.env.MACRO_SHORT_PDF, await doc.save());
   assert.equal(doc.getPageCount(), 1);
+});
+
+test("individual weeks including an empty week take precedence over normal sessions in the printout", () => {
+  const date0 = date(0);
+  const [sheet] = macroSheets(season, nodes, macro, {
+    ...template,
+    weeks: {
+      [date0]: [
+        { ...slots[1], date: date0, goalMeters: 1400, focuses: ["A", "KA"] },
+      ],
+      [date(1)]: [],
+    },
+  });
+  assert.equal(sheet.weeks[0].sessions.length, 1);
+  assert.equal(sheet.weeks[0].sessions[0].meters, 1400);
+  assert.deepEqual(sheet.weeks[0].sessions[0].slot.focuses, ["A", "KA"]);
+  assert.equal(sheet.weeks[1].sessions.length, 0);
+  assert.equal(sheet.weeks[2].sessions.length, 3);
 });

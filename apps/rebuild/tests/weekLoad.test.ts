@@ -98,3 +98,87 @@ test("normal week is only a fallback, even when last planned session was deleted
   });
   assert.equal((await read()).slots.length, 0);
 });
+
+test("concrete weeks override print defaults, fill preserves work and reset restores the live template", async () => {
+  const { coach, groupId } = await trainingFixture();
+  const monday = "2099-01-05";
+  const key = { groupId, monday };
+  const read = () => coach.query(api.schedule.week, key);
+  const print = () =>
+    coach.query(api.schedule.printSchedule, { ...key, end: "2099-01-12" });
+  const { time, minutes, location, activity } = w;
+  const timing = { time, minutes, location, activity };
+  await coach.mutation(api.schedule.saveTemplate, {
+    groupId,
+    revision: (await read()).revision,
+    slots: [
+      { ...timing, id: "m", weekday: 1, focuses: ["A", "S"] },
+      { ...timing, id: "w", weekday: 3 },
+    ],
+  });
+  const revise = async (mode: "fill" | "reset") => {
+    const { sessions, revision } = await read();
+    return coach.mutation(api.schedule.reviseWeek, {
+      ...key,
+      mode,
+      revision,
+      expected: sessions.map((s) => ({ id: s._id, revision: s.revision })),
+    });
+  };
+  assert.equal((await print()).weeks[monday], undefined);
+  const id = await coach.mutation(api.schedule.saveSession, {
+    groupId,
+    date: w.date,
+    ...timing,
+    minutes: 75,
+    goalMeters: 1800,
+    focuses: ["KA"],
+  });
+  const planned = (await print()).weeks[monday];
+  assert.equal(planned.length, 1);
+  assert.equal(planned[0].goalMeters, 1800);
+  assert.deepEqual(planned[0].focuses, ["KA"]);
+  await coach.mutation(api.schedule.savePlan, {
+    groupId,
+    id,
+    revision: 1,
+    plan: "8 × 50",
+  });
+  await assert.rejects(revise("reset"), /PROTECTED_PLAN/);
+  assert.equal(await revise("fill"), 1);
+  assert.equal(await revise("fill"), 0);
+  const [first, second] = (await read()).sessions;
+  assert.deepEqual(first.focuses, ["A", "S"]);
+  assert.equal(second.plan, "8 × 50");
+  assert.equal("plan" in (await print()).weeks[monday][1], false);
+  await coach.mutation(api.schedule.deleteSession, {
+    groupId,
+    id,
+    revision: second.revision,
+  });
+  await assert.rejects(
+    coach.mutation(api.schedule.reviseWeek, {
+      ...key,
+      revision: (await read()).revision,
+      expected: [],
+      mode: "reset",
+    }),
+    /CONFLICT/,
+  );
+  await revise("reset");
+  assert.equal((await read()).protectedWeek, false);
+  assert.equal((await print()).weeks[monday], undefined);
+  const temp = await coach.mutation(api.schedule.saveSession, {
+    groupId,
+    date: monday,
+    ...timing,
+  });
+  await coach.mutation(api.schedule.deleteSession, {
+    groupId,
+    id: temp,
+    revision: 1,
+  });
+  assert.deepEqual((await print()).weeks[monday], []);
+  await revise("reset");
+  assert.equal((await print()).weeks[monday], undefined);
+});

@@ -1,3 +1,4 @@
+import { offsetDate } from "./weekModel";
 import { useState } from "react";
 import { useQuery } from "convex/react";
 import { toast } from "sonner";
@@ -38,9 +39,13 @@ export function SeasonExport({
   );
   const [busy, setBusy] = useState(false);
   const data = useQuery(
-    api.schedule.week,
+    api.schedule.printSchedule,
     ids.length
-      ? { groupId: season.groupId, monday: weekMonday(season.startDate) }
+      ? {
+          groupId: season.groupId,
+          monday: weekMonday(season.startDate),
+          end: offsetDate(weekMonday(season.endDate), 7),
+        }
       : "skip",
   );
   const sheets = data
@@ -118,9 +123,8 @@ export function SeasonExport({
                 </Button>
               </div>
               <p className="mb-2 text-xs text-ink-soft">
-                Belastungsverlauf und Hauptserien der Normalwoche mit
-                Sonderwochen und Sperren. Individuelle Änderungen einzelner
-                Termine bleiben außen vor.
+                Geplante Wochen enthalten nur konkrete Termine. Offene Wochen
+                folgen der Normalwoche mit Sonderwochen und Sperren.
               </p>
               <div className="divide-y divide-ink/10 rounded-lg border border-ink/15">
                 {macros.map((m, i) => (
@@ -152,12 +156,15 @@ export function SeasonExport({
             </div>
           )}
         </fieldset>
-        {data && !data.slots.some((s) => s.activity === "Wasser") && (
-          <p className="text-sm">
-            Die Normalwoche enthält keine Wassertermine. Der Belastungsverlauf
-            bleibt sichtbar.
-          </p>
-        )}
+        {data &&
+          !sheets.some((sheet) =>
+            sheet.weeks.some((w) => w.sessions.length),
+          ) && (
+            <p className="text-sm">
+              Die Auswahl enthält keine Wassertermine. Der Belastungsverlauf
+              bleibt sichtbar.
+            </p>
+          )}
         {data && !data.referenceVolume && (
           <p className="text-sm">
             Ohne Referenzumfang erscheinen Streckenbereiche statt
@@ -172,7 +179,7 @@ export function SeasonExport({
             {busy
               ? "PDF wird erstellt …"
               : loading
-                ? "Lade Normalwoche …"
+                ? "Lade Wochenplanung …"
                 : "PDF erstellen" +
                   (pages
                     ? " · " + pages + (pages === 1 ? " Seite" : " Seiten")

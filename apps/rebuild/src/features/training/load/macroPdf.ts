@@ -154,7 +154,7 @@ export async function appendMacroSheets(
     text(
       [
         season.trainingStage,
-        "Normalwoche",
+        weeks.some((w) => w.planned) ? "* geplante Woche" : "Normalwoche",
         reference
           ? meters(reference.distanceMeters) +
             " / " +
@@ -214,11 +214,14 @@ export async function appendMacroSheets(
           muted,
         );
     }
-    weeks.forEach(({ date, p, sessions, byTime }, i) => {
+    weeks.forEach(({ date, p, sessions, byTime, planned }, i) => {
       const x = grid + col * i;
       rule(x, 74, x, end);
       cell(
-        isoWeekLabel(date).slice(0, 5) + " · " + short(date),
+        isoWeekLabel(date).slice(0, 5) +
+          " · " +
+          short(date) +
+          (planned ? " *" : ""),
         i,
         87,
         9,
@@ -284,15 +287,34 @@ export async function appendMacroSheets(
         const y = tops[j];
         const s = rec.slot;
 
-        cell(
-          s.minutes +
-            " min · " +
-            (rec.meters === undefined ? "–" : meters(rec.meters)),
-          i,
-          y + (multi ? 9 : 12),
-          8.4,
-          true,
-        );
+        if (s.focuses?.length) {
+          const tag = s.focuses.join("·");
+          const tagWidth = bold.widthOfTextAtSize(tag, 7) + 4;
+          const baseline = y + (multi ? 9 : 12);
+          box(x + col - tagWidth - 2, baseline - 7, tagWidth, 9, green);
+          text(tag, x + col - 4, baseline, 7, true, rgb(1, 1, 1), "right");
+          text(
+            s.minutes +
+              "' " +
+              (rec.meters === undefined ? "–" : String(rec.meters)),
+            x + 2,
+            baseline,
+            8,
+            true,
+            ink,
+            "left",
+            col - tagWidth - 6,
+          );
+        } else
+          cell(
+            s.minutes +
+              " min · " +
+              (rec.meters === undefined ? "–" : meters(rec.meters)),
+            i,
+            y + (multi ? 9 : 12),
+            8.4,
+            true,
+          );
         const sets = rec.sets;
         if (!sets.length)
           cell(
@@ -429,7 +451,7 @@ export async function appendMacroSheets(
       8,
     );
     text(
-      "Vorschau mit Sonderwochen und Sperren    ·    Punkte = Wettkämpfe    ·    Linien = Zeiträume" +
+      "A Ausdauer · S Schnelligkeit · SA Schnelligkeitsausdauer · KA Kraftausdauer    |    Punkte = Wettkämpfe · Linien = Zeiträume" +
         (season.holidayState
           ? "    ·    Ferien " +
             season.holidayState +

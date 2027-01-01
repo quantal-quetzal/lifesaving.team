@@ -1,3 +1,4 @@
+import { focusLabels } from "../catalog";
 import { PDFDocument, PageSizes, StandardFonts, rgb } from "pdf-lib";
 import { meters } from "./model";
 import { proposal } from "./series";
@@ -84,8 +85,13 @@ export async function weekPdf(
   for (const rec of sessions) {
     const { slot } = rec;
     const { target, rows, balance, notes } = proposal(rec);
+    const tags = slot.focuses ?? [];
     const needed =
-      52 + rows.length * 41 + (balance ? 16 : 0) + notes.length * 15;
+      (tags.length ? 19 : 0) +
+      52 +
+      rows.length * 41 +
+      (balance ? 16 : 0) +
+      notes.length * 15;
     if (y - needed < 46) page = pageHeader();
     page.drawRectangle({
       x: 36,
@@ -113,6 +119,29 @@ export async function weekPdf(
         color: accent,
       });
     right(target, y - 17);
+    if (tags.length) {
+      let x = 44;
+      for (const tag of tags) {
+        const label = focusLabels[tag];
+        const w = bold.widthOfTextAtSize(label, 9) + 12;
+        page.drawRectangle({
+          x,
+          y: y - 43,
+          width: w,
+          height: 14,
+          color: accent,
+        });
+        page.drawText(label, {
+          x: x + 6,
+          y: y - 39,
+          font: bold,
+          size: 9,
+          color: rgb(1, 1, 1),
+        });
+        x += w + 5;
+      }
+      y -= 19;
+    }
     y -= 43;
     for (const row of rows) {
       page.drawText(row.title, { x: 44, y, size: 11, font: bold, color: ink });

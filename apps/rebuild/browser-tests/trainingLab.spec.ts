@@ -16,12 +16,14 @@ for (const width of [1440, 375]) {
     const friday = page.getByRole("article", { name: "Freitag" });
     await expect(friday).toContainText("2.150 m");
     await page.getByLabel("Ausbildungsetappe").selectOption("AST");
-    await friday.getByLabel("Schwerpunkt").selectOption("SA");
+    await friday
+      .getByRole("button", { name: "Schnelligkeitsausdauer" })
+      .click();
     await friday.getByText("Meterziel anpassen").click();
     await friday.getByLabel("Manuelles Ziel").fill("2500");
-    await expect(friday).toContainText("3 × (4 × 25 m)");
+    await expect(friday).toContainText("5 × 75 m");
     await friday.getByRole("button", { name: "Rechenweg" }).click();
-    await expect(page.locator("#calculation")).toContainText("300 m");
+    await expect(page.locator("#calculation")).toContainText("375 m");
     await page.getByLabel(/^Wettkampf/).selectOption("5");
     await expect(friday).not.toContainText("BZ 7");
     await page.getByLabel("Mesozyklus").selectOption("TRANSITION");

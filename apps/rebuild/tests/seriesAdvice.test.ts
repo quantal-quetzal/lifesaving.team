@@ -427,3 +427,48 @@ test("SA stays local and respects GLT, phase, pool, race and distance profile", 
     [4, 7],
   );
 });
+
+test("structured priorities keep the phase stimulus and respect protected weeks", () => {
+  const phase = profile("BASE", 3, 6, { ...config, trainingStage: "AST" });
+  const sets = (
+    focuses: WaterSlot["focuses"],
+    minutes = 60,
+    race = false,
+    p = phase,
+  ) => {
+    const r = distribute(
+      p,
+      [{ ...water, minutes, focuses, objective: "Technik", goalMeters: 2500 }],
+      race ? [{ kind: "A", date: water.date, title: "" }] : [],
+      ref,
+    ).sessions[0];
+    assert.equal(r.meters, 2500);
+    return seriesAdvice(r).sets;
+  };
+  assert.deepEqual(
+    sets([]).map((s) => s.zone),
+    [3, 5],
+  );
+  assert.deepEqual(
+    sets(["S"]).map((s) => s.zone),
+    [3, 8],
+  );
+  assert.deepEqual(
+    sets(["SA"]).map((s) => s.zone),
+    [3, 7],
+  );
+  assert.deepEqual(sets(["S", "SA"], 90), sets(["SA", "S"], 90));
+  assert.deepEqual(sets(["SA"], 44), sets([], 44));
+  assert.deepEqual(sets(["SA"], 60, true), sets([], 60, true));
+  assert.ok(sets(["A"])[0].length! > sets(["KA"])[0].length!);
+  assert.deepEqual(sets(["A", "KA"]), sets([]));
+  for (const type of [
+    "INTRODUCTION",
+    "TRANSITION",
+    "COMPETITION",
+    "BASE",
+  ] as const) {
+    const last = profile(type, 3, 4, config);
+    assert.deepEqual(sets(["SA"], 60, false, last), sets([], 60, false, last));
+  }
+});

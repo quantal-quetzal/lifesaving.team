@@ -1,3 +1,4 @@
+import { focusLabels } from "./catalog";
 import { Advice } from "./load/Advice";
 import type { Recommendation } from "./load/week";
 import { Heading2, Bold, List } from "lucide-react";
@@ -159,6 +160,11 @@ export default function WorkoutDialog({
           <DialogDescription>
             {session.time} Uhr · {session.minutes} Min.{" "}
             {session.location && " · " + session.location}
+            {!!session.focuses?.length && (
+              <strong className="block text-ink">
+                {session.focuses.map((k) => focusLabels[k]).join(" · ")}
+              </strong>
+            )}
             {session.objective && (
               <strong className="block text-ink [overflow-wrap:anywhere]">
                 {session.objective}

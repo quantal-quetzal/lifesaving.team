@@ -1,4 +1,4 @@
-import { support, preferredGoals } from "./rules";
+import { support, preferredGoals, eligibleSA } from "./rules";
 import {
   candidates,
   type Timing,
@@ -7,7 +7,7 @@ import {
   type berlinNow,
 } from "../weekModel";
 import { dayEffects, type SeasonEvent } from "../seasonEvents";
-import { activation, sa } from "./profiles";
+import { activation } from "./profiles";
 import { plainDay } from "../planningDates";
 import { notice, target, type Profile, type Reference } from "./model";
 
@@ -18,7 +18,7 @@ export type WaterSlot = Timing & {
 };
 type Week = {
   slots: Slot[];
-  sessions: Session[];
+  sessions: (Session | WaterSlot)[];
   protectedWeek: boolean;
   events: SeasonEvent[];
   referenceVolume?: Reference;
@@ -34,7 +34,7 @@ export function availableSlots(
         ...s,
         id: s.sourceSlot,
       }))
-    : data.sessions.map((s) => ({ ...s, id: s._id }));
+    : data.sessions.map((s) => ("_id" in s ? { ...s, id: s._id } : s));
   return { provisional, slots };
 }
 
@@ -89,18 +89,15 @@ function sessionProfile(
   slot: WaterSlot,
   raceWeek: boolean,
 ): Profile {
-  const stage = p.trainingStage;
+  // Legacy free-text goals only. Structured choices preserve the phase profile.
   if (
-    !stage ||
-    p.distanceProfile !== "SPRINT" ||
+    slot.focuses !== undefined ||
     raceWeek ||
     !preferredGoals.sa.test(slot.objective ?? "")
   )
     return p;
-  if (p.type !== "PREPARATION" && !(p.type === "BASE" && p.index < p.count - 1))
-    return p;
-  const frame = sa[stage];
-  if (frame.distance[1] < (slot.poolMeters ?? 25)) return p;
+  const frame = eligibleSA(p, slot.poolMeters ?? 25);
+  if (!frame) return p;
   return {
     ...p,
     pattern: "polarized",
@@ -127,7 +124,8 @@ function recommend(
       ));
   const useSupport =
     p.type !== "TRANSITION" &&
-    (raceBlocks || preferredGoals.easy.test(s.objective ?? ""));
+    (raceBlocks ||
+      (s.focuses === undefined && preferredGoals.easy.test(s.objective ?? "")));
   const params = useSupport
     ? {
         ...p,

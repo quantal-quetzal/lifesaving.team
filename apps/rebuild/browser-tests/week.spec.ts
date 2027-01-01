@@ -95,7 +95,9 @@ for (const width of [375, 768, 1440])
       await choose("Trainingsleitung", "Kim Seidel");
       await choose("Trainingsstätte", "Stadtbad");
       await page.getByLabel("Bahnen von 5").fill("1");
-      await page.getByLabel("Schwerpunkt").fill("Technik");
+      await page.getByLabel("Notiz zur Einheit").fill("Technik");
+      await button("Ausdauer").click();
+      await button("Schnelligkeit").click();
       await check("conditions");
       await button("Speichern").click();
       await expect(page.getByText("Stadtbad")).toBeVisible();
@@ -240,7 +242,7 @@ for (const width of [375, 768, 1440])
       await expect(
         page.getByRole("checkbox", { name: /Stadtbad → Freibad/ }),
       ).toBeVisible();
-      await page.getByRole("checkbox", { name: /^Schwerpunkt/ }).click();
+      await page.getByRole("checkbox", { name: /^Notiz/ }).click();
       await check("changes");
       await button("1 Termin ändern").click();
       await expect(page.getByRole("alertdialog")).toHaveCount(0);
@@ -293,7 +295,15 @@ for (const width of [375, 768, 1440])
       await expect(page.getByText("Dienstag · 18:00")).toBeVisible();
       await check("quick");
       await button("3 Termine anlegen").click();
+      await page.getByRole("button", { name: /Aktionen für Montag/ }).click();
+      await page.getByRole("menuitem", { name: "Löschen" }).click();
+      await button("Löschen").click();
+      await button("Fehlende Termine ergänzen (1)").click();
+      await button("Ergänzen").click();
       await expect(button("Plan schreiben")).toHaveCount(3);
+      await button("Auf Normalwoche zurücksetzen").click();
+      await button("Zurücksetzen").click();
+      await expect(button("Normalwoche übernehmen")).toBeVisible();
       await button("Saison").click();
       await button("Aktionen für Saison 2099").first().click();
       await expect(

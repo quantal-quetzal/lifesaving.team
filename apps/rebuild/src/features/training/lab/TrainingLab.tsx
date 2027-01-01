@@ -1,3 +1,4 @@
+import { FocusPicker } from "../FocusPicker";
 import { useEffect, useState } from "react";
 import { Waves, RotateCcw, ArrowDown, SlidersHorizontal } from "lucide-react";
 import { profileSteps, meters, version, validReference } from "../load/model";
@@ -25,7 +26,7 @@ const sample: WaterSlot[] = [45, 60, 90].map((minutes, i) => ({
   objective: "",
 }));
 const tabs = ["Simulator", "Regelwerk", "Fachliche Grundlagen"];
-const focus = ["", "Technik", "Locker", "Schnelligkeit", "SA"];
+
 const sampleDays = ["Mittwoch", "Freitag", "Samstag"];
 function Curve({
   weeks,
@@ -384,22 +385,11 @@ export function TrainingLab() {
                               ))}
                             </select>
                           </label>
-                          <label>
-                            Schwerpunkt
-                            <select
-                              value={session.slot.objective}
-                              onChange={(e) =>
-                                update(i, { objective: e.target.value })
-                              }
-                            >
-                              {focus.map((v) => (
-                                <option key={v} value={v}>
-                                  {v || "Automatisch"}
-                                </option>
-                              ))}
-                            </select>
-                          </label>
                         </div>
+                        <FocusPicker
+                          value={session.slot.focuses}
+                          change={(focuses) => update(i, { focuses })}
+                        />
                         <details>
                           <summary>
                             Meterziel{" "}

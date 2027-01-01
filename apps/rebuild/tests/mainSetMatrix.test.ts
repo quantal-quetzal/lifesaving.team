@@ -1,3 +1,4 @@
+import { focusLabels, keys } from "../src/features/training/catalog";
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { writeFileSync } from "node:fs";
@@ -31,6 +32,10 @@ const phases = [
 ] as const;
 const rates = [1600, 1900, 2800, 3600];
 const output = process.env.HS_REPORT;
+const priorities = keys(focusLabels);
+const selections = Array.from({ length: 2 ** priorities.length }, (_, mask) =>
+  priorities.filter((_, i) => mask & (1 << i)),
+);
 test("sprint groups across phase lengths, positions, pools and duration boundaries", () => {
   const results = [];
   for (const trainingStage of stages)
@@ -47,6 +52,27 @@ test("sprint groups across phase lengths, positions, pools and duration boundari
                 distanceMeters: rates[stages.indexOf(trainingStage)],
                 durationMinutes: 60,
               }).sessions[0];
+              for (const focuses of selections) {
+                const variant = distribute(
+                  p,
+                  [{ ...slot, poolMeters, minutes, focuses }],
+                  [],
+                  {
+                    distanceMeters: rates[stages.indexOf(trainingStage)],
+                    durationMinutes: 60,
+                  },
+                ).sessions[0];
+                const chosen = seriesAdvice(variant).sets;
+                assert.equal(variant.meters, r.meters);
+                assert.equal(chosen.length === 0, type === "TRANSITION");
+                assert.ok(
+                  chosen.reduce((n, set) => n + set.total!, 0) <=
+                    variant.meters!,
+                );
+                assert.equal(proposal(variant).rows.length, chosen.length);
+                if (!focuses.length)
+                  assert.deepEqual(chosen, seriesAdvice(r).sets);
+              }
               const trace: Attempt[] = [];
               const result = seriesAdvice(r, trace);
               assert.deepEqual(result, seriesAdvice(r));

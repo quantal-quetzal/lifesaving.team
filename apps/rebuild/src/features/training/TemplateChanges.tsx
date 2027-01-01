@@ -1,3 +1,4 @@
+import { focusLabels } from "./catalog";
 import { type Venue } from "./trainingContext";
 import { Checkbox } from "@/components/ui/checkbox";
 import { dateLabel } from "./planningDates";
@@ -14,6 +15,8 @@ function display(
   value: TransferRow["changes"][number]["value"],
   venues: Venue[],
 ) {
+  if (Array.isArray(value))
+    return value.map((k) => focusLabels[k]).join(", ") || "Automatisch";
   if (value === "") return "–";
   if (field === "venueId" || field === "location")
     return venues.find((v) => v._id === value)?.name ?? value;
