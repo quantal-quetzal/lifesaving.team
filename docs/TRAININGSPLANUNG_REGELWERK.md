@@ -147,19 +147,19 @@ Im Grundlagentraining (GLT) sind die Teilstrecken im EZ auf 25–100 m und im GZ
 
 ### Schnelligkeit in BZ 8
 
-Kurze Ergänzungen umfassen bis zu acht Wasserstarts über 12,5 m, im GLT-EZ über 10 m. Mit Schwerpunkt S gelten im GZ vor der letzten Woche folgende Zielwerte. Jede Spalte gilt ab der angegebenen Dauer. Bei knappem Meterbudget sind weniger Wiederholungen möglich.
+Kurze Ergänzungen umfassen bis zu acht Wiederholungen über 12,5 m, im GLT-EZ über 10 m. Mit Schwerpunkt S gelten im GZ vor der letzten Woche folgende Zielwerte. Jede Spalte gilt ab der angegebenen Dauer. Bei knappem Meterbudget sind weniger Wiederholungen möglich.
 
 | Etappe | 45 min | 60 min | 75 min | 90 min | 105 min |
 |---|---|---|---|---|---|
-| GLT | 4 × 12,5 | 2 × 4 × 12,5 | wie zuvor | wie zuvor | wie zuvor |
-| ABT | 4 × 15 | 2 × 4 × 15 | wie zuvor | 10 × 15 | wie zuvor |
-| AST | 4 × 15 | 2 × 4 × 25 | 3 × 4 × 15 | wie zuvor | wie zuvor |
-| HLT | 4 × 15 | 2 × 4 × 25 | 3 × 4 × 15 | wie zuvor | 4 × 4 × 15 |
+| GLT | 4 × 12,5 | 8 × 12,5 | wie zuvor | wie zuvor | wie zuvor |
+| ABT | 4 × 15 | 8 × 15 | wie zuvor | 10 × 15 | wie zuvor |
+| AST | 4 × 15 | 8 × 25 | 12 × 15 | wie zuvor | wie zuvor |
+| HLT | 4 × 15 | 8 × 25 | 12 × 15 | wie zuvor | 16 × 15 |
 
 Im WZ ab der Mitte gelten sechs Wiederholungen über 12,5 m im GLT, 15 m im ABT und 25 m ab AST. Zum Ende bleiben vier über 12,5 m im GLT oder 15 m ab ABT. Wettkampfnähe hat Vorrang.
 
-- **W** steht für Wasserstart, **B** für Blockstart bei Freigabe. 15 m trainieren Start und Übergang, 25 m die maximale Geschwindigkeit. Den Bahnrest locker schwimmen. Bei 3 × 4 × 15 m ergeben sich 180 schnelle Meter plus 120 lockere auf der Kurzbahn oder 420 auf der Langbahn.
-- Zwischen Viererblöcken ersetzt die Serienpause von 4–5 min (bei 25 m 5 min) die Wiederholungspause. Vollständig erholen und bei Tempo- oder Technikverlust beenden.
+- Die Trainerin oder der Trainer wählt die Startart. Den Bahnrest locker schwimmen. Bei 12 × 15 m ergeben sich 180 schnelle Meter plus 120 lockere auf der Kurzbahn oder 420 auf der Langbahn.
+- Über Aufteilung und zusätzliche Pausen entscheidet das Trainerteam. Vollständig erholen und bei Tempo- oder Technikverlust beenden.
 - Orientierung geben die unten verlinkte DSV-Zonentabelle und die [15-m-Zeit als Maß für die Startleistung](https://pubmed.ncbi.nlm.nih.gov/33666145/). Die konkreten Zeitstufen, Wiederholungen und Pausen sind Planungsannahmen für den Rettungssprint.
 
 ### Schnelligkeitsausdauer im Rettungssprint
@@ -175,11 +175,11 @@ Bei pyramidalem Sprintprofil ist eine SA-Ergänzung im GZ vor der letzten Woche 
 
 Die Anwendung wählt die Kombination mit der kleinsten Abweichung vom Teilziel. Bei Gleichstand haben 25 m Vorrang vor 50 und 75 m. Auf der 50-m-Bahn entfallen 25er und 75er. Im GLT bleibt dann das Phasenprofil erhalten. Geräte und Disziplin legt die Trainerin fest. Die Distanz allein garantiert keinen SA-Reiz.
 
-**Beispiel** · 3 × (4 × 25 m) · P. 50–70 s · SP. 3–5 min · BZ 7. Ab zwölf 25ern werden Viererblöcke gebildet. Zwischen den Blöcken ersetzt die Serienpause die normale Pause. Nur 300 schnelle Meter werden abgezogen. Aktive Pausen und Übungen kommen aus den freien Metern. 75 Sekunden Abgang entsprechen bei 15 Sekunden Schwimmzeit 60 Sekunden Pause. Die App gibt reine Pausen an.
+**Beispiel** · 12 × 25 m · P. 50–70 s · BZ 7. Nur 300 schnelle Meter werden abgezogen. Aktive Pausen und Übungen kommen aus den freien Metern. 75 Sekunden Abgang entsprechen bei 15 Sekunden Schwimmzeit 60 Sekunden Pause. Die App gibt reine Pausen an.
 
 Die [DSV-Zonentabelle nach Rudolph](https://rtk.schwimmen.sport-iat.de/fileadmin/user_upload/DSV-Schwimmen/Bilddokumente/Belastungszonen_im_Schwimmsport.pdf) nennt für BZ 7 eine Belastungsdauer von 20–120 Sekunden je Teilstrecke und 1–3 Minuten Pause. Schnelle 25er können kürzer ausfallen, und die vorgeschlagenen 50–70 Sekunden Pause liegen teilweise darunter. Bei solchen Serien anhand von Tempoverlauf, Technik und Erholung prüfen, ob der gewünschte Reiz erreicht wird. Bei BZ 8 ist vollständige Erholung entscheidend.
 
-Die Streckenpräferenz, Blockstruktur und Dosierung sind Trainerentscheidungen für das Sprintprofil. Sie orientieren sich an der Vereinspraxis und sind keine validierten Altersnormen.
+Die Streckenpräferenz und Dosierung sind Trainerentscheidungen für das Sprintprofil. Sie orientieren sich an der Vereinspraxis und sind keine validierten Altersnormen.
 
 ## 4 · Von der Woche zur Hauptserie
 
@@ -229,7 +229,7 @@ Referenz 1.200 m in 45 Minuten, GLT, Rettungssport (Sprint), Mittwochstraining. 
 | Training | Gesamt | Hauptserien | Frei |
 |---|---:|---|---:|
 | 27.01.2027, GZ 4/6 | 1.250 m | 6 × 75 m BZ 3 und 4 × 50 m BZ 4 | 600 m |
-| 24.02., VZ 2/2 | 1.000 m | 3 × 100 m BZ 2 und 2 × (4 × 12,5 m) mit je 12,5 m locker | 500 m |
+| 24.02., VZ 2/2 | 1.000 m | 3 × 100 m BZ 2 und 8 × 12,5 m mit je 12,5 m locker | 500 m |
 | 10.03., zwei Tage vor dem Höhepunkt | 900 m | 4 × 25 m mit je 12,5 m schnell | 800 m |
 | 17.03., ÜZ | 700 m | keine feste Serie | 700 m |
 

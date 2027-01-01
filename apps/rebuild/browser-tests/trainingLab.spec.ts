@@ -20,8 +20,8 @@ for (const width of [1440, 375]) {
     await saturday
       .getByRole("button", { name: "Schnelligkeit", exact: true })
       .click();
-    await expect(saturday).toContainText("3 × (4 × 15 m)");
-    await expect(saturday).toContainText("vom Block");
+    await expect(saturday).toContainText("12 × 15 m");
+    await expect(saturday).not.toContainText("vom Block");
     await friday
       .getByRole("button", { name: "Schnelligkeitsausdauer" })
       .click();

@@ -1,6 +1,6 @@
 # Wie entsteht mein Trainingsvorschlag?
 
-Bei BZ 8 zeigt der Arbeitsbogen die schnelle Strecke mit B für Blockstart oder W für Wasserstart. Der lockere Bahnrest zählt zum Umfang. [Sprintziele und Pausen je Etappe](TRAININGSPLANUNG_REGELWERK.md#schnelligkeit-in-bz-8)
+Bei BZ 8 zeigt der Arbeitsbogen die schnelle Strecke. Die Startart ist frei. Der lockere Bahnrest zählt zum Umfang. [Sprintziele und Pausen je Etappe](TRAININGSPLANUNG_REGELWERK.md#schnelligkeit-in-bz-8)
 
 Unter `/trainingsplanung` lassen sich drei Beispieleinheiten ohne Anmeldung oder Gruppendaten durchspielen. „Rechenweg“ zeigt die Auswahl für eine Einheit, „Regelwerk“ die zugrunde liegenden Tabellen. Änderungen bleiben bis zum Neuladen im Browser.
 
@@ -30,7 +30,7 @@ flowchart TD
 | Wettkampf | Kurze schnelle Serien, zum Höhepunkt weniger Wiederholungen |
 | Übergang | Freies Erholen |
 
-**SA im Rettungssprint** · Bei pyramidalem Profil kann „SA“ im GZ vor der letzten Woche oder im VZ die zweite Serie prägen. [Schwerpunkte je Einheit](TRAININGSPLANUNG_REGELWERK.md#konditionelle-schwerpunkte-je-einheit) Im GLT nur punktuell einsetzen. [Serien und Blockpausen](TRAININGSPLANUNG_REGELWERK.md#schnelligkeitsausdauer-im-rettungssprint)
+**SA im Rettungssprint** · Bei pyramidalem Profil kann „SA“ im GZ vor der letzten Woche oder im VZ die zweite Serie prägen. [Schwerpunkte je Einheit](TRAININGSPLANUNG_REGELWERK.md#konditionelle-schwerpunkte-je-einheit) Im GLT nur punktuell einsetzen. [Strecken und Wiederholungen](TRAININGSPLANUNG_REGELWERK.md#schnelligkeitsausdauer-im-rettungssprint)
 
 **Unter 45 Minuten** höchstens eine HS, **ab 45** zwei, **ab 75** drei. Die Aufteilung beträgt 100 %, 70/30 % oder 60/30/10 %. Bei polarisierten Einheiten bleibt es bei maximal zwei. Zusatzsprints kommen nach dem Einschwimmen zuerst.
 

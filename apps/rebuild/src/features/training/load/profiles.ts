@@ -78,9 +78,9 @@ const variants: Record<
 
 export const activation = { daysBefore: 2, maxReps: 4 };
 export type Pattern = "pyramidal" | "polarized" | "threshold" | "recovery";
-export type Sprint = { reps: number; fast: number; start: "Wasser" | "Block" };
+export type Sprint = { reps: number; fast: number };
 export function sprint(fast: number, reps: number): Sprint {
-  return { fast, reps, start: fast >= 15 ? "Block" : "Wasser" };
+  return { fast, reps };
 }
 // Explicit speed focus in a loading week of the foundation cycle.
 const advancedSpeed = [

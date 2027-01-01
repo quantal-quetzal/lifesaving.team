@@ -13,8 +13,7 @@ import { phaseLabel } from "../planningModel";
 import { colors } from "../phaseColors";
 import { offsetDate, weekdays } from "../weekModel";
 import { meters } from "./model";
-import { sprintBlockRest } from "./rules";
-import { blockRest, range, type SetProposal } from "./series";
+import { range, type SetProposal } from "./series";
 import { maxWeeks, sessionHeight, type MacroSheet } from "./macroSheets";
 
 const ink = rgb(0.08, 0.15, 0.21),
@@ -42,10 +41,7 @@ function compact(s: SetProposal) {
           ? "P. " + range(s.rest) + " s"
           : "ohne Pause";
   return {
-    work:
-      s.blocks && s.reps
-        ? s.blocks + "×" + s.reps / s.blocks + "×" + distance + " m"
-        : (s.reps && s.reps > 1 ? s.reps + " × " : "") + distance + " m",
+    work: (s.reps && s.reps > 1 ? s.reps + " × " : "") + distance + " m",
     rest,
   };
 }
@@ -335,14 +331,12 @@ export async function appendMacroSheets(
               : set.zone >= 5
                 ? rgb(0.69, 0.24, 0.08)
                 : green;
-          const start =
-            set.sprint?.start === "Block" ? "B" : set.sprint ? "W" : "";
           if (dense) {
             const distance = work.replaceAll(" ", "").replace("m", "");
             const pause =
               set.reps === 1 ? "" : set.rest ? range(set.rest) : "WK";
             cell(
-              [distance, "BZ" + set.zone + start, pause].join(" "),
+              [distance, "BZ" + set.zone, pause].join(" "),
               i,
               base,
               8,
@@ -353,7 +347,7 @@ export async function appendMacroSheets(
           }
           cell(work, i, base, multi ? 8 : 9, true);
           cell(
-            "BZ " + set.zone + start + " · " + rest,
+            "BZ " + set.zone + " · " + rest,
             i,
             base + (multi ? 7 : 9),
             multi ? 7 : 8,
@@ -446,17 +440,13 @@ export async function appendMacroSheets(
     }
     rule(left, 537, right, 537, ink, 1);
     text(
-      "HS Hauptserie · m je Wdh. · P. in s · WK wettkampfspezifisch · BZ 8B Block / 8W Wasserstart · Rest der Bahn locker · vollständig erholen",
+      "HS Hauptserie · m je Wdh. · P. in s · WK wettkampfspezifisch · BZ 8 · Rest der Bahn locker · vollständig erholen",
       left,
       548,
       8,
     );
     text(
-      "Blockpausen in min · BZ 7: " +
-        range(blockRest) +
-        " · BZ 8 bis 15 m: " +
-        range(sprintBlockRest) +
-        " · 25 m: 5     |     A Ausdauer · S Schnelligkeit · SA Schnelligkeitsausdauer · KA Kraftausdauer",
+      "A Ausdauer · S Schnelligkeit · SA Schnelligkeitsausdauer · KA Kraftausdauer",
       left,
       560,
       8,

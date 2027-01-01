@@ -23,7 +23,6 @@ export const rules = {
   tolerance: 0.25,
   focusTolerance: 0.1,
   speed: sprint(12.5, 8),
-  sprintBlockSize: 4,
 };
 export type Stage = keyof typeof sa;
 // Each row starts at the indicated working distance in metres.
@@ -129,7 +128,6 @@ export const saSets = [
   { length: 50, reps: [3, 4, 5, 6, 7, 8, 9, 10] },
   { length: 75, reps: [3, 4, 5, 6] },
 ];
-export const blockRest: Range = [3, 5];
 
 export function eligibleSA(p: Profile, pool: number) {
   if (!p.trainingStage || p.distanceProfile !== "SPRINT") return;
@@ -139,7 +137,6 @@ export function eligibleSA(p: Profile, pool: number) {
   return frame.distance[1] >= pool ? frame : undefined;
 }
 
-export const sprintBlockRest: Range = [4, 5];
 export function focusedSpeed(p: Profile, minutes: number) {
   if (
     !p.trainingStage ||

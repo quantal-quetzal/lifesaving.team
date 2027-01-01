@@ -7,8 +7,6 @@ import {
   combinations,
   pauses,
   saSets,
-  blockRest,
-  sprintBlockRest,
   focusedSpeed,
   support,
 } from "../load/rules";
@@ -386,7 +384,7 @@ export function Trace({
         {rows.balance && (
           <p>
             <b>{rows.balance}</b>. Sprints stehen in der Ausgabe zuerst. Lockere
-            Restbahnen zählen zum Umfang, aktive Blockpausen bleiben frei.
+            Der lockere Bahnrest zählt zum Umfang.
           </p>
         )}
       </details>
@@ -485,9 +483,8 @@ export function Rulebook({
           pyramidalen Profil folgt dem Zonenpaar der Phase. BZ 5 setzt
           mindestens {meters(rules.minimumZoneFiveMeters)} Teilziel voraus. Ein
           Sprintziel ersetzt bei zwei pyramidalen Serien die Ergänzung durch BZ
-          8. Kurze Ergänzungen starten im Wasser und umfassen bis zu{" "}
-          {rules.speed.reps} × {meters(rules.speed.fast)}, im GLT-EZ bis zu 8 ×
-          10 m.
+          8. Kurze Ergänzungen umfassen bis zu {rules.speed.reps} ×{" "}
+          {meters(rules.speed.fast)}, im GLT-EZ bis zu 8 × 10 m.
         </p>
         <h3>Schnelligkeit im GZ · {stages[p.trainingStage ?? "GLT"]}</h3>
         <p>
@@ -497,25 +494,15 @@ export function Rulebook({
           stehen Sprints zuerst.
         </p>
         <Table
-          heads={["Ab Minuten", "Ziel", "Start"]}
+          heads={["Ab Minuten", "Ziel"]}
           rows={targets.map((t) => ({
             on: t === chosen,
-            cells: [
-              t.from,
-              (t.reps >= 8 && t.reps % rules.sprintBlockSize === 0
-                ? t.reps / rules.sprintBlockSize + " × " + rules.sprintBlockSize
-                : t.reps) +
-                " × " +
-                meters(t.fast),
-              t.start,
-            ],
+            cells: [t.from, t.reps + " × " + meters(t.fast)],
           }))}
         />
         <p>
           Eine Wiederholung zählt als ganze Bahn. Bei zu wenig Metern sinkt die
-          Wiederholungszahl. Zwischen Viererblöcken {range(sprintBlockRest)} min
-          erholen, bei 25 m 5 min. Für Blockstarts ist eine Freigabe
-          erforderlich, sonst im Wasser starten.
+          Wiederholungszahl. Startart und Aufteilung legt das Trainerteam fest.
         </p>
       </section>
       <section>
@@ -563,8 +550,7 @@ export function Rulebook({
           locker, außer bei zusätzlicher Auswahl von Schnelligkeit.
           Wettkampfwochen haben Vorrang. Im GLT nur auf Wunsch und auf der
           25-m-Bahn. Bei gleichem Abstand zum Teilziel gewinnt die kürzere
-          Strecke. Ab zwölf 25ern gelten Viererblöcke mit {range(blockRest)} min
-          Blockpause.
+          Strecke.
         </p>
       </section>
       <section>
@@ -657,17 +643,17 @@ export function Sources() {
           <a href="https://pubmed.ncbi.nlm.nih.gov/33666145/">
             Studie zum Blockstart
           </a>{" "}
-          misst die Startleistung bis 15 m. Die Wiederholungen, Blockpausen und
-          Zeitstufen im Simulator sind Modellannahmen.
+          misst die Startleistung bis 15 m. Die Wiederholungen und Zeitstufen im
+          Simulator sind Modellannahmen.
         </p>
       </section>
       <section>
         <h3>Grenzen des Modells</h3>
         <p>
-          Die drei Wassertage sind Beispiele. Umfang, Kombinationen,
-          Blockstruktur und Pausen beruhen auch auf Vereinspraxis. Die App prüft
-          keine individuelle Trainingsverträglichkeit. Aktive Pausen und die
-          Gestaltung der freien Meter bleiben bei der Trainerin.
+          Die drei Wassertage sind Beispiele. Umfang, Kombinationen und Pausen
+          beruhen auch auf Vereinspraxis. Die App prüft keine individuelle
+          Trainingsverträglichkeit. Aktive Pausen und die Gestaltung der freien
+          Meter bleiben bei der Trainerin.
         </p>
       </section>
     </div>

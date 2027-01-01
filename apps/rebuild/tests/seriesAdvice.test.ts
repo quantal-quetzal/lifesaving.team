@@ -371,16 +371,16 @@ test("recovery progresses with work distance and aerobic zone in each stage", ()
   }
 });
 
-test("lifesaving SA uses stage-specific work, recovery and blocks", () => {
+test("lifesaving SA uses stage-specific work and recovery", () => {
   for (const [trainingStage, goalMeters, poolMeters, expected, work] of [
     ["GLT", 700, 25, "4 × 25 m", 100],
     ["GLT", 1500, 25, "6 × 25 m", 150],
     ["ABT", 2200, 25, "10 × 25 m", 250],
     ["ABT", 2200, 50, "5 × 50 m", 250],
-    ["AST", 2000, 25, "3 × (4 × 25 m) · P. 50–70 s · SP. 3–5 min", 300],
+    ["AST", 2000, 25, "12 × 25 m · P. 50–70 s", 300],
     ["AST", 2350, 25, "7 × 50 m", 350],
     ["AST", 2500, 25, "5 × 75 m", 375],
-    ["HLT", 4500, 25, "5 × (4 × 25 m)", 500],
+    ["HLT", 4500, 25, "20 × 25 m", 500],
   ] as const) {
     const p = profile("BASE", 2, 4, { ...config, trainingStage });
     const rec = distribute(
@@ -390,6 +390,7 @@ test("lifesaving SA uses stage-specific work, recovery and blocks", () => {
     ).sessions[0];
     const set = seriesAdvice(rec).sets.find((s) => s.zone === 7)!;
     assert.ok(describeSet(set).startsWith(expected), describeSet(set));
+    assert.ok(!describeSet(set).includes("SP."));
     assert.equal(set.total, work);
     assert.equal(set.fastMeters, work);
     assert.equal(set.total, set.reps! * set.length!);
@@ -475,13 +476,14 @@ test("structured priorities keep the phase stimulus and respect protected weeks"
     assert.deepEqual(sets(["SA"], 60, false, last), sets([], 60, false, last));
   }
 });
-test("BZ 8 – Start, schnelle Meter, ganze Bahnen und Blockpausen", () => {
-  for (const [trainingStage, minutes, reps, fast, blocks] of [
-    ["GLT", 60, 8, 12.5, 2],
-    ["ABT", 90, 10, 15, undefined],
-    ["AST", 60, 8, 25, 2],
-    ["AST", 75, 12, 15, 3],
-    ["HLT", 105, 16, 15, 4],
+test("BZ 8 – schnelle Meter und ganze Bahnen ohne Blockvorgabe", () => {
+  for (const [trainingStage, minutes, reps, fast] of [
+    ["GLT", 60, 8, 12.5],
+    ["ABT", 60, 8, 15],
+    ["ABT", 90, 10, 15],
+    ["AST", 60, 8, 25],
+    ["AST", 75, 12, 15],
+    ["HLT", 105, 16, 15],
   ] as const)
     for (const poolMeters of [25, 50] as const) {
       const p = profile("BASE", 1, 4, { ...config, trainingStage });
@@ -494,14 +496,11 @@ test("BZ 8 – Start, schnelle Meter, ganze Bahnen und Blockpausen", () => {
       const s = seriesAdvice(r).sets.find((x) => x.sprint)!;
       assert.equal(s.fastMeters, reps * fast);
       assert.equal(s.total, reps * poolMeters);
-      assert.equal(s.blocks, blocks);
-      assert.equal(s.sprint?.start, fast < 15 ? "Wasser" : "Block");
+      assert.equal(s.sprint?.fast, fast);
       const detail = proposal(r).rows[0].detail;
-      if (blocks)
-        assert.ok(
-          detail.includes(fast === 25 ? "SP. 5 min" : "SP. 4–5 min"),
-          detail,
-        );
+      assert.doesNotMatch(detail, /Wasserstart|vom Block/);
+      assert.ok(!detail.includes("SP."));
+      assert.ok(detail.startsWith(reps + " × "));
       if (fast === 15)
         assert.ok(
           detail.includes("je " + (poolMeters - fast) + " m locker"),
@@ -519,6 +518,6 @@ test("AST – weniger Starts zum WZ-Ende", () => {
       trainingStage: "AST",
     });
     const r = distribute(p, [water], [], ref).sessions[0];
-    assert.ok(proposal(r).rows[0].detail.startsWith(expected + " · vom Block"));
+    assert.ok(proposal(r).rows[0].detail.startsWith(expected + " · "));
   }
 });

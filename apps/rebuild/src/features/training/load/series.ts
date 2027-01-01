@@ -8,14 +8,12 @@ import {
   combinations,
   rules,
   saSets,
-  blockRest,
   restFor,
   zones,
   eligibleSA,
   focusedSpeed,
-  sprintBlockRest,
 } from "./rules";
-export { rules, blockRest, restFor, zones } from "./rules";
+export { rules, restFor, zones } from "./rules";
 type Spec = {
   label: string;
   distance: Range;
@@ -30,7 +28,6 @@ export type SetProposal = Spec & {
   length?: number;
   total?: number;
   fastMeters?: number;
-  blocks?: number;
 };
 function saChoices(
   spec: Spec,
@@ -55,7 +52,6 @@ function saChoices(
         total,
         fastMeters: total,
         rest: restFor(7, length),
-        blocks: length === 25 && n >= 12 ? n / 4 : undefined,
       });
     }
   }
@@ -103,20 +99,8 @@ function choices(
       ? max
       : Math.min(max, Math.max(min, Math.round(desired / length)));
     for (let reps = ideal; reps >= min; reps--) {
-      const block = rules.sprintBlockSize;
-      if (
-        sprint &&
-        reps >= 2 * block &&
-        reps !== sprint.reps &&
-        reps % block !== 0
-      )
-        continue;
       result.push({
         ...spec,
-        blocks:
-          sprint && reps >= 2 * block && reps % block === 0
-            ? reps / block
-            : undefined,
         rest: restFor(spec.zone, sprint?.fast ?? length),
         length,
         reps,
@@ -338,18 +322,9 @@ export function range([a, b]: Range) {
     ? a.toLocaleString("de-DE")
     : a.toLocaleString("de-DE") + "–" + b.toLocaleString("de-DE");
 }
-export function seriesPause(s: SetProposal): Range {
-  return s.sprint
-    ? s.sprint.fast === 25
-      ? [5, 5]
-      : sprintBlockRest
-    : blockRest;
-}
 export function repetitions(s: SetProposal) {
   const distance = format(s.sprint?.fast ?? s.length!);
-  return s.blocks && s.reps
-    ? s.blocks + " × (" + s.reps / s.blocks + " × " + distance + ")"
-    : s.reps + " × " + distance;
+  return s.reps + " × " + distance;
 }
 export function describeSet(s: SetProposal) {
   const work =
@@ -358,18 +333,15 @@ export function describeSet(s: SetProposal) {
         ? format(s.length) + " am Stück"
         : repetitions(s)
       : "TS " + range(s.distance) + " m";
-  const detail = s.sprint
-    ? (s.sprint.start === "Block" ? " · vom Block" : " · Wasserstart") +
-      (s.length && s.length > s.sprint.fast
-        ? " · je " + format(s.length - s.sprint.fast) + " locker"
-        : "")
-    : "";
+  const detail =
+    s.sprint && s.length && s.length > s.sprint.fast
+      ? " · je " + format(s.length - s.sprint.fast) + " locker"
+      : "";
   const pause = s.rest ? range(s.rest) + " s" : "wettkampfspezifisch";
   return (
     work +
     detail +
     (s.reps === 1 ? "" : s.zone === 1 ? " · ohne Pause" : " · P. " + pause) +
-    (s.blocks ? " · SP. " + range(seriesPause(s)) + " min" : "") +
     " · BZ " +
     s.zone
   );
@@ -394,14 +366,8 @@ export function proposal(rec: Recommendation) {
     notes.push(
       "Sprints nach dem Einschwimmen zuerst. Vollständig erholen, bei Tempoverlust beenden.",
     );
-  if (sets.some((s) => s.sprint?.start === "Block"))
-    notes.push("Blockstart nur bei Freigabe, sonst Wasserstart.");
   if (sets.some((s) => s.zone === 6))
     notes.push("Zieltempo und Pause vorab für die Wettkampfstrecke festlegen.");
-  if (sets.some((s) => s.blocks))
-    notes.push("SP. ersetzt die Pause zwischen den Blöcken.");
-  if (sets.some((s) => s.zone === 7 && s.blocks))
-    notes.push("Lockere Meter in den Pausen aus dem freien Umfang nehmen.");
   if (sets.some((s) => s.zone === 7) && rec.params.trainingStage === "GLT")
     notes.push("Bei Tempo- oder Technikverlust beenden.");
   if (!rec.params.share) notes.push("Erholung ohne feste Hauptserie");
