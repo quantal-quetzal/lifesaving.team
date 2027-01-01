@@ -1,5 +1,5 @@
-import { readFile, writeFile } from "node:fs/promises";
-import { socialHead } from "./social.mjs";
+import { copyFile, readFile, writeFile } from "node:fs/promises";
+import { previewPath, socialHead } from "./social.mjs";
 
 const html = await readFile("dist/index.html", "utf8");
 const head = socialHead({
@@ -16,3 +16,9 @@ const page = html
 if (!page.includes('property="og:title"'))
   throw new Error("Missing QR metadata");
 await writeFile("dist/qr.html", page);
+
+// Keep old image URLs working for links already shared.
+for (const name of ["qr", "link"]) {
+  const base = `dist/rebuild-assets/${name}-preview`;
+  await copyFile(base + ".png", "dist" + previewPath(name + "-preview"));
+}

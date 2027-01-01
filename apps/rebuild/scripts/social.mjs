@@ -6,6 +6,10 @@ export function escapeHtml(text) {
     .replaceAll(">", "&gt;");
 }
 
+export function previewPath(image) {
+  return "/rebuild-assets/" + image + "-v2.png";
+}
+
 export function socialHead({ title, description, path, image, alt }) {
   const origin = "https://www.lifesaving.team";
   const values = {
@@ -15,7 +19,7 @@ export function socialHead({ title, description, path, image, alt }) {
     "og:url": origin + path,
     "og:title": title,
     "og:description": description,
-    "og:image": origin + "/rebuild-assets/" + image + ".png",
+    "og:image": origin + previewPath(image),
     "og:image:type": "image/png",
     "og:image:width": "1200",
     "og:image:height": "630",
@@ -23,7 +27,7 @@ export function socialHead({ title, description, path, image, alt }) {
     "twitter:card": "summary_large_image",
     "twitter:title": title,
     "twitter:description": description,
-    "twitter:image": origin + "/rebuild-assets/" + image + ".png",
+    "twitter:image": origin + previewPath(image),
     "twitter:image:alt": alt,
     description,
   };
