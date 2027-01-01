@@ -48,6 +48,9 @@ const signatureAuditData = v.union(
 );
 
 export default defineSchema({
+  shortLinks: defineTable({ code: v.string(), url: v.string() })
+    .index("by_code", ["code"])
+    .index("by_url", ["url"]),
   users: defineTable({}),
   organizations: defineTable({
     name: v.string(),

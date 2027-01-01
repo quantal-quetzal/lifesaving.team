@@ -13,11 +13,13 @@ import { Route as IndexRouteImport } from './routes/index'
 import { Route as LoginRouteImport } from './routes/login'
 import { Route as OrganizationRouteImport } from './routes/organization'
 import { Route as PasswordRouteImport } from './routes/password'
+import { Route as QrRouteImport } from './routes/qr'
 import { Route as SignInWithLinkRouteImport } from './routes/sign-in-with-link'
 import { Route as TrainingsplanungRouteImport } from './routes/trainingsplanung'
 import { Route as AthletesIndexRouteImport } from './routes/athletes.index'
 import { Route as AthletesAthleteIdRouteImport } from './routes/athletes.$athleteId'
 import { Route as InviteTokenRouteImport } from './routes/invite.$token'
+import { Route as SCodeRouteImport } from './routes/s.$code'
 import { Route as SignTokenRouteImport } from './routes/sign.$token'
 import { Route as SquadsIndexRouteImport } from './routes/squads.index'
 import { Route as SquadsSquadIdRouteImport } from './routes/squads.$squadId'
@@ -44,6 +46,11 @@ const PasswordRoute = PasswordRouteImport.update({
   path: '/password',
   getParentRoute: () => rootRouteImport,
 } as any)
+const QrRoute = QrRouteImport.update({
+  id: '/qr',
+  path: '/qr',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const SignInWithLinkRoute = SignInWithLinkRouteImport.update({
   id: '/sign-in-with-link',
   path: '/sign-in-with-link',
@@ -67,6 +74,11 @@ const AthletesAthleteIdRoute = AthletesAthleteIdRouteImport.update({
 const InviteTokenRoute = InviteTokenRouteImport.update({
   id: '/invite/$token',
   path: '/invite/$token',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const SCodeRoute = SCodeRouteImport.update({
+  id: '/s/$code',
+  path: '/s/$code',
   getParentRoute: () => rootRouteImport,
 } as any)
 const SignTokenRoute = SignTokenRouteImport.update({
@@ -100,10 +112,12 @@ export interface FileRoutesByFullPath {
   '/login': typeof LoginRoute
   '/organization': typeof OrganizationRoute
   '/password': typeof PasswordRoute
+  '/qr': typeof QrRoute
   '/sign-in-with-link': typeof SignInWithLinkRoute
   '/trainingsplanung': typeof TrainingsplanungRoute
   '/athletes/$athleteId': typeof AthletesAthleteIdRoute
   '/invite/$token': typeof InviteTokenRoute
+  '/s/$code': typeof SCodeRoute
   '/sign/$token': typeof SignTokenRoute
   '/squads/$squadId': typeof SquadsSquadIdRoute
   '/training/$groupId': typeof TrainingGroupIdRoute
@@ -116,10 +130,12 @@ export interface FileRoutesByTo {
   '/login': typeof LoginRoute
   '/organization': typeof OrganizationRoute
   '/password': typeof PasswordRoute
+  '/qr': typeof QrRoute
   '/sign-in-with-link': typeof SignInWithLinkRoute
   '/trainingsplanung': typeof TrainingsplanungRoute
   '/athletes/$athleteId': typeof AthletesAthleteIdRoute
   '/invite/$token': typeof InviteTokenRoute
+  '/s/$code': typeof SCodeRoute
   '/sign/$token': typeof SignTokenRoute
   '/squads/$squadId': typeof SquadsSquadIdRoute
   '/training/$groupId': typeof TrainingGroupIdRoute
@@ -133,10 +149,12 @@ export interface FileRoutesById {
   '/login': typeof LoginRoute
   '/organization': typeof OrganizationRoute
   '/password': typeof PasswordRoute
+  '/qr': typeof QrRoute
   '/sign-in-with-link': typeof SignInWithLinkRoute
   '/trainingsplanung': typeof TrainingsplanungRoute
   '/athletes/$athleteId': typeof AthletesAthleteIdRoute
   '/invite/$token': typeof InviteTokenRoute
+  '/s/$code': typeof SCodeRoute
   '/sign/$token': typeof SignTokenRoute
   '/squads/$squadId': typeof SquadsSquadIdRoute
   '/training/$groupId': typeof TrainingGroupIdRoute
@@ -151,10 +169,12 @@ export interface FileRouteTypes {
     | '/login'
     | '/organization'
     | '/password'
+    | '/qr'
     | '/sign-in-with-link'
     | '/trainingsplanung'
     | '/athletes/$athleteId'
     | '/invite/$token'
+    | '/s/$code'
     | '/sign/$token'
     | '/squads/$squadId'
     | '/training/$groupId'
@@ -167,10 +187,12 @@ export interface FileRouteTypes {
     | '/login'
     | '/organization'
     | '/password'
+    | '/qr'
     | '/sign-in-with-link'
     | '/trainingsplanung'
     | '/athletes/$athleteId'
     | '/invite/$token'
+    | '/s/$code'
     | '/sign/$token'
     | '/squads/$squadId'
     | '/training/$groupId'
@@ -183,10 +205,12 @@ export interface FileRouteTypes {
     | '/login'
     | '/organization'
     | '/password'
+    | '/qr'
     | '/sign-in-with-link'
     | '/trainingsplanung'
     | '/athletes/$athleteId'
     | '/invite/$token'
+    | '/s/$code'
     | '/sign/$token'
     | '/squads/$squadId'
     | '/training/$groupId'
@@ -200,10 +224,12 @@ export interface RootRouteChildren {
   LoginRoute: typeof LoginRoute
   OrganizationRoute: typeof OrganizationRoute
   PasswordRoute: typeof PasswordRoute
+  QrRoute: typeof QrRoute
   SignInWithLinkRoute: typeof SignInWithLinkRoute
   TrainingsplanungRoute: typeof TrainingsplanungRoute
   AthletesAthleteIdRoute: typeof AthletesAthleteIdRoute
   InviteTokenRoute: typeof InviteTokenRoute
+  SCodeRoute: typeof SCodeRoute
   SignTokenRoute: typeof SignTokenRoute
   SquadsSquadIdRoute: typeof SquadsSquadIdRoute
   TrainingGroupIdRoute: typeof TrainingGroupIdRoute
@@ -242,6 +268,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof PasswordRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/qr': {
+      id: '/qr'
+      path: '/qr'
+      fullPath: '/qr'
+      preLoaderRoute: typeof QrRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/sign-in-with-link': {
       id: '/sign-in-with-link'
       path: '/sign-in-with-link'
@@ -275,6 +308,13 @@ declare module '@tanstack/react-router' {
       path: '/invite/$token'
       fullPath: '/invite/$token'
       preLoaderRoute: typeof InviteTokenRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/s/$code': {
+      id: '/s/$code'
+      path: '/s/$code'
+      fullPath: '/s/$code'
+      preLoaderRoute: typeof SCodeRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/sign/$token': {
@@ -320,10 +360,12 @@ const rootRouteChildren: RootRouteChildren = {
   LoginRoute: LoginRoute,
   OrganizationRoute: OrganizationRoute,
   PasswordRoute: PasswordRoute,
+  QrRoute: QrRoute,
   SignInWithLinkRoute: SignInWithLinkRoute,
   TrainingsplanungRoute: TrainingsplanungRoute,
   AthletesAthleteIdRoute: AthletesAthleteIdRoute,
   InviteTokenRoute: InviteTokenRoute,
+  SCodeRoute: SCodeRoute,
   SignTokenRoute: SignTokenRoute,
   SquadsSquadIdRoute: SquadsSquadIdRoute,
   TrainingGroupIdRoute: TrainingGroupIdRoute,

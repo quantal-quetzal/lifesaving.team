@@ -5,6 +5,8 @@ import { tanstackRouter } from "@tanstack/router-plugin/vite";
 import { defineConfig } from "vite";
 
 export default defineConfig({
+  // Keep the public QR routes independent of the legacy app’s static files.
+  build: { assetsDir: "rebuild-assets" },
   plugins: [
     tanstackRouter({ target: "react", autoCodeSplitting: true }),
     react(),
