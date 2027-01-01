@@ -11,7 +11,6 @@ import {
   blockRest,
   restFor,
   zones,
-  preferredGoals,
   eligibleSA,
 } from "./rules";
 export { rules, blockRest, restFor, zones } from "./rules";
@@ -201,12 +200,7 @@ export function seriesAdvice(r: Recommendation, trace?: Attempt[]) {
     Number(!!slot.focuses?.includes("KA"));
   for (let count = max; count >= 1; count--) {
     const selected: Role[] = count === 1 ? ["focus"] : roles.slice(0, count);
-    if (
-      count === 2 &&
-      p.pattern === "pyramidal" &&
-      (slot.focuses?.includes("S") ??
-        preferredGoals.sprint.test(slot.objective ?? ""))
-    )
+    if (count === 2 && p.pattern === "pyramidal" && slot.focuses?.includes("S"))
       selected[1] = "speed";
     const weights = rules.weights[count - 1];
     if (count > 1 && extraSA && budget * weights[1] >= extraSA.min) {

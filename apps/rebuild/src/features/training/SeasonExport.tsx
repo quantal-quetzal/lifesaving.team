@@ -1,6 +1,7 @@
 import { offsetDate } from "./weekModel";
-import { useState } from "react";
-import { useQuery } from "convex/react";
+import { useMemo, useState } from "react";
+import type { FunctionReturnType } from "convex/server";
+import { useQueries, type RequestForQueries } from "convex/react";
 import { toast } from "sonner";
 import { api } from "../../../convex/_generated/api";
 import { Button } from "@/components/ui/button";
@@ -38,16 +39,29 @@ export function SeasonExport({
     loadEnabled && selected.kind === "MACRO" ? [selected.id] : [],
   );
   const [busy, setBusy] = useState(false);
-  const data = useQuery(
-    api.schedule.printSchedule,
-    ids.length
-      ? {
-          groupId: season.groupId,
-          monday: weekMonday(season.startDate),
-          end: offsetDate(weekMonday(season.endDate), 7),
-        }
-      : "skip",
+  // Keep failed worksheet queries local so the season overview stays usable.
+  const active = ids.length > 0;
+  const queries = useMemo(
+    (): RequestForQueries =>
+      active
+        ? {
+            schedule: {
+              query: api.schedule.printSchedule,
+              args: {
+                groupId: season.groupId,
+                monday: weekMonday(season.startDate),
+                end: offsetDate(weekMonday(season.endDate), 7),
+              },
+            },
+          }
+        : {},
+    [active, season.groupId, season.startDate, season.endDate],
   );
+  const result:
+    FunctionReturnType<typeof api.schedule.printSchedule> | Error | undefined =
+    useQueries(queries).schedule;
+  const failed = result instanceof Error;
+  const data = failed ? undefined : result;
   const sheets = data
     ? macros
         .filter((m) => ids.includes(m.id))
@@ -60,7 +74,7 @@ export function SeasonExport({
           Math.ceil(nodes.filter((n) => n.kind === "MACRO").length / 4),
         )
       : 0) + sheets.length;
-  const loading = ids.length > 0 && !data;
+  const loading = ids.length > 0 && !result;
   async function save() {
     setBusy(true);
     try {
@@ -84,7 +98,10 @@ export function SeasonExport({
         if (!open && !busy) close();
       }}
     >
-      <DialogContent showCloseButton={!busy}>
+      <DialogContent
+        className="max-h-[92dvh] overflow-y-auto"
+        showCloseButton={!busy}
+      >
         <DialogHeader>
           <DialogTitle>PDF zusammenstellen</DialogTitle>
           <DialogDescription>
@@ -171,19 +188,28 @@ export function SeasonExport({
             Wiederholungszahlen.
           </p>
         )}
+        {failed && (
+          <p role="alert" className="text-sm">
+            Wochenplanung konnte nicht geladen werden. Wähle die Arbeitsbögen
+            ab, um nur die Saisonübersicht zu drucken, oder öffne den Dialog
+            erneut.
+          </p>
+        )}
         <DialogFooter>
           <Button variant="outline" disabled={busy} onClick={close}>
             Abbrechen
           </Button>
-          <Button disabled={busy || loading || !pages} onClick={save}>
+          <Button disabled={busy || failed || loading || !pages} onClick={save}>
             {busy
               ? "PDF wird erstellt …"
-              : loading
-                ? "Lade Wochenplanung …"
-                : "PDF erstellen" +
-                  (pages
-                    ? " · " + pages + (pages === 1 ? " Seite" : " Seiten")
-                    : "")}
+              : failed
+                ? "Arbeitsbögen nicht verfügbar"
+                : loading
+                  ? "Lade Wochenplanung …"
+                  : "PDF erstellen" +
+                    (pages
+                      ? " · " + pages + (pages === 1 ? " Seite" : " Seiten")
+                      : "")}
           </Button>
         </DialogFooter>
       </DialogContent>

@@ -1,11 +1,6 @@
 import type { Range, Profile } from "./model";
 import { sa, type Pattern } from "./profiles";
 export type Role = "focus" | "easy" | "medium" | "speed" | "sa";
-export const preferredGoals = {
-  easy: /regeneration|locker|erholung|technik/i,
-  sa: /\bSA\b|schnelligkeitsausdauer|sprintausdauer/i,
-  sprint: /\b(sprint|schnelligkeit)\b/i,
-};
 export const support = {
   share: 0.25,
   distance: [50, 100] as Range,

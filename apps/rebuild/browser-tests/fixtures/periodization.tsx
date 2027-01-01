@@ -132,7 +132,11 @@ client.watchQuery = (ref, args) => {
     onUpdate: (notify: () => void) => {
       if (!/^schedule:/.test(name)) return () => {};
       const refresh = async () => {
-        cache.set(key, await window.scheduleCall(name, args));
+        try {
+          cache.set(key, await window.scheduleCall(name, args));
+        } catch (error) {
+          cache.set(key, error);
+        }
         notify();
       };
       watches.add(refresh);

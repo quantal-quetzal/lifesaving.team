@@ -248,7 +248,7 @@ test("Schwarz GZ uses each session's duration independently of lane count", () =
       minutes,
       lanes,
       date: ["2027-01-13", "2027-01-15", "2027-01-16"][i],
-      objective: i === 1 ? "Schnelligkeit, Puppe" : undefined,
+      focuses: i === 1 ? ["S" as const] : [],
     }));
     for (let i = 0; i < 4; i++) {
       const week = distribute(
@@ -371,19 +371,19 @@ test("recovery progresses with work distance and aerobic zone in each stage", ()
 
 test("lifesaving SA uses stage-specific work, recovery and blocks", () => {
   for (const [trainingStage, goalMeters, poolMeters, expected, work] of [
-    ["GLT", 900, 25, "4 × 25 m", 100],
+    ["GLT", 700, 25, "4 × 25 m", 100],
     ["GLT", 1500, 25, "6 × 25 m", 150],
     ["ABT", 2200, 25, "10 × 25 m", 250],
     ["ABT", 2200, 50, "5 × 50 m", 250],
-    ["AST", 2500, 25, "3 × (4 × 25 m) · P. 50–70 s · SP. 3–5 min", 300],
-    ["AST", 2900, 25, "7 × 50 m", 350],
-    ["AST", 3150, 25, "5 × 75 m", 375],
+    ["AST", 2000, 25, "3 × (4 × 25 m) · P. 50–70 s · SP. 3–5 min", 300],
+    ["AST", 2350, 25, "7 × 50 m", 350],
+    ["AST", 2500, 25, "5 × 75 m", 375],
     ["HLT", 4500, 25, "5 × (4 × 25 m)", 500],
   ] as const) {
     const p = profile("BASE", 2, 4, { ...config, trainingStage });
     const rec = distribute(
       p,
-      [{ ...water, objective: "SA", goalMeters, poolMeters }],
+      [{ ...water, focuses: ["SA"], goalMeters, poolMeters }],
       [],
     ).sessions[0];
     const set = seriesAdvice(rec).sets.find((s) => s.zone === 7)!;
@@ -402,11 +402,12 @@ test("lifesaving SA uses stage-specific work, recovery and blocks", () => {
 });
 test("SA stays local and respects GLT, phase, pool, race and distance profile", () => {
   const glt = { ...config, trainingStage: "GLT" } as const;
-  const slot = { ...water, objective: "Schnelligkeitsausdauer" };
+  const slot: WaterSlot = { ...water, focuses: ["SA"] };
   const phase = profile("BASE", 2, 4, glt);
   const hasSA = (p: typeof phase, poolMeters = 25) =>
-    distribute(p, [{ ...slot, poolMeters }], [], ref).sessions[0].params
-      .zone[1] === 7;
+    seriesAdvice(
+      distribute(p, [{ ...slot, poolMeters }], [], ref).sessions[0],
+    ).sets.some((set) => set.zone === 7);
   assert.ok(hasSA(phase));
   assert.ok(!hasSA(phase, 50));
   assert.ok(!hasSA(profile("BASE", 3, 4, glt)));
@@ -418,11 +419,11 @@ test("SA stays local and respects GLT, phase, pool, race and distance profile", 
       [slot],
       [{ kind: "B", date: slot.date, title: "" }],
       ref,
-    ).sessions.some((s) => s.params.zone[1] === 7),
+    ).sessions.some((s) => seriesAdvice(s).sets.some((set) => set.zone === 7)),
   );
   assert.deepEqual(
     distribute(phase, [water, slot], [], ref).sessions.map(
-      (s) => s.params.zone[1],
+      (s) => seriesAdvice(s).sets.at(-1)?.zone,
     ),
     [4, 7],
   );

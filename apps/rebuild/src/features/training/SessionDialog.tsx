@@ -1,4 +1,3 @@
-import { preferredGoals } from "./load/rules";
 import { FocusPicker } from "./FocusPicker";
 import { loadEnabled } from "./load/LoadCurve";
 import type { Trainer } from "../organizations/trainers";
@@ -48,11 +47,6 @@ export function SessionDialog({
 }) {
   const [days, selectDays] = useState<number[]>([]);
   const [draft, set] = useState(initial);
-  const keepLegacy =
-    draft.focuses === undefined &&
-    !!initial.objective &&
-    initial.objective === draft.objective;
-
   const multiple = !!templateSlots && !editing;
   const chosen = multiple ? days : template ? [Number(draft.day)] : [];
   const conflict = templateSlots?.find(
@@ -88,7 +82,7 @@ export function SessionDialog({
               await save(
                 {
                   ...scheduleFields(draft),
-                  focuses: keepLegacy ? undefined : (draft.focuses ?? []),
+                  focuses: draft.focuses ?? [],
                   day: draft.day,
                   goalMeters:
                     !template && loadEnabled && draft.activity === "Wasser"
@@ -212,12 +206,6 @@ export function SessionDialog({
             </div>
             {loadEnabled && (
               <FocusPicker
-                legacy={
-                  keepLegacy &&
-                  Object.values(preferredGoals).some((rule) =>
-                    rule.test(initial.objective ?? ""),
-                  )
-                }
                 value={draft.focuses}
                 change={(focuses) => set({ ...draft, focuses })}
               />

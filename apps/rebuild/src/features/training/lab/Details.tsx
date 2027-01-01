@@ -276,8 +276,6 @@ export function Trace({
   const decisions: Record<string, string> = {
     transition: "Übergangsphase ohne feste Hauptserie.",
     race: "Wettkampfschutz ersetzt den intensiven Reiz durch lockere Technik.",
-    easy: "Das lockere oder technische Ziel ersetzt den Phasenschwerpunkt.",
-    sa: "Das Trainingsziel aktiviert die Schnelligkeitsausdauer.",
     activation:
       "Sprintaktivierung mit höchstens " +
       activation.maxReps +
@@ -439,8 +437,8 @@ export function Rulebook({
           gerundet auf 50 m bei 25- und 50-m-Bahnen.
         </p>
         <p>
-          Im ÜZ entfallen feste Serien. Ältere Freitextziele für Technik und
-          Erholung erhalten BZ 1 mit {pct(support.share)} Anteil. In
+          Im ÜZ entfallen feste Serien. Der Wettkampfschutz kann eine lockere
+          Serie in BZ 1 mit {pct(support.share)} Anteil vorgeben. In
           Wettkampfwochen entfällt jede Zusatzserie. BZ 6 und 7 werden durch
           lockere Arbeit ersetzt. Bei weniger als {activation.daysBefore} Tagen
           bis zum Wettkampf oder danach gilt das auch für BZ 4, 5 und 8. Sonst

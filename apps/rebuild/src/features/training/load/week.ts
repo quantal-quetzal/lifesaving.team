@@ -1,4 +1,4 @@
-import { support, preferredGoals, eligibleSA } from "./rules";
+import { support } from "./rules";
 import {
   candidates,
   type Timing,
@@ -70,11 +70,7 @@ export function distribute(
   );
 
   const races = events.filter((e) => ["A", "B", "C", "D"].includes(e.kind));
-  const sessions = water.map((s) => {
-    const plan = sessionProfile(p, s, races.length > 0);
-    return recommend(plan, s, races, reference, plan !== p);
-  });
-
+  const sessions = water.map((s) => recommend(p, s, races, reference));
   return {
     sessions,
     minutes: sessions.reduce((sum, s) => sum + s.slot.minutes, 0),
@@ -84,37 +80,11 @@ export function distribute(
         : undefined,
   };
 }
-function sessionProfile(
-  p: Profile,
-  slot: WaterSlot,
-  raceWeek: boolean,
-): Profile {
-  // Legacy free-text goals only. Structured choices preserve the phase profile.
-  if (
-    slot.focuses !== undefined ||
-    raceWeek ||
-    !preferredGoals.sa.test(slot.objective ?? "")
-  )
-    return p;
-  const frame = eligibleSA(p, slot.poolMeters ?? 25);
-  if (!frame) return p;
-  return {
-    ...p,
-    pattern: "polarized",
-    zone: [7, 7],
-    cap: frame.max,
-    distance: frame.distance,
-    sprint: undefined,
-    share: 0.4,
-  };
-}
-
 function recommend(
   p: Profile,
   s: WaterSlot,
   races: SeasonEvent[],
   reference: Reference | undefined,
-  saSelected: boolean,
 ) {
   const raceBlocks =
     (p.zone[1] >= 6 && !p.sprint && races.length > 0) ||
@@ -122,10 +92,7 @@ function recommend(
       races.some(
         (e) => plainDay(e.date) - plainDay(s.date) < activation.daysBefore,
       ));
-  const useSupport =
-    p.type !== "TRANSITION" &&
-    (raceBlocks ||
-      (s.focuses === undefined && preferredGoals.easy.test(s.objective ?? "")));
+  const useSupport = p.type !== "TRANSITION" && raceBlocks;
   const params = useSupport
     ? {
         ...p,
@@ -154,14 +121,10 @@ function recommend(
       p.type === "TRANSITION"
         ? "transition"
         : useSupport
-          ? raceBlocks
-            ? "race"
-            : "easy"
-          : saSelected
-            ? "sa"
-            : p.sprint && races.length
-              ? "activation"
-              : "profile",
+          ? "race"
+          : p.sprint && races.length
+            ? "activation"
+            : "profile",
     allowExtras: !races.length,
     label,
     params,

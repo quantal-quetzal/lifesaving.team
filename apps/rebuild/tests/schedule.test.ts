@@ -227,7 +227,7 @@ test("selective updates match manual sessions, protect history and reject stale 
   assert.equal(row.plan, "Technik");
   assert.equal(row.location, "Halle");
   assert.equal(row.objective, "Sprint");
-  assert.deepEqual(row.focuses, []);
+  assert.equal(row.focuses, undefined);
   assert.equal(row.lanes, undefined);
 });
 test("custom range clips creation and selective changes to inclusive days", async () => {

@@ -189,12 +189,20 @@ test("race protection, manual targets and coaching cues across stages", () => {
           }
           const tech = distribute(
             p,
-            [{ ...slot, objective: "Technik", goalMeters: 1500 }],
+            [
+              {
+                ...slot,
+                objective: "Technik locker SA Sprint",
+                goalMeters: 1500,
+              },
+            ],
             [],
           ).sessions[0];
           assert.deepEqual(
-            seriesAdvice(tech).sets.map((s) => s.zone),
-            type === "TRANSITION" ? [] : [1],
+            seriesAdvice(tech),
+            seriesAdvice(
+              distribute(p, [{ ...slot, goalMeters: 1500 }], []).sessions[0],
+            ),
           );
         }
 });

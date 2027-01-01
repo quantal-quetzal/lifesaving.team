@@ -3,10 +3,8 @@ import { focusLabels, keys, type Focus } from "./catalog";
 export function FocusPicker({
   value = [],
   change,
-  legacy = false,
 }: {
   value?: Focus[];
-  legacy?: boolean;
   change: (next: Focus[]) => void;
 }) {
   return (
@@ -39,18 +37,7 @@ export function FocusPicker({
         className="mt-1 text-xs font-normal text-ink-soft"
         aria-live="polite"
       >
-        {legacy ? (
-          <>
-            Die bisherige Notiz kann die Serienwahl noch beeinflussen.{" "}
-            <button
-              className="underline"
-              type="button"
-              onClick={() => change([])}
-            >
-              Nur Phasenprofil verwenden
-            </button>
-          </>
-        ) : !value.length ? (
+        {!value.length ? (
           "Automatisch nach Phasenprofil"
         ) : (
           <>

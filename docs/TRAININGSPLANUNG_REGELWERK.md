@@ -186,7 +186,7 @@ Die Normalwoche gibt die Auswahl für neue Termine vor. Ein konkreter Termin dar
 
 A und KA beeinflussen nur Varianten innerhalb von 10 % des Teilziels. Zusammen heben sie die Längenpräferenz auf. Bei nur einem freien Zusatzplatz hat eine zulässige SA-Serie Vorrang vor S. Etappenrahmen, Wettkampfschutz, Gesamtmeter und die primäre Serie bleiben maßgeblich.
 
-Neue Notizen sind Freitext. Bei älteren Terminen ohne Auswahlfeld bleiben die bisherigen Schlüsselwörter für Technik und Erholung, Sprint sowie SA wirksam, bis die Notiz oder Auswahl im Termin geändert wird.
+Notizen sind reiner Freitext. Auch bei vorhandenen Terminen steuert ausschließlich die strukturierte Auswahl die konditionellen Präferenzen.
 
 **Wochen bearbeiten.** „Fehlende Termine ergänzen“ übernimmt künftige freie Zeiten aus der gültigen Vorlage. Verschobene Vorlagentermine und Überschneidungen werden übersprungen. „Auf Normalwoche zurücksetzen“ entfernt nach Bestätigung die konkreten Termine samt Änderungen und gibt die Woche wieder für die Vorschau frei. Begonnene Termine und gespeicherte Pläne sperren das Zurücksetzen.
 

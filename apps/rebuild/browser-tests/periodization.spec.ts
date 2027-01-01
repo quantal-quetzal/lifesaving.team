@@ -355,6 +355,7 @@ test("Saison-PDF vom Hochformat aus herunterladen", async ({ page }, info) => {
 test("Saison und ausgewählten Arbeitsbogen kombinieren", async ({
   page,
 }, info) => {
+  await page.setViewportSize({ width: 375, height: 720 });
   await page.exposeFunction("scheduleCall", () => ({
     slots: [
       {
@@ -392,4 +393,28 @@ test("Saison und ausgewählten Arbeitsbogen kombinieren", async ({
   const { PDFDocument } = await import("pdf-lib");
   const doc = await PDFDocument.load(await readFile(file));
   expect(doc.getPageCount()).toBe(3);
+});
+
+test("Mobile Makroauswahl bleibt bei einem Abfragefehler bedienbar", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 375, height: 667 });
+  await page.exposeFunction("scheduleCall", () => {
+    throw new Error("Missing printSchedule");
+  });
+  await page.goto("/browser-tests/fixtures/periodization.html?longSeason");
+  await page.getByRole("button", { name: "Aktionen für Saison 2027" }).click();
+  await page.getByRole("menuitem", { name: "Saison als PDF" }).click();
+  const dialog = page.getByRole("dialog");
+  const macro = dialog.getByLabel(/Makrozyklus 1/);
+  await macro.check();
+  await expect(dialog.getByRole("alert")).toContainText("Wochenplanung");
+  await expect(
+    dialog.getByRole("button", { name: "Arbeitsbögen nicht verfügbar" }),
+  ).toBeDisabled();
+  await macro.uncheck();
+  await expect(
+    dialog.getByRole("button", { name: /PDF erstellen/ }),
+  ).toBeEnabled();
+  await expect(dialog.getByRole("alert")).toHaveCount(0);
 });

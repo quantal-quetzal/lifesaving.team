@@ -496,13 +496,6 @@ export const applyChanges = mutation({
           return [field, change.value];
         }),
       );
-      // Never reinterpret a newly transferred note as a legacy training goal.
-      if (
-        input.fields.includes("objective") &&
-        row.focuses === undefined &&
-        !patch.focuses
-      )
-        patch.focuses = [];
       if (input.fields.includes("venueId")) patch.location = "";
       if (input.fields.includes("location")) patch.venueId = undefined;
       await verifyResources(
