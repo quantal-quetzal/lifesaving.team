@@ -1,6 +1,10 @@
 {
   "framework": "vite",
-  "rewrites": [{ "source": "/(.*)", "destination": "/index.html" }],
+  "rewrites": [
+    { "source": "/qr", "destination": "/qr.html" },
+    { "source": "/s/:code", "destination": "/api/short?code=:code" },
+    { "source": "/(.*)", "destination": "/index.html" }
+  ],
   "headers": [
     {
       "source": "/(.*)",
