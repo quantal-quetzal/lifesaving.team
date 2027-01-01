@@ -1,5 +1,7 @@
 # Konfiguration der Hauptserien
 
+BZ 8 wird über `profiles.ts` (speedTargets und Phasenvorgaben), `rules.ts` (focusedSpeed, restFor und sprintBlockSize) und `series.ts` (ganze Bahnen und Serienpausen) gesteuert.
+
 Die fachlichen Regeln und Rechenbeispiele stehen im [Trainerhandbuch](TRAININGSPLANUNG_REGELWERK.md). Alle Module liegen unter [training/load](../apps/rebuild/src/features/training/load/). Das Modell arbeitet ohne zusätzliche Benutzereingaben. Die Anwendung berechnet Empfehlungen beim Anzeigen und speichert nur die vom Trainer bearbeiteten Pläne.
 
 ## Konfiguration

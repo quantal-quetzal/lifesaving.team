@@ -9,7 +9,7 @@ type Point = [
   zone: Range,
   pyramid?: [foundation: 2 | 3, addition: 3 | 4 | 5],
 ];
-export const version = "2027.01-v12";
+export const version = "2027.01-v13";
 // Volume and main-set parameters use independent positions within the phase.
 const volumes: Record<MesocycleType, [number, number, number, number]> = {
   INTRODUCTION: [80, 90, 95, 100],
@@ -78,7 +78,32 @@ const variants: Record<
 
 export const activation = { daysBefore: 2, maxReps: 4 };
 export type Pattern = "pyramidal" | "polarized" | "threshold" | "recovery";
-type Sprint = { reps: number; fast: number };
+export type Sprint = { reps: number; fast: number; start: "Wasser" | "Block" };
+export function sprint(fast: number, reps: number): Sprint {
+  return { fast, reps, start: fast >= 15 ? "Block" : "Wasser" };
+}
+// Explicit speed focus in a loading week of the foundation cycle.
+const advancedSpeed = [
+  { from: 45, ...sprint(15, 4) },
+  { from: 60, ...sprint(25, 8) },
+  { from: 75, ...sprint(15, 12) },
+];
+export const speedTargets = {
+  GLT: [
+    { from: 45, ...sprint(12.5, 4) },
+    { from: 60, ...sprint(12.5, 8) },
+  ],
+  ABT: [
+    { from: 45, ...sprint(15, 4) },
+    { from: 60, ...sprint(15, 8) },
+    { from: 90, ...sprint(15, 10) },
+  ],
+  AST: advancedSpeed,
+  HLT: [...advancedSpeed, { from: 105, ...sprint(15, 16) }],
+} satisfies Record<
+  NonNullable<Config["trainingStage"]>,
+  (Sprint & { from: number })[]
+>;
 type Step = {
   from: number;
   pattern: Pattern;
@@ -89,10 +114,10 @@ type Step = {
 type Phase = { steps: Step[] };
 type Schedule = Partial<Record<MesocycleType, Phase>>;
 type Stage = NonNullable<Config["trainingStage"]>;
-const speed = (from: number, reps: number): Step => ({
+const speed = (from: number, reps: number, fast = 12.5): Step => ({
   from,
   pattern: "polarized",
-  sprint: { reps, fast: 12.5 },
+  sprint: sprint(fast, reps),
   parameters: { share: 0.4 },
 });
 const aerobic = (distance: Range): Phase => ({
@@ -132,7 +157,11 @@ const specific = (stage: Exclude<Stage, "GLT">): Schedule => ({
     ],
   },
   COMPETITION: {
-    steps: [anaerobic(0, 7, sa[stage].competition), speed(0.5, 6), speed(1, 4)],
+    steps: [
+      anaerobic(0, 7, sa[stage].competition),
+      speed(0.5, 6, stage === "ABT" ? 15 : 25),
+      speed(1, 4, 15),
+    ],
   },
 });
 export const sprintProfiles: Record<Stage, Schedule> = {

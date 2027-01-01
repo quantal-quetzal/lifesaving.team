@@ -1,5 +1,5 @@
 import type { Range, Profile } from "./model";
-import { sa, type Pattern } from "./profiles";
+import { sa, sprint, speedTargets, type Pattern } from "./profiles";
 export type Role = "focus" | "easy" | "medium" | "speed" | "sa";
 export const support = {
   share: 0.25,
@@ -22,7 +22,8 @@ export const rules = {
   zoneFivePreference: { length: 100, tolerance: 0.1 },
   tolerance: 0.25,
   focusTolerance: 0.1,
-  speed: { fast: 12.5, reps: 8 },
+  speed: sprint(12.5, 8),
+  sprintBlockSize: 4,
 };
 export type Stage = keyof typeof sa;
 // Each row starts at the indicated working distance in metres.
@@ -55,7 +56,10 @@ export const pauses: Record<number, [from: number, seconds: Range][]> = {
     [50, [90, 150]],
     [75, [120, 180]],
   ],
-  8: [[0, [90, 240]]],
+  8: [
+    [0, [90, 180]],
+    [25, [120, 240]],
+  ],
 };
 export function restFor(zone: number, length: number): Range | null {
   let rest: Range | null = null;
@@ -73,6 +77,11 @@ function frame(
   return { distance, cap, repetitions };
 }
 const saFrame = (stage: Stage) => frame(sa[stage].distance, sa[stage].max);
+const speedFrame = (stage: Stage, distance: Range) =>
+  frame(distance, undefined, [
+    2,
+    Math.max(...speedTargets[stage].map((t) => t.reps)),
+  ]);
 const advanced = {
   1: frame([100, 400]),
   2: frame([100, 400]),
@@ -81,7 +90,7 @@ const advanced = {
   5: frame([50, 100]),
   6: frame([50, 150], 400),
   7: saFrame("AST"),
-  8: frame([12.5, 25], undefined, [2, 8]),
+  8: speedFrame("AST", [12.5, 25]),
 };
 export const zones: Record<
   Stage,
@@ -93,7 +102,7 @@ export const zones: Record<
     3: frame([50, 100]),
     4: frame([50, 50]),
     7: saFrame("GLT"),
-    8: frame([10, 12.5], undefined, [2, 8]),
+    8: speedFrame("GLT", [10, 12.5]),
   },
   ABT: {
     1: frame([50, 200]),
@@ -103,7 +112,7 @@ export const zones: Record<
     5: frame([50, 50]),
     6: frame([50, 100], 200),
     7: saFrame("ABT"),
-    8: frame([10, 15], undefined, [2, 8]),
+    8: speedFrame("ABT", [12.5, 15]),
   },
   AST: advanced,
   HLT: {
@@ -111,6 +120,7 @@ export const zones: Record<
     4: frame([50, 200]),
     6: frame([50, 200], 400),
     7: saFrame("HLT"),
+    8: speedFrame("HLT", [12.5, 25]),
   },
 };
 // Total repetitions, in order of distance preference for lifesaving sprint.
@@ -127,4 +137,16 @@ export function eligibleSA(p: Profile, pool: number) {
     return;
   const frame = sa[p.trainingStage];
   return frame.distance[1] >= pool ? frame : undefined;
+}
+
+export const sprintBlockRest: Range = [4, 5];
+export function focusedSpeed(p: Profile, minutes: number) {
+  if (
+    !p.trainingStage ||
+    p.distanceProfile !== "SPRINT" ||
+    p.type !== "BASE" ||
+    p.index === p.count - 1
+  )
+    return;
+  return speedTargets[p.trainingStage].filter((t) => t.from <= minutes).at(-1);
 }

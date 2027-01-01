@@ -1,5 +1,7 @@
 # Wie entsteht mein Trainingsvorschlag?
 
+Bei BZ 8 zeigt der Arbeitsbogen die schnelle Strecke mit B für Blockstart oder W für Wasserstart. Der lockere Bahnrest zählt zum Umfang. [Sprintziele und Pausen je Etappe](TRAININGSPLANUNG_REGELWERK.md#schnelligkeit-in-bz-8)
+
 Unter `/trainingsplanung` lassen sich drei Beispieleinheiten ohne Anmeldung oder Gruppendaten durchspielen. „Rechenweg“ zeigt die Auswahl für eine Einheit, „Regelwerk“ die zugrunde liegenden Tabellen. Änderungen bleiben bis zum Neuladen im Browser.
 
 **Die Phase bestimmt das Ziel, die Etappe die geeigneten Strecken.** Jeder Wassertermin wird für sich geplant.

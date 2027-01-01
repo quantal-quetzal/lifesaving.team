@@ -1,6 +1,6 @@
 # Vom Saisonhöhepunkt zur Hauptserie
 
-Trainerhandbuch Rettungssport (Sprint) · Belastungsmodell 2027.01-v12
+Trainerhandbuch Rettungssport (Sprint) · Belastungsmodell 2027.01-v13
 
 [Kurzübersicht der Hauptserien](HAUPTSERIEN.md)
 
@@ -100,7 +100,7 @@ Teilstrecken in Metern. Die Etappenwerte sind sportfachlich noch zu prüfende Ri
 | 5 | VO₂max | – | 50 | 50–100 | 50–100 |
 | 6 | Wettkampfspezifische Ausdauer | – | 50–100 | 50–150 | 50–200 |
 | 7 | Schnelligkeitsausdauer | 25 auf Wunsch | 25–50 | 25–75 | 25–75 |
-| 8 | Schnelligkeit | 10–12,5 | 10–15 | 12,5–25 | 12,5–25 |
+| 8 | Schnelligkeit | 10–12,5 | 12,5–15 | 12,5–25 | 12,5–25 |
 
 **Pausen in Sekunden nach Arbeitsstrecke.** Es gilt die letzte erreichte Distanzstufe. Die Werte sind [Richtwerte mit fachlicher Einordnung je Etappe](HS-PRUEFUNG.md#pausen-je-etappe). Sie weichen insbesondere in BZ 4 und 5 von den allgemeinen Korridoren der Quelle [4] ab. Das vorgegebene Tempo muss über die Wiederholungen haltbar sein.
 
@@ -113,7 +113,7 @@ Teilstrecken in Metern. Die Etappenwerte sind sportfachlich noch zu prüfende Ri
 | 5 | 50 m 20–30 s, 75 m 25–35 s, 100 m 30–40 s |
 | 6 | wettkampfspezifisch |
 | 7 | 25 m 50–70 s, 50 m 90–150 s, 75 m 120–180 s |
-| 8 | 90–240 s, vollständig erholen |
+| 8 | bis 15 m 90–180 s, bei 25 m 120–240 s, vollständig erholen |
 
 Bei einer Serie gilt die obere Zone des Phasenkorridors. Für mehrere pyramidale Serien gelten die unten stehenden Zonenpaare. Die bevorzugten Teilstrecken der Phase werden auf den Bereich der gewählten BZ begrenzt. Ohne Überschneidung gilt der Bereich der BZ. Die Rahmenwerte sind eine Ableitung für den Rettungssprint aus der Zonensystematik [4].
 
@@ -144,7 +144,23 @@ Im Grundlagentraining (GLT) sind die Teilstrecken im EZ auf 25–100 m und im GZ
 
 - Am VZ-Anfang im GLT gelten 25 % Anteil, 50 m je Wiederholung. Im Schwellenabschnitt der weiteren Etappen sinkt der Anteil von 35 auf 30 % bei 50–100 m in BZ 4.
 - BZ 6, 7 und 8 bilden jeweils den schnellen Teil einer polarisierten Einheit mit 40 % Gesamtbudget. Die Obergrenzen in der Tabelle sind keine Mindestziele.
-- BZ 8 umfasst je Bahn 12,5 m schnell und den Rest locker. Zwischen den Wiederholungen vollständig erholen. Bei nachlassender Geschwindigkeit oder Technik beenden. Ein ergänzender Sprintblock hat höchstens acht Wiederholungen.
+
+### Schnelligkeit in BZ 8
+
+Kurze Ergänzungen umfassen bis zu acht Wasserstarts über 12,5 m, im GLT-EZ über 10 m. Mit Schwerpunkt S gelten im GZ vor der letzten Woche folgende Zielwerte. Jede Spalte gilt ab der angegebenen Dauer. Bei knappem Meterbudget sind weniger Wiederholungen möglich.
+
+| Etappe | 45 min | 60 min | 75 min | 90 min | 105 min |
+|---|---|---|---|---|---|
+| GLT | 4 × 12,5 | 2 × 4 × 12,5 | wie zuvor | wie zuvor | wie zuvor |
+| ABT | 4 × 15 | 2 × 4 × 15 | wie zuvor | 10 × 15 | wie zuvor |
+| AST | 4 × 15 | 2 × 4 × 25 | 3 × 4 × 15 | wie zuvor | wie zuvor |
+| HLT | 4 × 15 | 2 × 4 × 25 | 3 × 4 × 15 | wie zuvor | 4 × 4 × 15 |
+
+Im WZ ab der Mitte gelten sechs Wiederholungen über 12,5 m im GLT, 15 m im ABT und 25 m ab AST. Zum Ende bleiben vier über 12,5 m im GLT oder 15 m ab ABT. Wettkampfnähe hat Vorrang.
+
+- **W** steht für Wasserstart, **B** für Blockstart bei Freigabe. 15 m trainieren Start und Übergang, 25 m die maximale Geschwindigkeit. Den Bahnrest locker schwimmen. Bei 3 × 4 × 15 m ergeben sich 180 schnelle Meter plus 120 lockere auf der Kurzbahn oder 420 auf der Langbahn.
+- Zwischen Viererblöcken ersetzt die Serienpause von 4–5 min (bei 25 m 5 min) die Wiederholungspause. Vollständig erholen und bei Tempo- oder Technikverlust beenden.
+- Orientierung geben die unten verlinkte DSV-Zonentabelle und die [15-m-Zeit als Maß für die Startleistung](https://pubmed.ncbi.nlm.nih.gov/33666145/). Die konkreten Zeitstufen, Wiederholungen und Pausen sind Planungsannahmen für den Rettungssprint.
 
 ### Schnelligkeitsausdauer im Rettungssprint
 
@@ -179,7 +195,7 @@ Die Normalwoche gibt die Auswahl für neue Termine vor. Ein konkreter Termin dar
 |---|---|---|
 | A | Ausdauer | In BZ 2–4 längere Teilstrecken bevorzugen. |
 | KA | Kraftausdauer | In BZ 2–4 kürzere Teilstrecken bevorzugen. Die Trainerin legt Übung und Widerstand fest. |
-| S | Schnelligkeit | Bei zwei pyramidalen Serien den zweiten Platz für BZ 8 nutzen. Bei drei ist der Sprint bereits vorgesehen. |
+| S | Schnelligkeit | Bei zwei pyramidalen Serien den zweiten Platz für BZ 8 nutzen. Im GZ auch bei drei Serien das Sprintziel anpassen. |
 | SA | Schnelligkeitsausdauer | Bei passendem Profil ab 45 Minuten BZ 7 als zweite Serie, sofern ihr Teilziel die Mindestmeter erreicht. Eine dritte Serie ist locker, mit S ein Sprint. |
 
 **Fachliche Einordnung.** Die [Übersicht zum Krafttraining im Schwimmen](https://pubmed.ncbi.nlm.nih.gov/35099631/) untersucht Krafttrainingsmethoden. Die [Intervallstudie zu 50 und 100 m](https://pubmed.ncbi.nlm.nih.gov/16293903/) betrachtet Sauerstoffaufnahme und Herzfrequenz. Aus diesen Arbeiten lässt sich weder ein Kraftausdauerreiz allein durch kürzere Teilstrecken noch das konkrete Toleranzfenster ableiten. Die gewählten Schwerpunkte beschreiben die Absicht der Trainerin.
@@ -202,7 +218,7 @@ Notizen sind reiner Freitext. Auch bei vorhandenen Terminen steuert ausschließl
 
 Die Kombination der Charakteristik kann die Anzahl weiter begrenzen. Die Anwendung sucht passende ganze Bahnen mit mindestens zwei Wiederholungen. Fehlt eine passende Intervallserie, ist in BZ 1 und 2 eine einzelne durchgehende Teilstrecke möglich. Bei anteiligen Serien sind bis zu 25 % Abweichung vom Teilziel möglich. Bei anaeroben Serien und Sprints gelten zusätzlich die festen Grenzen. Bei Sprintserien zählt jede Bahn einmal zum Gesamtumfang, auch der lockere Teil.
 
-**Zeitplanung.** Bei festem Meterziel begrenzt die Trainingsdauer nur die Anzahl der Hauptserien. Ein manuelles Meterziel reicht auch ohne Referenz. Der Trainer beurteilt, ob die vorgeschlagenen Serien mit Pausen, Erklärungen und den übrigen Metern in die Einheit passen.
+**Zeitplanung.** Bei festem Meterziel begrenzt die Trainingsdauer die Anzahl der Hauptserien und steuert im GZ das Sprintziel bei Schwerpunkt S. Ein manuelles Meterziel reicht auch ohne Referenz. Der Trainer beurteilt, ob die vorgeschlagenen Serien mit Pausen, Erklärungen und den übrigen Metern in die Einheit passen.
 
 Passt die Kombination nicht, prüft die App kürzere Varianten und weniger Serien. Bei einer einzelnen Serie bleibt der Schwerpunkt erhalten, etwa die Schnelligkeit im WZ. Lässt sich selbst diese Serie nicht darstellen, zeigt die App einen Hinweis. Sie ändert keine geschriebenen Pläne.
 
@@ -213,7 +229,7 @@ Referenz 1.200 m in 45 Minuten, GLT, Rettungssport (Sprint), Mittwochstraining. 
 | Training | Gesamt | Hauptserien | Frei |
 |---|---:|---|---:|
 | 27.01.2027, GZ 4/6 | 1.250 m | 6 × 75 m BZ 3 und 4 × 50 m BZ 4 | 600 m |
-| 24.02., VZ 2/2 | 1.000 m | 3 × 100 m BZ 2 und 8 × 25 m mit je 12,5 m schnell | 500 m |
+| 24.02., VZ 2/2 | 1.000 m | 3 × 100 m BZ 2 und 2 × (4 × 12,5 m) mit je 12,5 m locker | 500 m |
 | 10.03., zwei Tage vor dem Höhepunkt | 900 m | 4 × 25 m mit je 12,5 m schnell | 800 m |
 | 17.03., ÜZ | 700 m | keine feste Serie | 700 m |
 

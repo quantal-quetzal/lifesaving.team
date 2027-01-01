@@ -2,7 +2,6 @@ import { offsetDate } from "./weekModel";
 import { useMemo, useState } from "react";
 import type { FunctionReturnType } from "convex/server";
 import { useQueries, type RequestForQueries } from "convex/react";
-import { toast } from "sonner";
 import { api } from "../../../convex/_generated/api";
 import { Button } from "@/components/ui/button";
 import {
@@ -39,6 +38,7 @@ export function SeasonExport({
     loadEnabled && selected.kind === "MACRO" ? [selected.id] : [],
   );
   const [busy, setBusy] = useState(false);
+  const [failure, setFailure] = useState<string>();
   // Keep failed worksheet queries local so the season overview stays usable.
   const active = ids.length > 0;
   const queries = useMemo(
@@ -77,17 +77,28 @@ export function SeasonExport({
   const loading = ids.length > 0 && !result;
   async function save() {
     setBusy(true);
+    setFailure(undefined);
+    let step = "PDF-Modul laden";
     try {
       const { downloadSeason } = await import("./seasonPdf");
+      step = "PDF erstellen";
       await downloadSeason(
         group + " - " + labelPlanNode(season, nodes),
         overview,
         group,
         sheets,
+        (next) => {
+          step = next;
+        },
       );
       close();
-    } catch {
-      toast.error("PDF konnte nicht erstellt werden.");
+    } catch (error) {
+      console.error("Saison-PDF", error);
+      setFailure(
+        step.endsWith("laden")
+          ? "Der PDF-Export konnte nicht geladen werden. Bitte prüfe die Verbindung und lade die Seite neu."
+          : "Fehler beim Schritt „" + step + "“. Bitte versuche es erneut.",
+      );
       setBusy(false);
     }
   }
@@ -108,7 +119,11 @@ export function SeasonExport({
             {group} · {labelPlanNode(season, nodes)} · A4 quer
           </DialogDescription>
         </DialogHeader>
-        <fieldset disabled={busy} className="space-y-3 text-sm">
+        <fieldset
+          disabled={busy}
+          onChange={() => setFailure(undefined)}
+          className="space-y-3 text-sm"
+        >
           <label className="flex items-center gap-3 rounded-lg border border-ink/15 p-3 font-semibold">
             <input
               type="checkbox"
@@ -126,13 +141,14 @@ export function SeasonExport({
                   type="button"
                   size="sm"
                   variant="ghost"
-                  onClick={() =>
+                  onClick={() => {
+                    setFailure(undefined);
                     setIds(
                       ids.length === macros.length
                         ? []
                         : macros.map((m) => m.id),
-                    )
-                  }
+                    );
+                  }}
                 >
                   {ids.length === macros.length
                     ? "Keine auswählen"
@@ -194,6 +210,20 @@ export function SeasonExport({
             ab, um nur die Saisonübersicht zu drucken, oder öffne den Dialog
             erneut.
           </p>
+        )}
+        {failure && (
+          <div role="alert" className="text-sm">
+            <p>{failure}</p>
+            <Button
+              type="button"
+              variant="outline"
+              size="sm"
+              className="mt-2"
+              onClick={() => window.location.reload()}
+            >
+              Seite neu laden
+            </Button>
+          </div>
         )}
         <DialogFooter>
           <Button variant="outline" disabled={busy} onClick={close}>

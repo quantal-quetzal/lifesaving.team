@@ -418,3 +418,58 @@ test("Mobile Makroauswahl bleibt bei einem Abfragefehler bedienbar", async ({
   ).toBeEnabled();
   await expect(dialog.getByRole("alert")).toHaveCount(0);
 });
+
+test("Alle Arbeitsbögen ohne Übersicht auf dem Smartphone", async ({
+  page,
+}, info) => {
+  await page.setViewportSize({ width: 375, height: 720 });
+  await page.exposeFunction("scheduleCall", () => ({
+    slots: [
+      {
+        id: "w",
+        weekday: 3,
+        time: "17:00",
+        activity: "Wasser",
+        location: "Bad",
+        minutes: 60,
+        poolMeters: 25,
+        focuses: ["A", "SA"],
+      },
+    ],
+    weeks: {},
+    pools: {},
+    referenceVolume: { distanceMeters: 1800, durationMinutes: 60 },
+  }));
+  await page.goto(
+    "/browser-tests/fixtures/periodization.html?longSeason&calendar&events",
+  );
+  await page.getByRole("button", { name: "Aktionen für Saison 2027" }).click();
+  await page.getByRole("menuitem", { name: "Saison als PDF" }).click();
+  const dialog = page.getByRole("dialog");
+  await dialog.getByLabel("Saisonübersicht").uncheck();
+  await dialog.getByRole("button", { name: "Alle auswählen" }).click();
+  const download = page.waitForEvent("download", { timeout: 15000 });
+  await dialog.getByRole("button", { name: /PDF erstellen ·/ }).click();
+  const file = info.outputPath("arbeitsboegen.pdf");
+  await (await download).saveAs(file);
+  const { readFile } = await import("node:fs/promises");
+  const { PDFDocument } = await import("pdf-lib");
+  expect(
+    (await PDFDocument.load(await readFile(file))).getPageCount(),
+  ).toBeGreaterThanOrEqual(5);
+});
+
+test("Fehlendes PDF-Modul bietet Neuladen an", async ({ page }) => {
+  await page.setViewportSize({ width: 375, height: 720 });
+  await page.route("**/seasonPdf.ts*", (route) => route.abort());
+  await page.goto("/browser-tests/fixtures/periodization.html?longSeason");
+  await page.getByRole("button", { name: "Aktionen für Saison 2027" }).click();
+  await page.getByRole("menuitem", { name: "Saison als PDF" }).click();
+  const dialog = page.getByRole("dialog");
+  await dialog.getByRole("button", { name: /PDF erstellen/ }).click();
+  await expect(dialog.getByRole("alert")).toContainText("lade die Seite neu");
+  await expect(
+    dialog.getByRole("button", { name: "Seite neu laden" }),
+  ).toBeEnabled();
+  await expect(dialog.getByRole("button", { name: "Abbrechen" })).toBeEnabled();
+});

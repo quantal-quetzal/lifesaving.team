@@ -325,7 +325,9 @@ test("rest intervals follow actual working distance", () => {
     [7, 25, [50, 70]],
     [7, 50, [90, 150]],
     [7, 75, [120, 180]],
-    [8, 12.5, [90, 240]],
+    [8, 12.5, [90, 180]],
+    [8, 15, [90, 180]],
+    [8, 25, [120, 240]],
   ] as const)
     assert.deepEqual(restFor(zone, length), rest);
 });
@@ -471,5 +473,52 @@ test("structured priorities keep the phase stimulus and respect protected weeks"
   ] as const) {
     const last = profile(type, 3, 4, config);
     assert.deepEqual(sets(["SA"], 60, false, last), sets([], 60, false, last));
+  }
+});
+test("BZ 8 – Start, schnelle Meter, ganze Bahnen und Blockpausen", () => {
+  for (const [trainingStage, minutes, reps, fast, blocks] of [
+    ["GLT", 60, 8, 12.5, 2],
+    ["ABT", 90, 10, 15, undefined],
+    ["AST", 60, 8, 25, 2],
+    ["AST", 75, 12, 15, 3],
+    ["HLT", 105, 16, 15, 4],
+  ] as const)
+    for (const poolMeters of [25, 50] as const) {
+      const p = profile("BASE", 1, 4, { ...config, trainingStage });
+      const r = distribute(
+        p,
+        [{ ...water, minutes, poolMeters, focuses: ["S"], goalMeters: 5000 }],
+        [],
+        ref,
+      ).sessions[0];
+      const s = seriesAdvice(r).sets.find((x) => x.sprint)!;
+      assert.equal(s.fastMeters, reps * fast);
+      assert.equal(s.total, reps * poolMeters);
+      assert.equal(s.blocks, blocks);
+      assert.equal(s.sprint?.start, fast < 15 ? "Wasser" : "Block");
+      const detail = proposal(r).rows[0].detail;
+      if (blocks)
+        assert.ok(
+          detail.includes(fast === 25 ? "SP. 5 min" : "SP. 4–5 min"),
+          detail,
+        );
+      if (fast === 15)
+        assert.ok(
+          detail.includes("je " + (poolMeters - fast) + " m locker"),
+          detail,
+        );
+    }
+});
+test("AST – weniger Starts zum WZ-Ende", () => {
+  for (const [index, expected] of [
+    [2, "6 × 25 m"],
+    [3, "4 × 15 m"],
+  ] as const) {
+    const p = profile("COMPETITION", index, 4, {
+      ...config,
+      trainingStage: "AST",
+    });
+    const r = distribute(p, [water], [], ref).sessions[0];
+    assert.ok(proposal(r).rows[0].detail.startsWith(expected + " · vom Block"));
   }
 });

@@ -1,6 +1,6 @@
 import { focusLabels } from "../catalog";
 import type { ReactNode } from "react";
-import { activation, sa, sprintProfiles } from "../load/profiles";
+import { activation, sa, sprintProfiles, speedTargets } from "../load/profiles";
 import {
   zones,
   rules,
@@ -8,6 +8,8 @@ import {
   pauses,
   saSets,
   blockRest,
+  sprintBlockRest,
+  focusedSpeed,
   support,
 } from "../load/rules";
 import { type Reference, targetSteps, meters } from "../load/model";
@@ -213,6 +215,7 @@ function Choices({ attempt, budget }: { attempt: Attempt; budget: number }) {
             {set && (
               <p>
                 <b>{describeSet(set)}</b> = {meters(set.total!)}
+                {set.sprint && <> · davon {meters(set.fastMeters!)} schnell</>}
               </p>
             )}
             {!list.length ? (
@@ -403,6 +406,11 @@ export function Rulebook({
   rec: Recommendation;
 }) {
   const p = phase.value;
+  const targets = speedTargets[p.trainingStage ?? "GLT"];
+  const chosen =
+    rec.slot.focuses?.includes("S") && rec.allowExtras
+      ? focusedSpeed(rec.params, rec.slot.minutes)
+      : undefined;
   return (
     <div className="lab-book">
       <h2>Vom Zyklus zur Hauptserie</h2>
@@ -477,8 +485,37 @@ export function Rulebook({
           pyramidalen Profil folgt dem Zonenpaar der Phase. BZ 5 setzt
           mindestens {meters(rules.minimumZoneFiveMeters)} Teilziel voraus. Ein
           Sprintziel ersetzt bei zwei pyramidalen Serien die Ergänzung durch BZ
-          8. Ein zusätzlicher Sprintblock hat bis zu {rules.speed.reps} ×{" "}
-          {meters(rules.speed.fast)} schnelle Meter.
+          8. Kurze Ergänzungen starten im Wasser und umfassen bis zu{" "}
+          {rules.speed.reps} × {meters(rules.speed.fast)}, im GLT-EZ bis zu 8 ×
+          10 m.
+        </p>
+        <h3>Schnelligkeit im GZ · {stages[p.trainingStage ?? "GLT"]}</h3>
+        <p>
+          Mit Schwerpunkt S vor der Entlastungswoche gelten folgende Zielwerte.
+          Die zweite Serie im Rechenweg erhält 30 % des Budgets, eine dritte
+          bleibt locker. Eine zulässige SA-Ergänzung hat Vorrang. Im Ausdruck
+          stehen Sprints zuerst.
+        </p>
+        <Table
+          heads={["Ab Minuten", "Ziel", "Start"]}
+          rows={targets.map((t) => ({
+            on: t === chosen,
+            cells: [
+              t.from,
+              (t.reps >= 8 && t.reps % rules.sprintBlockSize === 0
+                ? t.reps / rules.sprintBlockSize + " × " + rules.sprintBlockSize
+                : t.reps) +
+                " × " +
+                meters(t.fast),
+              t.start,
+            ],
+          }))}
+        />
+        <p>
+          Eine Wiederholung zählt als ganze Bahn. Bei zu wenig Metern sinkt die
+          Wiederholungszahl. Zwischen Viererblöcken {range(sprintBlockRest)} min
+          erholen, bei 25 m 5 min. Für Blockstarts ist eine Freigabe
+          erforderlich, sonst im Wasser starten.
         </p>
       </section>
       <section>
@@ -611,6 +648,17 @@ export function Sources() {
           und das Toleranzfenster von {pct(rules.focusTolerance)} sind
           Modellannahmen. Erst die konkrete Aufgabe, der Widerstand und die
           Ausführung bestimmen den Kraftreiz.
+        </p>
+      </section>
+      <section>
+        <h3>Sprintstart</h3>
+        <p>
+          Eine{" "}
+          <a href="https://pubmed.ncbi.nlm.nih.gov/33666145/">
+            Studie zum Blockstart
+          </a>{" "}
+          misst die Startleistung bis 15 m. Die Wiederholungen, Blockpausen und
+          Zeitstufen im Simulator sind Modellannahmen.
         </p>
       </section>
       <section>

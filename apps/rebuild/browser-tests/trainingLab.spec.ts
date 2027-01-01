@@ -16,6 +16,12 @@ for (const width of [1440, 375]) {
     const friday = page.getByRole("article", { name: "Freitag" });
     await expect(friday).toContainText("2.150 m");
     await page.getByLabel("Ausbildungsetappe").selectOption("AST");
+    const saturday = page.getByRole("article", { name: "Samstag" });
+    await saturday
+      .getByRole("button", { name: "Schnelligkeit", exact: true })
+      .click();
+    await expect(saturday).toContainText("3 × (4 × 15 m)");
+    await expect(saturday).toContainText("vom Block");
     await friday
       .getByRole("button", { name: "Schnelligkeitsausdauer" })
       .click();

@@ -13,6 +13,7 @@ import { phaseLabel } from "../planningModel";
 import { colors } from "../phaseColors";
 import { offsetDate, weekdays } from "../weekModel";
 import { meters } from "./model";
+import { sprintBlockRest } from "./rules";
 import { blockRest, range, type SetProposal } from "./series";
 import { maxWeeks, sessionHeight, type MacroSheet } from "./macroSheets";
 
@@ -334,12 +335,14 @@ export async function appendMacroSheets(
               : set.zone >= 5
                 ? rgb(0.69, 0.24, 0.08)
                 : green;
+          const start =
+            set.sprint?.start === "Block" ? "B" : set.sprint ? "W" : "";
           if (dense) {
             const distance = work.replaceAll(" ", "").replace("m", "");
             const pause =
               set.reps === 1 ? "" : set.rest ? range(set.rest) : "WK";
             cell(
-              [distance, "BZ" + set.zone, pause].join(" "),
+              [distance, "BZ" + set.zone + start, pause].join(" "),
               i,
               base,
               8,
@@ -350,7 +353,7 @@ export async function appendMacroSheets(
           }
           cell(work, i, base, multi ? 8 : 9, true);
           cell(
-            "BZ " + set.zone + " · " + rest,
+            "BZ " + set.zone + start + " · " + rest,
             i,
             base + (multi ? 7 : 9),
             multi ? 7 : 8,
@@ -443,22 +446,32 @@ export async function appendMacroSheets(
     }
     rule(left, 537, right, 537, ink, 1);
     text(
-      "HS = Hauptserie   ·   Strecke in m   ·   BZ = Belastungszone   ·   P. = Pause in s   ·   Blockpause " +
-        range(blockRest) +
-        " min   ·   WK = wettkampfspezifisch   ·   BZ 8 = schnelle Meter je Bahn, Rest locker, vollständig erholen",
+      "HS Hauptserie · m je Wdh. · P. in s · WK wettkampfspezifisch · BZ 8B Block / 8W Wasserstart · Rest der Bahn locker · vollständig erholen",
       left,
-      550,
+      548,
       8,
     );
     text(
-      "A Ausdauer · S Schnelligkeit · SA Schnelligkeitsausdauer · KA Kraftausdauer    |    Punkte = Wettkämpfe · Linien = Zeiträume" +
+      "Blockpausen in min · BZ 7: " +
+        range(blockRest) +
+        " · BZ 8 bis 15 m: " +
+        range(sprintBlockRest) +
+        " · 25 m: 5     |     A Ausdauer · S Schnelligkeit · SA Schnelligkeitsausdauer · KA Kraftausdauer",
+      left,
+      560,
+      8,
+      false,
+      muted,
+    );
+    text(
+      "Punkte = Wettkämpfe · Linien = Zeiträume" +
         (season.holidayState
           ? "    ·    Ferien " +
             season.holidayState +
             " / OpenHolidays API (ODbL)"
           : ""),
       left,
-      565,
+      572,
       8,
       false,
       muted,
@@ -466,7 +479,7 @@ export async function appendMacroSheets(
     text(
       "lifesaving.team     ·     " + doc.getPageCount() + " / " + pageCount,
       right,
-      565,
+      572,
       8,
       true,
       ink,

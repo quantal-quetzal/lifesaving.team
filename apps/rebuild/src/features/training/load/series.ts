@@ -1,5 +1,5 @@
 import { messages, meters as format, notice, type Range } from "./model";
-import { sa } from "./profiles";
+import { sa, sprint, type Sprint } from "./profiles";
 import type { Recommendation } from "./week";
 
 import {
@@ -12,6 +12,8 @@ import {
   restFor,
   zones,
   eligibleSA,
+  focusedSpeed,
+  sprintBlockRest,
 } from "./rules";
 export { rules, blockRest, restFor, zones } from "./rules";
 type Spec = {
@@ -21,7 +23,7 @@ type Spec = {
   rest: Range | null;
   cap?: number;
   repetitions: Range;
-  sprint?: { fast: number; reps: number };
+  sprint?: Sprint;
 };
 export type SetProposal = Spec & {
   reps?: number;
@@ -101,8 +103,20 @@ function choices(
       ? max
       : Math.min(max, Math.max(min, Math.round(desired / length)));
     for (let reps = ideal; reps >= min; reps--) {
+      const block = rules.sprintBlockSize;
+      if (
+        sprint &&
+        reps >= 2 * block &&
+        reps !== sprint.reps &&
+        reps % block !== 0
+      )
+        continue;
       result.push({
         ...spec,
+        blocks:
+          sprint && reps >= 2 * block && reps % block === 0
+            ? reps / block
+            : undefined,
         rest: restFor(spec.zone, sprint?.fast ?? length),
         length,
         reps,
@@ -195,6 +209,9 @@ export function seriesAdvice(r: Recommendation, trace?: Attempt[]) {
     p.pattern === "pyramidal"
       ? eligibleSA(p, pool)
       : undefined;
+  const speedGoal = slot.focuses?.includes("S")
+    ? focusedSpeed(p, slot.minutes)
+    : undefined;
   const preference =
     Number(!!slot.focuses?.includes("A")) -
     Number(!!slot.focuses?.includes("KA"));
@@ -206,6 +223,9 @@ export function seriesAdvice(r: Recommendation, trace?: Attempt[]) {
     if (count > 1 && extraSA && budget * weights[1] >= extraSA.min) {
       selected[1] = "sa";
       if (count === 3 && !slot.focuses?.includes("S")) selected[2] = "easy";
+    } else if (count === 3 && speedGoal) {
+      selected[1] = "speed";
+      selected[2] = "easy";
     }
     const specs = selected.map((role, i): Spec => {
       if (role === "focus") {
@@ -239,7 +259,15 @@ export function seriesAdvice(r: Recommendation, trace?: Attempt[]) {
         );
       }
       if (role === "easy") return prescription(2, "Grundlage");
-      return { ...prescription(8, "Schnelligkeit"), sprint: rules.speed };
+      const extra =
+        p.trainingStage === "GLT" && p.type === "INTRODUCTION"
+          ? sprint(10, rules.speed.reps)
+          : rules.speed;
+      const target = i === 1 && speedGoal ? speedGoal : extra;
+      return {
+        ...prescription(8, "Schnelligkeit", [target.fast, target.fast]),
+        sprint: target,
+      };
     });
     const limits: number[] = [];
     const options = specs.map((spec, i) => {
@@ -310,10 +338,18 @@ export function range([a, b]: Range) {
     ? a.toLocaleString("de-DE")
     : a.toLocaleString("de-DE") + "–" + b.toLocaleString("de-DE");
 }
+export function seriesPause(s: SetProposal): Range {
+  return s.sprint
+    ? s.sprint.fast === 25
+      ? [5, 5]
+      : sprintBlockRest
+    : blockRest;
+}
 export function repetitions(s: SetProposal) {
+  const distance = format(s.sprint?.fast ?? s.length!);
   return s.blocks && s.reps
-    ? s.blocks + " × (" + s.reps / s.blocks + " × " + format(s.length!) + ")"
-    : s.reps + " × " + format(s.length!);
+    ? s.blocks + " × (" + s.reps / s.blocks + " × " + distance + ")"
+    : s.reps + " × " + distance;
 }
 export function describeSet(s: SetProposal) {
   const work =
@@ -322,21 +358,18 @@ export function describeSet(s: SetProposal) {
         ? format(s.length) + " am Stück"
         : repetitions(s)
       : "TS " + range(s.distance) + " m";
-  const detail =
-    s.sprint && s.length
-      ? " · je " +
-        format(s.sprint.fast) +
-        " schnell" +
-        (s.length > s.sprint.fast
-          ? " + " + format(s.length - s.sprint.fast) + " locker"
-          : "")
-      : "";
+  const detail = s.sprint
+    ? (s.sprint.start === "Block" ? " · vom Block" : " · Wasserstart") +
+      (s.length && s.length > s.sprint.fast
+        ? " · je " + format(s.length - s.sprint.fast) + " locker"
+        : "")
+    : "";
   const pause = s.rest ? range(s.rest) + " s" : "wettkampfspezifisch";
   return (
     work +
     detail +
     (s.reps === 1 ? "" : s.zone === 1 ? " · ohne Pause" : " · P. " + pause) +
-    (s.blocks ? " · SP. " + range(blockRest) + " min" : "") +
+    (s.blocks ? " · SP. " + range(seriesPause(s)) + " min" : "") +
     " · BZ " +
     s.zone
   );
@@ -361,10 +394,14 @@ export function proposal(rec: Recommendation) {
     notes.push(
       "Sprints nach dem Einschwimmen zuerst. Vollständig erholen, bei Tempoverlust beenden.",
     );
+  if (sets.some((s) => s.sprint?.start === "Block"))
+    notes.push("Blockstart nur bei Freigabe, sonst Wasserstart.");
   if (sets.some((s) => s.zone === 6))
     notes.push("Zieltempo und Pause vorab für die Wettkampfstrecke festlegen.");
   if (sets.some((s) => s.blocks))
-    notes.push("SP. = Blockpause. Lockere Meter aus dem freien Umfang nehmen.");
+    notes.push("SP. ersetzt die Pause zwischen den Blöcken.");
+  if (sets.some((s) => s.zone === 7 && s.blocks))
+    notes.push("Lockere Meter in den Pausen aus dem freien Umfang nehmen.");
   if (sets.some((s) => s.zone === 7) && rec.params.trainingStage === "GLT")
     notes.push("Bei Tempo- oder Technikverlust beenden.");
   if (!rec.params.share) notes.push("Erholung ohne feste Hauptserie");
