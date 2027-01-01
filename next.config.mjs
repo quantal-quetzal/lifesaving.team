@@ -7,6 +7,20 @@ await import("./src/env.mjs");
 /** @type {import("next").NextConfig} */
 const config = {
   reactStrictMode: true,
+  async rewrites() {
+    const rebuild = "https://lifesaving-rebuild.vercel.app";
+    return [
+      { source: "/qr", destination: rebuild + "/qr" },
+      {
+        source: "/s/:code([a-f0-9]{12})",
+        destination: rebuild + "/s/:code",
+      },
+      {
+        source: "/rebuild-assets/:path*",
+        destination: rebuild + "/rebuild-assets/:path*",
+      },
+    ];
+  },
   env: {
     NEXT_PUBLIC_URL: process.env.URL ?? "",
   },
