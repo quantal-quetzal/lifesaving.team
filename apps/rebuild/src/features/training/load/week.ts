@@ -1,5 +1,5 @@
-import { seriesAdvice } from "./series";
-import { rules, sessionShare, support } from "./rules";
+import { plannedRoles, seriesAdvice } from "./series";
+import { rules, sessionShare, sprintAddition, support } from "./rules";
 import {
   candidates,
   type Timing,
@@ -145,71 +145,97 @@ function recommend(
     meters: s.goalMeters ?? calculated,
   };
 }
+type Extra = 7 | 8 | undefined;
 export type Recommendation = ReturnType<typeof recommend> & {
   shift?: {
-    receive: boolean;
-    zone: 7 | 8;
-    meters: number;
+    incoming: Extra;
+    outgoing: Extra;
     other: string;
+    cap?: number;
+    medium?: { zone: number; total: number };
     sprint?: { fast: number; reps: number };
-    medium?: number;
   };
 };
 
-// Move an existing extra only if both sessions can keep their main stimulus.
 function placeExtras(sessions: Recommendation[]) {
-  const available = sessions
-    .filter((r) => !r.slot.hasPlan && r.meters)
-    .sort((a, b) =>
+  const wants = (r: Recommendation, zone: Extra) =>
+    zone !== undefined && !!r.slot.focuses?.includes(zone === 7 ? "SA" : "S");
+  if (sessions.length < 2 || !sessions.some((r) => wants(r, 7) || wants(r, 8)))
+    return;
+  const plans = sessions
+    .filter((r) => r.meters && r.slot.minutes >= rules.minutes[1])
+    .map((r) => {
+      const roles = plannedRoles(r);
+      const zone: Extra = roles.includes("sa")
+        ? 7
+        : roles.includes("speed")
+          ? 8
+          : undefined;
+      return { r, zone };
+    })
+    .filter(({ r, zone }) => !wants(r, zone))
+    .sort(({ r: a }, { r: b }) =>
       (a.slot.date + a.slot.time + a.slot.id).localeCompare(
         b.slot.date + b.slot.time + b.slot.id,
       ),
     );
-  if (
-    available.length < 2 ||
-    !available.some((r) => r.slot.focuses?.some((f) => f === "S" || f === "SA"))
-  )
-    return;
-  const plans = available.map((r) => ({ r, sets: seriesAdvice(r).sets }));
-  for (const to of plans) {
-    if (to.r.shift || to.sets.length !== 2 || to.sets[1].zone >= 6) continue;
-    const focuses = to.r.slot.focuses;
-    for (const from of plans) {
-      if (from.r.shift || from.sets.length !== 3) continue;
-      const fast = from.sets.find((s) => s.zone === 7 || s.zone === 8);
-      if (!fast?.total || !fast.reps) continue;
-      const zone = fast.zone === 7 ? 7 : 8;
-      const key = zone === 7 ? "SA" : "S";
-      if (!focuses?.includes(key) || from.r.slot.focuses?.includes(key))
-        continue;
-      const pool = to.r.slot.poolMeters ?? 25;
-      const meters = zone === 8 ? pool * fast.reps : fast.total;
-      const budget = to.r.meters! * to.r.params.share * rules.weights[1][1];
-      if (meters > budget * (1 + rules.tolerance)) continue;
-      const shift = {
-        zone,
-        meters,
-        sprint: fast.sprint && { ...fast.sprint, reps: fast.reps },
-        medium: to.sets[1].total,
-      } as const;
-      const receive = { ...shift, receive: true, other: from.r.slot.date };
-      const give = { ...shift, receive: false, other: to.r.slot.date };
-      const next = seriesAdvice({ ...to.r, shift: receive }).sets;
-      const rest = seriesAdvice({ ...from.r, shift: give }).sets;
-      if (
-        next.length !== 2 ||
-        next[1].zone !== zone ||
-        next[1].fastMeters !== fast.fastMeters ||
-        rest.length !== 3 ||
-        rest.some((s) => s.zone >= 6) ||
-        (zone === 7 &&
-          (rest[1].zone !== to.sets[1].zone ||
-            rest[1].total! > to.sets[1].total!))
-      )
-        continue;
-      from.r.shift = give;
-      to.r.shift = receive;
-      break;
+  // Match reciprocal requests first. Never displace an already matching stimulus.
+  for (const mutual of [true, false])
+    for (const a of plans) {
+      if (a.r.shift) continue;
+      for (const b of plans) {
+        if (b.r.shift || !wants(a.r, b.zone) || wants(b.r, a.zone) !== mutual)
+          continue;
+        if (swap(a, b)) break;
+      }
     }
+}
+
+type Plan = { r: Recommendation; zone: Extra };
+function swap(a: Plan, b: Plan) {
+  function assignment(to: Plan, from: Plan): Recommendation["shift"] {
+    const source = seriesAdvice(from.r).sets;
+    const set = from.zone
+      ? source.find((s) => s.zone === from.zone)
+      : source[1];
+    if (!set?.total || !set.reps) return;
+    const pool = to.r.slot.poolMeters ?? 25;
+    const limit =
+      to.r.meters! *
+      to.r.params.share *
+      rules.weights[1][1] *
+      (1 + rules.tolerance);
+    if (
+      from.zone === 7 &&
+      !sprintAddition(to.r.params, to.r.slot.minutes, pool)?.sa
+    )
+      return;
+    return {
+      incoming: from.zone,
+      outgoing: to.zone,
+      other: from.r.slot.date,
+      cap: from.zone === 7 ? Math.min(limit, set.total) : undefined,
+      medium:
+        source[1]?.total && source[1].zone < 6
+          ? { zone: source[1].zone, total: source[1].total }
+          : undefined,
+      sprint: set.sprint && { ...set.sprint, reps: set.reps },
+    };
   }
+  const left = assignment(a, b),
+    right = assignment(b, a);
+  if (!left || !right) return false;
+  function fits(
+    r: Recommendation,
+    shift: NonNullable<Recommendation["shift"]>,
+  ) {
+    const sets = seriesAdvice({ ...r, shift }).sets;
+    return (
+      sets.length >= 2 && sets.find((s) => s.zone >= 7)?.zone === shift.incoming
+    );
+  }
+  if (!fits(a.r, left) || !fits(b.r, right)) return false;
+  a.r.shift = left;
+  b.r.shift = right;
+  return true;
 }

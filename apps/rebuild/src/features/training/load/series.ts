@@ -144,6 +144,35 @@ export type Attempt = {
   sets?: SetProposal[];
   reserved?: number;
 };
+// A phase assigns the stimulus. Only after weekly placement do we size its sets.
+export function plannedRoles(
+  r: Recommendation,
+  count = rules.minutes.filter((m) => r.slot.minutes >= m).length,
+): Role[] {
+  const p = r.params;
+  if (!r.allowExtras || count < 2) return ["focus"];
+  const roles = combinations[p.pattern].slice(0, count);
+  if (p.pattern !== "pyramidal") return roles;
+  const pool = r.slot.poolMeters ?? 25;
+  const addition = sprintAddition(p, r.slot.minutes, pool);
+  const budget = (r.meters ?? 0) * p.share * rules.weights[count - 1][1];
+  if (r.shift) {
+    if (r.shift.incoming === 7) roles[1] = "sa";
+    if (r.shift.incoming === 8) roles[count - 1] = "speed";
+    else if (count === 3) roles[2] = "easy";
+  } else if (count === 3 && addition?.sa && budget >= addition.sa.min) {
+    roles[1] = "sa";
+    roles[2] = "easy";
+  } else if (
+    addition?.speed &&
+    budget * (1 + rules.tolerance) >= pool * rules.minimumReps
+  ) {
+    roles[1] = "speed";
+    if (count === 3) roles[2] = "easy";
+  }
+  return roles;
+}
+
 export function seriesAdvice(r: Recommendation, trace?: Attempt[]) {
   const { slot, params: p, meters } = r;
   const feedback = [...r.feedback];
@@ -198,24 +227,8 @@ export function seriesAdvice(r: Recommendation, trace?: Attempt[]) {
     Number(!!slot.focuses?.includes("A")) -
     Number(!!slot.focuses?.includes("KA"));
   for (let count = max; count >= 1; count--) {
-    const selected: Role[] = count === 1 ? ["focus"] : roles.slice(0, count);
+    const selected = plannedRoles(r, count);
     const weights = [...rules.weights[count - 1]];
-    if (count > 1) {
-      if (count === 3 && extraSA && budget * weights[1] >= extraSA.min)
-        selected[1] = "sa";
-      else if (
-        speedGoal &&
-        budget * weights[1] * (1 + rules.tolerance) >= pool * rules.minimumReps
-      )
-        selected[1] = "speed";
-      if (count === 3 && selected[1] !== "medium" && p.pattern === "pyramidal")
-        selected[2] = "easy";
-    }
-    if (r.shift && count === (r.shift.receive ? 2 : 3)) {
-      if (r.shift.receive) selected[1] = r.shift.zone === 7 ? "sa" : "speed";
-      else if (r.shift.zone === 8) selected[2] = "easy";
-      else selected[1] = "medium";
-    }
     const specs = selected.map((role, i): Spec => {
       if (role === "focus") {
         if (count > 1 && p.pattern === "pyramidal")
@@ -229,10 +242,10 @@ export function seriesAdvice(r: Recommendation, trace?: Attempt[]) {
       if (role === "sa" && extraSA)
         return {
           ...prescription(7, "Schnelligkeitsausdauer", extraSA.distance),
-          cap: r.shift?.receive ? r.shift.meters : extraSA.max,
+          cap: r.shift?.cap ?? extraSA.max,
         };
       if (role === "medium") {
-        const requested = p.pyramid[1];
+        const requested = (r.shift?.medium?.zone ?? p.pyramid[1]) as 3 | 4 | 5;
         const zone =
           requested === 5 &&
           (!frames[5] || budget * weights[i] < rules.minimumZoneFiveMeters)
@@ -252,12 +265,11 @@ export function seriesAdvice(r: Recommendation, trace?: Attempt[]) {
         p.trainingStage === "GLT" && p.type === "INTRODUCTION"
           ? sprint(10, rules.speed.reps)
           : rules.speed;
-      const base =
-        r.shift?.receive && r.shift.sprint
-          ? r.shift.sprint
-          : i === 1 && speedGoal
-            ? speedGoal
-            : extra;
+      const base = r.shift?.sprint
+        ? r.shift.sprint
+        : i === 1 && speedGoal
+          ? speedGoal
+          : extra;
       const target =
         !r.shift &&
         slot.focuses?.includes("S") &&
@@ -272,16 +284,24 @@ export function seriesAdvice(r: Recommendation, trace?: Attempt[]) {
         sprint: target,
       };
     });
+    // A swapped short aerobic tail still needs room for one legal repeat.
+    if (r.shift && selected[2] === "easy") {
+      const delta = Math.max(0, specs[2].distance[0] / budget - weights[2]);
+      if (delta < weights[0]) {
+        weights[0] -= delta;
+        weights[2] += delta;
+      }
+    }
     // Keep unused sprint metres in the aerobic part of the series budget.
-    if (count === 3 && r.shift && !r.shift.receive && r.shift.zone === 7)
-      specs[1].cap = r.shift.medium;
+    if (count > 1 && r.shift && selected[1] === "medium")
+      specs[1].cap = r.shift.medium?.total;
     if (count > 1 && selected[1] !== "focus") {
       const second = specs[1];
       const cap = second.sprint ? second.sprint.reps * pool : second.cap;
       if (cap !== undefined) {
         const spare = Math.max(0, weights[1] - cap / budget);
         weights[1] -= spare;
-        weights[count === 3 ? 2 : 0] += spare;
+        weights[selected[2] === "easy" ? 2 : 0] += spare;
       }
     }
     const limits: number[] = [];
@@ -296,13 +316,7 @@ export function seriesAdvice(r: Recommendation, trace?: Attempt[]) {
           : meters;
       limits.push(Math.min(limit, spec.cap ?? Infinity));
       if (saStage) {
-        const choices = saChoices(
-          spec,
-          saStage,
-          r.shift?.receive ? r.shift.meters : goal,
-          pool,
-          limit,
-        );
+        const choices = saChoices(spec, saStage, goal, pool, limit);
         if (
           selected[i] === "sa" &&
           slot.focuses?.includes("SA") &&

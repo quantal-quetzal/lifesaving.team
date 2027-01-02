@@ -4,7 +4,7 @@ Bei BZ 8 zeigt der Arbeitsbogen die schnelle Strecke. Die Startart ist frei. Der
 
 Unter `/trainingsplanung` lassen sich drei Beispieleinheiten ohne Anmeldung oder Gruppendaten durchspielen. „Rechenweg“ zeigt die Auswahl für eine Einheit, „Regelwerk“ die zugrunde liegenden Tabellen. Änderungen bleiben bis zum Neuladen im Browser.
 
-**Die Phase bestimmt das Ziel, die Etappe die geeigneten Strecken.** Zuerst wird jeder Termin einzeln geplant. Anschließend prüft die App die Schwerpunkte der Woche.
+**Die Phase bestimmt das Ziel, die Etappe die geeigneten Strecken.** Die App ordnet die vorgesehenen Reize den Schwerpunkten der Woche zu und bemisst die Serien passend zum Termin.
 
 ```mermaid
 flowchart TD
@@ -14,10 +14,10 @@ flowchart TD
  C -->|nein| E[Trainingsziel und Wettkampfnähe beachten]
  E --> F[Meterziel × dauerabhängiger Serienanteil]
  F --> G[Zeitfenster und Charakteristik bestimmen die Rollen]
- G --> H[Je Rolle genau eine BZ mit Strecke und Pause]
+ G --> M[S und SA prüfen, zuerst gegenseitig tauschen]
+ M --> H[Je Rolle genau eine BZ mit Strecke und Pause]
  H --> I{Passt alles?}
- I -->|ja| M[Passende Ergänzung zu S oder SA verschieben, falls möglich]
- M --> J[Sprints zuerst, freie Meter ausweisen]
+ I -->|ja| J[Sprints zuerst, freie Meter ausweisen]
  I -->|nein| K[Eine Serie weniger, Schwerpunkt behalten]
  K --> H
  K -->|Schon bei einer Serie| L[Hinweis]
@@ -31,7 +31,7 @@ flowchart TD
 | Wettkampf | Kurze schnelle Serien, zum Höhepunkt weniger Wiederholungen |
 | Übergang | Freies Erholen |
 
-**Sprintprofil** · Am Ende eines mehrwöchigen EZ und in GZ-Woche 2 vor der Entlastung ist BZ 8 schon bei zwei Serien möglich. In der vorletzten Woche eines GZ ab vier Wochen ist bei drei passenden Serien BZ 7 vorgesehen. Ab ABT beginnt die polarisierte VZ-Phase bei 25 % der Phasenposition, BZ 7 bei 60 %. [Schwerpunkte](TRAININGSPLANUNG_REGELWERK.md#konditionelle-schwerpunkte-je-einheit) können eine vorhandene schnelle Ergänzung aus einem Termin mit drei Serien zu einem passenden Termin mit zwei Serien verschieben. Die schnellen Meter bleiben gleich.
+**Sprintprofil** · Am Ende eines mehrwöchigen EZ und in GZ-Woche 2 vor der Entlastung ist BZ 8 schon bei zwei Serien möglich. In der vorletzten Woche eines GZ ab vier Wochen ist bei drei passenden Serien BZ 7 vorgesehen. Ab ABT beginnt die polarisierte VZ-Phase bei 25 % der Phasenposition, BZ 7 bei 60 %. [Schwerpunkte](TRAININGSPLANUNG_REGELWERK.md#konditionelle-schwerpunkte-je-einheit) können passende Ergänzungen verschieben oder tauschen, auch zwischen gleich langen Terminen. Beide müssen Platz für die Ergänzung haben. Die schnellen Meter dürfen dabei sinken. Gespeicherte Texte beeinflussen die Berechnung nicht.
 
 **Wie viele Meter?** Bis 45 Minuten gilt der Phasenwert plus fünf Prozentpunkte. Vom zusätzlichen Umfang gehen 80 % ins Serienbudget. So werden bei 90 Minuten aus 45 % im GZ insgesamt 65 %. ÜZ, Wettkampfschutz und Aktivierung bleiben ausgenommen.
 

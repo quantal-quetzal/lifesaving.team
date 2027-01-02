@@ -26,6 +26,7 @@ import {
   pct,
   num,
   zoneNames,
+  shiftLabel,
   stages,
   type Phase,
   phases,
@@ -379,9 +380,8 @@ export function Trace({
         )}
         {rec.shift && (
           <p>
-            BZ {rec.shift.zone}{" "}
-            {rec.shift.receive ? "übernommen vom" : "verschoben auf den"}{" "}
-            {rec.shift.other}. Die schnellen Meter der Woche bleiben gleich.
+            {shiftLabel(rec.shift, rec.shift.other)}. Die Dosierung richtet sich
+            nach dem Meterziel und der Bahnlänge.
           </p>
         )}
         {rec.meters !== undefined && (
@@ -470,16 +470,17 @@ export function Rulebook({
           Aktivierung bleiben ausgenommen.
         </p>
         <p>
-          Im pyramidalen Sprintprofil kann S oder SA eine passende Ergänzung aus
-          einer Einheit mit drei Serien in eine mit zwei Serien holen. Beide
-          Meterziele und die schnellen Meter bleiben erhalten. Termine mit
-          Plantext und Wettkampfwochen sind geschützt. Ohne passende Kombination
-          bleibt die Verteilung bestehen.
+          Im pyramidalen Sprintprofil werden zuerst gegenseitige Tauschwünsche
+          für S und SA geprüft, dann einseitige Verschiebungen. Jeder Termin
+          behält sein Meterziel und die aerobe Hauptserie. Gleich lange
+          Einheiten können tauschen. Ohne passende Ergänzung oder in
+          Wettkampfwochen bleibt die Verteilung bestehen. Plantexte haben keinen
+          Einfluss.
         </p>
         <p>
-          Jede Wassereinheit wird unabhängig geplant. Manuelle Meter gehen vor.
-          Sonst gilt Referenzstrecke × Dauer ÷ Referenzdauer × Umfangsfaktor,
-          gerundet auf 50 m bei 25- und 50-m-Bahnen.
+          Manuelle Meter gehen vor. Sonst gilt Referenzstrecke × Dauer ÷
+          Referenzdauer × Umfangsfaktor, gerundet auf 50 m bei 25- und
+          50-m-Bahnen.
         </p>
         <p>
           Im ÜZ entfallen feste Serien. Der Wettkampfschutz kann eine lockere

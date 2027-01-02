@@ -592,15 +592,71 @@ test("S and SA relocate an existing extra only where both units can accommodate 
       sets(baseline[1]).find((s) => s.zone === zone)?.fastMeters,
     );
     assert.ok(sets(moved[1]).every((s) => s.zone < 6));
+    for (const saved of [
+      make(target, { ...donor, hasPlan: true }),
+      make({ ...target, hasPlan: true }, donor),
+      make({ ...target, hasPlan: true }, { ...donor, hasPlan: true }),
+    ])
+      assert.deepEqual(saved.map(sets), moved.map(sets));
     for (const entries of [
       baseline,
       make({ ...target, minutes: 44 }, donor),
-      make(target, { ...donor, hasPlan: true }),
-      make({ ...target, hasPlan: true }, donor),
+
       make(target, { ...donor, focuses: [focus] }),
       make({ ...target, goalMeters: 200 }, donor),
       make({ ...target, focuses: [focus === "S" ? "SA" : "S"] }, donor),
     ])
       assert.ok(entries.every((r) => !r.shift));
   }
+});
+
+test("two 90-minute sessions exchange S and SA before sizing the sets", () => {
+  const p = profile("BASE", 2, 4, { ...config, trainingStage: "AST" });
+  const a: WaterSlot = {
+    ...water,
+    minutes: 90,
+    goalMeters: 950,
+    focuses: ["SA"],
+  };
+  const b: WaterSlot = {
+    ...water,
+    id: "b",
+    date: "2027-01-08",
+    minutes: 90,
+    goalMeters: 3000,
+    focuses: ["S"],
+  };
+  const run = (slots: WaterSlot[]) => distribute(p, slots, []).sessions;
+  const zones = (slots: WaterSlot[]) =>
+    run(slots).map((r) => seriesAdvice(r).sets.map((s) => s.zone));
+  assert.deepEqual(
+    zones([
+      { ...a, focuses: [] },
+      { ...b, focuses: [] },
+    ]),
+    [
+      [3, 4, 8],
+      [3, 7, 2],
+    ],
+  );
+  assert.deepEqual(zones([a, b]), [
+    [3, 7, 2],
+    [3, 4, 8],
+  ]);
+  assert.deepEqual(run([a, b]), run([b, a]).reverse());
+  assert.deepEqual(
+    zones([
+      { ...a, hasPlan: true },
+      { ...b, hasPlan: true },
+    ]),
+    zones([a, b]),
+  );
+  assert.ok(run([{ ...a, goalMeters: 3000 }, b]).every((r) => !r.shift));
+  assert.ok(
+    distribute(
+      p,
+      [a, b],
+      [{ date: a.date, kind: "B", title: "WK" }],
+    ).sessions.every((r) => !r.shift),
+  );
 });

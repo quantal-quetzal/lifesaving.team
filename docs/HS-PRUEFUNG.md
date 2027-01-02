@@ -16,7 +16,7 @@ Geprüft wurden berechnete Serien und die gemeinsamen Ausgabetexte von App und P
 | Sprint hinter anderer Serie | 1.153 | 0 |
 | ÜZ ohne feste Serie | 832 | 832 |
 
-**Schwerpunkte und Sprintprofil** · Über alle 16 Kombinationen aus A, KA, S und SA ergeben sich 66.560 Fälle. In isolierten Einzelterminen sind Zonenfolge, Serienzahl und Meterziel für alle 16 Varianten gleich. 96 zusätzliche Paarungen prüfen die Verschiebung in der Woche über vier Etappen, beide Bahnlängen, drei Termindauern und zwei GZ-Positionen. Dabei bleiben die schnellen Meter und beide Terminziele erhalten. Bei den je 832 Fällen ohne Schwerpunkt enthalten im EZ 384 Termine BZ 8, im GZ 318 Termine BZ 8 und 42 Termine BZ 7. Im VZ enthalten 288 Termine BZ 7. Die Häufigkeiten beschreiben die Testmatrix. Sie sind keine empfohlenen Wochenquoten.
+**Schwerpunkte und Sprintprofil** · Über alle 16 Kombinationen aus A, KA, S und SA ergeben sich 66.560 Fälle. In isolierten Einzelterminen sind Zonenfolge, Serienzahl und Meterziel für alle 16 Varianten gleich. 96 zusätzliche Paarungen prüfen die Verschiebung in der Woche über vier Etappen, beide Bahnlängen, drei Termindauern und zwei GZ-Positionen. Beide Terminziele bleiben erhalten. Die schnellen Meter nehmen je Zone nicht zu. Weitere Tests prüfen den gegenseitigen Tausch zwischen zwei 90-Minuten-Terminen und die Stabilität nach dem Speichern der Plantexte. Bei den je 832 Fällen ohne Schwerpunkt enthalten im EZ 384 Termine BZ 8, im GZ 318 Termine BZ 8 und 42 Termine BZ 7. Im VZ enthalten 288 Termine BZ 7. Die Häufigkeiten beschreiben die Testmatrix. Sie sind keine empfohlenen Wochenquoten.
 
 ## Fachliche Entscheidungen
 

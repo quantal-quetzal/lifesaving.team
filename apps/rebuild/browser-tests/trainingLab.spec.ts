@@ -41,6 +41,13 @@ for (const width of [1440, 375]) {
       .click();
     await expect(friday).toContainText("BZ 7 von Samstag verschoben");
     await expect(saturday).toContainText("BZ 7 auf Freitag verschoben");
+    await friday.getByLabel("Dauer").selectOption("90");
+    await friday.getByText("Meterziel anpassen").click();
+    await friday.getByLabel("Manuelles Ziel").fill("950");
+    await expect(friday).toContainText("BZ 7 gegen BZ 8 getauscht mit Samstag");
+    await expect(saturday).toContainText(
+      "BZ 8 gegen BZ 7 getauscht mit Freitag",
+    );
     await page.getByLabel(/^Wettkampf/).selectOption("5");
     await expect(saturday).not.toContainText("BZ 7");
     await page.getByLabel("Mesozyklus").selectOption("TRANSITION");

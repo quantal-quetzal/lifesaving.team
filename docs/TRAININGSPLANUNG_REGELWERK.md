@@ -1,6 +1,6 @@
 # Vom Saisonhöhepunkt zur Hauptserie
 
-Trainerhandbuch Rettungssport (Sprint) · Belastungsmodell 2027.01-v15
+Trainerhandbuch Rettungssport (Sprint) · Belastungsmodell 2027.01-v16
 
 [Kurzübersicht der Hauptserien](HAUPTSERIEN.md)
 
@@ -189,7 +189,7 @@ Jeder Wassertermin erhält zunächst Vorschläge aus Etappe, Phase, Phasenpositi
 
 ### Konditionelle Schwerpunkte je Einheit
 
-Die Normalwoche gibt die Auswahl für neue Termine vor. Ein konkreter Termin darf davon abweichen. Mehrfachauswahl ist möglich. Das Phasenprofil bestimmt die Grundverteilung der Zonen. Das Meterziel und die Serienzahl bleiben beim Verschieben erhalten. Die Auswahl bevorzugt passende Varianten innerhalb dieser Vorgaben. Die Marker in den PDFs zeigen die Trainingsabsicht, auch wenn sie in der jeweiligen Woche keine passende Serie ergibt. Die folgenden Präferenzen sind Trainerentscheidungen im Modell.
+Die Normalwoche gibt die Auswahl für neue Termine vor. Ein konkreter Termin darf davon abweichen. Mehrfachauswahl ist möglich. Das Phasenprofil bestimmt die Grundverteilung der Zonen. Jede Einheit behält ihr Meterziel und ihre aerobe Hauptserie. Die Auswahl bevorzugt passende Varianten innerhalb dieser Vorgaben. Die Marker in den PDFs zeigen die Trainingsabsicht, auch wenn sie in der jeweiligen Woche keine passende Serie ergibt. Die folgenden Präferenzen sind Trainerentscheidungen im Modell.
 
 | Marker | Bedeutung | Wirkung auf Wassertermine |
 |---|---|---|
@@ -206,9 +206,11 @@ Notizen sind reiner Freitext. Auch bei vorhandenen Terminen steuert ausschließl
 
 **Wochen bearbeiten.** „Fehlende Termine ergänzen“ übernimmt künftige freie Zeiten aus der gültigen Vorlage. Verschobene Vorlagentermine und Überschneidungen werden übersprungen. „Auf Normalwoche zurücksetzen“ entfernt nach Bestätigung die konkreten Termine samt Änderungen und gibt die Woche wieder für die Vorschau frei. Begonnene Termine und gespeicherte Pläne sperren das Zurücksetzen.
 
-**Wochenverteilung.** Im pyramidalen Sprintprofil prüft die App in zeitlicher Reihenfolge, ob ein markierter Termin mit zwei Hauptserien eine vorhandene BZ-8- oder BZ-7-Ergänzung aus einem Termin mit drei Serien übernehmen kann. Beide Termine müssen in derselben Woche liegen, ein Meterziel und noch keinen gespeicherten Plantext haben. Die abgebende Einheit darf keinen passenden eigenen Schwerpunkt haben. Jeder Termin wechselt höchstens einmal. Ohne Treffer bleibt die Verteilung stehen.
+**Wochenverteilung.** Im pyramidalen Sprintprofil steht zuerst fest, welche Termine eine Ergänzung in BZ 7 oder 8 vorsehen. S sucht BZ 8, SA sucht BZ 7. Bereits passende Termine bleiben unverändert. Die App prüft zuerst gegenseitige Tauschwünsche, danach einseitige Verschiebungen. Bei mehreren passenden Terminen gilt die zeitliche Reihenfolge. Jeder Termin tauscht höchstens einmal.
 
-Die schnellen Meter bleiben gleich. Die neue Serie darf das zweite Teilziel um höchstens 25 % überschreiten. Bei BZ 7 übernimmt der längere Termin die bisherige zweite Zone des kürzeren Termins mit höchstens deren Metern. Bei BZ 8 wird der frei werdende dritte Platz zu BZ 2. Passen Zonen, Bahnlängen, Metergrenzen oder Serienzahl nicht, entfällt der Wechsel. Wettkampfwochen sind ausgenommen.
+Die Dauer und die Serienzahl dürfen gleich oder unterschiedlich sein. Beide Termine brauchen ein Meterziel und Platz für eine Ergänzung neben der aeroben Hauptserie. Die App bemisst die Serien für den jeweiligen Termin neu. Die schnellen Meter dürfen dabei sinken, aber nicht steigen. Passen die Vorschläge nicht auf beiden Seiten, bleibt die Verteilung erhalten. Wettkampfwochen sind ausgenommen. Plantexte haben keinen Einfluss auf die Vorschläge und bleiben unverändert.
+
+**Zwei gleich lange Einheiten.** Sind BZ 3 + 4 + 8 und BZ 3 + 7 + 2 vorgesehen, können die Schwerpunkte SA und S die beiden Ergänzungen tauschen. Sind zweimal BZ 7 vorgesehen, entsteht durch S keine zusätzliche BZ 8.
 
 **Beispiel Schwarz** · ABT, 1.900 m pro Stunde, GZ 3/4, 25-m-Bahn. Ohne Schwerpunkt erhält der Samstag (90 min) 10 × 25 m BZ 7. Mit SA am Freitag (60 min) stehen dort 5 × 50 m BZ 7. Samstag übernimmt 8 × 50 m BZ 5 und behält seine aerobe Arbeit.
 

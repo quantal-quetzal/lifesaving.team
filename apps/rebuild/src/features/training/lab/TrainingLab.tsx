@@ -11,7 +11,14 @@ import {
   type PeriodizationConfig,
 } from "../seasonPeriodization";
 import { type Stage, sessionShare, rules } from "../load/rules";
-import { stages, phases, patterns, pct, type Phase } from "./display";
+import {
+  shiftLabel,
+  stages,
+  phases,
+  patterns,
+  pct,
+  type Phase,
+} from "./display";
 import { Rulebook, Sources, Trace } from "./Details";
 import "./lab.css";
 
@@ -417,17 +424,15 @@ export function TrainingLab() {
                         </details>
                         {session.shift && (
                           <p className="lab-note">
-                            BZ {session.shift.zone}{" "}
-                            {session.shift.receive ? "von" : "auf"}{" "}
-                            {
+                            {shiftLabel(
+                              session.shift,
                               sampleDays[
                                 week.sessions.findIndex(
                                   (other) =>
                                     other.slot.date === session.shift?.other,
                                 )
-                              ]
-                            }{" "}
-                            verschoben
+                              ],
+                            )}
                           </p>
                         )}
                         {result.rows.map((row) => (

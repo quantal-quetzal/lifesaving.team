@@ -1,3 +1,4 @@
+import type { Recommendation } from "../load/week";
 import { type Pattern } from "../load/profiles";
 import type { Role, Stage } from "../load/rules";
 import type { profileSteps } from "../load/model";
@@ -44,3 +45,13 @@ export const zoneNames = [
   "Schnelligkeitsausdauer",
   "Schnelligkeit",
 ];
+
+export function shiftLabel(
+  shift: NonNullable<Recommendation["shift"]>,
+  other: string,
+) {
+  const { incoming, outgoing } = shift;
+  if (incoming && outgoing)
+    return `BZ ${incoming} gegen BZ ${outgoing} getauscht mit ${other}`;
+  return `BZ ${incoming ?? outgoing} ${incoming ? "von" : "auf"} ${other} verschoben`;
+}
