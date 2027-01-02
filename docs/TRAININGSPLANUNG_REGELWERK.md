@@ -4,6 +4,8 @@ Trainerhandbuch Rettungssport (Sprint) · Belastungsmodell 2027.01-v16
 
 [Kurzübersicht der Hauptserien](HAUPTSERIEN.md)
 
+[Gemeinsame Saisonplanung und Planungsstände](TRAININGSPLANUNG_VISION.md)
+
 **Leitfrage für den Lehrgang**
 
 Warum schlägt die Anwendung derselben Gruppe im Januar 1.250 m und im März 900 m vor? Wer die folgenden vier Schritte durchgeht, kann beide Werte nachrechnen und begründet davon abweichen.

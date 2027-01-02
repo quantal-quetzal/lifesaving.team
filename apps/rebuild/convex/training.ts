@@ -1,3 +1,8 @@
+import { readPrintSchedule } from "./schedule";
+import { capturePlan } from "../src/features/training/load/snapshot";
+import { weekMonday } from "../src/features/training/planningDates";
+import { offsetDate } from "../src/features/training/weekModel";
+import type { QueryCtx } from "./_generated/server";
 import { referenceVolume } from "./lib/referenceVolume";
 import { validReference } from "../src/features/training/load/model";
 import { holidayState } from "./lib/holidayState";
@@ -159,62 +164,59 @@ export const listPlanNodes = query({
         q.eq("organizationId", group.organizationId).eq("groupId", groupId),
       )
       .collect();
-    return nodes.map((node) => ({
-      id: node._id,
-      groupId: node.groupId,
-      parentId: node.parentId,
-      kind: node.kind,
-      startDate: node.startDate,
-      endDate: node.endDate,
-      updatedAt: node.updatedAt,
-      ...(node.kind === "MACRO"
-        ? {
-            ...(node.highlightDate
-              ? { highlightDate: node.highlightDate }
-              : {}),
-            ...(node.transitionWeeks !== undefined
-              ? { transitionWeeks: node.transitionWeeks }
-              : {}),
-          }
-        : {}),
-      ...(node.kind === "MESO"
-        ? {
-            ...(node.mesocycleType
-              ? { mesocycleType: node.mesocycleType }
-              : {}),
-            ...(node.occurrence !== undefined
-              ? { occurrence: node.occurrence }
-              : {}),
-          }
-        : {}),
-      ...(node.kind === "SEASON"
-        ? {
-            trainingStage: node.trainingStage,
-            distanceProfile: node.distanceProfile,
-            events: node.events?.map((e) => ({
-              ...e,
-              week: e.week?.map(cleanSlot),
-            })),
-            holidayState: node.holidayState,
-            publicHolidayState: node.publicHolidayState,
-            highlights: (node.highlights ?? []).map((highlight) => ({
-              title: highlight.title,
-              ...(highlight.endDate &&
-              highlight.endDate !==
-                (highlight.date ?? highlight.startDate ?? highlight.endDate)
-                ? { endDate: highlight.endDate }
-                : {}),
-              date:
-                highlight.date ??
-                highlight.startDate ??
-                highlight.endDate ??
-                "",
-            })),
-          }
-        : {}),
-    }));
+    return nodes.map(publicNode);
   },
 });
+function publicNode(node: Doc<"trainingPlans">) {
+  return {
+    activeSnapshotId: node.activeSnapshotId,
+    id: node._id,
+    groupId: node.groupId,
+    parentId: node.parentId,
+    kind: node.kind,
+    startDate: node.startDate,
+    endDate: node.endDate,
+    updatedAt: node.updatedAt,
+    ...(node.kind === "MACRO"
+      ? {
+          ...(node.highlightDate ? { highlightDate: node.highlightDate } : {}),
+          ...(node.transitionWeeks !== undefined
+            ? { transitionWeeks: node.transitionWeeks }
+            : {}),
+        }
+      : {}),
+    ...(node.kind === "MESO"
+      ? {
+          ...(node.mesocycleType ? { mesocycleType: node.mesocycleType } : {}),
+          ...(node.occurrence !== undefined
+            ? { occurrence: node.occurrence }
+            : {}),
+        }
+      : {}),
+    ...(node.kind === "SEASON"
+      ? {
+          trainingStage: node.trainingStage,
+          distanceProfile: node.distanceProfile,
+          events: node.events?.map((e) => ({
+            ...e,
+            week: e.week?.map(cleanSlot),
+          })),
+          holidayState: node.holidayState,
+          publicHolidayState: node.publicHolidayState,
+          highlights: (node.highlights ?? []).map((highlight) => ({
+            title: highlight.title,
+            ...(highlight.endDate &&
+            highlight.endDate !==
+              (highlight.date ?? highlight.startDate ?? highlight.endDate)
+              ? { endDate: highlight.endDate }
+              : {}),
+            date:
+              highlight.date ?? highlight.startDate ?? highlight.endDate ?? "",
+          })),
+        }
+      : {}),
+  };
+}
 
 export const savePlanNode = mutation({
   args: {
@@ -255,6 +257,7 @@ export const savePlanNode = mutation({
         existing.kind !== input.kind
       )
         planError("PLAN_NODE_NOT_FOUND");
+      await editable(ctx, existing);
       if (
         input.expectedUpdatedAt !== undefined &&
         existing.updatedAt !== input.expectedUpdatedAt
@@ -290,6 +293,7 @@ export const savePlanNode = mutation({
       )
         planError("INVALID_PLAN_PARENT");
 
+      await editable(ctx, parent);
       if (
         !parent.startDate ||
         !parent.endDate ||
@@ -392,6 +396,7 @@ const planRevision = {
 async function loadSeasonForUpdate(
   ctx: MutationCtx,
   input: ObjectType<typeof planRevision>,
+  allowPinned = false,
 ) {
   const group = await ctx.db.get(input.groupId);
   const season = await ctx.db.get(input.seasonId);
@@ -405,6 +410,7 @@ async function loadSeasonForUpdate(
   )
     planError("TRAINING_SEASON_NOT_FOUND");
   await requireMembership(ctx, group.organizationId);
+  if (!allowPinned && season.activeSnapshotId) planError("PLAN_LOCKED");
   if (season.updatedAt !== input.expectedUpdatedAt)
     planError("PLAN_CHANGED_SINCE_OPEN");
 
@@ -754,6 +760,15 @@ export const deletePlanNode = mutation({
     const node = await ctx.db.get(nodeId);
     if (!node) return;
     await requireMembership(ctx, node.organizationId);
+    await editable(ctx, node);
+    if (
+      node.kind === "SEASON" &&
+      (await ctx.db
+        .query("planningSnapshots")
+        .withIndex("by_season", (q) => q.eq("seasonId", node._id))
+        .first())
+    )
+      planError("PLAN_HAS_SNAPSHOTS");
     if (node.kind === "MACRO") planError("GENERATED_MACRO_ONLY");
     if (expectedUpdatedAt !== undefined && node.updatedAt !== expectedUpdatedAt)
       planError("PLAN_CHANGED_SINCE_OPEN");
@@ -915,5 +930,131 @@ export const deleteGroup = mutation({
     await Promise.all(members.map((member) => ctx.db.delete(member._id)));
     await Promise.all(plans.map((plan) => ctx.db.delete(plan._id)));
     await ctx.db.delete(groupId);
+  },
+});
+
+async function editable(ctx: QueryCtx, node: Doc<"trainingPlans">) {
+  while (node.parentId) {
+    const parent = await ctx.db.get("trainingPlans", node.parentId);
+    if (!parent) planError("INVALID_PLAN_PARENT");
+    node = parent;
+  }
+  if (node.activeSnapshotId) planError("PLAN_LOCKED");
+}
+async function checkSeason(ctx: QueryCtx, id: Id<"trainingPlans">) {
+  const season = await ctx.db.get("trainingPlans", id);
+  if (!season || season.kind !== "SEASON")
+    planError("TRAINING_SEASON_NOT_FOUND");
+  await requireMembership(ctx, season.organizationId);
+  return season;
+}
+export const snapshots = query({
+  args: { seasonId: v.id("trainingPlans") },
+  handler: async (ctx, { seasonId }) => {
+    await checkSeason(ctx, seasonId);
+    return ctx.db
+      .query("planningSnapshots")
+      .withIndex("by_season", (q) => q.eq("seasonId", seasonId))
+      .order("desc")
+      .collect();
+  },
+});
+const snapshotKey = {
+  seasonId: v.id("trainingPlans"),
+  snapshotId: v.id("planningSnapshots"),
+};
+async function snapshotParts(
+  ctx: QueryCtx,
+  seasonId: Id<"trainingPlans">,
+  snapshotId: Id<"planningSnapshots">,
+) {
+  const snapshot = await ctx.db.get("planningSnapshots", snapshotId);
+  if (snapshot?.seasonId !== seasonId) return null;
+  const parts = await ctx.db
+    .query("planningSnapshotParts")
+    .withIndex("by_snapshot", (q) => q.eq("snapshotId", snapshotId))
+    .collect();
+  return { snapshot, parts };
+}
+export const snapshotData = query({
+  args: snapshotKey,
+  handler: async (ctx, { seasonId, snapshotId }) => {
+    await checkSeason(ctx, seasonId);
+    const stored = await snapshotParts(ctx, seasonId, snapshotId);
+    if (!stored) return null;
+    const { snapshot, parts } = stored;
+    return { name: snapshot.name, json: parts.map((p) => p.data).join("") };
+  },
+});
+async function activate(
+  ctx: MutationCtx,
+  season: Doc<"trainingPlans">,
+  activeSnapshotId?: Id<"planningSnapshots">,
+) {
+  await ctx.db.patch("trainingPlans", season._id, {
+    activeSnapshotId,
+    updatedAt: Math.max(Date.now(), season.updatedAt + 1),
+  });
+}
+export const saveSnapshot = mutation({
+  args: { ...planRevision, name: v.string() },
+  handler: async (ctx, input) => {
+    const { season, descendants } = await loadSeasonForUpdate(ctx, input);
+    const name = input.name.trim();
+    if (!name || name.length > 80) planError("INVALID_NAME");
+    const group = await ctx.db.get("trainingGroups", season.groupId);
+    if (!group) planError("TRAINING_GROUP_NOT_FOUND");
+    const template = await readPrintSchedule(ctx, {
+      groupId: season.groupId,
+      monday: weekMonday(season.startDate),
+      end: offsetDate(weekMonday(season.endDate), 7),
+    });
+    const nodes = [season, ...descendants]
+      .map(publicNode)
+      .sort((a, b) => a.startDate.localeCompare(b.startDate));
+    const json = capturePlan(group.name, publicNode(season), nodes, template);
+    const snapshotId = await ctx.db.insert("planningSnapshots", {
+      seasonId: season._id,
+      name,
+    });
+    // Keep each document below Convex's size limit, including multi-byte characters.
+    let part = 0;
+    for (const [data] of json.matchAll(/[\s\S]{1,120000}/gu)) {
+      await ctx.db.insert("planningSnapshotParts", {
+        snapshotId,
+        part: part++,
+        data,
+      });
+    }
+    await activate(ctx, season, snapshotId);
+    return snapshotId;
+  },
+});
+export const switchSnapshot = mutation({
+  args: {
+    ...planRevision,
+    snapshotId: v.union(v.id("planningSnapshots"), v.null()),
+  },
+  handler: async (ctx, input) => {
+    const { season } = await loadSeasonForUpdate(ctx, input, true);
+    if (
+      input.snapshotId &&
+      (await ctx.db.get("planningSnapshots", input.snapshotId))?.seasonId !==
+        season._id
+    )
+      planError("SNAPSHOT_NOT_FOUND");
+    await activate(ctx, season, input.snapshotId ?? undefined);
+  },
+});
+export const deleteSnapshot = mutation({
+  args: snapshotKey,
+  handler: async (ctx, { seasonId, snapshotId }) => {
+    const season = await checkSeason(ctx, seasonId);
+    if (season.activeSnapshotId === snapshotId) planError("PLAN_LOCKED");
+    const stored = await snapshotParts(ctx, seasonId, snapshotId);
+    if (!stored) return;
+    const { parts } = stored;
+    for (const p of parts) await ctx.db.delete("planningSnapshotParts", p._id);
+    await ctx.db.delete("planningSnapshots", snapshotId);
   },
 });

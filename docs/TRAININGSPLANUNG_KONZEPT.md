@@ -1,5 +1,7 @@
 # Spezifikation – Automatische Saisonperiodisierung
 
+[Zielbild und Planungsstände](TRAININGSPLANUNG_VISION.md)
+
 ## 1. Zielsetzung
 
 Implementierung eines deterministischen Algorithmus zur automatischen zeitlichen Strukturierung einer Trainingssaison im Schwimm- und Rettungssport.

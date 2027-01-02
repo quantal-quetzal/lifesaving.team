@@ -253,7 +253,17 @@ export default defineSchema({
     .index("by_group", ["groupId"])
     .index("by_group_and_athlete", ["groupId", "athleteId"])
     .index("by_organization_and_athlete", ["organizationId", "athleteId"]),
+  planningSnapshots: defineTable({
+    seasonId: v.id("trainingPlans"),
+    name: v.string(),
+  }).index("by_season", ["seasonId"]),
+  planningSnapshotParts: defineTable({
+    snapshotId: v.id("planningSnapshots"),
+    part: v.number(),
+    data: v.string(),
+  }).index("by_snapshot", ["snapshotId", "part"]),
   trainingPlans: defineTable({
+    activeSnapshotId: v.optional(v.id("planningSnapshots")),
     maxMeters: v.optional(v.number()),
     maxZone: v.optional(v.number()),
     events: extraEvents,

@@ -1,3 +1,4 @@
+import type { SavedPlan } from "./load/snapshot";
 import { offsetDate } from "./weekModel";
 import { useMemo, useState } from "react";
 import type { FunctionReturnType } from "convex/server";
@@ -23,12 +24,14 @@ export function SeasonExport({
   group,
   selected,
   close,
+  frozen,
 }: {
   season: PlanNode;
   nodes: PlanNode[];
   group: string;
   selected: PlanNode;
   close: () => void;
+  frozen?: SavedPlan;
 }) {
   const macros = loadEnabled ? nodes.filter((n) => n.kind === "MACRO") : [];
   const [overview, setOverview] = useState(
@@ -40,7 +43,7 @@ export function SeasonExport({
   const [busy, setBusy] = useState(false);
   const [failure, setFailure] = useState<string>();
   // Keep failed worksheet queries local so the season overview stays usable.
-  const active = ids.length > 0;
+  const active = ids.length > 0 && !frozen;
   const queries = useMemo(
     (): RequestForQueries =>
       active
@@ -62,11 +65,13 @@ export function SeasonExport({
     useQueries(queries).schedule;
   const failed = result instanceof Error;
   const data = failed ? undefined : result;
-  const sheets = data
-    ? macros
-        .filter((m) => ids.includes(m.id))
-        .flatMap((m) => macroSheets(season, nodes, m, data))
-    : [];
+  const sheets = frozen
+    ? frozen.macros.filter((m) => ids.includes(m.id)).flatMap((m) => m.sheets)
+    : data
+      ? macros
+          .filter((m) => ids.includes(m.id))
+          .flatMap((m) => macroSheets(season, nodes, m, data))
+      : [];
   const pages =
     (overview
       ? Math.max(
@@ -74,7 +79,7 @@ export function SeasonExport({
           Math.ceil(nodes.filter((n) => n.kind === "MACRO").length / 4),
         )
       : 0) + sheets.length;
-  const loading = ids.length > 0 && !result;
+  const loading = active && !result;
   async function save() {
     setBusy(true);
     setFailure(undefined);
@@ -189,7 +194,7 @@ export function SeasonExport({
             </div>
           )}
         </fieldset>
-        {data &&
+        {sheets.length > 0 &&
           !sheets.some((sheet) =>
             sheet.weeks.some((w) => w.sessions.length),
           ) && (
@@ -198,7 +203,7 @@ export function SeasonExport({
               bleibt sichtbar.
             </p>
           )}
-        {data && !data.referenceVolume && (
+        {sheets.length > 0 && !sheets[0]?.reference && (
           <p className="text-sm">
             Ohne Referenzumfang erscheinen Streckenbereiche statt
             Wiederholungszahlen.

@@ -1,3 +1,4 @@
+import { SnapshotControls, SavedSeason } from "./SavedSeason";
 import { distanceLabel } from "./seasonPeriodization";
 import { LoadCurve } from "./load/LoadCurve";
 import { PickOne } from "./ResourceFields";
@@ -84,6 +85,10 @@ export function TrainingPlanning({
     groupId: groupId as Id<"trainingGroups">,
   });
   const [today] = useState(() => berlinNow(Date.now()).date);
+  const [preview, setPreview] = useState<{
+    seasonId: string;
+    id: Id<"planningSnapshots">;
+  }>();
   const [exportOpen, setExportOpen] = useState(false);
   const savePlanNode = useMutation(api.training.savePlanNode);
   const deletePlanNode = useMutation(api.training.deletePlanNode);
@@ -278,7 +283,12 @@ export function TrainingPlanning({
         }}
       />
     );
-  if (planningWizard === "periodization") {
+  const previewId = preview?.seasonId === season?.id ? preview?.id : undefined;
+  if (
+    planningWizard === "periodization" &&
+    !season?.activeSnapshotId &&
+    !previewId
+  ) {
     if (!nodes)
       return (
         <PageSection id="training-group-planning" title="Saison periodisieren">
@@ -346,165 +356,200 @@ export function TrainingPlanning({
               />
             </div>
           )}
-          {lineage.length > 1 && (
-            <nav
-              aria-label="Planungspfad"
-              className="flex flex-wrap items-center gap-1 text-sm"
-            >
-              {lineage.slice(0, -1).map((n) => (
-                <span className="flex items-center gap-1" key={n.id}>
-                  <button
-                    className="py-2 font-semibold underline underline-offset-4"
-                    onClick={() => onSelectionChange(n.id)}
-                  >
-                    {labelPlanNode(n, ordered)}
-                  </button>
-                  <ChevronRight aria-hidden className="size-3" />
-                </span>
-              ))}
-            </nav>
-          )}
-          <PageSection
-            id="training-group-planning"
-            title={labelPlanNode(selected, ordered)}
-            actions={
-              <>
-                {siblings.length > 1 && (
-                  <>
-                    <Button
-                      variant="ghost"
-                      size="icon-sm"
-                      aria-label="Vorheriger Zeitraum"
-                      disabled={!previous}
-                      onClick={() => previous && onSelectionChange(previous.id)}
-                    >
-                      <ChevronLeft />
-                    </Button>
-                    <Button
-                      variant="ghost"
-                      size="icon-sm"
-                      aria-label="Nächster Zeitraum"
-                      disabled={!next}
-                      onClick={() => next && onSelectionChange(next.id)}
-                    >
-                      <ChevronRight />
-                    </Button>
-                  </>
-                )}
-                {menu(selected)}
-                {selected.kind === "SEASON" ? (
-                  <Button
-                    size="sm"
-                    onClick={() =>
-                      onPlanningWizardChange(
-                        "periodization",
-                        "setup",
-                        season.id,
-                      )
-                    }
-                  >
-                    {children.length ? "Saison bearbeiten" : "Saison planen"}
-                  </Button>
-                ) : selected.kind === "MICRO" && onOpenWeek ? (
-                  <Button
-                    size="sm"
-                    onClick={() => onOpenWeek(selected.startDate)}
-                  >
-                    Training öffnen
-                  </Button>
-                ) : available ? (
-                  <Button size="sm" onClick={() => setDraft(available)}>
-                    <Plus aria-hidden />
-                    {labels[available.kind]}
-                  </Button>
-                ) : selected.kind === "MACRO" ? null : (
-                  <Button
-                    size="sm"
-                    variant="outline"
-                    onClick={() => edit(selected)}
-                  >
-                    Bearbeiten
-                  </Button>
-                )}
-              </>
-            }
-          >
-            <ContentPanel padded={false}>
-              <div className="flex flex-wrap items-center justify-between gap-2 border-b border-ink/15 bg-paper/60 px-4 py-3 text-sm font-bold">
-                <span>
-                  {dateLabel(selected.startDate)} –{" "}
-                  {dateLabel(selected.endDate)}
-                </span>
-                <span className="text-ink-soft">
-                  {duration({
-                    start: selected.startDate,
-                    end: selected.endDate,
-                  })}
-                </span>
-                {selected.kind === "SEASON" &&
-                  (season.trainingStage || season.distanceProfile) && (
-                    <span>
-                      {[
-                        season.trainingStage,
-                        distanceLabel(season.distanceProfile),
-                      ]
-                        .filter(Boolean)
-                        .join(" · ")}
+          {(previewId ?? season.activeSnapshotId) ? (
+            <SavedSeason
+              key={previewId ?? season.activeSnapshotId}
+              season={season}
+              nodes={ordered}
+              id={(previewId ?? season.activeSnapshotId)!}
+              onPreview={(id) =>
+                setPreview(id ? { seasonId: season.id, id } : undefined)
+              }
+            />
+          ) : (
+            <>
+              {lineage.length > 1 && (
+                <nav
+                  aria-label="Planungspfad"
+                  className="flex flex-wrap items-center gap-1 text-sm"
+                >
+                  {lineage.slice(0, -1).map((n) => (
+                    <span className="flex items-center gap-1" key={n.id}>
+                      <button
+                        className="py-2 font-semibold underline underline-offset-4"
+                        onClick={() => onSelectionChange(n.id)}
+                      >
+                        {labelPlanNode(n, ordered)}
+                      </button>
+                      <ChevronRight aria-hidden className="size-3" />
                     </span>
-                  )}
-                {race && selected.kind !== "SEASON" && (
-                  <span>
-                    {race.title || "Hauptwettkampf"} · {dateLabel(race.date)}
-                  </span>
-                )}
-              </div>
-              <LoadCurve selected={selected} nodes={ordered} />
-              <a
-                href="/trainingsplanung"
-                target="_blank"
-                rel="noopener noreferrer"
-                className="block px-4 py-2 text-xs font-semibold underline underline-offset-4"
-              >
-                Hauptserien im Simulator nachvollziehen ↗
-              </a>
-              {children.length ||
-              selected.kind === "MICRO" ||
-              (selected.kind === "SEASON" &&
-                (season.events?.length ||
-                  season.holidayState ||
-                  season.publicHolidayState)) ? (
-                <PlanningTimeline
-                  selected={selected}
-                  children={children}
-                  nodes={ordered}
-                  onSelect={onSelectionChange}
-                  actions={menu}
-                />
-              ) : (
-                <p className="p-5 text-sm text-ink-soft">
-                  {selected.kind === "SEASON"
-                    ? "Noch keine Hauptwettkämpfe geplant."
-                    : selected.kind === "MACRO"
-                      ? "Noch keine Trainingsphasen."
-                      : "Noch keine Wochen geplant."}
-                </p>
+                  ))}
+                </nav>
               )}
-            </ContentPanel>
-          </PageSection>
+              <PageSection
+                id="training-group-planning"
+                title={labelPlanNode(selected, ordered)}
+                actions={
+                  <>
+                    {siblings.length > 1 && (
+                      <>
+                        <Button
+                          variant="ghost"
+                          size="icon-sm"
+                          aria-label="Vorheriger Zeitraum"
+                          disabled={!previous}
+                          onClick={() =>
+                            previous && onSelectionChange(previous.id)
+                          }
+                        >
+                          <ChevronLeft />
+                        </Button>
+                        <Button
+                          variant="ghost"
+                          size="icon-sm"
+                          aria-label="Nächster Zeitraum"
+                          disabled={!next}
+                          onClick={() => next && onSelectionChange(next.id)}
+                        >
+                          <ChevronRight />
+                        </Button>
+                      </>
+                    )}
+                    {selected.kind === "SEASON" && (
+                      <SnapshotControls
+                        key={season.id}
+                        season={season}
+                        nodes={ordered}
+                        onPreview={(id) =>
+                          setPreview(
+                            id ? { seasonId: season.id, id } : undefined,
+                          )
+                        }
+                      />
+                    )}
+                    {menu(selected)}
+                    {selected.kind === "SEASON" ? (
+                      <Button
+                        size="sm"
+                        onClick={() =>
+                          onPlanningWizardChange(
+                            "periodization",
+                            "setup",
+                            season.id,
+                          )
+                        }
+                      >
+                        {children.length
+                          ? "Saison bearbeiten"
+                          : "Saison planen"}
+                      </Button>
+                    ) : selected.kind === "MICRO" && onOpenWeek ? (
+                      <Button
+                        size="sm"
+                        onClick={() => onOpenWeek(selected.startDate)}
+                      >
+                        Training öffnen
+                      </Button>
+                    ) : available ? (
+                      <Button size="sm" onClick={() => setDraft(available)}>
+                        <Plus aria-hidden />
+                        {labels[available.kind]}
+                      </Button>
+                    ) : selected.kind === "MACRO" ? null : (
+                      <Button
+                        size="sm"
+                        variant="outline"
+                        onClick={() => edit(selected)}
+                      >
+                        Bearbeiten
+                      </Button>
+                    )}
+                  </>
+                }
+              >
+                <ContentPanel padded={false}>
+                  <div className="flex flex-wrap items-center justify-between gap-2 border-b border-ink/15 bg-paper/60 px-4 py-3 text-sm font-bold">
+                    <span>
+                      {dateLabel(selected.startDate)} –{" "}
+                      {dateLabel(selected.endDate)}
+                    </span>
+                    <span className="text-ink-soft">
+                      {duration({
+                        start: selected.startDate,
+                        end: selected.endDate,
+                      })}
+                    </span>
+                    {selected.kind === "SEASON" &&
+                      (season.trainingStage || season.distanceProfile) && (
+                        <span>
+                          {[
+                            season.trainingStage,
+                            distanceLabel(season.distanceProfile),
+                          ]
+                            .filter(Boolean)
+                            .join(" · ")}
+                        </span>
+                      )}
+                    {race && selected.kind !== "SEASON" && (
+                      <span>
+                        {race.title || "Hauptwettkampf"} ·{" "}
+                        {dateLabel(race.date)}
+                      </span>
+                    )}
+                  </div>
+                  <LoadCurve selected={selected} nodes={ordered} />
+                  <a
+                    href="/trainingsplanung"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="block px-4 py-2 text-xs font-semibold underline underline-offset-4"
+                  >
+                    Hauptserien im Simulator nachvollziehen ↗
+                  </a>
+                  {children.length ||
+                  selected.kind === "MICRO" ||
+                  (selected.kind === "SEASON" &&
+                    (season.events?.length ||
+                      season.holidayState ||
+                      season.publicHolidayState)) ? (
+                    <PlanningTimeline
+                      selected={selected}
+                      children={children}
+                      nodes={ordered}
+                      onSelect={onSelectionChange}
+                      actions={menu}
+                    />
+                  ) : (
+                    <p className="p-5 text-sm text-ink-soft">
+                      {selected.kind === "SEASON"
+                        ? "Noch keine Hauptwettkämpfe geplant."
+                        : selected.kind === "MACRO"
+                          ? "Noch keine Trainingsphasen."
+                          : "Noch keine Wochen geplant."}
+                    </p>
+                  )}
+                </ContentPanel>
+              </PageSection>
+            </>
+          )}
         </>
       )}
-      {season && (
+      {season && !season.activeSnapshotId && !previewId && (
         <SeasonPrint groupName={groupName} season={season} nodes={ordered} />
       )}
-      {exportOpen && selected && season && (
-        <SeasonExport
-          season={season}
-          nodes={ordered}
-          group={groupName}
-          selected={selected}
-          close={() => setExportOpen(false)}
-        />
-      )}
+      {exportOpen &&
+        selected &&
+        season &&
+        !season.activeSnapshotId &&
+        !previewId && (
+          <SeasonExport
+            season={season}
+            nodes={ordered}
+            group={groupName}
+            selected={selected}
+            close={() => setExportOpen(false)}
+          />
+        )}
       <PlanningDialogs
         draft={draft}
         onDraftChange={setDraft}
@@ -527,9 +572,12 @@ export function TrainingPlanning({
             .catch((error) =>
               toast.error(
                 error instanceof Error &&
-                  error.message.includes("PLAN_CHANGED_SINCE_OPEN")
-                  ? "Die Planung wurde zwischenzeitlich geändert. Bitte erneut öffnen."
-                  : "Planung konnte nicht gelöscht werden.",
+                  error.message.includes("PLAN_HAS_SNAPSHOTS")
+                  ? "Bitte zuerst die gesicherten Planungsstände entfernen."
+                  : error instanceof Error &&
+                      error.message.includes("PLAN_CHANGED_SINCE_OPEN")
+                    ? "Die Planung wurde zwischenzeitlich geändert. Bitte erneut öffnen."
+                    : "Planung konnte nicht gelöscht werden.",
               ),
             );
         }}

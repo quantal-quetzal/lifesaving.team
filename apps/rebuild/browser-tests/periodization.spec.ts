@@ -473,3 +473,44 @@ test("Fehlendes PDF-Modul bietet Neuladen an", async ({ page }) => {
   ).toBeEnabled();
   await expect(dialog.getByRole("button", { name: "Abbrechen" })).toBeEnabled();
 });
+
+test("protected season previews and exports frozen sets without a live schedule", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 375, height: 900 });
+  await page.goto("/browser-tests/fixtures/periodization.html?saved&load");
+  await expect(page.getByText(/Geschützter Saisonplan/)).toBeVisible();
+  await expect(page.getByText("Saison bearbeiten")).toHaveCount(0);
+  await page.locator("summary").filter({ hasText: "Makrozyklus 1" }).click();
+  await expect(page.getByText(/· BZ /).first()).toBeVisible();
+  expect(
+    await page.evaluate(() => document.documentElement.scrollWidth),
+  ).toBeLessThanOrEqual(375);
+  page.once("dialog", (d) => d.dismiss());
+  await page.getByText("Entwurf aktivieren").click();
+  await expect(page.locator("output")).toBeEmpty();
+  await page.getByRole("button", { name: "PDF erstellen" }).click();
+  const dialog = page.getByRole("dialog");
+  await dialog.getByText("Makrozyklus 1").click();
+  const download = page.waitForEvent("download");
+  await dialog.getByRole("button", { name: /PDF erstellen/ }).click();
+  expect(await (await download).failure()).toBeNull();
+});
+
+test("saving a season requires a name and submits its full revision", async ({
+  page,
+}) => {
+  await page.goto("/browser-tests/fixtures/periodization.html");
+  await page.getByRole("button", { name: "Planungsstände" }).click();
+  const save = page.getByRole("button", { name: "Planungsstand sichern" });
+  await expect(save).toBeDisabled();
+  await page.getByLabel("Bezeichnung").fill("Januar");
+  await save.click();
+  const args = JSON.parse(await page.locator("output").innerText());
+  expect(args).toMatchObject({
+    name: "Januar",
+    seasonId: "season",
+    expectedUpdatedAt: 1,
+  });
+  expect(args.expectedNodes.length).toBeGreaterThan(20);
+});

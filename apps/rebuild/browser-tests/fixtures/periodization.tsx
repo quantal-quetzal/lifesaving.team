@@ -1,3 +1,5 @@
+import { capturePlan } from "@/features/training/load/snapshot";
+import type { PlanNode } from "@/features/training/planningModel";
 import { TrainerDirectory } from "@/features/organizations/TrainerDirectory";
 import { OrganizationResources } from "@/features/organizations/OrganizationResources";
 import type { Id } from "../../convex/_generated/dataModel";
@@ -25,6 +27,7 @@ const nodes = [
     holidayState: location.search.includes("calendar") ? "NW" : undefined,
     publicHolidayState: location.search.includes("calendar") ? "NW" : undefined,
     id: "season",
+    activeSnapshotId: location.search.includes("saved") ? "saved" : undefined,
     ...(location.search.includes("load")
       ? { distanceProfile: "SPRINT", trainingStage: "GLT" }
       : {}),
@@ -87,6 +90,29 @@ const nodes = [
   ]),
 ];
 const data = {
+  "training:snapshots": [],
+  "training:snapshotData": location.search.includes("saved")
+    ? {
+        name: "Januar",
+        json: capturePlan(
+          "Schwarz",
+          nodes[0] as unknown as PlanNode,
+          nodes as unknown as PlanNode[],
+          {
+            slots: [
+              {
+                id: "a",
+                weekday: 1,
+                time: "18:00",
+                activity: "Wasser",
+                location: "Halle",
+                minutes: 90,
+              },
+            ],
+          },
+        ),
+      }
+    : undefined,
   "training:listGroups": [
     {
       id: "group",

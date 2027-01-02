@@ -822,61 +822,67 @@ export const deleteTrainer = mutation({
 
 export const printSchedule = query({
   args: { groupId, monday: v.string(), end: v.string() },
-  handler: async (ctx, { groupId, monday, end }) => {
-    const group = await authorize(ctx, groupId);
-    validateMonday(monday);
-    validateMonday(end);
-    if (end <= monday || plainDay(end) - plainDay(monday) > 7 * 110)
-      fail("INVALID_DATE");
-    const [markers, rows, calendar, venues] = await Promise.all([
-      ctx.db
-        .query("scheduledWeeks")
-        .withIndex("by_group_week", (q) =>
-          q.eq("groupId", groupId).gte("monday", monday).lt("monday", end),
-        )
-        .collect(),
-      ctx.db
-        .query("trainingSessions")
-        .withIndex("by_group_date", (q) =>
-          q.eq("groupId", groupId).gte("date", monday).lt("date", end),
-        )
-        .collect(),
-      calendarFor(ctx, group),
-      ctx.db
-        .query("trainingVenues")
-        .withIndex("by_org", (q) =>
-          q.eq("organizationId", group.organizationId),
-        )
-        .collect(),
-    ]);
-    const weeks: Record<string, ReturnType<typeof printable>[]> = {};
-    function printable(s: Doc<"trainingSessions">) {
-      return {
-        id: s._id,
-        date: s.date,
-        minutes: s.minutes,
-        time: s.time,
-        activity: s.activity,
-        location: s.location,
-        venueId: s.venueId,
-        goalMeters: s.goalMeters,
-        hasPlan: Boolean(s.plan.trim()),
-        objective: s.objective,
-        focuses: s.focuses,
-        poolMeters: s.poolMeters,
-      };
-    }
-    for (const m of markers) weeks[m.monday] = [];
-    for (const s of rows) (weeks[weekMonday(s.date)] ??= []).push(printable(s));
-    return {
-      weeks,
-      slots: calendar.slots,
-      events: calendar.events,
-      referenceVolume: group.referenceVolume,
-      pools: Object.fromEntries(venues.map((v) => [v._id, v.poolMeters ?? 25])),
-    };
-  },
+  handler: readPrintSchedule,
 });
+export async function readPrintSchedule(
+  ctx: QueryCtx,
+  {
+    groupId,
+    monday,
+    end,
+  }: { groupId: Id<"trainingGroups">; monday: string; end: string },
+) {
+  const group = await authorize(ctx, groupId);
+  validateMonday(monday);
+  validateMonday(end);
+  if (end <= monday || plainDay(end) - plainDay(monday) > 7 * 110)
+    fail("INVALID_DATE");
+  const [markers, rows, calendar, venues] = await Promise.all([
+    ctx.db
+      .query("scheduledWeeks")
+      .withIndex("by_group_week", (q) =>
+        q.eq("groupId", groupId).gte("monday", monday).lt("monday", end),
+      )
+      .collect(),
+    ctx.db
+      .query("trainingSessions")
+      .withIndex("by_group_date", (q) =>
+        q.eq("groupId", groupId).gte("date", monday).lt("date", end),
+      )
+      .collect(),
+    calendarFor(ctx, group),
+    ctx.db
+      .query("trainingVenues")
+      .withIndex("by_org", (q) => q.eq("organizationId", group.organizationId))
+      .collect(),
+  ]);
+  const weeks: Record<string, ReturnType<typeof printable>[]> = {};
+  function printable(s: Doc<"trainingSessions">) {
+    return {
+      id: s._id,
+      date: s.date,
+      minutes: s.minutes,
+      time: s.time,
+      activity: s.activity,
+      location: s.location,
+      venueId: s.venueId,
+      goalMeters: s.goalMeters,
+      hasPlan: Boolean(s.plan.trim()),
+      objective: s.objective,
+      focuses: s.focuses,
+      poolMeters: s.poolMeters,
+    };
+  }
+  for (const m of markers) weeks[m.monday] = [];
+  for (const s of rows) (weeks[weekMonday(s.date)] ??= []).push(printable(s));
+  return {
+    weeks,
+    slots: calendar.slots,
+    events: calendar.events,
+    referenceVolume: group.referenceVolume,
+    pools: Object.fromEntries(venues.map((v) => [v._id, v.poolMeters ?? 25])),
+  };
+}
 
 export const reviseWeek = mutation({
   args: {

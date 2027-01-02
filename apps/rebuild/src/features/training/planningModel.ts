@@ -30,6 +30,7 @@ export type PlanNode = Pick<
   "trainingStage" | "distanceProfile"
 > & {
   id: Id<"trainingPlans">;
+  activeSnapshotId?: Id<"planningSnapshots">;
   groupId: Id<"trainingGroups">;
   parentId: Id<"trainingPlans"> | null;
   kind: PlanKind;
