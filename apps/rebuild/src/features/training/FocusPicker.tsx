@@ -52,8 +52,8 @@ export function FocusPicker({
             )}
             {(value.includes("SA") || value.includes("S")) && (
               <p>
-                Wirkt nur bei passenden Serien. Die Belastungszonen bleiben
-                gleich.
+                Passende Sprint- oder SA-Serien können innerhalb der Woche
+                hierher wechseln.
               </p>
             )}
             {value.length === 1 &&

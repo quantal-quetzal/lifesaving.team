@@ -9,7 +9,7 @@ type Point = [
   zone: Range,
   pyramid?: [foundation: 2 | 3, addition: 3 | 4 | 5],
 ];
-export const version = "2027.01-v14";
+export const version = "2027.01-v15";
 // Volume and main-set parameters use independent positions within the phase.
 const volumes: Record<MesocycleType, [number, number, number, number]> = {
   INTRODUCTION: [80, 90, 95, 100],

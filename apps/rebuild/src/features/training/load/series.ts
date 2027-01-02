@@ -11,6 +11,8 @@ import {
   restFor,
   zones,
   sprintAddition,
+  allowedReps,
+  regularReps,
 } from "./rules";
 export { rules, restFor, zones } from "./rules";
 type Spec = {
@@ -56,6 +58,8 @@ function saChoices(
   }
   return result.sort(
     (a, b) =>
+      Number(regularReps(b.length!, b.reps!)) -
+        Number(regularReps(a.length!, a.reps!)) ||
       Math.abs(a.total! - desired) - Math.abs(b.total! - desired) ||
       a.length! - b.length! ||
       a.total! - b.total!,
@@ -94,10 +98,8 @@ function choices(
             spec.repetitions[0],
             Math.ceil((desired * (1 - rules.tolerance)) / length),
           );
-    const ideal = sprint
-      ? max
-      : Math.min(max, Math.max(min, Math.round(desired / length)));
-    for (let reps = ideal; reps >= min; reps--) {
+    for (let reps = max; reps >= min; reps--) {
+      if (!allowedReps(reps)) continue;
       result.push({
         ...spec,
         rest: restFor(spec.zone, sprint?.fast ?? length),
@@ -125,7 +127,9 @@ function choices(
   return result.sort((a, b) =>
     sprint
       ? b.reps! - a.reps!
-      : Number(preferred(b)) - Number(preferred(a)) ||
+      : Number(regularReps(b.length!, b.reps!)) -
+          Number(regularReps(a.length!, a.reps!)) ||
+        Number(preferred(b)) - Number(preferred(a)) ||
         Math.abs(a.total! - desired) - Math.abs(b.total! - desired) ||
         a.reps! - b.reps!,
   );
@@ -207,6 +211,11 @@ export function seriesAdvice(r: Recommendation, trace?: Attempt[]) {
       if (count === 3 && selected[1] !== "medium" && p.pattern === "pyramidal")
         selected[2] = "easy";
     }
+    if (r.shift && count === (r.shift.receive ? 2 : 3)) {
+      if (r.shift.receive) selected[1] = r.shift.zone === 7 ? "sa" : "speed";
+      else if (r.shift.zone === 8) selected[2] = "easy";
+      else selected[1] = "medium";
+    }
     const specs = selected.map((role, i): Spec => {
       if (role === "focus") {
         if (count > 1 && p.pattern === "pyramidal")
@@ -220,7 +229,7 @@ export function seriesAdvice(r: Recommendation, trace?: Attempt[]) {
       if (role === "sa" && extraSA)
         return {
           ...prescription(7, "Schnelligkeitsausdauer", extraSA.distance),
-          cap: extraSA.max,
+          cap: r.shift?.receive ? r.shift.meters : extraSA.max,
         };
       if (role === "medium") {
         const requested = p.pyramid[1];
@@ -243,8 +252,14 @@ export function seriesAdvice(r: Recommendation, trace?: Attempt[]) {
         p.trainingStage === "GLT" && p.type === "INTRODUCTION"
           ? sprint(10, rules.speed.reps)
           : rules.speed;
-      const base = i === 1 && speedGoal ? speedGoal : extra;
+      const base =
+        r.shift?.receive && r.shift.sprint
+          ? r.shift.sprint
+          : i === 1 && speedGoal
+            ? speedGoal
+            : extra;
       const target =
+        !r.shift &&
         slot.focuses?.includes("S") &&
         p.type === "BASE" &&
         p.index < p.count - 1 &&
@@ -258,12 +273,16 @@ export function seriesAdvice(r: Recommendation, trace?: Attempt[]) {
       };
     });
     // Keep unused sprint metres in the aerobic part of the series budget.
-    if (selected[1] === "speed" || selected[1] === "sa") {
-      const fast = specs[1];
-      const cap = fast.sprint ? fast.sprint.reps * pool : fast.cap!;
-      const spare = Math.max(0, weights[1] - cap / budget);
-      weights[1] -= spare;
-      weights[count === 3 ? 2 : 0] += spare;
+    if (count === 3 && r.shift && !r.shift.receive && r.shift.zone === 7)
+      specs[1].cap = r.shift.medium;
+    if (count > 1 && selected[1] !== "focus") {
+      const second = specs[1];
+      const cap = second.sprint ? second.sprint.reps * pool : second.cap;
+      if (cap !== undefined) {
+        const spare = Math.max(0, weights[1] - cap / budget);
+        weights[1] -= spare;
+        weights[count === 3 ? 2 : 0] += spare;
+      }
     }
     const limits: number[] = [];
     const options = specs.map((spec, i) => {
@@ -277,7 +296,13 @@ export function seriesAdvice(r: Recommendation, trace?: Attempt[]) {
           : meters;
       limits.push(Math.min(limit, spec.cap ?? Infinity));
       if (saStage) {
-        const choices = saChoices(spec, saStage, goal, pool, limit);
+        const choices = saChoices(
+          spec,
+          saStage,
+          r.shift?.receive ? r.shift.meters : goal,
+          pool,
+          limit,
+        );
         if (
           selected[i] === "sa" &&
           slot.focuses?.includes("SA") &&
@@ -297,6 +322,7 @@ export function seriesAdvice(r: Recommendation, trace?: Attempt[]) {
       if (preference && spec.zone >= 2 && spec.zone <= 4 && candidates.length) {
         // Keep the baseline ordering for equal lengths and out-of-band options.
         const near = (s: SetProposal) =>
+          regularReps(s.length!, s.reps!) &&
           Math.abs(s.total! - goal) <= goal * rules.focusTolerance;
         candidates.sort(
           (a, b) =>

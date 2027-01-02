@@ -10,7 +10,7 @@ import {
   type MesocycleType,
   type PeriodizationConfig,
 } from "../seasonPeriodization";
-import { type Stage } from "../load/rules";
+import { type Stage, sessionShare, rules } from "../load/rules";
 import { stages, phases, patterns, pct, type Phase } from "./display";
 import { Rulebook, Sources, Trace } from "./Details";
 import "./lab.css";
@@ -55,8 +55,8 @@ function Curve({
             <b>{pct(current.volume)}</b>
           </span>
           <span>
-            <small>HS-Anteil</small>
-            <b>{pct(current.share)}</b>
+            <small>HS bei {rules.shareBaseMinutes} min</small>
+            <b>{pct(sessionShare(current.share, rules.shareBaseMinutes))}</b>
           </span>
         </div>
       </div>
@@ -415,6 +415,21 @@ export function TrainingLab() {
                             />
                           </label>
                         </details>
+                        {session.shift && (
+                          <p className="lab-note">
+                            BZ {session.shift.zone}{" "}
+                            {session.shift.receive ? "von" : "auf"}{" "}
+                            {
+                              sampleDays[
+                                week.sessions.findIndex(
+                                  (other) =>
+                                    other.slot.date === session.shift?.other,
+                                )
+                              ]
+                            }{" "}
+                            verschoben
+                          </p>
+                        )}
                         {result.rows.map((row) => (
                           <div className="lab-set" key={row.title}>
                             <b>{row.title}</b>

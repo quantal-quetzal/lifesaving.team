@@ -1,6 +1,6 @@
 # Vom Saisonhöhepunkt zur Hauptserie
 
-Trainerhandbuch Rettungssport (Sprint) · Belastungsmodell 2027.01-v14
+Trainerhandbuch Rettungssport (Sprint) · Belastungsmodell 2027.01-v15
 
 [Kurzübersicht der Hauptserien](HAUPTSERIEN.md)
 
@@ -93,11 +93,11 @@ Teilstrecken in Metern. Die Etappenwerte sind sportfachlich noch zu prüfende Ri
 
 | BZ | Ziel | GLT | ABT | AST | HLT |
 |---|---|---|---|---|---|
-| 1 | Regeneration | 50–100 | 50–200 | 100–400 | 100–400 |
-| 2 | Extensive Grundlage | 50–100 | 100–200 | 100–400 | 100–400 |
+| 1 | Regeneration | 50–200 | 50–400 | 100–600 | 100–800 |
+| 2 | Extensive Grundlage | 50–200 | 100–400 | 100–600 | 100–800 |
 | 3 | Intensive aerobe Grundlage | 50–100 | 50–150 | 100–200 | 100–200 |
 | 4 | Aerob-anaerober Übergang | 50 | 50–100 | 50–150 | 50–200 |
-| 5 | VO₂max | – | 50 | 50–100 | 50–100 |
+| 5 | Hohe aerobe Intensität | – | 50 | 50–100 | 50–100 |
 | 6 | Wettkampfspezifische Ausdauer | – | 50–100 | 50–150 | 50–200 |
 | 7 | Schnelligkeitsausdauer | 25 punktuell | 25–50 | 25–75 | 25–75 |
 | 8 | Schnelligkeit | 10–12,5 | 12,5–15 | 12,5–25 | 12,5–25 |
@@ -119,9 +119,9 @@ Bei einer Serie gilt die obere Zone des Phasenkorridors. Für mehrere pyramidale
 
 ### Wie unterscheiden sich die Etappen im Sprint?
 
-**Einleitung und Grundlage** sind pyramidal. Die folgenden Werte gelten für den Schwerpunkt. Der Anteil bezieht sich auf das gesamte Budget der Hauptserien. Die Werte folgen der Reihenfolge der belegten Stützpunkte aus der oberen Tabelle.
+**Einleitung und Grundlage** sind pyramidal. Die folgenden Werte gelten für den Schwerpunkt. Die Prozentwerte sind Phasenwerte vor der Anpassung an die Dauer. Die Werte folgen der Reihenfolge der belegten Stützpunkte aus der oberen Tabelle.
 
-| Phase | Anteil in % | BZ bei einer Serie | Bevorzugte Teilstrecken in m |
+| Phase | Phasenwert in % | BZ bei einer Serie | Bevorzugte Teilstrecken in m |
 |---|---|---|---|
 | EZ | 25 / 30 / 35 | 2 / 3 / 3 | 50–150 / 50–150 / 100–200 |
 | GZ | 40 / 45 / 50 / 35 | 3 / 3 / 4 / 2 | 100–200 |
@@ -142,8 +142,8 @@ Im Grundlagentraining (GLT) sind die Teilstrecken im EZ auf 25–100 m und im GZ
 | WZ ab ½ | 6 Sprints | 6 Sprints | 6 Sprints |
 | WZ Ende | 4 Sprints | 4 Sprints | 4 Sprints |
 
-- Am VZ-Anfang im GLT gelten 25 % Anteil, 50 m je Wiederholung. Im Schwellenabschnitt der weiteren Etappen sinkt der Anteil von 35 auf 30 % bei 50–100 m in BZ 4.
-- BZ 6, 7 und 8 bilden jeweils den schnellen Teil einer polarisierten Einheit mit 40 % Gesamtbudget. Die Obergrenzen in der Tabelle sind keine Mindestziele.
+- Am VZ-Anfang im GLT gelten 25 % Phasenwert, 50 m je Wiederholung. Im Schwellenabschnitt der weiteren Etappen sinkt der Anteil von 35 auf 30 % bei 50–100 m in BZ 4.
+- BZ 6, 7 und 8 bilden jeweils den schnellen Teil einer polarisierten Einheit mit 40 % Phasenwert. Die Obergrenzen in der Tabelle sind keine Mindestziele.
 
 ### Schnelligkeit in BZ 8
 
@@ -168,10 +168,10 @@ Ab vier GZ-Wochen ist in der vorletzten Woche eine SA-Ergänzung vorgesehen, wen
 
 | Etappe | Schnelle Meter im GZ oder VZ | 25er |
 |---|---:|---|
-| GLT | 100–150 | 4 oder 6 |
+| GLT | 100–150 | 4, 5 oder 6 |
 | ABT | 150–250 | 6, 8 oder 10 |
-| AST | 200–400 | 8, 10, 12 oder 16 |
-| HLT | 200–500 | 8, 10, 12, 16 oder 20 |
+| AST | 200–400 | 8 bis 16 in Zweierschritten |
+| HLT | 200–500 | 8 bis 20 in Zweierschritten |
 
 Die Anwendung wählt die Kombination mit der kleinsten Abweichung vom Teilziel. Bei Gleichstand haben 25 m Vorrang vor 50 und 75 m. Auf der 50-m-Bahn entfallen 25er und 75er. Im GLT bleibt dann das Phasenprofil erhalten. Geräte und Disziplin legt die Trainerin fest. Die Distanz allein garantiert keinen SA-Reiz.
 
@@ -185,11 +185,11 @@ Die Streckenpräferenz und Dosierung sind Trainerentscheidungen für das Sprintp
 
 **Termine auswählen.** Eine gespeicherte Woche hat Vorrang, auch eine bewusst geleerte Woche. Sonst zeigt die App verfügbare Termine der Normalwoche als Vorschau. Sonderwochen und Sperren gelten vor der Serienplanung. Nur Wassertermine mit positiver Dauer zählen.
 
-Jeder Wassertermin erhält unabhängig von den übrigen Einheiten Vorschläge aus Etappe, Phase, Phasenposition und Charakteristik. Die Bahnanzahl hat keinen Einfluss. Auch intensive Hauptserien können mehrfach in einer Woche vorkommen. Die Verteilung der Belastungs- und Erholungstage prüft der Trainer.
+Jeder Wassertermin erhält zunächst Vorschläge aus Etappe, Phase, Phasenposition und Charakteristik. Die Bahnanzahl hat keinen Einfluss. Auch intensive Hauptserien können mehrfach in einer Woche vorkommen. Die Verteilung der Belastungs- und Erholungstage prüft der Trainer.
 
 ### Konditionelle Schwerpunkte je Einheit
 
-Die Normalwoche gibt die Auswahl für neue Termine vor. Ein konkreter Termin darf davon abweichen. Mehrfachauswahl ist möglich. Das Phasenprofil bestimmt unabhängig von der Auswahl die Zonen, die Anzahl der Serien und das Meterziel. Die Auswahl bevorzugt passende Varianten innerhalb dieser Vorgaben. Die Marker in den PDFs zeigen die Trainingsabsicht, auch wenn sie in der jeweiligen Woche keine passende Serie ergibt. Die folgenden Präferenzen sind Trainerentscheidungen im Modell.
+Die Normalwoche gibt die Auswahl für neue Termine vor. Ein konkreter Termin darf davon abweichen. Mehrfachauswahl ist möglich. Das Phasenprofil bestimmt die Grundverteilung der Zonen. Das Meterziel und die Serienzahl bleiben beim Verschieben erhalten. Die Auswahl bevorzugt passende Varianten innerhalb dieser Vorgaben. Die Marker in den PDFs zeigen die Trainingsabsicht, auch wenn sie in der jeweiligen Woche keine passende Serie ergibt. Die folgenden Präferenzen sind Trainerentscheidungen im Modell.
 
 | Marker | Bedeutung | Wirkung auf Wassertermine |
 |---|---|---|
@@ -200,13 +200,25 @@ Die Normalwoche gibt die Auswahl für neue Termine vor. Ein konkreter Termin dar
 
 **Fachliche Einordnung.** Die [Übersicht zum Krafttraining im Schwimmen](https://pubmed.ncbi.nlm.nih.gov/35099631/) untersucht Krafttrainingsmethoden. Die [Intervallstudie zu 50 und 100 m](https://pubmed.ncbi.nlm.nih.gov/16293903/) betrachtet Sauerstoffaufnahme und Herzfrequenz. Aus diesen Arbeiten lässt sich weder ein Kraftausdauerreiz allein durch kürzere Teilstrecken noch das konkrete Toleranzfenster ableiten. Die gewählten Schwerpunkte beschreiben die Absicht der Trainerin.
 
-A und KA beeinflussen nur Varianten innerhalb von 10 % des Teilziels. Zusammen heben sie die Längenpräferenz auf. Bei nur einem freien Zusatzplatz hat eine zulässige SA-Serie Vorrang vor S. Etappenrahmen, Wettkampfschutz, Gesamtmeter und die primäre Serie bleiben maßgeblich.
+A und KA beeinflussen nur Varianten innerhalb von 10 % des Teilziels. Zusammen heben sie die Längenpräferenz auf. S und SA können zusätzlich die Zuordnung innerhalb der Woche beeinflussen. Etappenrahmen, Wettkampfschutz, Gesamtmeter und die primäre Serie bleiben maßgeblich.
 
 Notizen sind reiner Freitext. Auch bei vorhandenen Terminen steuert ausschließlich die strukturierte Auswahl die konditionellen Präferenzen.
 
 **Wochen bearbeiten.** „Fehlende Termine ergänzen“ übernimmt künftige freie Zeiten aus der gültigen Vorlage. Verschobene Vorlagentermine und Überschneidungen werden übersprungen. „Auf Normalwoche zurücksetzen“ entfernt nach Bestätigung die konkreten Termine samt Änderungen und gibt die Woche wieder für die Vorschau frei. Begonnene Termine und gespeicherte Pläne sperren das Zurücksetzen.
 
-**Wettkampfwochen.** BZ 6 und 7 entfallen. Ab dem Vortag bis zum Ende der Kalenderwoche ersetzt lockere Arbeit auch BZ 4, 5 und 8. Bei einer vorgesehenen Sprintaktivierung sind höchstens vier Wiederholungen möglich, wenn alle Wettkämpfe der Kalenderwoche mindestens zwei Kalendertage später beginnen. In Wettkampfwochen entfällt jede Zusatzserie. Ersetzt lockere Technik in BZ 1 den Phasenreiz, sind dafür 40 % des Terminziels vorgesehen. Bei 3.150 m und 100-m-Teilstrecken ergeben sich 13 × 100 m mit 5 s Pause und 1.850 m zur freien Gestaltung. Der Anteil und die kurze Pause sind Trainerentscheidungen im Modell. Termine jenseits der betrachteten Woche bitte selbst berücksichtigen.
+**Wochenverteilung.** Im pyramidalen Sprintprofil prüft die App in zeitlicher Reihenfolge, ob ein markierter Termin mit zwei Hauptserien eine vorhandene BZ-8- oder BZ-7-Ergänzung aus einem Termin mit drei Serien übernehmen kann. Beide Termine müssen in derselben Woche liegen, ein Meterziel und noch keinen gespeicherten Plantext haben. Die abgebende Einheit darf keinen passenden eigenen Schwerpunkt haben. Jeder Termin wechselt höchstens einmal. Ohne Treffer bleibt die Verteilung stehen.
+
+Die schnellen Meter bleiben gleich. Die neue Serie darf das zweite Teilziel um höchstens 25 % überschreiten. Bei BZ 7 übernimmt der längere Termin die bisherige zweite Zone des kürzeren Termins mit höchstens deren Metern. Bei BZ 8 wird der frei werdende dritte Platz zu BZ 2. Passen Zonen, Bahnlängen, Metergrenzen oder Serienzahl nicht, entfällt der Wechsel. Wettkampfwochen sind ausgenommen.
+
+**Beispiel Schwarz** · ABT, 1.900 m pro Stunde, GZ 3/4, 25-m-Bahn. Ohne Schwerpunkt erhält der Samstag (90 min) 10 × 25 m BZ 7. Mit SA am Freitag (60 min) stehen dort 5 × 50 m BZ 7. Samstag übernimmt 8 × 50 m BZ 5 und behält seine aerobe Arbeit.
+
+**Wettkampfwochen.** BZ 6 und 7 entfallen. Ab dem Vortag bis zum Ende der Kalenderwoche ersetzt lockere Arbeit auch BZ 4, 5 und 8. Bei einer vorgesehenen Sprintaktivierung sind höchstens vier Wiederholungen möglich, wenn alle Wettkämpfe der Kalenderwoche mindestens zwei Kalendertage später beginnen. In Wettkampfwochen entfällt jede Zusatzserie. Ersetzt lockere Technik in BZ 1 den Phasenreiz, sind dafür 40 % des Terminziels vorgesehen. Bei 3.150 m und 100-m-Teilstrecken ergeben sich 12 × 100 m mit 5 s Pause und 1.950 m zur freien Gestaltung. Der Anteil und die kurze Pause sind Trainerentscheidungen im Modell. Termine jenseits der betrachteten Woche bitte selbst berücksichtigen.
+
+**Anteil der Hauptserien.** Bis 45 Minuten beträgt der Basisanteil den Phasenwert plus fünf Prozentpunkte. Vom zusätzlichen Umfang fließen 80 % ins Serienbudget. Für eine längere Einheit gilt
+
+`HS-Anteil = (45 × Basisanteil + (Minuten − 45) × 80 %) / Minuten`
+
+Im GZ 2/4 werden aus 45 % Phasenwert zunächst 50 %. Bei 90 Minuten ergibt das 65 %. Für 3.150 m sind 2.047,5 m vorgesehen. Auf einer 25-m-Bahn im ABT ergeben 10 × 15 m mit je 10 m locker, 8 × 150 m BZ 3 und 4 × 150 m BZ 2 zusammen 2.050 m. Frei bleiben 1.100 m. Die Rechnung verteilt Meter, sie prüft keine Zeit. Die Grenzen schneller Serien haben Vorrang. ÜZ, Wettkampfschutz und Sprintaktivierung behalten ihre bisherigen Phasenvorgaben.
 
 **Serien kombinieren.** Die Dauer legt für jeden Termin die maximale Serienzahl fest. Die Nummerierung empfiehlt eine Reihenfolge. Für maximale Schnelligkeit die schnelle Serie nach dem Aufwärmen in ausgeruhtem Zustand einplanen.
 
@@ -218,9 +230,9 @@ Notizen sind reiner Freitext. Auch bei vorhandenen Terminen steuert ausschließl
 
 Bei einer schnellen Ergänzung an zweiter Stelle fließt der Anteil oberhalb der Streckenobergrenze in die lockere dritte Serie, bei zwei Serien in die aerobe erste. Für Sprints zählt die ganze Bahn.
 
-Die Kombination der Charakteristik kann die Anzahl weiter begrenzen. Die Anwendung sucht passende ganze Bahnen mit mindestens zwei Wiederholungen. Fehlt eine passende Intervallserie, ist in BZ 1 und 2 eine einzelne durchgehende Teilstrecke möglich. Bei anteiligen Serien sind bis zu 25 % Abweichung vom Teilziel möglich. Bei anaeroben Serien und Sprints gelten zusätzlich die festen Grenzen. Bei Sprintserien zählt jede Bahn einmal zum Gesamtumfang, auch der lockere Teil.
+Die Kombination der Charakteristik kann die Anzahl weiter begrenzen. Die Anwendung bevorzugt 4, 5, 6, 8, 10, 12 und weitere gerade Wiederholungen bis 40. Zwei oder drei Wiederholungen sind ab 400 m regulär möglich, bei kürzeren Strecken als Reserve. Für BZ 7 und 8 gelten zusätzlich die jeweiligen Serienrahmen. Fehlt eine passende Intervallserie, ist in BZ 1 und 2 eine einzelne durchgehende Teilstrecke möglich. Bei anteiligen Serien sind bis zu 25 % Abweichung vom Teilziel möglich. Bei anaeroben Serien und Sprints gelten zusätzlich die festen Grenzen. Bei Sprintserien zählt jede Bahn einmal zum Gesamtumfang, auch der lockere Teil.
 
-**Zeitplanung.** Bei festem Meterziel begrenzt die Trainingsdauer die Anzahl der Hauptserien und steuert in der zweiten GZ-Woche das Sprintziel. Ein manuelles Meterziel reicht auch ohne Referenz. Der Trainer beurteilt, ob die vorgeschlagenen Serien mit Pausen, Erklärungen und den übrigen Metern in die Einheit passen.
+**Zeitplanung.** Bei festem Meterziel bestimmt die Trainingsdauer den HS-Anteil, begrenzt die Anzahl der Hauptserien und steuert in der zweiten GZ-Woche das Sprintziel. Ein manuelles Meterziel reicht auch ohne Referenz. Der Trainer beurteilt, ob die vorgeschlagenen Serien mit Pausen, Erklärungen und den übrigen Metern in die Einheit passen.
 
 Passt die Kombination nicht, prüft die App kürzere Varianten und weniger Serien. Bei einer einzelnen Serie bleibt der Schwerpunkt erhalten, etwa die Schnelligkeit im WZ. Lässt sich selbst diese Serie nicht darstellen, zeigt die App einen Hinweis. Sie ändert keine geschriebenen Pläne.
 
@@ -232,14 +244,14 @@ Referenz 1.200 m in 45 Minuten, GLT, Rettungssport (Sprint), Mittwochstraining. 
 
 | Training | Gesamt | Hauptserien | Frei |
 |---|---:|---|---:|
-| 27.01.2027, GZ 4/6 | 1.250 m | 6 × 75 m BZ 3 und 4 × 50 m BZ 4 | 600 m |
-| 24.02., VZ 2/2 | 1.000 m | 3 × 100 m BZ 2 und 8 × 12,5 m mit je 12,5 m locker | 500 m |
-| 10.03., zwei Tage vor dem Höhepunkt | 900 m | 4 × 25 m mit je 12,5 m schnell | 800 m |
-| 17.03., ÜZ | 700 m | keine feste Serie | 700 m |
+| 27.01.2027, GZ 4/6 | 1.350 m | 5 × 100 m BZ 3 und 4 × 50 m BZ 4 | 650 m |
+| 24.02., VZ 2/2 | 1.100 m | 8 × 12,5 m mit je 12,5 m locker und 5 × 75 m BZ 2 | 525 m |
+| 10.03., WZ 2/2, zwei Tage vor dem Höhepunkt | 950 m | 4 × 12,5 m mit je 12,5 m locker | 850 m |
+| 17.03., ÜZ-Beginn | 800 m | keine feste Serie | 800 m |
 
-**Zum Nachrechnen.** Am 27.01. liegt die GZ-Position bei 3/5. Daraus folgen 103 % Umfang und 49 % Anteil. Gerundet ergeben sich 1.250 m und ein Serienbudget von 612,5 m. Die Teilziele von rund 429 und 184 m werden mit ganzen Wiederholungen zu 450 und 200 m. Am 24.02. ergeben acht Bahnen 200 m, davon 100 m schnell.
+**Zum Nachrechnen.** Am 27.01. liegt die GZ-Position bei 3/5. Daraus folgen 114 % Umfang und 49 % Phasenwert. Gerundet ergeben sich 1.350 m und bei 54 % ein Serienbudget von 729 m. Die Teilziele von rund 510 und 219 m werden zu 500 und 200 m. Am 24.02. ergeben acht Bahnen 200 m, davon 100 m schnell.
 
-**Übung.** Plane für den 24.02. die freien 500 m. Wo platzierst du die Sprints? Was änderst du, wenn die Gruppe zwischen den schnellen Abschnitten mehr Erholung benötigt? Prüfe die Gesamtzeit mit den tatsächlichen Schwimmzeiten.
+**Übung.** Plane für den 24.02. die freien 525 m. Wo platzierst du die Sprints? Was änderst du, wenn die Gruppe zwischen den schnellen Abschnitten mehr Erholung benötigt? Prüfe die Gesamtzeit mit den tatsächlichen Schwimmzeiten.
 
 ## Fachliche Grundlagen
 

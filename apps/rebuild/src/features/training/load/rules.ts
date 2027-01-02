@@ -16,6 +16,11 @@ export const rules = {
   distances: [25, 50, 75, 100, 150, 200, 300, 400, 500, 600, 800, 1000, 1500],
   minutes: [0, 45, 75],
   weights: [[1], [0.7, 0.3], [0.6, 0.3, 0.1]],
+  shareBaseMinutes: 45,
+  shareIncrease: 0.05,
+  extraShare: 0.8,
+  longRepeat: 400,
+  preferredMinimum: 4,
   minimumReps: 2,
   maximumReps: 40,
   minimumZoneFiveMeters: 200,
@@ -86,8 +91,8 @@ const speedFrame = (stage: Stage, distance: Range) =>
     Math.max(...speedTargets[stage].map((t) => t.reps)),
   ]);
 const advanced = {
-  1: frame([100, 400]),
-  2: frame([100, 400]),
+  1: frame([100, 600]),
+  2: frame([100, 600]),
   3: frame([100, 200]),
   4: frame([50, 150]),
   5: frame([50, 100]),
@@ -100,16 +105,16 @@ export const zones: Record<
   Partial<Record<number, ReturnType<typeof frame>>>
 > = {
   GLT: {
-    1: frame([50, 100]),
-    2: frame([50, 100]),
+    1: frame([50, 200]),
+    2: frame([50, 200]),
     3: frame([50, 100]),
     4: frame([50, 50]),
     7: saFrame("GLT"),
     8: speedFrame("GLT", [10, 12.5]),
   },
   ABT: {
-    1: frame([50, 200]),
-    2: frame([100, 200]),
+    1: frame([50, 400]),
+    2: frame([100, 400]),
     3: frame([50, 150]),
     4: frame([50, 100]),
     5: frame([50, 50]),
@@ -120,6 +125,8 @@ export const zones: Record<
   AST: advanced,
   HLT: {
     ...advanced,
+    1: frame([100, 800]),
+    2: frame([100, 800]),
     4: frame([50, 200]),
     6: frame([50, 200], 400),
     7: saFrame("HLT"),
@@ -128,8 +135,8 @@ export const zones: Record<
 };
 // Total repetitions, in order of distance preference for lifesaving sprint.
 export const saSets = [
-  { length: 25, reps: [4, 6, 8, 10, 12, 16, 20] },
-  { length: 50, reps: [3, 4, 5, 6, 7, 8, 9, 10] },
+  { length: 25, reps: [4, 5, 6, 8, 10, 12, 14, 16, 18, 20] },
+  { length: 50, reps: [3, 4, 5, 6, 8, 10] },
   { length: 75, reps: [3, 4, 5, 6] },
 ];
 
@@ -160,4 +167,21 @@ export function sprintAddition(p: Profile, minutes: number, pool: number) {
         .filter((t) => t.from <= minutes)
         .at(-1),
     };
+}
+
+export function sessionShare(phaseShare: number, minutes: number) {
+  if (!phaseShare) return 0;
+  const base = phaseShare + rules.shareIncrease;
+  return (
+    base +
+    (rules.extraShare - base) *
+      Math.max(0, 1 - rules.shareBaseMinutes / minutes)
+  );
+}
+
+export function regularReps(length: number, reps: number) {
+  return length >= rules.longRepeat || reps >= rules.preferredMinimum;
+}
+export function allowedReps(reps: number) {
+  return reps <= 5 || reps % 2 === 0;
 }

@@ -178,7 +178,7 @@ test("AK 12 sprint is the main set, with easy metres counted once", () => {
   assert.equal(sets[1].fastMeters, 100);
   assert.deepEqual(
     sets.map((s) => s.total),
-    [300, 200],
+    [375, 200],
   );
   assert.equal(profile("PREPARATION", 0, 2, glt).sprint, undefined);
   assert.equal(
@@ -213,9 +213,9 @@ test("third set stays optional and every whole length counts against the target"
   );
   assert.deepEqual(
     sets.map((s) => s.total),
-    [675, 350, 125],
+    [900, 400, 150],
   );
-  assert.equal(sets[2].fastMeters, 62.5);
+  assert.equal(sets[2].fastMeters, 75);
   const adjacent = distribute(
     p,
     [slot, { ...slot, id: "k", activity: "Kraft" }],
@@ -239,7 +239,7 @@ test("manual metres alone support multiple sets regardless of reference pace", (
   );
 });
 
-test("Schwarz GZ uses each session's duration independently of lane count", () => {
+test("Schwarz GZ places available speed work on Friday independently of lane count", () => {
   const reference = { distanceMeters: 1900, durationMinutes: 60 };
   for (const lanes of [0, 1, 8]) {
     const slots = [45, 60, 90].map((minutes, i) => ({
@@ -261,8 +261,8 @@ test("Schwarz GZ uses each session's duration independently of lane count", () =
         week.sessions.map((s) => seriesAdvice(s).sets.map((set) => set.zone)),
         [
           [i === 3 ? 2 : 3, [4, 8, 5, 3][i]],
-          [i === 3 ? 2 : 3, [4, 8, 5, 3][i]],
-          [i === 3 ? 2 : 3, [4, 8, 7, 3][i], [8, 2, 2, 8][i]],
+          [i === 3 ? 2 : 3, [8, 8, 5, 8][i]],
+          [i === 3 ? 2 : 3, [4, 8, 7, 3][i], 2],
         ],
       );
     }
@@ -291,7 +291,7 @@ test("BZ 5 prefers 100 m from AST within ten percent of target", () => {
     const p = profile("BASE", 2, 4, { ...config, trainingStage });
     for (const [goalMeters, length] of [
       [2500, 100],
-      [1650, 50],
+      [1650, 75],
     ]) {
       const r = distribute(
         p,
@@ -334,7 +334,9 @@ test("rest intervals follow actual working distance", () => {
 
 test("recovery progresses with work distance and aerobic zone in each stage", () => {
   for (const [stage, frames] of Object.entries(zones)) {
-    const distances = [10, 12.5, 15, 25, 50, 75, 100, 150, 200, 300, 400];
+    const distances = [
+      10, 12.5, 15, 25, 50, 75, 100, 150, 200, 300, 400, 500, 600, 800,
+    ];
     const previousByDistance = new Map<number, number[]>();
     for (const [id, bounds] of Object.entries(frames)) {
       const zone = Number(id);
@@ -373,13 +375,13 @@ test("recovery progresses with work distance and aerobic zone in each stage", ()
 
 test("lifesaving SA uses stage-specific work and recovery", () => {
   for (const [trainingStage, goalMeters, poolMeters, expected, work] of [
-    ["GLT", 800, 25, "4 × 25 m", 100],
+    ["GLT", 600, 25, "5 × 25 m", 125],
     ["GLT", 1500, 25, "6 × 25 m", 150],
     ["ABT", 2200, 25, "10 × 25 m", 250],
     ["ABT", 2200, 50, "5 × 50 m", 250],
-    ["AST", 2000, 25, "12 × 25 m · P. 50–70 s", 300],
-    ["AST", 2350, 25, "7 × 50 m", 350],
-    ["AST", 2500, 25, "5 × 75 m", 375],
+    ["AST", 1500, 25, "12 × 25 m · P. 50–70 s", 300],
+    ["AST", 1725, 25, "14 × 25 m", 350],
+    ["AST", 1850, 25, "5 × 75 m", 375],
     ["HLT", 4500, 25, "20 × 25 m", 500],
   ] as const) {
     const p = profile("BASE", 2, 4, { ...config, trainingStage });
@@ -531,6 +533,74 @@ test("race protection uses a single easy series with short rests", () => {
   assert.equal(r.decision, "race");
   assert.deepEqual(
     proposal(r).rows.map((s) => s.detail),
-    ["13 × 100 m · P. 5 s · BZ 1"],
+    ["12 × 100 m · P. 5 s · BZ 1"],
   );
+});
+
+test("duration increases only the series budget, not the session target", () => {
+  const p = profile("BASE", 1, 4, config);
+  for (const [minutes, share] of [
+    [30, 0.5],
+    [45, 0.5],
+    [60, 0.575],
+    [90, 0.65],
+    [120, 0.6875],
+  ]) {
+    const r = distribute(p, [{ ...water, minutes, goalMeters: 3150 }], [])
+      .sessions[0];
+    assert.ok(Math.abs(r.params.share - share) < 1e-8);
+    assert.equal(r.meters, 3150);
+    if (minutes === 90)
+      assert.equal(proposal(r).balance, "2.050 m Hauptserien · 1.100 m frei");
+  }
+  assert.equal(
+    distribute(profile("TRANSITION", 0, 1, config), [water], [], ref)
+      .sessions[0].params.share,
+    0,
+  );
+});
+
+test("S and SA relocate an existing extra only where both units can accommodate it", () => {
+  for (const [focus, index, zone] of [
+    ["SA", 2, 7],
+    ["S", 0, 8],
+  ] as const) {
+    const p = profile("BASE", index, 4, config);
+    const target = {
+      ...water,
+      id: "fri",
+      date: "2027-01-08",
+      focuses: [focus],
+    };
+    const donor = { ...water, id: "sat", date: "2027-01-09", minutes: 90 };
+    const make = (a: WaterSlot, b: WaterSlot, reverse = false) =>
+      distribute(p, reverse ? [b, a] : [a, b], [], {
+        distanceMeters: 1900,
+        durationMinutes: 60,
+      }).sessions;
+    const baseline = make({ ...target, focuses: [] }, donor);
+    const moved = make(target, donor);
+    assert.deepEqual(moved, make(target, donor, true).reverse());
+    const sets = (r: (typeof moved)[number]) => seriesAdvice(r).sets;
+    assert.deepEqual(
+      moved.map((r) => r.meters),
+      baseline.map((r) => r.meters),
+    );
+    assert.equal(sets(moved[0])[1].zone, zone);
+    assert.equal(
+      sets(moved[0])[1].fastMeters,
+      sets(baseline[1]).find((s) => s.zone === zone)?.fastMeters,
+    );
+    assert.ok(sets(moved[1]).every((s) => s.zone < 6));
+    for (const entries of [
+      baseline,
+      make({ ...target, minutes: 44 }, donor),
+      make(target, { ...donor, hasPlan: true }),
+      make({ ...target, hasPlan: true }, donor),
+      make(target, { ...donor, focuses: [focus] }),
+      make({ ...target, goalMeters: 200 }, donor),
+      make({ ...target, focuses: [focus === "S" ? "SA" : "S"] }, donor),
+    ])
+      assert.ok(entries.every((r) => !r.shift));
+  }
 });

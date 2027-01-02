@@ -4,6 +4,7 @@ import { activation, sa, sprintProfiles, speedTargets } from "../load/profiles";
 import {
   zones,
   rules,
+  sessionShare,
   combinations,
   pauses,
   saSets,
@@ -76,7 +77,7 @@ function Points({ phase }: { phase: Phase }) {
         <b>{pct(phase.value.volume)}</b>.
       </p>
       <Table
-        heads={["Position", "HS-Anteil", "Strecke (m)", "BZ", "Zonenpaar"]}
+        heads={["Position", "Phasenwert", "Strecke (m)", "BZ", "Zonenpaar"]}
         rows={phase.points.map((p) => ({
           on: p === phase.a || p === phase.b,
           cells: [
@@ -336,8 +337,8 @@ export function Trace({
             Bei mehreren Serien gilt das Zonenpaar {p.pyramid.join(" + ")}. Für
             BZ 5 müssen Etappe und Teilziel ab{" "}
             {meters(rules.minimumZoneFiveMeters)} passen, sonst gilt BZ 4. Die
-            Planwoche kann die zweite Serie durch BZ 7 oder 8 ersetzen.
-            Schwerpunkte ändern die Zonen nicht.
+            Planwoche kann die zweite Serie durch BZ 7 oder 8 ersetzen. Passende
+            Schwerpunkte können diese Ergänzung innerhalb der Woche verschieben.
           </p>
         )}
       </details>
@@ -357,6 +358,30 @@ export function Trace({
           <p>
             Deine manuelle Vorgabe von {meters(rec.slot.goalMeters)} hat
             Vorrang.
+          </p>
+        )}
+        {rec.decision === "profile" && (
+          <p>
+            Bis {rules.shareBaseMinutes} min gelten {pct(v.share)} +{" "}
+            {num(rules.shareIncrease * 100)} Prozentpunkte ={" "}
+            {pct(sessionShare(v.share, rules.shareBaseMinutes))}.
+            {rec.slot.minutes > rules.shareBaseMinutes && (
+              <>
+                {" "}
+                Für den Rest gilt {pct(rules.extraShare)}. Gewichtet nach Dauer
+                ergibt das ({rules.shareBaseMinutes} ×{" "}
+                {pct(sessionShare(v.share, rules.shareBaseMinutes))} +{" "}
+                {rec.slot.minutes - rules.shareBaseMinutes} ×{" "}
+                {pct(rules.extraShare)}) ÷ {rec.slot.minutes} = {pct(p.share)}.
+              </>
+            )}
+          </p>
+        )}
+        {rec.shift && (
+          <p>
+            BZ {rec.shift.zone}{" "}
+            {rec.shift.receive ? "übernommen vom" : "verschoben auf den"}{" "}
+            {rec.shift.other}. Die schnellen Meter der Woche bleiben gleich.
           </p>
         )}
         {rec.meters !== undefined && (
@@ -439,6 +464,19 @@ export function Rulebook({
       <section>
         <h3>2 · Termin und Wettkampf</h3>
         <p>
+          Zum Phasenwert kommen {num(rules.shareIncrease * 100)} Prozentpunkte.
+          Für den Umfang über {rules.shareBaseMinutes} Minuten sind{" "}
+          {pct(rules.extraShare)} eingeplant. ÜZ, Wettkampfschutz und
+          Aktivierung bleiben ausgenommen.
+        </p>
+        <p>
+          Im pyramidalen Sprintprofil kann S oder SA eine passende Ergänzung aus
+          einer Einheit mit drei Serien in eine mit zwei Serien holen. Beide
+          Meterziele und die schnellen Meter bleiben erhalten. Termine mit
+          Plantext und Wettkampfwochen sind geschützt. Ohne passende Kombination
+          bleibt die Verteilung bestehen.
+        </p>
+        <p>
           Jede Wassereinheit wird unabhängig geplant. Manuelle Meter gehen vor.
           Sonst gilt Referenzstrecke × Dauer ÷ Referenzdauer × Umfangsfaktor,
           gerundet auf 50 m bei 25- und 50-m-Bahnen.
@@ -491,10 +529,10 @@ export function Rulebook({
         <p>
           In GZ-Woche {rules.speedWeek} gelten die folgenden Ziele. S verlängert
           kurze Ergänzungen im GZ vor der letzten Woche ab ABT auf{" "}
-          {meters(rules.focusedSprintMeters)}. Die Zonen bleiben gleich. Für BZ
-          7 oder 8 an zweiter Stelle sind 30 % vorgesehen. Meter über der
-          Serienobergrenze gehen an die lockere dritte Serie oder bei zwei
-          Serien an die erste.
+          {meters(rules.focusedSprintMeters)}. Ein passender Schwerpunkt kann
+          eine vorhandene Ergänzung verschieben. Für BZ 7 oder 8 an zweiter
+          Stelle sind 30 % vorgesehen. Meter über der Serienobergrenze gehen an
+          die lockere dritte Serie oder bei zwei Serien an die erste.
         </p>
         <Table
           heads={["Ab Minuten", "Ziel"]}
@@ -518,8 +556,10 @@ export function Rulebook({
           vor. Ist sie leer, gilt der Rahmen der BZ.
         </p>
         <p>
-          Streckenliste in Metern · {rules.distances.join(", ")}. Regulär{" "}
-          {rules.minimumReps}–{rules.maximumReps} Wiederholungen und ±
+          Streckenliste in Metern · {rules.distances.join(", ")}. Bevorzugt 4,
+          5, 6, 8, 10, 12 und weitere gerade Wiederholungen bis{" "}
+          {rules.maximumReps}. Ab {meters(rules.longRepeat)} sind auch zwei oder
+          drei regulär möglich, darunter als Reserve. Toleranz ±
           {pct(rules.tolerance)} um das Teilziel. In BZ 1 und 2 ist ersatzweise
           eine durchgehende Strecke möglich. In BZ 5 haben{" "}
           {meters(rules.zoneFivePreference.length)} innerhalb von{" "}

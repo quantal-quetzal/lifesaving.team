@@ -11,19 +11,19 @@ Geprüft wurden berechnete Serien und die gemeinsamen Ausgabetexte von App und P
 | Merkmal in der Matrix | Ausgangslage | Aktuell |
 |---|---:|---:|
 | EZ mit BZ 5 von 832 | 460 | 0 |
-| GZ mit BZ 5 von 832 | 468 | 70 |
+| GZ mit BZ 5 von 832 | 468 | 72 |
 | Ohne Serie außerhalb ÜZ von 3.328 | 6 | 0 |
 | Sprint hinter anderer Serie | 1.153 | 0 |
 | ÜZ ohne feste Serie | 832 | 832 |
 
-**Schwerpunkte und Sprintprofil** · Über alle 16 Kombinationen aus A, KA, S und SA ergeben sich 66.560 Fälle. Zonenfolge, Serienzahl und Meterziel sind je Termin für alle 16 Varianten gleich. Bei den je 832 Fällen ohne Schwerpunkt enthalten im EZ 337 Termine BZ 8, im GZ 309 Termine BZ 8 und 42 Termine BZ 7. Im VZ enthalten 288 Termine BZ 7. Die Häufigkeiten beschreiben die Testmatrix. Sie sind keine empfohlenen Wochenquoten.
+**Schwerpunkte und Sprintprofil** · Über alle 16 Kombinationen aus A, KA, S und SA ergeben sich 66.560 Fälle. In isolierten Einzelterminen sind Zonenfolge, Serienzahl und Meterziel für alle 16 Varianten gleich. 96 zusätzliche Paarungen prüfen die Verschiebung in der Woche über vier Etappen, beide Bahnlängen, drei Termindauern und zwei GZ-Positionen. Dabei bleiben die schnellen Meter und beide Terminziele erhalten. Bei den je 832 Fällen ohne Schwerpunkt enthalten im EZ 384 Termine BZ 8, im GZ 318 Termine BZ 8 und 42 Termine BZ 7. Im VZ enthalten 288 Termine BZ 7. Die Häufigkeiten beschreiben die Testmatrix. Sie sind keine empfohlenen Wochenquoten.
 
 ## Fachliche Entscheidungen
 
-1. **Belastung nach Phase.** Im ABT-EZ 1/4 bei 60 Minuten folgten auf 2 × 100 m BZ 2 bereits 2 × 50 m mit 60–90 s Pause und der Bezeichnung „VO2max“. Jetzt folgen 2 × 50 m BZ 3 mit 10–15 s Pause. Der Einstieg bleibt aerob. Im GZ 3/4 bleiben bei derselben Gruppe 7 × 50 m BZ 5 möglich. In der Entlastung folgt auf 2 × 200 m BZ 2 nur noch 2 × 100 m BZ 3.
+1. **Belastung nach Phase.** Im ABT-EZ 1/4 bei 60 Minuten folgen auf 4 × 100 m BZ 2 weitere 4 × 50 m BZ 3 mit 10–15 s Pause. Im GZ 3/4 erhält dieselbe Gruppe 8 × 50 m BZ 5 als zweite Serie. In der Entlastung folgen auf 4 × 150 m BZ 2 noch 5 × 50 m BZ 3.
 2. **Reiz präzise benennen.** Eine [Untersuchung zu 50- und 100-m-Intervallen](https://pubmed.ncbi.nlm.nih.gov/16293903/) zeigt unterschiedliche Sauerstoffaufnahme bei veränderter Intervallstruktur und deutliche individuelle Streuung. Die App bezeichnet BZ 5 als hohe aerobe Intensität. Weder die 200-m-Schwelle noch die Pausen wurden aus dieser Studie abgeleitet. Die Schwelle ist eine konfigurierbare Trainerentscheidung gegen sehr kleine intensive Ergänzungen.
 3. **Schnelligkeit in frischem Zustand.** Statt der früheren letzten Position steht der Sprint nach dem Einschwimmen zuerst. Die lockere Restbahn zählt zum Umfang. Vollständig erholen und bei Tempoverlust abbrechen. [Erholungsversuche über 8 × 25 m](https://pubmed.ncbi.nlm.nih.gov/17213885/) zeigen, dass die Erholungsform die Leistung beeinflussen kann. Reihenfolge und Abbruchhinweis sind praktische Ableitungen. Für BZ 6 legt der Trainer Tempo und Pause anhand der Zieldisziplin fest.
-4. **Kurze Einheiten.** Die erste Umstellung auf Phasenpaare ließ sechs kurze EZ-Fälle offen. Bei 550 m und 25 % Anteil passen 150 m am Stück besser als erzwungene 2 × 100 m. Die zweite Runde erlaubt deshalb in BZ 1 und 2 bei fehlender Intervalllösung eine durchgehende Strecke ohne Pausenangabe. Insgesamt 28 Termine enthalten eine solche Strecke.
+4. **Kurze Einheiten.** In BZ 1 und 2 ist bei fehlender Intervalllösung eine durchgehende Strecke ohne Pausenangabe möglich. Drei Termine enthalten eine solche Strecke.
 5. **Wettkampfnähe.** Auch Schwellenserien weichen ab dem Vortag bis zum Wochenabschluss lockerer Arbeit. Kalenderwochen werden einzeln betrachtet. Ein Montagstermin in der nächsten Woche ist daher vom Trainer selbst zu berücksichtigen.
 
 Die [systematische Übersicht zu Elite-Schwimmern](https://pubmed.ncbi.nlm.nih.gov/33952709/) betrachtet die Intensitätsverteilung über Trainingszeiträume. Die Rollen in einer Einheit sind eine Planungshilfe. Die tatsächliche Wochenverteilung, Zeit für Pausen, individuelle Geschwindigkeit und die Übertragbarkeit auf Rettungsdisziplinen bleiben Traineraufgaben.
@@ -50,4 +50,4 @@ Die Ausbildungsetappe bestimmt die zulässigen Arbeitsstrecken und Belastungszon
 
 **Übergreifend.** BZ 1 hat bei Wiederholungen 5 s Pause. Eine durchgehende Strecke bleibt ohne Pause. BZ 2 und 3 haben kurze, mit der Strecke ansteigende Pausen. BZ 6 erfordert die konkrete Wettkampfaufgabe. In BZ 8 zählt die schnelle Teilstrecke und vollständige Erholung. Die Restbahn sehr locker schwimmen. [Bei 8 × 25 m mit 120 s Pause](https://pubmed.ncbi.nlm.nih.gov/20093974/) verschlechterte relativ intensive aktive Erholung die Sprintleistung. Die genauen Sekundenbereiche sind Trainerentscheidungen innerhalb der [Zonensystematik](TRAININGSPLANUNG_REGELWERK.md#welche-vorgaben-gelten-je-belastungszone), keine empirisch ermittelten Optima.
 
-Automatisch geprüft wurden die zulässigen Kombinationen je Etappe auf steigende oder gleiche Pausengrenzen bei längeren Strecken sowie bei gleicher Strecke von BZ 1 bis 5. Die 4.160 Standardfälle erzeugten 1.589 GLT-, 1.612 ABT-, 1.625 AST- und 1.636 HLT-Serien. BZ 1 kommt gesondert in den Technikfällen vor.
+Automatisch geprüft wurden die zulässigen Kombinationen je Etappe auf steigende oder gleiche Pausengrenzen bei längeren Strecken sowie bei gleicher Strecke von BZ 1 bis 5. Die 4.160 Standardfälle erzeugten 1.636 GLT-, 1.636 ABT-, 1.630 AST- und 1.636 HLT-Serien. BZ 1 kommt gesondert in den Technikfällen vor.

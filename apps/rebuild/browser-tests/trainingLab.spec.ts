@@ -33,6 +33,14 @@ for (const width of [1440, 375]) {
     await expect(saturday).toContainText("8 × 50 m");
     await saturday.getByRole("button", { name: "Rechenweg" }).click();
     await expect(page.locator("#calculation")).toContainText("400 m");
+    await saturday
+      .getByRole("button", { name: "Schnelligkeitsausdauer" })
+      .click();
+    await friday
+      .getByRole("button", { name: "Schnelligkeitsausdauer" })
+      .click();
+    await expect(friday).toContainText("BZ 7 von Samstag verschoben");
+    await expect(saturday).toContainText("BZ 7 auf Freitag verschoben");
     await page.getByLabel(/^Wettkampf/).selectOption("5");
     await expect(saturday).not.toContainText("BZ 7");
     await page.getByLabel("Mesozyklus").selectOption("TRANSITION");

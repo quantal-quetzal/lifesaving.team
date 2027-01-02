@@ -114,6 +114,7 @@ test("sprint groups across phase lengths, positions, pools and duration boundari
               for (const [j, s] of sets.entries()) {
                 const bounds = zones[trainingStage][s.zone]!;
                 const work = s.sprint?.fast ?? s.length!;
+                assert.ok(s.reps! <= 5 || s.reps! % 2 === 0, key);
                 assert.ok(
                   work >= bounds.distance[0] && work <= bounds.distance[1],
                   key,
@@ -210,4 +211,63 @@ test("race protection, manual targets and coaching cues across stages", () => {
             ),
           );
         }
+});
+
+test("weekly moves preserve fast metres across pool lengths and stage limits", () => {
+  const moved = new Set<number>();
+  for (const trainingStage of stages)
+    for (const index of [0, 2])
+      for (const poolMeters of [25, 50])
+        for (const otherPool of [25, 50])
+          for (const minutes of [45, 60, 74]) {
+            const p = profile("BASE", index, 4, {
+              trainingStage,
+              distanceProfile: "SPRINT",
+            });
+            const run = (focuses: WaterSlot["focuses"]) =>
+              distribute(
+                p,
+                [
+                  { ...slot, poolMeters, minutes, focuses },
+                  {
+                    ...slot,
+                    id: "b",
+                    date: "2027-01-15",
+                    poolMeters: otherPool,
+                    minutes: 90,
+                  },
+                ],
+                [],
+                {
+                  distanceMeters: rates[stages.indexOf(trainingStage)],
+                  durationMinutes: 60,
+                },
+              ).sessions;
+            const before = run([]);
+            const after = run([index === 0 ? "S" : "SA"]);
+            const sets = (sessions: typeof before) =>
+              sessions.flatMap((r) => seriesAdvice(r).sets);
+            for (const zone of [7, 8]) {
+              const fast = (sessions: typeof before) =>
+                sets(sessions)
+                  .filter((s) => s.zone === zone)
+                  .map((s) => s.fastMeters);
+              assert.deepEqual(fast(before), fast(after));
+            }
+            assert.deepEqual(
+              after.map((r) => r.meters),
+              before.map((r) => r.meters),
+            );
+            for (const r of after) {
+              if (r.shift) moved.add(r.shift.zone);
+              const proposals = seriesAdvice(r).sets;
+              assert.ok(
+                proposals.reduce((n, s) => n + s.total!, 0) <= r.meters!,
+              );
+              assert.ok(
+                proposals.every((s) => s.length! % r.slot.poolMeters! === 0),
+              );
+            }
+          }
+  assert.deepEqual([...moved].sort(), [7, 8]);
 });
