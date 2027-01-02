@@ -17,21 +17,24 @@ for (const width of [1440, 375]) {
     await expect(friday).toContainText("2.150 m");
     await page.getByLabel("Ausbildungsetappe").selectOption("AST");
     const saturday = page.getByRole("article", { name: "Samstag" });
+    await page.getByRole("button", { name: /^Woche 2,/ }).click();
+    await expect(saturday).toContainText("12 × 15 m");
     await saturday
       .getByRole("button", { name: "Schnelligkeit", exact: true })
       .click();
     await expect(saturday).toContainText("12 × 15 m");
     await expect(saturday).not.toContainText("vom Block");
-    await friday
+    await page.getByRole("button", { name: /^Woche 5,/ }).click();
+    await saturday
       .getByRole("button", { name: "Schnelligkeitsausdauer" })
       .click();
-    await friday.getByText("Meterziel anpassen").click();
-    await friday.getByLabel("Manuelles Ziel").fill("2500");
-    await expect(friday).toContainText("5 × 75 m");
-    await friday.getByRole("button", { name: "Rechenweg" }).click();
-    await expect(page.locator("#calculation")).toContainText("375 m");
+    await saturday.getByText("Meterziel anpassen").click();
+    await saturday.getByLabel("Manuelles Ziel").fill("3200");
+    await expect(saturday).toContainText("8 × 50 m");
+    await saturday.getByRole("button", { name: "Rechenweg" }).click();
+    await expect(page.locator("#calculation")).toContainText("400 m");
     await page.getByLabel(/^Wettkampf/).selectOption("5");
-    await expect(friday).not.toContainText("BZ 7");
+    await expect(saturday).not.toContainText("BZ 7");
     await page.getByLabel("Mesozyklus").selectOption("TRANSITION");
     await expect(friday).toContainText("Erholung ohne feste Hauptserie");
     await page.getByRole("button", { name: "Regelwerk", exact: true }).click();

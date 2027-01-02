@@ -23,10 +23,37 @@ export function Proposal({
       }
     >
       <summary className="cursor-pointer py-1.5 font-semibold">
-        {rec.slot.goalMeters ? "Ziel " : editor ? "Empfehlung " : ""}
-        {result.target} · {rec.label}
-        {result.rows.length > 1 && (
-          <span className="ml-1 text-ink-soft"> · {result.rows.length} HS</span>
+        <span
+          className={
+            editor && result.rows.length ? "workout-target" : undefined
+          }
+        >
+          {rec.slot.goalMeters
+            ? editor
+              ? "Manuelles Ziel "
+              : "Ziel "
+            : editor
+              ? "Empfehlung "
+              : ""}
+          {result.target} · {rec.label}
+          {result.rows.length > 1 && (
+            <span className="ml-1 text-ink-soft">
+              {" "}
+              · {result.rows.length} HS
+            </span>
+          )}
+        </span>
+        {editor &&
+          !expanded &&
+          result.rows.map((row, i) => (
+            <span key={row.title} className="block font-normal leading-5">
+              <b>HS {i + 1}</b> · {row.detail}
+            </span>
+          ))}
+        {editor && !expanded && result.balance && (
+          <span className="block font-normal text-ink-soft">
+            {result.balance}
+          </span>
         )}
       </summary>
       <div className="pb-2">

@@ -2,7 +2,7 @@ import type { Range, Profile } from "./model";
 import { sa, sprint, speedTargets, type Pattern } from "./profiles";
 export type Role = "focus" | "easy" | "medium" | "speed" | "sa";
 export const support = {
-  share: 0.25,
+  share: 0.4,
   distance: [50, 100] as Range,
   zone: [1, 1] as Range,
 };
@@ -23,11 +23,15 @@ export const rules = {
   tolerance: 0.25,
   focusTolerance: 0.1,
   speed: sprint(12.5, 8),
+  speedWeek: 2,
+  saMinimumWeeks: 4,
+  saPreferredLength: 50,
+  focusedSprintMeters: 15,
 };
 export type Stage = keyof typeof sa;
 // Each row starts at the indicated working distance in metres.
 export const pauses: Record<number, [from: number, seconds: Range][]> = {
-  1: [[0, [0, 0]]],
+  1: [[0, [5, 5]]],
   2: [
     [0, [10, 10]],
     [100, [10, 15]],
@@ -129,21 +133,31 @@ export const saSets = [
   { length: 75, reps: [3, 4, 5, 6] },
 ];
 
-export function eligibleSA(p: Profile, pool: number) {
-  if (!p.trainingStage || p.distanceProfile !== "SPRINT") return;
-  if (p.type !== "PREPARATION" && !(p.type === "BASE" && p.index < p.count - 1))
-    return;
-  const frame = sa[p.trainingStage];
-  return frame.distance[1] >= pool ? frame : undefined;
-}
-
-export function focusedSpeed(p: Profile, minutes: number) {
+export function sprintAddition(p: Profile, minutes: number, pool: number) {
   if (
     !p.trainingStage ||
     p.distanceProfile !== "SPRINT" ||
-    p.type !== "BASE" ||
-    p.index === p.count - 1
+    p.pattern !== "pyramidal" ||
+    minutes < rules.minutes[1]
   )
     return;
-  return speedTargets[p.trainingStage].filter((t) => t.from <= minutes).at(-1);
+  if (p.type === "INTRODUCTION" && p.index === p.count - 1 && p.count > 1)
+    return {
+      speed:
+        p.trainingStage === "GLT" ? sprint(10, rules.speed.reps) : rules.speed,
+    };
+  if (p.type !== "BASE" || p.index === p.count - 1) return;
+  const frame = sa[p.trainingStage];
+  if (
+    p.count >= rules.saMinimumWeeks &&
+    p.index === p.count - 2 &&
+    frame.distance[1] >= pool
+  )
+    return { sa: frame };
+  if (p.index + 1 === rules.speedWeek)
+    return {
+      speed: speedTargets[p.trainingStage]
+        .filter((t) => t.from <= minutes)
+        .at(-1),
+    };
 }

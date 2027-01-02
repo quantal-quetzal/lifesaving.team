@@ -9,7 +9,7 @@ type Point = [
   zone: Range,
   pyramid?: [foundation: 2 | 3, addition: 3 | 4 | 5],
 ];
-export const version = "2027.01-v13";
+export const version = "2027.01-v14";
 // Volume and main-set parameters use independent positions within the phase.
 const volumes: Record<MesocycleType, [number, number, number, number]> = {
   INTRODUCTION: [80, 90, 95, 100],
@@ -82,7 +82,7 @@ export type Sprint = { reps: number; fast: number };
 export function sprint(fast: number, reps: number): Sprint {
   return { fast, reps };
 }
-// Explicit speed focus in a loading week of the foundation cycle.
+// Sprint targets in the foundation cycle.
 const advancedSpeed = [
   { from: 45, ...sprint(15, 4) },
   { from: 60, ...sprint(25, 8) },
@@ -152,8 +152,8 @@ const specific = (stage: Exclude<Stage, "GLT">): Schedule => ({
   PREPARATION: {
     steps: [
       threshold,
-      anaerobic(1 / 3, 6, stage === "ABT" ? 200 : 400),
-      anaerobic(2 / 3, 7, sa[stage].max),
+      anaerobic(1 / 4, 6, stage === "ABT" ? 200 : 400),
+      anaerobic(3 / 5, 7, sa[stage].max),
     ],
   },
   COMPETITION: {

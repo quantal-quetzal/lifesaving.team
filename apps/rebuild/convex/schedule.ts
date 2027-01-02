@@ -860,6 +860,7 @@ export const printSchedule = query({
         location: s.location,
         venueId: s.venueId,
         goalMeters: s.goalMeters,
+        hasPlan: Boolean(s.plan.trim()),
         objective: s.objective,
         focuses: s.focuses,
         poolMeters: s.poolMeters,

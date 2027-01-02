@@ -1,6 +1,6 @@
 # Vom Saisonhöhepunkt zur Hauptserie
 
-Trainerhandbuch Rettungssport (Sprint) · Belastungsmodell 2027.01-v13
+Trainerhandbuch Rettungssport (Sprint) · Belastungsmodell 2027.01-v14
 
 [Kurzübersicht der Hauptserien](HAUPTSERIEN.md)
 
@@ -99,14 +99,14 @@ Teilstrecken in Metern. Die Etappenwerte sind sportfachlich noch zu prüfende Ri
 | 4 | Aerob-anaerober Übergang | 50 | 50–100 | 50–150 | 50–200 |
 | 5 | VO₂max | – | 50 | 50–100 | 50–100 |
 | 6 | Wettkampfspezifische Ausdauer | – | 50–100 | 50–150 | 50–200 |
-| 7 | Schnelligkeitsausdauer | 25 auf Wunsch | 25–50 | 25–75 | 25–75 |
+| 7 | Schnelligkeitsausdauer | 25 punktuell | 25–50 | 25–75 | 25–75 |
 | 8 | Schnelligkeit | 10–12,5 | 12,5–15 | 12,5–25 | 12,5–25 |
 
 **Pausen in Sekunden nach Arbeitsstrecke.** Es gilt die letzte erreichte Distanzstufe. Die Werte sind [Richtwerte mit fachlicher Einordnung je Etappe](HS-PRUEFUNG.md#pausen-je-etappe). Sie weichen insbesondere in BZ 4 und 5 von den allgemeinen Korridoren der Quelle [4] ab. Das vorgegebene Tempo muss über die Wiederholungen haltbar sein.
 
 | BZ | Pause |
 |---|---|
-| 1 | ohne Pause |
+| 1 | 5 s zwischen Wiederholungen, am Stück ohne Pause |
 | 2 | 10 s, ab 100 m 10–15 s, ab 200 m 15–20 s |
 | 3 | 10–15 s, ab 100 m 15–20 s, ab 200 m 20–30 s |
 | 4 | 15–20 s, ab 100 m 20–30 s, ab 150 m 25–35 s, ab 200 m 30–45 s |
@@ -135,8 +135,8 @@ Im Grundlagentraining (GLT) sind die Teilstrecken im EZ auf 25–100 m und im GZ
 | Position | GLT | ABT | AST |
 |---|---|---|---|
 | VZ Beginn | Pyramidal, BZ 4 einzeln | Schwelle | Schwelle |
-| VZ ab ⅓ | 8 Sprints | BZ 6 bis 200 m | BZ 6 bis 400 m |
-| VZ ab ⅔ | 8 Sprints | BZ 7 bis 250 m | BZ 7 bis 400 m |
+| VZ ab ¼ | ab ⅓ acht Sprints | BZ 6 bis 200 m | BZ 6 bis 400 m |
+| VZ ab 60 % | 8 Sprints | BZ 7 bis 250 m | BZ 7 bis 400 m |
 | VZ Ende | 8 Sprints | BZ 7 bis 250 m | BZ 7 bis 400 m |
 | WZ Beginn | 8 Sprints | BZ 7 bis 150 m | BZ 7 bis 200 m |
 | WZ ab ½ | 6 Sprints | 6 Sprints | 6 Sprints |
@@ -147,7 +147,7 @@ Im Grundlagentraining (GLT) sind die Teilstrecken im EZ auf 25–100 m und im GZ
 
 ### Schnelligkeit in BZ 8
 
-Kurze Ergänzungen umfassen bis zu acht Wiederholungen über 12,5 m, im GLT-EZ über 10 m. Mit Schwerpunkt S gelten im GZ vor der letzten Woche folgende Zielwerte. Jede Spalte gilt ab der angegebenen Dauer. Bei knappem Meterbudget sind weniger Wiederholungen möglich.
+Kurze Ergänzungen umfassen bis zu acht Wiederholungen über 12,5 m, im GLT-EZ über 10 m. Zum Abschluss eines mehrwöchigen EZ ist schon bei zwei Serien ein kurzer Sprint vorgesehen. In der zweiten GZ-Woche gelten bei mindestens drei Wochen Zykluslänge ab zwei Serien die folgenden Zielwerte. Die aerobe Hauptserie bleibt erhalten. Jede Spalte gilt ab der angegebenen Dauer. Bei knappem Meterbudget sind weniger Wiederholungen möglich.
 
 | Etappe | 45 min | 60 min | 75 min | 90 min | 105 min |
 |---|---|---|---|---|---|
@@ -164,7 +164,7 @@ Im WZ ab der Mitte gelten sechs Wiederholungen über 12,5 m im GLT, 15 m im ABT 
 
 ### Schnelligkeitsausdauer im Rettungssprint
 
-Bei pyramidalem Sprintprofil ist eine SA-Ergänzung im GZ vor der letzten Woche oder im VZ möglich. Im GLT nur punktuell einsetzen und bei Technik- oder Tempoverlust beenden. Wettkampfwochen haben Vorrang. Ein dauerhaft eingetragener Schwerpunkt gilt für jeden passenden Termin.
+Ab vier GZ-Wochen ist in der vorletzten Woche eine SA-Ergänzung vorgesehen, wenn drei Serien möglich sind (ab 75 Minuten), die Bahn passt und 30 % des Serienbudgets mindestens die Untergrenze der Etappe erreichen. Die dritte Serie bleibt locker. Bei nur zwei Serien bleibt das Zonenpaar der Phase erhalten. Im GLT nur punktuell einsetzen und bei Technik- oder Tempoverlust beenden. Wettkampfwochen haben Vorrang. Ein dauerhaft eingetragener Schwerpunkt gilt für jeden passenden Termin.
 
 | Etappe | Schnelle Meter im GZ oder VZ | 25er |
 |---|---:|---|
@@ -189,14 +189,14 @@ Jeder Wassertermin erhält unabhängig von den übrigen Einheiten Vorschläge au
 
 ### Konditionelle Schwerpunkte je Einheit
 
-Die Normalwoche gibt die Auswahl für neue Termine vor. Ein konkreter Termin darf davon abweichen. Mehrfachauswahl ist möglich. Ohne Auswahl gilt das Phasenprofil. Die Marker in den PDFs zeigen die Trainingsabsicht, auch wenn sie in der jeweiligen Woche keine passende Serie ergibt. Die folgenden Präferenzen sind Trainerentscheidungen im Modell.
+Die Normalwoche gibt die Auswahl für neue Termine vor. Ein konkreter Termin darf davon abweichen. Mehrfachauswahl ist möglich. Das Phasenprofil bestimmt unabhängig von der Auswahl die Zonen, die Anzahl der Serien und das Meterziel. Die Auswahl bevorzugt passende Varianten innerhalb dieser Vorgaben. Die Marker in den PDFs zeigen die Trainingsabsicht, auch wenn sie in der jeweiligen Woche keine passende Serie ergibt. Die folgenden Präferenzen sind Trainerentscheidungen im Modell.
 
 | Marker | Bedeutung | Wirkung auf Wassertermine |
 |---|---|---|
 | A | Ausdauer | In BZ 2–4 längere Teilstrecken bevorzugen. |
 | KA | Kraftausdauer | In BZ 2–4 kürzere Teilstrecken bevorzugen. Die Trainerin legt Übung und Widerstand fest. |
-| S | Schnelligkeit | Bei zwei pyramidalen Serien den zweiten Platz für BZ 8 nutzen. Im GZ auch bei drei Serien das Sprintziel anpassen. |
-| SA | Schnelligkeitsausdauer | Bei passendem Profil ab 45 Minuten BZ 7 als zweite Serie, sofern ihr Teilziel die Mindestmeter erreicht. Eine dritte Serie ist locker, mit S ein Sprint. |
+| S | Schnelligkeit | Ab ABT kurze BZ-8-Ergänzungen im GZ vor der letzten Woche von 12,5 auf 15 m verlängern. Wiederholungen und Bahnmeter bleiben gleich. |
+| SA | Schnelligkeitsausdauer | Bei der BZ-7-Ergänzung im GZ bei gleicher Meterzahl 50er bevorzugen, etwa 6 × 50 statt 12 × 25 m. |
 
 **Fachliche Einordnung.** Die [Übersicht zum Krafttraining im Schwimmen](https://pubmed.ncbi.nlm.nih.gov/35099631/) untersucht Krafttrainingsmethoden. Die [Intervallstudie zu 50 und 100 m](https://pubmed.ncbi.nlm.nih.gov/16293903/) betrachtet Sauerstoffaufnahme und Herzfrequenz. Aus diesen Arbeiten lässt sich weder ein Kraftausdauerreiz allein durch kürzere Teilstrecken noch das konkrete Toleranzfenster ableiten. Die gewählten Schwerpunkte beschreiben die Absicht der Trainerin.
 
@@ -206,7 +206,7 @@ Notizen sind reiner Freitext. Auch bei vorhandenen Terminen steuert ausschließl
 
 **Wochen bearbeiten.** „Fehlende Termine ergänzen“ übernimmt künftige freie Zeiten aus der gültigen Vorlage. Verschobene Vorlagentermine und Überschneidungen werden übersprungen. „Auf Normalwoche zurücksetzen“ entfernt nach Bestätigung die konkreten Termine samt Änderungen und gibt die Woche wieder für die Vorschau frei. Begonnene Termine und gespeicherte Pläne sperren das Zurücksetzen.
 
-**Wettkampfwochen.** BZ 6 und 7 entfallen. Ab dem Vortag bis zum Ende der Kalenderwoche ersetzt lockere Arbeit auch BZ 4, 5 und 8. Bei einer vorgesehenen Sprintaktivierung sind höchstens vier Wiederholungen möglich, wenn alle Wettkämpfe der Kalenderwoche mindestens zwei Kalendertage später beginnen. In Wettkampfwochen entfällt jede Zusatzserie. Termine jenseits der betrachteten Woche bitte selbst berücksichtigen.
+**Wettkampfwochen.** BZ 6 und 7 entfallen. Ab dem Vortag bis zum Ende der Kalenderwoche ersetzt lockere Arbeit auch BZ 4, 5 und 8. Bei einer vorgesehenen Sprintaktivierung sind höchstens vier Wiederholungen möglich, wenn alle Wettkämpfe der Kalenderwoche mindestens zwei Kalendertage später beginnen. In Wettkampfwochen entfällt jede Zusatzserie. Ersetzt lockere Technik in BZ 1 den Phasenreiz, sind dafür 40 % des Terminziels vorgesehen. Bei 3.150 m und 100-m-Teilstrecken ergeben sich 13 × 100 m mit 5 s Pause und 1.850 m zur freien Gestaltung. Der Anteil und die kurze Pause sind Trainerentscheidungen im Modell. Termine jenseits der betrachteten Woche bitte selbst berücksichtigen.
 
 **Serien kombinieren.** Die Dauer legt für jeden Termin die maximale Serienzahl fest. Die Nummerierung empfiehlt eine Reihenfolge. Für maximale Schnelligkeit die schnelle Serie nach dem Aufwärmen in ausgeruhtem Zustand einplanen.
 
@@ -216,11 +216,15 @@ Notizen sind reiner Freitext. Auch bei vorhandenen Terminen steuert ausschließl
 | 45–74 Minuten | 2 HS | 70 / 30 % |
 | ab 75 Minuten | 3 HS | 60 / 30 / 10 % |
 
+Bei einer schnellen Ergänzung an zweiter Stelle fließt der Anteil oberhalb der Streckenobergrenze in die lockere dritte Serie, bei zwei Serien in die aerobe erste. Für Sprints zählt die ganze Bahn.
+
 Die Kombination der Charakteristik kann die Anzahl weiter begrenzen. Die Anwendung sucht passende ganze Bahnen mit mindestens zwei Wiederholungen. Fehlt eine passende Intervallserie, ist in BZ 1 und 2 eine einzelne durchgehende Teilstrecke möglich. Bei anteiligen Serien sind bis zu 25 % Abweichung vom Teilziel möglich. Bei anaeroben Serien und Sprints gelten zusätzlich die festen Grenzen. Bei Sprintserien zählt jede Bahn einmal zum Gesamtumfang, auch der lockere Teil.
 
-**Zeitplanung.** Bei festem Meterziel begrenzt die Trainingsdauer die Anzahl der Hauptserien und steuert im GZ das Sprintziel bei Schwerpunkt S. Ein manuelles Meterziel reicht auch ohne Referenz. Der Trainer beurteilt, ob die vorgeschlagenen Serien mit Pausen, Erklärungen und den übrigen Metern in die Einheit passen.
+**Zeitplanung.** Bei festem Meterziel begrenzt die Trainingsdauer die Anzahl der Hauptserien und steuert in der zweiten GZ-Woche das Sprintziel. Ein manuelles Meterziel reicht auch ohne Referenz. Der Trainer beurteilt, ob die vorgeschlagenen Serien mit Pausen, Erklärungen und den übrigen Metern in die Einheit passen.
 
 Passt die Kombination nicht, prüft die App kürzere Varianten und weniger Serien. Bei einer einzelnen Serie bleibt der Schwerpunkt erhalten, etwa die Schnelligkeit im WZ. Lässt sich selbst diese Serie nicht darstellen, zeigt die App einen Hinweis. Sie ändert keine geschriebenen Pläne.
+
+**Editor und Ausdruck.** Der Spickzettel zeigt die automatisch berechneten Hauptserien und die freien Meter. Aufklappen zeigt Details und den Vergleich mit dem Plantext. Ein Punkt vor der Dauer im Arbeitsbogen oder vor dem Datum im Wochen-PDF kennzeichnet gespeicherten Plantext. Die gedruckten Serien bleiben Vorschläge. Der Stern am Wochenbeginn steht für eine konkret angelegte Woche, auch wenn noch kein Text geschrieben ist.
 
 ### Lehrbeispiel · AK 12 auf der 25-m-Bahn
 

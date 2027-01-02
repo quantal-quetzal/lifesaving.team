@@ -15,6 +15,7 @@ export type WaterSlot = Timing & {
   id: string;
   date: string;
   goalMeters?: number;
+  hasPlan?: boolean;
 };
 type Week = {
   slots: Slot[];
@@ -34,7 +35,9 @@ export function availableSlots(
         ...s,
         id: s.sourceSlot,
       }))
-    : data.sessions.map((s) => ("_id" in s ? { ...s, id: s._id } : s));
+    : data.sessions.map((s) =>
+        "_id" in s ? { ...s, id: s._id, hasPlan: Boolean(s.plan.trim()) } : s,
+      );
   return { provisional, slots };
 }
 

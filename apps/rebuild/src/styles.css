@@ -289,9 +289,9 @@ table[data-layout] tbody td:last-child {
  min-height:0; height:100%;resize:none;font-size:16px;
 }
 .workout-dialog[data-compact="true"][data-writing="true"] {
- padding:8px;gap:6px;grid-template-rows:auto minmax(0,1fr) auto;
+ padding:8px;gap:6px;grid-template-rows:auto auto minmax(0,1fr) auto;
 }
-.workout-dialog[data-compact="true"][data-writing="true"] [data-slot="dialog-header"]:not(:focus-within) {
+.workout-dialog[data-compact="true"][data-writing="true"] [data-slot="dialog-header"] > :not(details) {
  position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden;
 }
 .workout-dialog[data-compact="true"] .workout-tools {
@@ -306,3 +306,15 @@ table[data-layout] tbody td:last-child {
  position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden;
 }
 .workout-dialog[data-compact="true"] .workout-tools button:has(.workout-format-icon){padding-inline:6px}
+.workout-dialog[data-compact="true"][data-writing="true"] [data-slot="dialog-header"] details {
+  max-height: min(72px, 25dvh);
+  margin-right: 32px;
+}
+
+.workout-dialog[data-compact="true"][data-writing="true"] details:not([open]) summary:has(.workout-target) {
+  list-style: none;
+  padding-block: 4px;
+}
+.workout-dialog[data-compact="true"][data-writing="true"] details:not([open]) .workout-target {
+  display:none;
+}

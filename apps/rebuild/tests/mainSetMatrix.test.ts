@@ -52,6 +52,7 @@ test("sprint groups across phase lengths, positions, pools and duration boundari
                 distanceMeters: rates[stages.indexOf(trainingStage)],
                 durationMinutes: 60,
               }).sessions[0];
+              const baselineZones = seriesAdvice(r).sets.map((s) => s.zone);
               for (const focuses of selections) {
                 const variant = distribute(
                   p,
@@ -63,6 +64,10 @@ test("sprint groups across phase lengths, positions, pools and duration boundari
                   },
                 ).sessions[0];
                 const chosen = seriesAdvice(variant).sets;
+                assert.deepEqual(
+                  chosen.map((s) => s.zone),
+                  baselineZones,
+                );
                 assert.equal(variant.meters, r.meters);
                 assert.equal(chosen.length === 0, type === "TRANSITION");
                 assert.ok(

@@ -136,6 +136,7 @@ test("concrete weeks override print defaults, fill preserves work and reset rest
   });
   const planned = (await print()).weeks[monday];
   assert.equal(planned.length, 1);
+  assert.equal(planned[0].hasPlan, false);
   assert.equal(planned[0].goalMeters, 1800);
   assert.deepEqual(planned[0].focuses, ["KA"]);
   await coach.mutation(api.schedule.savePlan, {
@@ -151,6 +152,7 @@ test("concrete weeks override print defaults, fill preserves work and reset rest
   assert.deepEqual(first.focuses, ["A", "S"]);
   assert.equal(second.plan, "8 × 50");
   assert.equal("plan" in (await print()).weeks[monday][1], false);
+  assert.equal((await print()).weeks[monday][1].hasPlan, true);
   await coach.mutation(api.schedule.deleteSession, {
     groupId,
     id,

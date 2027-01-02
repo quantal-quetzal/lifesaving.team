@@ -7,7 +7,7 @@ import {
   combinations,
   pauses,
   saSets,
-  focusedSpeed,
+  sprintAddition,
   support,
 } from "../load/rules";
 import { type Reference, targetSteps, meters } from "../load/model";
@@ -335,8 +335,9 @@ export function Trace({
           <p>
             Bei mehreren Serien gilt das Zonenpaar {p.pyramid.join(" + ")}. Für
             BZ 5 müssen Etappe und Teilziel ab{" "}
-            {meters(rules.minimumZoneFiveMeters)} passen, sonst gilt BZ 4. Bei
-            zwei Serien kann ein Sprintziel die Ergänzung ersetzen.
+            {meters(rules.minimumZoneFiveMeters)} passen, sonst gilt BZ 4. Die
+            Planwoche kann die zweite Serie durch BZ 7 oder 8 ersetzen.
+            Schwerpunkte ändern die Zonen nicht.
           </p>
         )}
       </details>
@@ -405,10 +406,10 @@ export function Rulebook({
 }) {
   const p = phase.value;
   const targets = speedTargets[p.trainingStage ?? "GLT"];
-  const chosen =
-    rec.slot.focuses?.includes("S") && rec.allowExtras
-      ? focusedSpeed(rec.params, rec.slot.minutes)
-      : undefined;
+  const chosen = rec.allowExtras
+    ? sprintAddition(rec.params, rec.slot.minutes, rec.slot.poolMeters ?? 25)
+        ?.speed
+    : undefined;
   return (
     <div className="lab-book">
       <h2>Vom Zyklus zur Hauptserie</h2>
@@ -479,19 +480,21 @@ export function Rulebook({
           die Trainerin.
         </p>
         <p>
-          Bei nur einer Serie zählt der Schwerpunkt. Die Ergänzung im
-          pyramidalen Profil folgt dem Zonenpaar der Phase. BZ 5 setzt
-          mindestens {meters(rules.minimumZoneFiveMeters)} Teilziel voraus. Ein
-          Sprintziel ersetzt bei zwei pyramidalen Serien die Ergänzung durch BZ
-          8. Kurze Ergänzungen umfassen bis zu {rules.speed.reps} ×{" "}
-          {meters(rules.speed.fast)}, im GLT-EZ bis zu 8 × 10 m.
+          Das Phasenpaar gilt als Ausgangspunkt. Ab zwei Serien ist zum Ende
+          eines mehrwöchigen EZ und in GZ-Woche {rules.speedWeek} vor der
+          Entlastung ein Sprint vorgesehen. BZ 5 braucht mindestens{" "}
+          {meters(rules.minimumZoneFiveMeters)} Teilziel. Kurze Sprints umfassen
+          bis zu {rules.speed.reps} × {meters(rules.speed.fast)}, im GLT-EZ bis
+          zu 8 × 10 m.
         </p>
         <h3>Schnelligkeit im GZ · {stages[p.trainingStage ?? "GLT"]}</h3>
         <p>
-          Mit Schwerpunkt S vor der Entlastungswoche gelten folgende Zielwerte.
-          Die zweite Serie im Rechenweg erhält 30 % des Budgets, eine dritte
-          bleibt locker. Eine zulässige SA-Ergänzung hat Vorrang. Im Ausdruck
-          stehen Sprints zuerst.
+          In GZ-Woche {rules.speedWeek} gelten die folgenden Ziele. S verlängert
+          kurze Ergänzungen im GZ vor der letzten Woche ab ABT auf{" "}
+          {meters(rules.focusedSprintMeters)}. Die Zonen bleiben gleich. Für BZ
+          7 oder 8 an zweiter Stelle sind 30 % vorgesehen. Meter über der
+          Serienobergrenze gehen an die lockere dritte Serie oder bei zwei
+          Serien an die erste.
         </p>
         <Table
           heads={["Ab Minuten", "Ziel"]}
@@ -544,13 +547,12 @@ export function Rulebook({
           }))}
         />
         <p>
-          Ab {rules.minutes[1]} Minuten kann „SA“ bei pyramidalem Profil im GZ
-          vor der letzten Woche oder im VZ die zweite Serie ersetzen, wenn das
-          Teilziel die Mindestmeter erreicht. Die dritte Serie bleibt dann
-          locker, außer bei zusätzlicher Auswahl von Schnelligkeit.
-          Wettkampfwochen haben Vorrang. Im GLT nur auf Wunsch und auf der
-          25-m-Bahn. Bei gleichem Abstand zum Teilziel gewinnt die kürzere
-          Strecke.
+          Im GZ ab {rules.saMinimumWeeks} Wochen ist in der vorletzten Woche ab{" "}
+          {rules.minutes[2]} Minuten BZ 7 als zweite Serie vorgesehen. Dafür
+          müssen drei Serien auf der gewählten Bahn ins Meterziel passen. Im GLT
+          geht das nur auf der 25-m-Bahn. SA bevorzugt bei gleichem Umfang{" "}
+          {meters(rules.saPreferredLength)} als Teilstrecke. Die dritte Serie
+          bleibt locker. Wettkampfwochen haben Vorrang.
         </p>
       </section>
       <section>

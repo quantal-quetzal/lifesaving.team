@@ -50,12 +50,12 @@ export function FocusPicker({
                 offen.
               </p>
             )}
-            {value.includes("SA") && value.includes("S") && (
-              <p>Bei nur einer Ergänzung hat eine passende SA-Serie Vorrang.</p>
+            {(value.includes("SA") || value.includes("S")) && (
+              <p>
+                Wirkt nur bei passenden Serien. Die Belastungszonen bleiben
+                gleich.
+              </p>
             )}
-            {value.includes("S") || value.includes("SA")
-              ? "Zusatzserien nur bei passender Phase, Dauer und Wettkampflage."
-              : null}
             {value.length === 1 &&
               value.includes("A") &&
               "Längere Teilstrecken in BZ 2–4 bevorzugen."}

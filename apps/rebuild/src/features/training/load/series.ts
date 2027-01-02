@@ -10,8 +10,7 @@ import {
   saSets,
   restFor,
   zones,
-  eligibleSA,
-  focusedSpeed,
+  sprintAddition,
 } from "./rules";
 export { rules, restFor, zones } from "./rules";
 type Spec = {
@@ -186,30 +185,27 @@ export function seriesAdvice(r: Recommendation, trace?: Attempt[]) {
       )
     : 1;
   const budget = meters * p.share;
-  const extraSA =
-    slot.focuses?.includes("SA") &&
-    !p.sprint &&
-    !p.cap &&
-    p.pattern === "pyramidal"
-      ? eligibleSA(p, pool)
-      : undefined;
-  const speedGoal = slot.focuses?.includes("S")
-    ? focusedSpeed(p, slot.minutes)
+  const addition = r.allowExtras
+    ? sprintAddition(p, slot.minutes, pool)
     : undefined;
+  const extraSA = addition?.sa;
+  const speedGoal = addition?.speed;
   const preference =
     Number(!!slot.focuses?.includes("A")) -
     Number(!!slot.focuses?.includes("KA"));
   for (let count = max; count >= 1; count--) {
     const selected: Role[] = count === 1 ? ["focus"] : roles.slice(0, count);
-    if (count === 2 && p.pattern === "pyramidal" && slot.focuses?.includes("S"))
-      selected[1] = "speed";
-    const weights = rules.weights[count - 1];
-    if (count > 1 && extraSA && budget * weights[1] >= extraSA.min) {
-      selected[1] = "sa";
-      if (count === 3 && !slot.focuses?.includes("S")) selected[2] = "easy";
-    } else if (count === 3 && speedGoal) {
-      selected[1] = "speed";
-      selected[2] = "easy";
+    const weights = [...rules.weights[count - 1]];
+    if (count > 1) {
+      if (count === 3 && extraSA && budget * weights[1] >= extraSA.min)
+        selected[1] = "sa";
+      else if (
+        speedGoal &&
+        budget * weights[1] * (1 + rules.tolerance) >= pool * rules.minimumReps
+      )
+        selected[1] = "speed";
+      if (count === 3 && selected[1] !== "medium" && p.pattern === "pyramidal")
+        selected[2] = "easy";
     }
     const specs = selected.map((role, i): Spec => {
       if (role === "focus") {
@@ -247,12 +243,28 @@ export function seriesAdvice(r: Recommendation, trace?: Attempt[]) {
         p.trainingStage === "GLT" && p.type === "INTRODUCTION"
           ? sprint(10, rules.speed.reps)
           : rules.speed;
-      const target = i === 1 && speedGoal ? speedGoal : extra;
+      const base = i === 1 && speedGoal ? speedGoal : extra;
+      const target =
+        slot.focuses?.includes("S") &&
+        p.type === "BASE" &&
+        p.index < p.count - 1 &&
+        base.fast < rules.focusedSprintMeters &&
+        frames[8]!.distance[1] >= rules.focusedSprintMeters
+          ? sprint(rules.focusedSprintMeters, base.reps)
+          : base;
       return {
         ...prescription(8, "Schnelligkeit", [target.fast, target.fast]),
         sprint: target,
       };
     });
+    // Keep unused sprint metres in the aerobic part of the series budget.
+    if (selected[1] === "speed" || selected[1] === "sa") {
+      const fast = specs[1];
+      const cap = fast.sprint ? fast.sprint.reps * pool : fast.cap!;
+      const spare = Math.max(0, weights[1] - cap / budget);
+      weights[1] -= spare;
+      weights[count === 3 ? 2 : 0] += spare;
+    }
     const limits: number[] = [];
     const options = specs.map((spec, i) => {
       const goal = budget * weights[i];
@@ -264,7 +276,23 @@ export function seriesAdvice(r: Recommendation, trace?: Attempt[]) {
           ? Math.min(meters, goal * (1 + rules.tolerance))
           : meters;
       limits.push(Math.min(limit, spec.cap ?? Infinity));
-      if (saStage) return saChoices(spec, saStage, goal, pool, limit);
+      if (saStage) {
+        const choices = saChoices(spec, saStage, goal, pool, limit);
+        if (
+          selected[i] === "sa" &&
+          slot.focuses?.includes("SA") &&
+          choices.length
+        ) {
+          // Prefer 50s at identical volume when both 25s and 50s fit.
+          const index = choices.findIndex(
+            (c) =>
+              c.total === choices[0].total &&
+              c.length === rules.saPreferredLength,
+          );
+          if (index > 0) choices.unshift(...choices.splice(index, 1));
+        }
+        return choices;
+      }
       const candidates = choices(spec, goal, pool, limit);
       if (preference && spec.zone >= 2 && spec.zone <= 4 && candidates.length) {
         // Keep the baseline ordering for equal lengths and out-of-band options.
@@ -339,11 +367,7 @@ export function describeSet(s: SetProposal) {
       : "";
   const pause = s.rest ? range(s.rest) + " s" : "wettkampfspezifisch";
   return (
-    work +
-    detail +
-    (s.reps === 1 ? "" : s.zone === 1 ? " · ohne Pause" : " · P. " + pause) +
-    " · BZ " +
-    s.zone
+    work + detail + (s.reps === 1 ? "" : " · P. " + pause) + " · BZ " + s.zone
   );
 }
 
@@ -370,6 +394,8 @@ export function proposal(rec: Recommendation) {
     notes.push("Zieltempo und Pause vorab für die Wettkampfstrecke festlegen.");
   if (sets.some((s) => s.zone === 7) && rec.params.trainingStage === "GLT")
     notes.push("Bei Tempo- oder Technikverlust beenden.");
+  if (rec.decision === "race")
+    notes.push("Wettkampfwoche · nur eine lockere Technikserie.");
   if (!rec.params.share) notes.push("Erholung ohne feste Hauptserie");
   return {
     target,

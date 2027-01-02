@@ -41,7 +41,7 @@ test("duration gates and automatic composition without an objective", () => {
     assert.equal(advice.sets.length, count);
     assert.deepEqual(
       advice.sets.map((s) => s.zone),
-      [3, 4, 8].slice(0, count),
+      [3, 8, 2].slice(0, count),
     );
   }
   assert.deepEqual(rec, original);
@@ -260,9 +260,9 @@ test("Schwarz GZ uses each session's duration independently of lane count", () =
       assert.deepEqual(
         week.sessions.map((s) => seriesAdvice(s).sets.map((set) => set.zone)),
         [
-          [i === 3 ? 2 : 3, [4, 4, 5, 3][i]],
-          [i === 3 ? 2 : 3, 8],
-          [i === 3 ? 2 : 3, [4, 4, 5, 3][i], 8],
+          [i === 3 ? 2 : 3, [4, 8, 5, 3][i]],
+          [i === 3 ? 2 : 3, [4, 8, 5, 3][i]],
+          [i === 3 ? 2 : 3, [4, 8, 7, 3][i], [8, 2, 2, 8][i]],
         ],
       );
     }
@@ -307,7 +307,7 @@ test("BZ 5 prefers 100 m from AST within ten percent of target", () => {
 
 test("rest intervals follow actual working distance", () => {
   for (const [zone, length, rest] of [
-    [1, 100, [0, 0]],
+    [1, 100, [5, 5]],
     [2, 50, [10, 10]],
     [2, 100, [10, 15]],
     [2, 200, [15, 20]],
@@ -373,7 +373,7 @@ test("recovery progresses with work distance and aerobic zone in each stage", ()
 
 test("lifesaving SA uses stage-specific work and recovery", () => {
   for (const [trainingStage, goalMeters, poolMeters, expected, work] of [
-    ["GLT", 700, 25, "4 × 25 m", 100],
+    ["GLT", 800, 25, "4 × 25 m", 100],
     ["GLT", 1500, 25, "6 × 25 m", 150],
     ["ABT", 2200, 25, "10 × 25 m", 250],
     ["ABT", 2200, 50, "5 × 50 m", 250],
@@ -385,7 +385,7 @@ test("lifesaving SA uses stage-specific work and recovery", () => {
     const p = profile("BASE", 2, 4, { ...config, trainingStage });
     const rec = distribute(
       p,
-      [{ ...water, focuses: ["SA"], goalMeters, poolMeters }],
+      [{ ...water, minutes: 90, focuses: [], goalMeters, poolMeters }],
       [],
     ).sessions[0];
     const set = seriesAdvice(rec).sets.find((s) => s.zone === 7)!;
@@ -405,7 +405,7 @@ test("lifesaving SA uses stage-specific work and recovery", () => {
 });
 test("SA stays local and respects GLT, phase, pool, race and distance profile", () => {
   const glt = { ...config, trainingStage: "GLT" } as const;
-  const slot: WaterSlot = { ...water, focuses: ["SA"] };
+  const slot: WaterSlot = { ...water, minutes: 90, focuses: ["SA"] };
   const phase = profile("BASE", 2, 4, glt);
   const hasSA = (p: typeof phase, poolMeters = 25) =>
     seriesAdvice(
@@ -426,7 +426,7 @@ test("SA stays local and respects GLT, phase, pool, race and distance profile", 
   );
   assert.deepEqual(
     distribute(phase, [water, slot], [], ref).sessions.map(
-      (s) => seriesAdvice(s).sets.at(-1)?.zone,
+      (s) => seriesAdvice(s).sets.at(1)?.zone,
     ),
     [4, 7],
   );
@@ -455,11 +455,11 @@ test("structured priorities keep the phase stimulus and respect protected weeks"
   );
   assert.deepEqual(
     sets(["S"]).map((s) => s.zone),
-    [3, 8],
+    [3, 5],
   );
   assert.deepEqual(
     sets(["SA"]).map((s) => s.zone),
-    [3, 7],
+    [3, 5],
   );
   assert.deepEqual(sets(["S", "SA"], 90), sets(["SA", "S"], 90));
   assert.deepEqual(sets(["SA"], 44), sets([], 44));
@@ -520,4 +520,17 @@ test("AST – weniger Starts zum WZ-Ende", () => {
     const r = distribute(p, [water], [], ref).sessions[0];
     assert.ok(proposal(r).rows[0].detail.startsWith(expected + " · "));
   }
+});
+test("race protection uses a single easy series with short rests", () => {
+  const p = profile("COMPETITION", 0, 4, { ...config, trainingStage: "AST" });
+  const r = distribute(
+    p,
+    [{ ...water, minutes: 90, goalMeters: 3150 }],
+    [{ kind: "A", date: water.date, title: "WK" }],
+  ).sessions[0];
+  assert.equal(r.decision, "race");
+  assert.deepEqual(
+    proposal(r).rows.map((s) => s.detail),
+    ["13 × 100 m · P. 5 s · BZ 1"],
+  );
 });

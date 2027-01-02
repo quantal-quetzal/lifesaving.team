@@ -283,6 +283,7 @@ export async function appendMacroSheets(
         if (!rec) return;
         const y = tops[j];
         const s = rec.slot;
+        const mark = s.hasPlan ? "• " : "";
 
         if (s.focuses?.length) {
           const tag = s.focuses.join("·");
@@ -291,7 +292,8 @@ export async function appendMacroSheets(
           box(x + col - tagWidth - 2, baseline - 7, tagWidth, 9, green);
           text(tag, x + col - 4, baseline, 7, true, rgb(1, 1, 1), "right");
           text(
-            s.minutes +
+            mark +
+              s.minutes +
               "' " +
               (rec.meters === undefined ? "–" : String(rec.meters)),
             x + 2,
@@ -304,7 +306,8 @@ export async function appendMacroSheets(
           );
         } else
           cell(
-            s.minutes +
+            mark +
+              s.minutes +
               " min · " +
               (rec.meters === undefined ? "–" : meters(rec.meters)),
             i,
@@ -446,7 +449,7 @@ export async function appendMacroSheets(
       8,
     );
     text(
-      "A Ausdauer · S Schnelligkeit · SA Schnelligkeitsausdauer · KA Kraftausdauer",
+      "A Ausdauer · S Schnelligkeit · SA Schnelligkeitsausdauer · KA Kraftausdauer     |     • Plantext gespeichert",
       left,
       560,
       8,

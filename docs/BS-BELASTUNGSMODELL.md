@@ -1,6 +1,6 @@
 # Konfiguration der Hauptserien
 
-BZ 8 wird über `profiles.ts` (speedTargets und Phasenvorgaben), `rules.ts` (focusedSpeed und restFor) und `series.ts` (ganze Bahnen) gesteuert.
+BZ 8 wird über `profiles.ts` (speedTargets und Phasenvorgaben), `rules.ts` (sprintAddition und restFor) und `series.ts` (ganze Bahnen) gesteuert.
 
 Die fachlichen Regeln und Rechenbeispiele stehen im [Trainerhandbuch](TRAININGSPLANUNG_REGELWERK.md). Alle Module liegen unter [training/load](../apps/rebuild/src/features/training/load/). Das Modell arbeitet ohne zusätzliche Benutzereingaben. Die Anwendung berechnet Empfehlungen beim Anzeigen und speichert nur die vom Trainer bearbeiteten Pläne.
 
@@ -14,7 +14,7 @@ Die fachlichen Regeln und Rechenbeispiele stehen im [Trainerhandbuch](TRAININGSP
 | Schnelligkeitsausdauer | profiles.ts · sa, rules.ts · saSets | Schnelle Meter und Strecken je Etappe, zulässige Wiederholungen. |
 | Intensiver Schwerpunkt | profiles.ts · speed, anaerobic, activation | Wiederholungen und schnelle Meter je Bahn, Obergrenzen in Metern für BZ 6 und 7, Mindestabstand in Kalendertagen und Aktivierungslimit |
 | Terminplanung | week.ts · distribute | Verfügbare Termine, Trainingsziel, Wettkampfnähe, manuelle Zielmeter |
-| Schwerpunkte | catalog.ts · focusLabels, rules.ts · eligibleSA, focusTolerance | Je Termin mehrere Präferenzen. [Wirkung und Kombination](TRAININGSPLANUNG_REGELWERK.md#konditionelle-schwerpunkte-je-einheit) |
+| Schwerpunkte | catalog.ts · focusLabels, rules.ts · sprintAddition, focusTolerance, focusedSprintMeters, saPreferredLength | Je Termin mehrere Präferenzen. [Wirkung und Kombination](TRAININGSPLANUNG_REGELWERK.md#konditionelle-schwerpunkte-je-einheit) |
 | Kombination | rules.ts · combinations | focus ist der Schwerpunkt, easy die lockere, medium die zweite Zone des Phasenpaares und speed eine ergänzende Sprintserie, sa eine BZ-7-Ergänzung. Jede Kombination enthält genau einmal focus. |
 | Belastungszonen | rules.ts · zones | Arbeitsstrecke, optionale Metergrenze und Wiederholungen je Etappe und BZ. Standard 2–40, bei Sprints 2–8. Die engere Grenze aus Phase und Etappe gilt. |
 | Pausen | rules.ts · pauses, restFor | Je BZ gilt die letzte erreichte Streckenstufe in Metern. null kennzeichnet eine wettkampfspezifische Pause. |

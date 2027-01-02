@@ -70,7 +70,16 @@ const template = {
   referenceVolume: { distanceMeters: 1900, durationMinutes: 60 },
 };
 test("macro worksheet includes every week, normal slots, phase changes and race taper", async () => {
-  const sheets = macroSheets(season, nodes, macro, template);
+  const sheets = macroSheets(season, nodes, macro, {
+    ...template,
+    weeks: {
+      [date(0)]: slots.map((s, i) => ({
+        ...s,
+        date: offsetDate(date(0), s.weekday - 1),
+        hasPlan: i === 1,
+      })),
+    },
+  });
   assert.equal(sheets.length, 1);
   const [sheet] = sheets;
   assert.equal(sheet.weeks.length, 10);

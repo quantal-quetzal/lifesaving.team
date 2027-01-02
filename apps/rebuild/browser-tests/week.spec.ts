@@ -122,6 +122,9 @@ for (const width of [375, 768, 1440])
       await pdf.saveAs(info.outputPath("week.pdf"));
       expect(await pdf.failure()).toBeNull();
       await button("Plan schreiben").click();
+      await expect(page.getByRole("dialog").locator("summary")).toContainText(
+        /HS 1 .*BZ/,
+      );
       await expect(
         page.getByRole("dialog").getByText("Technik", { exact: true }),
       ).toBeVisible();
